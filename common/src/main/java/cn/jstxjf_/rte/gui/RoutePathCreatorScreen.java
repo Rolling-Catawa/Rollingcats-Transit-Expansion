@@ -61,7 +61,7 @@ public class RoutePathCreatorScreen extends Screen {
     private boolean imFieldsInitialized;
 
     public RoutePathCreatorScreen(InteractionHand hand, Screen parent) {
-        super(Component.literal("Route Path Creator Screen"));
+        super(Component.translatable("item.rte.route_path_creator"));
         this.hand = hand;
         this.parent = parent;
         pullData();
@@ -99,7 +99,6 @@ public class RoutePathCreatorScreen extends Screen {
 
         super.render(cn.jstxjf_.rte.compat.GuiArgs.of(graphics), mouseX, mouseY, partialTick);
 
-        graphics.drawCenteredString(font, title, width / 2, 10, 0xFFFFFF);
         cn.jstxjf_.rte.gui.imgui.RteImGuiHost.beginFrame();
         buildImGuiPanel();
         cn.jstxjf_.rte.gui.imgui.RteImGuiHost.endFrame();
@@ -125,7 +124,7 @@ public class RoutePathCreatorScreen extends Screen {
             removeLast();
         }
         imgui.ImGui.sameLine();
-        if (imgui.ImGui.button("Clear###rpc_clear")) {
+        if (imgui.ImGui.button(t("gui.rte.route_path_creator.clear") + "###rpc_clear")) {
             clearPath();
         }
         if (!hasPath) {
@@ -140,7 +139,7 @@ public class RoutePathCreatorScreen extends Screen {
         if (imRailTypeInvalid) {
             imgui.ImGui.pushStyleColor(imgui.flag.ImGuiCol.Text, 1f, 0.35f, 0.35f, 1f);
         }
-        if (imgui.ImGui.inputText("Rail Type###rpc_rail_type", imRailType)) {
+        if (imgui.ImGui.inputText(t("gui.rte.route_path_creator.rail_type") + "###rpc_rail_type", imRailType)) {
             imguiApplyRailType(imRailType.get());
         }
         if (imRailTypeInvalid) {
@@ -149,7 +148,7 @@ public class RoutePathCreatorScreen extends Screen {
         if (imDwellInvalid) {
             imgui.ImGui.pushStyleColor(imgui.flag.ImGuiCol.Text, 1f, 0.35f, 0.35f, 1f);
         }
-        if (imgui.ImGui.inputText("Dwell (s)###rpc_dwell", imDwellTime)) {
+        if (imgui.ImGui.inputText(t("gui.rte.route_path_creator.dwell") + "###rpc_dwell", imDwellTime)) {
             imguiApplyDwell(imDwellTime.get());
         }
         if (imDwellInvalid) {
@@ -189,19 +188,19 @@ public class RoutePathCreatorScreen extends Screen {
         final double selectedLength = selectedParts.stream().mapToDouble(index -> pathData.get(index).getRailLength()).sum();
         final double selectedDwell = selectedParts.stream().mapToDouble(index -> pathData.get(index).getDwellTime() / 1000D).sum();
         if (validation == null) {
-            imgui.ImGui.textColored(0.4f, 1f, 0.4f, 1f, "Path valid");
+            imgui.ImGui.textColored(0.4f, 1f, 0.4f, 1f, t("gui.rte.route_path_creator.path_valid"));
         } else {
             imgui.ImGui.textColored(1f, 0.45f, 0.45f, 1f, validation.getString());
         }
-        imgui.ImGui.text(String.format(Locale.ROOT, "Selected %d | Segments %d", selectedParts.size(), pathData.size()));
-        imgui.ImGui.text(String.format(Locale.ROOT, "Selected %.1fm | %.1fs", selectedLength, selectedDwell));
+        imgui.ImGui.text(t("gui.rte.route_path_creator.selection", selectedParts.size(), pathData.size()));
+        imgui.ImGui.text(t("gui.rte.route_path_creator.selection_total", oneDecimal(selectedLength), oneDecimal(selectedDwell)));
 
         final Integer selectedIndex = getSelectedIndex();
         if (selectedIndex != null && selectedIndex >= 0 && selectedIndex < pathData.size()) {
             final PathData selected = pathData.get(selectedIndex);
             imgui.ImGui.textDisabled("[" + (selectedIndex + 1) + "] " + RailRebuildHelper.getStoredOrInferredRailTypeName(selected.getRail()));
             imgui.ImGui.textDisabled(RoutePathCreator.formatPosition(selected.getOrderedPosition1()) + " -> " + RoutePathCreator.formatPosition(selected.getOrderedPosition2()));
-            imgui.ImGui.textDisabled(String.format(Locale.ROOT, "Length %.1fm | Platform %d | Dwell %.1fs", selected.getRailLength(), selected.getSavedRailBaseId(), selected.getDwellTime() / 1000D));
+            imgui.ImGui.textDisabled(t("gui.rte.route_path_creator.segment_detail", oneDecimal(selected.getRailLength()), selected.getSavedRailBaseId(), oneDecimal(selected.getDwellTime() / 1000D)));
         }
 
         imgui.ImGui.separator();
@@ -224,7 +223,7 @@ public class RoutePathCreatorScreen extends Screen {
         if (!canCreate) {
             imgui.ImGui.beginDisabled();
         }
-        if (imgui.ImGui.button("Create Route###rpc_create")) {
+        if (imgui.ImGui.button(t("gui.rte.route_path_creator.create_route") + "###rpc_create")) {
             persistRouteSettings(imRouteName.get(), parseColor(imRouteColor.get()));
             pushTag();
             createRoute();
@@ -238,6 +237,14 @@ public class RoutePathCreatorScreen extends Screen {
             onClose();
         }
         imgui.ImGui.end();
+    }
+
+    private static String t(String key, Object... args) {
+        return net.minecraft.client.resources.language.I18n.get(key, args);
+    }
+
+    private static String oneDecimal(double value) {
+        return String.format(Locale.ROOT, "%.1f", value);
     }
 
     private void syncImGuiFields() {

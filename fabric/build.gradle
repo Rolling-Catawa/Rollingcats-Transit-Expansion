@@ -36,6 +36,13 @@ dependencies {
 
     modCompileOnly "${rootProject.rteDeps.mtr}"
     modRuntimeOnly "${rootProject.rteDeps.mtr}"
+    if (rootProject.rteMc == '1.21.1') {
+        def mtrCoordinates = rootProject.rteDeps.mtr.split(':')
+        def mtrJar = rootProject.file("libs/repo/local/mtr/${mtrCoordinates[1]}/${mtrCoordinates[2]}/${mtrCoordinates[1]}-${mtrCoordinates[2]}.jar")
+        def mtrNested = zipTree(mtrJar).matching { include 'META-INF/jars/*.jar' }
+        modLocalRuntime files(mtrNested.filter { it.name.startsWith('universalcraft') })
+        localRuntime files(mtrNested.filter { !it.name.startsWith('universalcraft') })
+    }
     if (rootProject.rteDeps.msd) {
         modLocalRuntime files("../libs/${rootProject.rteDeps.msd}")
     }

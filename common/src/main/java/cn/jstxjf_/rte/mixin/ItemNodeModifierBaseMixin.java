@@ -253,7 +253,8 @@ public abstract class ItemNodeModifierBaseMixin {
         final double x = node == null ? 0 : node.getXOffset();
         final double y = node == null ? 0 : node.getYOffset();
         final double z = node == null ? 0 : node.getZOffset();
-        final double pitch = node == null ? 0 : node.getPitchDegrees();
+        final double nodePitch = node == null ? 0 : node.getPitchDegrees();
+        final double pitch = node != null && node.isBound() && Math.cos(angle - node.getAngleRadians()) < 0 ? -nodePitch : nodePitch;
         if (first) {
             rail.setNodeXOffset1(x);
             rail.setNodeYOffset1(y);

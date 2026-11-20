@@ -34,7 +34,8 @@ public class CompoundCreator extends ItemNodeModifierBase {
     @Override
     public ActionResult useOnBlock2(ItemUsageContext context) {
         if (clickCondition(context)) {
-            return super.useOnBlock2(context);
+            final ActionResult result = super.useOnBlock2(context);
+            return context.getWorld().isClient() ? ActionResult.SUCCESS : result;
         } else {
             if (!context.getWorld().isClient()) {
                 PlayerEntity user = context.getPlayer();

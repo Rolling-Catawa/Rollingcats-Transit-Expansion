@@ -272,8 +272,8 @@ public abstract class RailMixin implements RailExtraSupplier {
         for (int i = 1; i <= samples; i++) {
             final double value = baseLength * i / samples;
             final Vec3 current = rte$getBaseCenterPosition(value);
-            final double ratio = value / baseLength;
-            final double previousRatio = (i - 1D) / samples;
+            final double ratio = rte$offsetRatio(value, value / baseLength);
+            final double previousRatio = rte$offsetRatio(baseLength * (i - 1D) / samples, (i - 1D) / samples);
             final double dx = current.x + rte$nodeOffsetAt(rte$nodeXOffset1, rte$nodeXOffset2, ratio)
                     - previous.x - rte$nodeOffsetAt(rte$nodeXOffset1, rte$nodeXOffset2, previousRatio);
             final double dy = current.y + rte$nodeYOffsetAt(ratio)
@@ -329,9 +329,10 @@ public abstract class RailMixin implements RailExtraSupplier {
                 ? 0 : Mth.clamp(value / effectiveLength, 0, 1);
         final double baseValue = baseLength * ratio;
         final Vec3 center = rte$getBaseCenterPosition(baseValue);
-        final double x = center.x + rte$nodeOffsetAt(rte$nodeXOffset1, rte$nodeXOffset2, ratio);
-        final double y = center.y + rte$nodeYOffsetAt(ratio) + rte$rollingYOffset(baseValue);
-        final double z = center.z + rte$nodeOffsetAt(rte$nodeZOffset1, rte$nodeZOffset2, ratio);
+        final double offsetRatio = rte$offsetRatio(baseValue, ratio);
+        final double x = center.x + rte$nodeOffsetAt(rte$nodeXOffset1, rte$nodeXOffset2, offsetRatio);
+        final double y = center.y + rte$nodeYOffsetAt(offsetRatio) + rte$rollingYOffset(baseValue);
+        final double z = center.z + rte$nodeOffsetAt(rte$nodeZOffset1, rte$nodeZOffset2, offsetRatio);
         final cn.jstxjf_.rte.mechanism.MechanismTransform transform = rte$mechanismTransform;
         if (transform.isIdentity() || cn.jstxjf_.rte.mechanism.MechanismTransform.SUPPRESS.get()) {
             return new Vec3(x, y, z);
@@ -355,6 +356,12 @@ public abstract class RailMixin implements RailExtraSupplier {
         final org.mtr.core.tool.Vector vec = railMathPositionFromP1(baseValue);
         final double y = rte$verticalCurveRadius == 0 ? vec.y() : rte$getPositionYBase(baseValue);
         return new Vec3(vec.x(), y, vec.z());
+    }
+
+    @Unique
+    private double rte$offsetRatio(double baseValue, double ratio) {
+        return rte$pathMode == RailExtraSupplier.PATH_MODE_AUTO_BEZIER && rte$bezier != null
+                ? rte$bezier.getParameter(baseValue) : ratio;
     }
 
     @Unique
@@ -799,7 +806,7 @@ public abstract class RailMixin implements RailExtraSupplier {
         final double baseValue = baseLength * ratio;
         final double baseY = usesBezierCurve(rte$pathMode) && rte$bezier != null
                 ? rte$bezier.getPosition(baseValue).y : rte$getPositionYBase(baseValue);
-        return baseY + rte$nodeYOffsetAt(ratio) + rte$rollingYOffset(baseValue);
+        return baseY + rte$nodeYOffsetAt(rte$offsetRatio(baseValue, ratio)) + rte$rollingYOffset(baseValue);
     }
 
     @Unique

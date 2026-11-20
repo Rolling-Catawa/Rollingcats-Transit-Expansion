@@ -20,6 +20,8 @@ public final class RenderVehicleCarFrameState {
     public final Vector3d cameraShakeOffset;
     @Nullable
     public final PositionAndRotation absolutePositionAndRotation;
+    @Nullable
+    public final PositionAndRotation renderPositionAndRotation;
 
     public RenderVehicleCarFrameState(VehicleExtension vehicle, int carNumber) {
         this(vehicle, carNumber, null, null, null, null, null);
@@ -30,6 +32,15 @@ public final class RenderVehicleCarFrameState {
                                       @Nullable PositionAndRotation ridingCarPositionAndRotation,
                                       @Nullable Vector3d cameraShakeOffset,
                                       @Nullable PositionAndRotation absolutePositionAndRotation) {
+        this(vehicle, carNumber, offsetVector, offsetRotation, ridingCarPositionAndRotation, cameraShakeOffset, absolutePositionAndRotation, null);
+    }
+
+    public RenderVehicleCarFrameState(VehicleExtension vehicle, int carNumber,
+                                      @Nullable Vector3d offsetVector, @Nullable Double offsetRotation,
+                                      @Nullable PositionAndRotation ridingCarPositionAndRotation,
+                                      @Nullable Vector3d cameraShakeOffset,
+                                      @Nullable PositionAndRotation absolutePositionAndRotation,
+                                      @Nullable PositionAndRotation renderPositionAndRotation) {
         this.vehicle = vehicle;
         this.carNumber = carNumber;
         this.offsetVector = offsetVector;
@@ -37,5 +48,6 @@ public final class RenderVehicleCarFrameState {
         this.ridingCarPositionAndRotation = ridingCarPositionAndRotation;
         this.cameraShakeOffset = cameraShakeOffset;
         this.absolutePositionAndRotation = absolutePositionAndRotation;
+        this.renderPositionAndRotation = renderPositionAndRotation;
     }
 }

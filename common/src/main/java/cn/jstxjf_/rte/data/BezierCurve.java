@@ -261,17 +261,20 @@ public class BezierCurve {
     }
 
     public Vec3 getPosition(double arcT) {
-        if (arcT <= 0 || !Double.isFinite(arcT)) return bezier(0);
-        if (arcT > length) return bezier(1);
+        return bezier(getParameter(arcT));
+    }
+
+    public double getParameter(double arcT) {
+        if (arcT <= 0 || !Double.isFinite(arcT)) return 0;
+        if (arcT > length) return 1;
         for (int i = 0; i < SMapping.size() - 1; i++) {
             if (arcT >= SMapping.get(i) && arcT < SMapping.get(i + 1)) {
                 double denom = SMapping.get(i + 1) - SMapping.get(i);
-                if (denom < 1e-12) return bezier(TMapping.get(i));
-                double t = TMapping.get(i) + (arcT - SMapping.get(i)) / denom * (TMapping.get(i + 1) - TMapping.get(i));
-                return bezier(t);
+                if (denom < 1e-12) return TMapping.get(i);
+                return TMapping.get(i) + (arcT - SMapping.get(i)) / denom * (TMapping.get(i + 1) - TMapping.get(i));
             }
         }
-        return bezier(1);
+        return 1;
     }
 
     public double getLength() {

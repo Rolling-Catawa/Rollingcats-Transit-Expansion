@@ -41,6 +41,14 @@ public final class LightSampler {
         return bestBlock < 0 ? LightTexture.pack(block, sky) : LightTexture.pack(bestBlock, bestSky);
     }
 
+    public static int level(Level level, double x, double y, double z) {
+        if (level == null) {
+            return 0;
+        }
+        final int packed = packed(level, x, y, z);
+        return Math.max(LightTexture.block(packed), LightTexture.sky(packed) - level.getSkyDarken());
+    }
+
     private static boolean occludes(Level level, BlockPos pos) {
         try {
             return level.getBlockState(pos).isSolidRender(level, pos);

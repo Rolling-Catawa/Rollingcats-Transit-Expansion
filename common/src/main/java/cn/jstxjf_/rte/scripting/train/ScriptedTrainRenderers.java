@@ -433,6 +433,10 @@ public final class ScriptedTrainRenderers {
                     (float) (mtrOffset.getZMapped() - camera.z));
             }
             basePose.multiply(createBasePose(vehicle, carIndex, renderPositionAndRotation));
+        } else if (frameState != null && frameState.renderPositionAndRotation != null && RenderUtil.mtrRenderOffset != null) {
+            final Vector3d mtrOffset = RenderUtil.mtrRenderOffset;
+            basePose = createPose(vehicle, carIndex, frameState.renderPositionAndRotation,
+                mtrOffset.getXMapped(), mtrOffset.getYMapped(), mtrOffset.getZMapped());
         } else {
             basePose = createCameraRelativePose(vehicle, carIndex, positionAndRotation);
         }

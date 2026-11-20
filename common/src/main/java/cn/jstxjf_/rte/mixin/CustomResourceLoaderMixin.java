@@ -157,7 +157,11 @@ public class CustomResourceLoaderMixin {
                 return body.toString();
             }
         }
+        //#if MC>=12101
+        return rte$invokeReadResource((net.minecraft.resources.ResourceLocation) identifier.data);
+        //#else
         return rte$invokeReadResource(identifier);
+        //#endif
     }
 
     private static final double RTE_PRELOAD_HEAP_LIMIT = 0.6;
@@ -223,6 +227,10 @@ public class CustomResourceLoaderMixin {
             rte$getLiftsCache().put(liftResource.getId(), liftResource);
             counts[5]++;
         });
+        if (counts[0] + counts[2] + counts[3] + counts[4] + counts[5] > 0) {
+            cn.jstxjf_.rte.RTE.LOGGER.info("[RTE] Registered legacy resources from {}: vehicles={} preload={} signs={} rails={} objects={} lifts={}",
+                location, counts[0], counts[1], counts[2], counts[3], counts[4], counts[5]);
+        }
     }
 
     @Invoker("registerVehicle")
@@ -231,7 +239,11 @@ public class CustomResourceLoaderMixin {
     }
 
     @Invoker("readResource")
+    //#if MC>=12101
+    private static String rte$invokeReadResource(net.minecraft.resources.ResourceLocation identifier) {
+    //#else
     private static String rte$invokeReadResource(Identifier identifier) {
+    //#endif
         throw new AssertionError();
     }
 

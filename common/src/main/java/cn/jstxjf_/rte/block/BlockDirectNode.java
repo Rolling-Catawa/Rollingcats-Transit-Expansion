@@ -445,13 +445,18 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
                         angleAtPos2 = angleFromRadians;
                     }
 
-                    if (!org.mtr.core.tool.Angle.similarFacing(outwardDeg1, (float) Math.toDegrees(angleAtPos1)))
+                    final boolean reversedAtPos1 = !org.mtr.core.tool.Angle.similarFacing(outwardDeg1, (float) Math.toDegrees(angleAtPos1));
+                    final boolean reversedAtPos2 = !org.mtr.core.tool.Angle.similarFacing(outwardDeg2, (float) Math.toDegrees(angleAtPos2));
+                    if (reversedAtPos1)
                         angleAtPos1 += Math.PI;
-                    if (!org.mtr.core.tool.Angle.similarFacing(outwardDeg2, (float) Math.toDegrees(angleAtPos2)))
+                    if (reversedAtPos2)
                         angleAtPos2 += Math.PI;
 
                     final double rad1 = normalizeRadians(angleAtPos1);
                     final double rad2 = normalizeRadians(angleAtPos2);
+                    final NodeTransform orientedTransform1 = reversedAtPos1 ? desiredTransform1.reversed() : desiredTransform1;
+                    final NodeTransform orientedTransform2 = reversedAtPos2 ? desiredTransform2.reversed() : desiredTransform2;
+                    final boolean orientedUnchanged = hasSameNodeTransforms(forwardExtra, orientedTransform1, orientedTransform2);
                     logDebug(
                         "rail calc id={} from={} target={} pos1={} pos2={} outward1={} outward2={} fromDeg={} targetRawDeg={} rad1Deg={} rad2Deg={} old1Deg={} old2Deg={}",
                         forward.getHexId(),
@@ -469,9 +474,9 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
                         Math.toDegrees(forwardExtra.getExtraAngle2Rad())
                     );
                     if (hasSameExtraAngles(forwardExtra, rad1, rad2)) {
-                        if (!transformsUnchanged || needsSpatialBezier
+                        if (!orientedUnchanged || needsSpatialBezier
                                 && forwardExtra.getPathMode() != RailExtraSupplier.PATH_MODE_AUTO_BEZIER) {
-                            setRailNodeTransforms(forwardExtra, desiredTransform1, desiredTransform2);
+                            setRailNodeTransforms(forwardExtra, orientedTransform1, orientedTransform2);
                             if (needsSpatialBezier) {
                                 forwardExtra.setPathModeRaw(RailExtraSupplier.PATH_MODE_AUTO_BEZIER);
                                 forwardExtra.regenerateAutoBezier();
@@ -484,8 +489,8 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
                     }
                     final Rail rebuilt = rebuildRail(forward, rad1, rad2);
                     if (rebuilt == null) {
-                        if (!transformsUnchanged || needsSpatialBezier || autoBezier) {
-                            setRailNodeTransforms(forwardExtra, desiredTransform1, desiredTransform2);
+                        if (!orientedUnchanged || needsSpatialBezier || autoBezier) {
+                            setRailNodeTransforms(forwardExtra, orientedTransform1, orientedTransform2);
                             if (needsSpatialBezier || autoBezier) {
                                 forwardExtra.setExtraAngle1Rad(rad1);
                                 forwardExtra.setExtraAngle2Rad(rad2);
@@ -499,7 +504,7 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
                         continue;
                     }
                     final RailExtraSupplier rebuiltExtra = (RailExtraSupplier) (Object) rebuilt;
-                    setRailNodeTransforms(rebuiltExtra, desiredTransform1, desiredTransform2);
+                    setRailNodeTransforms(rebuiltExtra, orientedTransform1, orientedTransform2);
                     if (needsSpatialBezier) {
                         rebuiltExtra.setPathModeRaw(RailExtraSupplier.PATH_MODE_AUTO_BEZIER);
                         rebuiltExtra.regenerateAutoBezier();
@@ -580,6 +585,10 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
                 this.z = z;
                 this.pitch = pitch;
                 this.free = free;
+            }
+
+            private NodeTransform reversed() {
+                return new NodeTransform(x, y, z, -pitch, free);
             }
 
             private boolean requiresSpatialBezier() {

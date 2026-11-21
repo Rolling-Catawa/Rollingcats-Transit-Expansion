@@ -377,7 +377,7 @@ public class RTEClient {
         }
         welcomePending = false;
         client.player.displayClientMessage(
-            Component.literal("\u6b22\u8fce\u4f7f\u7528 Rollingcats Transit Expansion\uff01\u8be5\u6a21\u7ec4\u8fd8\u5904\u4e8e beta \u6d4b\u8bd5\u9636\u6bb5\uff0c\u5982\u6709\u4efb\u4f55 bug \u8bf7 ")
+            Component.literal("\u6b22\u8fce\u4f7f\u7528 Rollingcats Transit Expansion\uff01\u5982\u6709\u4efb\u4f55 bug \u8bf7 ")
                 .append(Component.literal("[\u70b9\u6b64]").withStyle(style -> style
                     .withColor(ChatFormatting.AQUA)
                     .withUnderlined(true)

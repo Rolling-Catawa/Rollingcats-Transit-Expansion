@@ -21,7 +21,7 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
-## 1.0.0（开发中）
+## 1.0.0
 
 ### English
 

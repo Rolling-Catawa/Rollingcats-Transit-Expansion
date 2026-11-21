@@ -184,7 +184,7 @@ loom {
 loom {
     runs {
         client {
-            vmArgs "-Xmx10G", "-Xms2G", "-XX:+UseG1GC", "-XX:MaxGCPauseMillis=50",
+            vmArgs "-Xmx${project.findProperty('rteClientXmx') ?: '10G'}", "-Xms2G", "-XX:+UseG1GC", "-XX:MaxGCPauseMillis=50",
                    "-XX:+HeapDumpOnOutOfMemoryError",
                    "-XX:HeapDumpPath=run/heapdumps"
         }

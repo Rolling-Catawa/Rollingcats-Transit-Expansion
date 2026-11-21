@@ -17,6 +17,9 @@ public interface SidingAccessor {
     ObjectArraySet<Vehicle> rte$getVehicles();
     //#endif
 
+    @Accessor("defaultPathData")
+    org.mtr.core.data.PathData rte$getDefaultPathData();
+
     @Accessor("pathMainRoute")
     org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList<org.mtr.core.data.PathData> rte$getPathMainRoute();
 

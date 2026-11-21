@@ -84,6 +84,14 @@ Bundled and relocated to `cn.jstxjf_.rte.libs.joml` in Minecraft 1.19.2 builds o
 Licensed under the MIT License. Copyright (c) 2015-2024 JOML.
 Source: https://github.com/JOML-CI/JOML
 
+## three.js
+
+Bundled as `assets/rte/web/vendor/three/` (`three.module.min.js` and
+`OrbitControls.js` from three 0.160.0) for the 3D view of the online map.
+Licensed under the MIT License; the full text is in `assets/rte/web/vendor/three/LICENSE.txt`.
+Copyright (c) 2010-2023 three.js authors.
+Source: https://github.com/mrdoob/three.js
+
 ## Noto Sans CJK TC
 
 Bundled as `assets/mtr/font/noto-sans-cjk-tc-medium.otf` (15.8 MB) for in-game

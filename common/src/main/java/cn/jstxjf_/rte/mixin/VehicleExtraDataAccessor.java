@@ -9,4 +9,19 @@ public interface VehicleExtraDataAccessor {
 
     @Invoker("getManualToAutomaticTime")
     long invokeGetManualToAutomaticTime();
+
+    @Invoker("getTotalDistance")
+    double rte$getTotalDistance();
+
+    @Invoker("setStoppingPoint")
+    void rte$setStoppingPoint(double value);
+
+    @Invoker("setPowerLevel")
+    void rte$setPowerLevel(int value);
+
+    @Invoker("setSpeedTarget")
+    void rte$setSpeedTarget(double value);
+
+    @Invoker("setRoutePlatformInfo")
+    void rte$setRoutePlatformInfo(org.mtr.core.data.Depot depot, int currentIndex);
 }

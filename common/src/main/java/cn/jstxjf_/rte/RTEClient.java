@@ -149,7 +149,7 @@ public class RTEClient {
             }
         }
 
-        rte$tickSelfTest();
+        DevExtensions.hooks().clientTick();
 
         while (KeyMappings.DEBUG_KEY.consumeClick()) {
             final Minecraft client = getMinecraft();
@@ -158,32 +158,6 @@ public class RTEClient {
             }
             reloadResourcesWithFeedback(client);
         }
-    }
-
-    private static long rte$nextSelfTestMillis = 0;
-    private static int rte$selfTestRuns = 0;
-
-    private static void rte$tickSelfTest() {
-        if (!ClientConfig.enableRenderDiagnostics) {
-            rte$nextSelfTestMillis = 0;
-            rte$selfTestRuns = 0;
-            return;
-        }
-        final Minecraft client = getMinecraft();
-        if (client == null || client.player == null || client.level == null) {
-            return;
-        }
-        final long now = System.currentTimeMillis();
-        if (rte$nextSelfTestMillis == 0) {
-            rte$nextSelfTestMillis = now + 30000;
-            return;
-        }
-        if (now < rte$nextSelfTestMillis || rte$selfTestRuns >= 20) {
-            return;
-        }
-        rte$nextSelfTestMillis = now + 60000;
-        rte$selfTestRuns++;
-        cn.jstxjf_.test.RteSelfTest.logAll(cn.jstxjf_.test.RteSelfTest.runAll());
     }
 
     public static void reloadResourcesWithFeedback(Minecraft client) {

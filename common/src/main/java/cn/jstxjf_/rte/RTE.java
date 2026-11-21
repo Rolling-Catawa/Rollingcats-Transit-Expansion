@@ -23,6 +23,10 @@ public class RTE {
         REGISTRY.eventRegistry.registerEndWorldTick(world -> cn.jstxjf_.rte.mechanism.RailScriptRuntime.tick((net.minecraft.server.level.ServerLevel) world.data));
         REGISTRY.eventRegistry.registerEndWorldTick(world -> cn.jstxjf_.rte.data.RailTrainTriggers.tick((net.minecraft.server.level.ServerLevel) world.data));
         REGISTRY.eventRegistry.registerServerStopping(server -> cn.jstxjf_.rte.mechanism.RailScriptRuntime.onServerStopping(server.data));
+        REGISTRY.eventRegistry.registerEndWorldTick(world -> cn.jstxjf_.rte.web.WebSnapshotService.tick((net.minecraft.server.level.ServerLevel) world.data));
+        REGISTRY.eventRegistry.registerServerStopping(server -> cn.jstxjf_.rte.web.WebSnapshotService.onServerStopping());
+        REGISTRY.eventRegistry.registerEndWorldTick(world -> cn.jstxjf_.rte.web.TrainSnapshotService.tick((net.minecraft.server.level.ServerLevel) world.data));
+        REGISTRY.eventRegistry.registerEndWorldTick(world -> cn.jstxjf_.rte.web.TerrainService.tick((net.minecraft.server.level.ServerLevel) world.data));
         REGISTRY.registerCommand("rte", commandBuilder -> {
             commandBuilder.permissionLevel(2);
             commandBuilder.then("repairrails", repairBuilder -> repairBuilder.executes(context -> {
@@ -36,17 +40,6 @@ public class RTE {
                     return 0;
                 }
                 context.sendSuccess("commands.rte.repair_rails.done", true, repaired);
-                return 1;
-            }));
-            commandBuilder.then("selftest", testBuilder -> testBuilder.executes(context -> {
-                final java.util.List<cn.jstxjf_.test.TestResult> results =
-                    cn.jstxjf_.test.RteSelfTest.runAll();
-                cn.jstxjf_.test.RteSelfTest.logAll(results);
-                for (final cn.jstxjf_.test.TestResult result : results) {
-                    context.sendSuccess("commands.rte.selftest.line", false, result.toString());
-                }
-                context.sendSuccess("commands.rte.selftest.done", true,
-                    cn.jstxjf_.test.RteSelfTest.summarise(results));
                 return 1;
             }));
             commandBuilder.then("rails", railsBuilder -> {
@@ -103,6 +96,7 @@ public class RTE {
                     return 1;
                 }));
             });
+            DevExtensions.hooks().registerRteCommands(commandBuilder);
             commandBuilder.then("fixoneway", fixBuilder -> fixBuilder.executes(context -> {
                 if (!(context.getWorld().data instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
                     context.sendFailure("commands.rte.fix_oneway.failed");
@@ -117,6 +111,32 @@ public class RTE {
                 return 1;
             }));
         });
+        REGISTRY.registerCommand("rteweb", commandBuilder -> {
+            commandBuilder.permissionLevel(0);
+            commandBuilder.then("login", loginBuilder -> loginBuilder.executes(context -> {
+                final net.minecraft.server.level.ServerPlayer player = webCommandPlayer(context);
+                if (player == null) {
+                    context.sendFailure("commands.rte.web.player_only");
+                    return 0;
+                }
+                if (!RTEConfig.webMapEnabled) {
+                    context.sendFailure("commands.rte.web.disabled");
+                    return 0;
+                }
+                final String code = cn.jstxjf_.rte.web.WebAuthService.issueCode(player.getUUID(), player.getGameProfile().getName());
+                context.sendSuccess("commands.rte.web.login_code", false, code);
+                return 1;
+            }));
+            commandBuilder.then("logout", logoutBuilder -> logoutBuilder.executes(context -> {
+                final net.minecraft.server.level.ServerPlayer player = webCommandPlayer(context);
+                if (player == null) {
+                    context.sendFailure("commands.rte.web.player_only");
+                    return 0;
+                }
+                context.sendSuccess("commands.rte.web.logged_out", false, cn.jstxjf_.rte.web.WebAuthService.revokeAll(player.getUUID()));
+                return 1;
+            }));
+        });
         RTEBlocks.init();
         RTEBlockEntityTypes.init();
         RTEItems.init();
@@ -126,6 +146,15 @@ public class RTE {
         REGISTRY.init();
     }
     
+    private static net.minecraft.server.level.ServerPlayer webCommandPlayer(org.mtr.mapping.registry.CommandBuilder.ContextHandler context) {
+        try {
+            final org.mtr.mapping.holder.ServerPlayerEntity player = context.getServerPlayer();
+            return player == null ? null : (net.minecraft.server.level.ServerPlayer) player.data;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     public static void initClient() {
     }
 }

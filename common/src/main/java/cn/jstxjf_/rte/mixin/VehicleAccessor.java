@@ -20,4 +20,25 @@ public interface VehicleAccessor {
 
     @Accessor(value = "sidingDepartureTime", remap = false)
     long rte$getSidingDepartureTime();
+
+    @Accessor(value = "elapsedDwellTime", remap = false)
+    long rte$getElapsedDwellTime();
+
+    @Accessor(value = "elapsedDwellTime", remap = false)
+    void rte$setElapsedDwellTime(long value);
+
+    @Accessor(value = "speed", remap = false)
+    void rte$setSpeed(double value);
+
+    @Accessor(value = "nextStoppingIndexAto", remap = false)
+    long rte$getNextStoppingIndexAto();
+
+    @Accessor(value = "nextStoppingIndexAto", remap = false)
+    void rte$setNextStoppingIndexAto(long value);
+
+    @Accessor(value = "nextStoppingIndexManual", remap = false)
+    long rte$getNextStoppingIndexManual();
+
+    @Accessor(value = "nextStoppingIndexManual", remap = false)
+    void rte$setNextStoppingIndexManual(long value);
 }

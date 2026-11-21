@@ -114,7 +114,18 @@ public abstract class PathDataMixin {
         final Integer override = cn.jstxjf_.rte.mechanism.RailScriptRuntime.SPEED_OVERRIDES.isEmpty() ? null
             : cn.jstxjf_.rte.mechanism.RailScriptRuntime.SPEED_OVERRIDES.get(getRail().getHexId());
         if (override != null) {
-            cir.setReturnValue(override / 3600D);
+            cir.setReturnValue(cn.jstxjf_.rte.web.DispatchService.clampSection(getRail(), override / 3600D));
+        }
+    }
+
+    @Inject(method = "getSpeedLimitMetersPerMillisecond", at = @At("RETURN"), cancellable = true, require = 0)
+    private void rte$dispatchSectionLimit(CallbackInfoReturnable<Double> cir) {
+        if (cn.jstxjf_.rte.web.DispatchService.STATE.hasSectionLimits()) {
+            final double value = cir.getReturnValueD();
+            final double clamped = cn.jstxjf_.rte.web.DispatchService.clampSection(getRail(), value);
+            if (clamped != value) {
+                cir.setReturnValue(clamped);
+            }
         }
     }
 

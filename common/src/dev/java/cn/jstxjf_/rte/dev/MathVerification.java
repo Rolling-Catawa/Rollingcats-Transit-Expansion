@@ -1,4 +1,4 @@
-package cn.jstxjf_.rte.debug;
+package cn.jstxjf_.rte.dev;
 
 import cn.jstxjf_.rte.common.math.RailCalculator;
 

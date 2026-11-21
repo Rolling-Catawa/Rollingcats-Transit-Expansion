@@ -3,6 +3,9 @@ apply from: rootProject.file('gradle/preprocess.gradle')
 def preprocessedJava = layout.buildDirectory.dir('preprocessed/java')
 def originalJavaDir = file('src/main/java')
 def modernJavaDir = file('src/mc12101/java')
+def devJavaDir = file('src/dev/java')
+def devModernJavaDir = file('src/dev-mc12101/java')
+def rteDev = project.findProperty('rteDev') == 'true'
 def modernImports = [
     'org.mtr.mod.InitClient': 'cn.jstxjf_.rte.mapping.mtr.InitClient',
     'org.mtr.mod.Init': 'cn.jstxjf_.rte.mapping.mtr.Init',
@@ -25,6 +28,10 @@ def preprocessSources = tasks.register('preprocessSources') {
         inputs.dir(modernJavaDir).withPathSensitivity(PathSensitivity.RELATIVE)
     }
     inputs.property('mc', project.ext.MC)
+    inputs.property('dev', rteDev)
+    if (rteDev) {
+        [devJavaDir, devModernJavaDir].findAll { it.isDirectory() }.each { inputs.dir(it).withPathSensitivity(PathSensitivity.RELATIVE) }
+    }
     outputs.dir(preprocessedJava)
     doLast {
         def target = preprocessedJava.get().asFile
@@ -34,6 +41,13 @@ def preprocessSources = tasks.register('preprocessSources') {
         boolean modern = mc >= 12101
         int touched = 0
         def roots = modern && modernJavaDir.isDirectory() ? [originalJavaDir, modernJavaDir] : [originalJavaDir]
+        if (rteDev) {
+            roots += [devJavaDir]
+            if (modern) {
+                roots += [devModernJavaDir]
+            }
+            roots = roots.findAll { it.isDirectory() }
+        }
         roots.each { root ->
             root.eachFileRecurse { src ->
                 if (!src.isFile()) return
@@ -53,9 +67,17 @@ def preprocessSources = tasks.register('preprocessSources') {
                 }
             }
         }
-        logger.lifecycle("[preprocess] ${project.name} MC=${mc}, 处理了 ${touched} 个含条件块的文件")
+        logger.lifecycle("[preprocess] ${project.name} MC=${mc}${rteDev ? ' 含开发工具' : ''}, 处理了 ${touched} 个含条件块的文件")
     }
 }
 
 sourceSets.main.java.srcDirs = [preprocessedJava]
 tasks.named('compileJava').configure { dependsOn preprocessSources }
+
+if (!rteDev) {
+    tasks.named('compileJava').configure {
+        doLast {
+            ['cn/jstxjf_/rte/dev', 'cn/jstxjf_/test'].each { project.delete(new File(destinationDirectory.get().asFile, it)) }
+        }
+    }
+}

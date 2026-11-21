@@ -41,6 +41,13 @@ Release notes for Rollingcats Transit Expansion.
 - Scripted rails expose the NTE-style rail getters such as `getRenderReversed()`.
 - One runaway script on a train no longer stops the other scripts on that train from creating their textures.
 - Fixed `train.trainCars()` returning 1 for head and tail cars whose script list differs from the middle cars, which sent some car number scripts into an endless loop. Cars in one coupled unit now all see the whole unit again.
+- Online map: a web page served by the game shows rails, stations, depots, terrain and live trains, with search, share links, image export, distance measuring, replay and route diagrams. Players log in with `/rteweb login`.
+- Web dispatching for players with permission: hold, skip, delay, speed limits, emergency stop, return to depot, blocking or limiting rail sections, deploying or clearing depots, extra trips from a siding or a platform, a dispatch console and an audit log.
+- Yielding: routes can be given a priority. A lower-priority train stopped at a station with a passing track waits for an approaching higher-priority train to pass, at most once per stop and for at most five minutes, and never when the faster train is blocked.
+- 3D view of the online map: rails at their real heights, viaduct pillars, stations with several levels and live trains. Clicking a train opens the same dispatch panel as the 2D map.
+- The online map can colour rails by route.
+- Fixed rails and eye candy drawn black where they pass through a block that absorbs light.
+- In-game self tests and the test network generator are no longer included in release builds.
 
 ### 中文
 
@@ -60,6 +67,13 @@ Release notes for Rollingcats Transit Expansion.
 - 脚本轨道补上 `getRenderReversed()` 等 NTE 风格的轨道属性方法。
 - 同一列车上某个脚本陷入死循环时，不再连带其他脚本无法创建贴图。
 - 修复头尾车与中间车脚本列表不同时，头尾车的 `train.trainCars()` 只返回 1，导致部分车号脚本死循环。同一编组单元内的车重新按整组计数。
+- 新增在线线路图：游戏直接提供网页，显示轨道、车站、车厂、地形和实时列车，支持搜索、分享链接、导出图片、测距、回放和线路运行图。玩家用 `/rteweb login` 登录。
+- 新增网页调度（需要权限）：扣车、越站、延时发车、临时限速、紧急停车、收车回厂、区段封锁与限速、车厂立即发车与清空、从存车线或站台临时开行、调度台和审计日志。
+- 新增待避：可以给线路设置优先级。低优先级列车停在有越行股道的车站时，会等后方即将到达的高优先级列车先通过；每站最多一次、最长 5 分钟，快车被挡住时不会等待。
+- 在线线路图新增 3D 视图：轨道按真实高度显示，带高架桥墩、多层车站和实时列车；点击列车打开与 2D 地图相同的调度面板。
+- 在线线路图新增「按线路」轨道配色。
+- 修复轨道和装饰物件经过吸光方块时显示成全黑。
+- 游戏内自检和测试路网生成工具不再打包进正式版。
 
 ---
 

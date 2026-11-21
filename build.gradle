@@ -181,6 +181,13 @@ def railScriptsTests = tasks.register('railScriptsTests', Exec) {
     commandLine rtePython, rootProject.file('tests/rail_scripts/run.py'), '--java-home', rteJavaHome
 }
 
+def onlineMapTests = tasks.register('onlineMapTests', Exec) {
+    group = 'verification'
+    dependsOn bootstrapDependencies
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/online_map/run.py')
+}
+
 def mtr3EquivalenceTests = tasks.register('mtr3EquivalenceTests', Exec) {
     group = 'verification'
     dependsOn bootstrapDependencies
@@ -258,7 +265,7 @@ tasks.register('collectJars', Copy) {
 
 tasks.register('verifyDistribution') {
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, railScriptsTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()
@@ -391,6 +398,14 @@ gradle.projectsEvaluated {
                 setDependsOn([])
                 enabled = false
             }
+        }
+    }
+}
+
+if (findProperty('rteDev') == 'true') {
+    gradle.taskGraph.whenReady { graph ->
+        if (graph.allTasks.any { it.name == 'remapJar' || it.name == 'shadowJar' }) {
+            throw new GradleException('rteDev=true 只能用于开发运行，正式打包请去掉该参数')
         }
     }
 }

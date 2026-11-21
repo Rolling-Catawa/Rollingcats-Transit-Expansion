@@ -5,6 +5,7 @@ import os, subprocess, tempfile, shutil, sys
 repo = Path(__file__).resolve().parents[2]
 SOURCES = [
     'util/RailEditRules',
+    'util/LightFallback',
     'mechanism/RailPose',
     'mechanism/MechanismTransform',
     'mechanism/RailScriptStore',
@@ -37,3 +38,4 @@ with tempfile.TemporaryDirectory(prefix='rte-rail-scripts-') as tmp:
     args.write_text('\n'.join('"' + s.as_posix() + '"' for s in (root / 'src').rglob('*.java')), encoding='utf-8')
     subprocess.run([javac, '--release', '17', '-encoding', 'UTF-8', '-cp', cp, '-d', str(root / 'out'), '@' + str(args)], check=True)
     subprocess.run([java, '-cp', cp, 'RailScriptsTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'LightFallbackTest'], check=True, cwd=root)

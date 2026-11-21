@@ -15,7 +15,6 @@ import cn.jstxjf_.rte.gfx.math.Matrix4f;
 import cn.jstxjf_.rte.gfxext.model.ModelCluster;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
@@ -73,7 +72,7 @@ public class BlockEntityEyeCandyRenderer extends BlockEntityRenderer<BlockEyeCan
             final Level world = blockEntity.getLevel();
             if (world == null) continue;
             BlockPos pos = blockEntity.getBlockPos();
-            int light = LevelRenderer.getLightColor(world, pos);
+            int light = cn.jstxjf_.rte.util.LightSampler.packed(world, pos);
             int lightToUse = blockEntity.fullLight ? LightTexture.pack(15, 15) : light;
 
             EyeCandyProperties prop = EyeCandyRegistry.getProperty(blockEntity.prefabId);

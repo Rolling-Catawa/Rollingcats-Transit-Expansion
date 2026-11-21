@@ -8,7 +8,7 @@ import java.util.Set;
 
 public final class YieldRules {
 
-    public static final double HORIZON = 3000;
+    public static final double HORIZON = 1500;
     public static final double DEPARTURE_WINDOW = 600;
     public static final double BEHIND_WINDOW = 1000;
     public static final long MAX_YIELD_MS = 5 * 60_000L;
@@ -29,12 +29,12 @@ public final class YieldRules {
         }
         final Map<Long, Decision> result = new HashMap<>();
         for (final TrainPath slow : trains) {
-            if (!slow.stoppedAtPlatform() || slow.platformRail() == null || slow.departureRails().isEmpty()) {
+            if (!slow.stoppedAtPlatform() || slow.platformRail() == null || slow.departureRails().isEmpty() || departureOccupied(slow, trains, occupied)) {
                 continue;
             }
             Decision best = null;
             for (final TrainPath fast : trains) {
-                if (fast.id() == slow.id() || fast.priority() <= slow.priority()) {
+                if (fast.id() == slow.id() || fast.priority() <= slow.priority() || fast.speed() <= 0) {
                     continue;
                 }
                 final Decision candidate = approach(slow, fast);
@@ -47,6 +47,20 @@ public final class YieldRules {
             }
         }
         return result;
+    }
+
+    private static boolean departureOccupied(TrainPath slow, List<TrainPath> trains, Map<Long, Set<String>> occupied) {
+        for (final TrainPath other : trains) {
+            if (other.id() == slow.id()) {
+                continue;
+            }
+            for (final String rail : occupied.get(other.id())) {
+                if (slow.departureRails().contains(rail)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static Decision approach(TrainPath slow, TrainPath fast) {
@@ -115,6 +129,6 @@ public final class YieldRules {
     }
 
     public record TrainPath(long id, int priority, boolean stoppedAtPlatform, String platformRail, List<String> departureRails,
-                            Map<String, Double> upcoming, List<String> behindRails, List<String> occupiedRails, double headOffset) {
+                            Map<String, Double> upcoming, List<String> behindRails, List<String> occupiedRails, double headOffset, double speed) {
     }
 }

@@ -65,7 +65,9 @@ public class MeshBuildingRailChunk extends RailChunkBase {
 
         EXECUTOR.execute(() -> {
             try {
+                cn.jstxjf_.rte.util.LightSampler.beginBatch();
                 RawModel combinedModel = ClientConfig.getEnableRailDeform() ? transformModelDeform(world) : transformModel(world);
+                finishLightSampling();
                 checkBoundingBox();
 
                 Supplier<Model> supplier = combinedModel.uploadAsync(RAIL_MAPPING);

@@ -34,18 +34,18 @@ public final class TestNetwork {
     private static final long PLATFORM_HALF = 60;
     private static final long LOOP_HALF = 160;
     private static final long LOOP_OFFSET = 7;
-    private static final long MAIN_SPEED = 120;
-    private static final long CURVE_SPEED = 80;
-    private static final long TURNOUT_SPEED = 50;
+    static final long MAIN_SPEED = 120;
+    static final long CURVE_SPEED = 80;
+    static final long TURNOUT_SPEED = 50;
     private static final long PLATFORM_DWELL = 15000;
     private static final long TERMINUS = 600;
     private static final java.util.Set<Long> ELEVATED = java.util.Set.of(-48L, -36L, -24L);
 
-    private final List<RailSpec> rails = new ArrayList<>();
-    private final Map<String, StopSpec> stops = new LinkedHashMap<>();
-    private final List<SidingSpec> sidings = new ArrayList<>();
-    private final List<RouteSpec> routes = new ArrayList<>();
-    private final Map<String, DepotSpec> depotSpecs = new LinkedHashMap<>();
+    final List<RailSpec> rails = new ArrayList<>();
+    final Map<String, StopSpec> stops = new LinkedHashMap<>();
+    final List<SidingSpec> sidings = new ArrayList<>();
+    final List<RouteSpec> routes = new ArrayList<>();
+    final Map<String, DepotSpec> depotSpecs = new LinkedHashMap<>();
 
     private TestNetwork() {
     }
@@ -63,7 +63,7 @@ public final class TestNetwork {
         final org.mtr.core.operation.DeleteDataRequest request = new org.mtr.core.operation.DeleteDataRequest();
         int count = 0;
         for (final Station station : simulator.stations) {
-            if (stationNames.contains(station.getName())) {
+            if (stationNames.contains(station.getName()) || retiredGridName(station.getName())) {
                 request.addStationId(station.getId());
                 count++;
             }
@@ -73,7 +73,7 @@ public final class TestNetwork {
             routeNames.add(spec.name());
         }
         for (final Route route : simulator.routes) {
-            if (routeNames.contains(route.getName())) {
+            if (routeNames.contains(route.getName()) || retiredGridName(route.getName())) {
                 request.addRouteId(route.getId());
                 count++;
             }
@@ -97,7 +97,7 @@ public final class TestNetwork {
 
     private static boolean inArea(Rail rail, Simulator simulator) {
         for (final Position position : new Position[]{((cn.jstxjf_.rte.data.RailExtraSupplier) (Object) rail).getExtraPosition1(), ((cn.jstxjf_.rte.data.RailExtraSupplier) (Object) rail).getExtraPosition2()}) {
-            if (position == null || !inGround(position) && !inElevated(position)) {
+            if (position == null || !inGround(position) && !inElevated(position) && !MetroBuilder.contains(position) && !inRetiredGrid(position)) {
                 return false;
             }
         }
@@ -106,6 +106,14 @@ public final class TestNetwork {
 
     private static boolean inGround(Position position) {
         return position.getY() == Y && position.getX() >= X0 - 60 && position.getX() <= X1 + 1500 && position.getZ() >= Z0 - 60 && position.getZ() <= Z1 + 60;
+    }
+
+    private static boolean inRetiredGrid(Position position) {
+        return (position.getY() == -40 || position.getY() == -20) && position.getX() >= 4100 && position.getX() <= 17900 && position.getZ() >= -6900 && position.getZ() <= 6900;
+    }
+
+    private static boolean retiredGridName(String name) {
+        return name.matches("^[纵横]\\d.*") || name.contains("枢纽|Hub V");
     }
 
     private static boolean inElevated(Position position) {
@@ -229,6 +237,8 @@ public final class TestNetwork {
         north.finish("西北|Northwest", "远东|Far East");
         north.routes("北环线普通|North Line Local", 0x5E35B1, "北环线快车|North Line Express", 0x8D6E63, "NS");
 
+        new MetroBuilder(this).build();
+
         final long branchDepotX = X0 + 1900;
         sidings.add(new SidingSpec("测试支线车厂|Branch Depot", branchDepotX, Z0 - 14, branchDepotX + 150, Z0 - 14, Y));
         rails.add(new RailSpec(new Position(branchDepotX + 150, Y, Z0 - 14), Angle.E, new Position(branchDepotX + 250, Y, Z0), Angle.W, TURNOUT_SPEED, 0, Kind.TRACK));
@@ -350,6 +360,8 @@ public final class TestNetwork {
                     express.add(key);
                 }
             }
+            local.add(local.get(0));
+            express.add(express.get(0));
             routes.add(new RouteSpec(localName, localColor, 0, local));
             routes.add(new RouteSpec(expressName, expressColor, 1, express));
             depotSpecs.put(depotNames.get(0), new DepotSpec(localName, true, 2));
@@ -527,10 +539,10 @@ public final class TestNetwork {
         }
         stations.values().forEach(areaRequest::addStation);
 
-        final Route outerLocal = route(simulator, "外环普通|Outer Local", 0x2E7D32, platformIds, "N1o", "N2o", "N3o", "N4o", "S1o", "S2o", "S3o", "S4o");
-        final Route outerExpress = route(simulator, "外环快车|Outer Express", 0xC62828, platformIds, "N1o", "N4o", "S1o", "S4o");
-        final Route innerLocal = route(simulator, "内环普通|Inner Local", 0x1565C0, platformIds, "N4i", "N3i", "N2i", "N1i", "S4i", "S3i", "S2i", "S1i");
-        final Route innerExpress = route(simulator, "内环快车|Inner Express", 0xEF6C00, platformIds, "N4i", "N1i", "S4i", "S1i");
+        final Route outerLocal = route(simulator, "外环普通|Outer Local", 0x2E7D32, platformIds, "N1o", "N2o", "N3o", "N4o", "S1o", "S2o", "S3o", "S4o", "N1o");
+        final Route outerExpress = route(simulator, "外环快车|Outer Express", 0xC62828, platformIds, "N1o", "N4o", "S1o", "S4o", "N1o");
+        final Route innerLocal = route(simulator, "内环普通|Inner Local", 0x1565C0, platformIds, "N4i", "N3i", "N2i", "N1i", "S4i", "S3i", "S2i", "S1i", "N4i");
+        final Route innerExpress = route(simulator, "内环快车|Inner Express", 0xEF6C00, platformIds, "N4i", "N1i", "S4i", "S1i", "N4i");
         final Route branch = route(simulator, "支线|Branch", 0x6A1B9A, platformIds, "N3o", "N4o", "E1A", "E2", "E1B", "N4i", "N3i");
         for (final Route route : java.util.Arrays.asList(outerLocal, outerExpress, innerLocal, innerExpress, branch)) {
             if (route == null) {
@@ -628,9 +640,9 @@ public final class TestNetwork {
         return null;
     }
 
-    private enum Kind {TRACK, PLATFORM}
+    enum Kind {TRACK, PLATFORM}
 
-    private record RailSpec(Position p1, Angle a1, Position p2, Angle a2, long forward, long backward, Kind kind) {
+    record RailSpec(Position p1, Angle a1, Position p2, Angle a2, long forward, long backward, Kind kind) {
 
         private Rail toRail() {
             if (kind == Kind.PLATFORM) {
@@ -640,21 +652,21 @@ public final class TestNetwork {
         }
     }
 
-    private record SidingSpec(String depot, long x1, long z1, long x2, long z2, long y) {
+    record SidingSpec(String depot, long x1, long z1, long x2, long z2, long y) {
     }
 
-    private record RouteSpec(String name, int color, int priority, List<String> keys) {
+    record RouteSpec(String name, int color, int priority, List<String> keys) {
     }
 
-    private record DepotSpec(String route, boolean loop, int maxVehicles) {
+    record DepotSpec(String route, boolean loop, int maxVehicles) {
     }
 
-    private static final class StopSpec {
+    static final class StopSpec {
 
-        private final String name;
-        private final List<Position[]> platforms = new ArrayList<>();
+        final String name;
+        final List<Position[]> platforms = new ArrayList<>();
 
-        private StopSpec(String name) {
+        StopSpec(String name) {
             this.name = name;
         }
     }

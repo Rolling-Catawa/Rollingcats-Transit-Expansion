@@ -72,17 +72,8 @@ public final class VehicleMarkerCache {
         if (current == null || previous == null) {
             return marker;
         }
-        final long span = current.millis - previous.millis;
-        if (span <= 0 || span > MAX_INTERPOLATION_MILLIS) {
-            return marker;
-        }
-        final double ahead = Math.min(now - current.millis, span) / (double) span;
-        if (ahead <= 0) {
-            return marker;
-        }
-        final float x = (float) (current.x + (current.x - previous.x) * ahead);
-        final float z = (float) (current.z + (current.z - previous.z) * ahead);
-        return new PacketVehicleMarkers.Marker(marker.id, x, z, marker.color);
+        final double[] position = cn.jstxjf_.rte.util.MarkerInterpolation.position(previous.x, previous.z, previous.millis, current.x, current.z, current.millis, now, MAX_INTERPOLATION_MILLIS);
+        return new PacketVehicleMarkers.Marker(marker.id, (float) position[0], (float) position[1], marker.color);
     }
 
     public static void requestIfDue(double minX, double minZ, double maxX, double maxZ) {

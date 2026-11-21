@@ -64,6 +64,8 @@ public final class TrainSnapshotService {
         DEPOTS.clear();
     }
 
+    private static final java.util.Set<String> CAPTURING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     public static void tick(ServerLevel level) {
         if (!WebSnapshotService.isMounted() || !cn.jstxjf_.rte.RTEConfig.webMapEnabled || level.getGameTime() % INTERVAL_TICKS != 0) {
             return;
@@ -74,6 +76,23 @@ public final class TrainSnapshotService {
                 return;
             }
             final String dimension = WebSnapshotService.dimensionKey(level);
+            if (!CAPTURING.add(dimension)) {
+                return;
+            }
+            simulator.run(() -> {
+                try {
+                    capture(simulator, dimension);
+                } finally {
+                    CAPTURING.remove(dimension);
+                }
+            });
+        } catch (Exception e) {
+            RTE.LOGGER.debug("[WebMap] train snapshot failed", e);
+        }
+    }
+
+    private static void capture(Simulator simulator, String dimension) {
+        try {
             final TrainSnapshot snapshot = new TrainSnapshot(dimension, System.currentTimeMillis(), trains(simulator, dimension));
             SNAPSHOTS.put(dimension, snapshot);
             final List<DepotStatus> depots = new ArrayList<>();
@@ -120,9 +139,45 @@ public final class TrainSnapshotService {
             }
         }
         DispatchService.observeVehicles(dimension, alive);
+        refreshInterlock(simulator, now);
         planYields(simulator, now);
         DispatchService.alerts(dimension).observe(observations, now);
         return List.copyOf(trains);
+    }
+
+    private static final double INTERLOCK_AHEAD = 300;
+
+    private static void refreshInterlock(Simulator simulator, long now) {
+        if (!cn.jstxjf_.rte.RTEConfig.crossingInterlock || DispatchService.INTERLOCK.crossingCount() == 0) {
+            return;
+        }
+        final java.util.Map<Long, cn.jstxjf_.rte.web.core.CrossingInterlock.Presence> presences = new java.util.HashMap<>();
+        for (final Siding siding : simulator.sidings) {
+            for (final Vehicle vehicle : new ArrayList<>(SidingCompat.vehicles(siding))) {
+                presences.put(vehicle.getId(), presence(vehicle));
+            }
+        }
+        DispatchService.INTERLOCK.refresh(presences, now);
+    }
+
+    private static cn.jstxjf_.rte.web.core.CrossingInterlock.Presence presence(Vehicle vehicle) {
+        final java.util.Set<String> occupied = new java.util.HashSet<>();
+        final java.util.Set<String> ahead = new java.util.HashSet<>();
+        final VehicleAccessor accessor = (VehicleAccessor) (Object) vehicle;
+        final double progress = accessor.getRailProgress();
+        final double length = vehicle.vehicleExtraData.getTotalVehicleLength();
+        for (final org.mtr.core.data.PathData pathData : vehicle.vehicleExtraData.immutablePath) {
+            final org.mtr.core.data.Rail rail = pathData.getRail();
+            if (rail == null || pathData.getEndDistance() < progress - length || pathData.getStartDistance() > progress + INTERLOCK_AHEAD) {
+                continue;
+            }
+            if (pathData.getStartDistance() <= progress) {
+                occupied.add(rail.getHexId());
+            } else {
+                ahead.add(rail.getHexId());
+            }
+        }
+        return new cn.jstxjf_.rte.web.core.CrossingInterlock.Presence(occupied, ahead, accessor.getSpeed() > 0);
     }
 
     private static void planYields(Simulator simulator, long now) {
@@ -210,7 +265,7 @@ public final class TrainSnapshotService {
                 }
             }
         }
-        return new cn.jstxjf_.rte.web.core.YieldRules.TrainPath(vehicle.getId(), priority, atPlatform, platformRail, departure, upcoming, behind, occupied, index < path.size() ? progress - path.get(index).getStartDistance() : 0);
+        return new cn.jstxjf_.rte.web.core.YieldRules.TrainPath(vehicle.getId(), priority, atPlatform, platformRail, departure, upcoming, behind, occupied, index < path.size() ? progress - path.get(index).getStartDistance() : 0, accessor.getSpeed());
     }
 
     private static String railId(org.mtr.core.data.PathData pathData, java.util.IdentityHashMap<org.mtr.core.data.Rail, String> railIds) {

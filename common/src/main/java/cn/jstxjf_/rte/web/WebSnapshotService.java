@@ -88,6 +88,13 @@ public final class WebSnapshotService {
             if (!built.sameContent(previous)) {
                 STORE.publish(new MapSnapshot(dimension, VERSION.incrementAndGet(), built.builtAtMillis(), built.rails(), built.stations(),
                     built.depots(), built.platforms(), built.sidings(), built.routes(), built.railColors()));
+                final List<cn.jstxjf_.rte.web.core.CrossingDetector.RailLine> lines = new ArrayList<>(built.rails().size());
+                for (final MapSnapshot.RailShape rail : built.rails()) {
+                    lines.add(new cn.jstxjf_.rte.web.core.CrossingDetector.RailLine(rail.id(), rail.lods()[0]));
+                }
+                final Map<String, java.util.Set<String>> crossings = cn.jstxjf_.rte.web.core.CrossingDetector.find(lines);
+                DispatchService.setCrossings(dimension, crossings);
+                RTE.LOGGER.info("[Dispatch] {} rails in {} cross another rail at the same height", crossings.size(), dimension);
             }
         } catch (Exception e) {
             RTE.LOGGER.debug("[WebMap] snapshot failed", e);
@@ -136,7 +143,7 @@ public final class WebSnapshotService {
             for (final long routeId : depot.getRouteIds()) {
                 final Route route = simulator.routeIdMap.get(routeId);
                 if (route != null) {
-                    uses.add(new cn.jstxjf_.rte.web.core.RailRouteColors.RouteUse(routeId, route.getColor(), route.getRoutePlatforms().size(), railIds));
+                    uses.add(new cn.jstxjf_.rte.web.core.RailRouteColors.RouteUse(routeId, route.getName(), route.getColor(), route.getRoutePlatforms().size(), railIds));
                 }
             }
         }

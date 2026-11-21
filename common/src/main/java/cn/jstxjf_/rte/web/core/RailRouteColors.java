@@ -8,7 +8,9 @@ import java.util.Map;
 
 public final class RailRouteColors {
 
-    private static final Comparator<RouteUse> PREFERENCE = Comparator.comparingInt(RouteUse::platformCount).reversed().thenComparingLong(RouteUse::routeId);
+    private static final Comparator<RouteUse> PREFERENCE = Comparator.comparingInt((RouteUse use) -> primaryName(use.name()).length())
+        .thenComparing(Comparator.comparingInt(RouteUse::platformCount).reversed())
+        .thenComparingLong(RouteUse::routeId);
 
     private RailRouteColors() {
     }
@@ -25,6 +27,14 @@ public final class RailRouteColors {
         return colors;
     }
 
-    public record RouteUse(long routeId, int color, int platformCount, Collection<String> railIds) {
+    private static String primaryName(String name) {
+        if (name == null) {
+            return "";
+        }
+        final int separator = name.indexOf('|');
+        return separator < 0 ? name : name.substring(0, separator);
+    }
+
+    public record RouteUse(long routeId, String name, int color, int platformCount, Collection<String> railIds) {
     }
 }

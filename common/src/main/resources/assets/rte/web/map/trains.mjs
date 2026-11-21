@@ -2,6 +2,7 @@ const DEFAULT_LENGTH = 20;
 const DEFAULT_WIDTH = 3;
 
 const HISTORY = 4;
+const TELEPORT_DISTANCE = 100;
 
 export function createTrainState() {
     return {meta: new Map(), frames: new Map(), offset: Infinity};
@@ -83,7 +84,8 @@ export function interpolate(state, now, delayMs = 600) {
         const span = next.time - previous.time;
         const alpha = span <= 0 ? (renderTime >= next.time ? 1 : 0) : Math.min(1, Math.max(0, (renderTime - previous.time) / span));
         const cars = next.cars.map((car, carIndex) => {
-            const before = previous.cars[carIndex] ?? car;
+            const sample = previous.cars[carIndex] ?? car;
+            const before = Math.hypot(car.x - sample.x, car.z - sample.z) > TELEPORT_DISTANCE ? car : sample;
             const size = meta.cars?.[carIndex];
             return {
                 x: before.x + (car.x - before.x) * alpha,

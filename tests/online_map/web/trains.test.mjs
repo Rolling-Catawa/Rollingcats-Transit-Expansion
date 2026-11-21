@@ -127,3 +127,13 @@ test('a single height applies to every car', () => {
     applyPositions(state, {t: 1000, v: [[0, 0, 0, 0, 0, 0, 200, 0, 0]], h: [-360]}, 10000);
     assert.deepEqual(interpolate(state, 10000, 500)[0].cars.map(car => car.y), [-36, -36]);
 });
+
+test('a car that teleports is not dragged across the map', () => {
+    const state = createTrainState();
+    applyMeta(state, {trains: [{n: 0, id: 'A', color: 1, cars: [['x', 20, 3]]}]});
+    applyPositions(state, frame(1000, [[0, 0, 0, 0, 0, 0]]), 10000);
+    applyPositions(state, frame(1500, [[0, 0, 0, 0, 12000, 0]]), 10500);
+    const car = interpolate(state, 10750, 500)[0].cars[0];
+    assert.equal(car.x, 0);
+    assert.equal(car.z, 1200);
+});

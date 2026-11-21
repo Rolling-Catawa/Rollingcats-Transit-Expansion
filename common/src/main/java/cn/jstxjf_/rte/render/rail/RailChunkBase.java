@@ -48,6 +48,9 @@ public abstract class RailChunkBase implements Closeable {
     public long nextLightDirtyAllowedMillis = 0;
     public static final long REBUILD_COOLDOWN_MILLIS = 250;
     public static final long LIGHT_DIRTY_COOLDOWN_MILLIS = 1500;
+    public static final long LIGHT_RETRY_DELAY_MILLIS = 1000;
+    public static final int MAX_LIGHT_RETRIES = 20;
+    private int lightRetries = 0;
     public boolean bufferBuilt = false;
     public boolean bufferBuilding = false;
     public double cameraDistManhattanXZ = 0;
@@ -109,6 +112,18 @@ public abstract class RailChunkBase implements Closeable {
         containingRails.putAll(containingRailsWriting);
     }
     
+    protected void finishLightSampling() {
+        if (!cn.jstxjf_.rte.util.LightSampler.batchSawUnreadyLight()) {
+            lightRetries = 0;
+            return;
+        }
+        if (lightRetries < MAX_LIGHT_RETRIES) {
+            lightRetries++;
+            nextRebuildAllowedMillis = System.currentTimeMillis() + LIGHT_RETRY_DELAY_MILLIS;
+            isDirty = true;
+        }
+    }
+
     public abstract void enqueue(BatchManager batchManager, ShaderProp shaderProp);
 
     public static void upload() {

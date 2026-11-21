@@ -48,6 +48,12 @@ Release notes for Rollingcats Transit Expansion.
 - The online map can colour rails by route.
 - Fixed rails and eye candy drawn black where they pass through a block that absorbs light.
 - In-game self tests and the test network generator are no longer included in release builds.
+- Level crossing interlock (`crossingInterlock` in `rte_config.json`, off by default): rails that cross each other at the same height let only one train through at a time, and a train does not enter a crossing whose exit is occupied. It suits lines whose rails are split into short sections around each crossing; with one very long rail between stations the whole rail is locked, so leave it off.
+- Fixed elevated rails sometimes drawn black when their chunk was built before the client had light data.
+- Train dots on the online map and the in-game dashboard no longer twitch between position updates.
+- Trains that loop back to the start of their route no longer drag their cars across the online map.
+- Rails used by several routes take the colour of the main line instead of a branch or through service.
+- Yielding is stricter: a train only waits for a faster train that runs over the same approach rails, is moving and not blocked, and is close enough to arrive soon; it never waits when its own departure track is occupied.
 
 ### 中文
 
@@ -74,6 +80,12 @@ Release notes for Rollingcats Transit Expansion.
 - 在线线路图新增「按线路」轨道配色。
 - 修复轨道和装饰物件经过吸光方块时显示成全黑。
 - 游戏内自检和测试路网生成工具不再打包进正式版。
+- 新增平交道口互锁（`rte_config.json` 中的 `crossingInterlock`，默认关闭）：同一高度互相交叉的轨道同一时间只放行一列车，道口出口被占用时列车不进入道口。适合在道口前后把轨道切成短区段的线路；如果两站之间是一整根超长轨道，整根轨道都会被锁住，不建议打开。
+- 修复客户端还没拿到光照数据就构建区块时，高架轨道有时显示成全黑。
+- 在线线路图和游戏内仪表板上的列车点在两次位置更新之间不再抽搐。
+- 跑完一圈回到起点的列车，不再在在线线路图上拖着车厢横穿地图。
+- 多条线路共用的轨道按干线配色，不再被支线或跨线车的颜色覆盖。
+- 待避判断更严格：只等走同一进站轨道、正在行驶且没有被挡住、并且很快就会到达的快车；本车出站轨道被占用时不待避。
 
 ---
 

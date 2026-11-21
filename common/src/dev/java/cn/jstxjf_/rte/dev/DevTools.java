@@ -24,7 +24,11 @@ public final class DevTools implements DevExtensions.Hooks {
             return 1;
         }));
         commandBuilder.then("testnet", testBuilder -> {
-            testBuilder.then("build", buildBuilder -> buildBuilder.executes(context -> runOnSimulator(context, TestNetwork::build)));
+            testBuilder.then("build", buildBuilder -> buildBuilder.executes(context -> {
+                cn.jstxjf_.rte.RTEConfig.crossingInterlock = true;
+                cn.jstxjf_.rte.RTEConfig.save();
+                return runOnSimulator(context, TestNetwork::build);
+            }));
             testBuilder.then("deploy", deployBuilder -> deployBuilder.executes(context -> runOnSimulator(context, TestNetwork::deploy)));
         });
     }

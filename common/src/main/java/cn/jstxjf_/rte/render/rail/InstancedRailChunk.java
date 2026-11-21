@@ -64,6 +64,7 @@ public class InstancedRailChunk extends RailChunkBase {
 
         EXECUTOR.execute(() -> {
             try {
+            cn.jstxjf_.rte.util.LightSampler.beginBatch();
             int instanceCount = containingRails.values().stream().mapToInt(ArrayList::size).sum();
             float yMin = 256, yMax = -64;
 
@@ -97,6 +98,7 @@ public class InstancedRailChunk extends RailChunkBase {
             }
             
             byteBuf.rewind();
+            finishLightSampling();
 
             float finalYMin = yMin;
             float finalYMax = yMax;

@@ -6,6 +6,7 @@ repo = Path(__file__).resolve().parents[2]
 SOURCES = [
     'util/RailEditRules',
     'util/LightFallback',
+    'util/MarkerInterpolation',
     'mechanism/RailPose',
     'mechanism/MechanismTransform',
     'mechanism/RailScriptStore',
@@ -39,3 +40,4 @@ with tempfile.TemporaryDirectory(prefix='rte-rail-scripts-') as tmp:
     subprocess.run([javac, '--release', '17', '-encoding', 'UTF-8', '-cp', cp, '-d', str(root / 'out'), '@' + str(args)], check=True)
     subprocess.run([java, '-cp', cp, 'RailScriptsTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'LightFallbackTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'MarkerInterpolationTest'], check=True, cwd=root)

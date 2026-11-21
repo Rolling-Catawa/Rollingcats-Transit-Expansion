@@ -28,6 +28,15 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 public final class DispatchService {
 
     public static final DispatchState STATE = new DispatchState();
+    public static final cn.jstxjf_.rte.web.core.CrossingInterlock INTERLOCK = new cn.jstxjf_.rte.web.core.CrossingInterlock();
+    private static final java.util.Map<String, java.util.Map<String, java.util.Set<String>>> CROSSINGS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void setCrossings(String dimension, java.util.Map<String, java.util.Set<String>> crossings) {
+        CROSSINGS.put(dimension, crossings);
+        final java.util.Map<String, java.util.Set<String>> union = new java.util.HashMap<>();
+        CROSSINGS.values().forEach(union::putAll);
+        INTERLOCK.setCrossings(union);
+    }
     private static final Map<String, AlertTracker> ALERTS = new ConcurrentHashMap<>();
     private static final String FILE = "dispatch.json";
     private static final int SAVE_INTERVAL_TICKS = 100;

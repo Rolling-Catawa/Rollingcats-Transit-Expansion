@@ -101,6 +101,18 @@ public abstract class VehicleDispatchMixin {
                 return;
             }
         }
+        if (cn.jstxjf_.rte.RTEConfig.crossingInterlock && DispatchService.INTERLOCK.crossingCount() > 0) {
+            final List<PathData> path = self.vehicleExtraData.immutablePath;
+            if (index >= 0 && index < path.size()) {
+                final PathData pathData = path.get(index);
+                if (pathData.getStartDistance() >= accessor.getRailProgress() && pathData.getRail() != null
+                    && DispatchService.INTERLOCK.isCrossing(pathData.getRail().getHexId())
+                    && !DispatchService.INTERLOCK.tryEnter(self.getId(), pathData.getRail().getHexId(), rte$exitRails(path, index, self), System.currentTimeMillis())) {
+                    cir.setReturnValue(true);
+                    return;
+                }
+            }
+        }
         if (state.hasBlocks()) {
             final List<PathData> path = self.vehicleExtraData.immutablePath;
             if (index >= 0 && index < path.size()) {
@@ -110,6 +122,20 @@ public abstract class VehicleDispatchMixin {
                 }
             }
         }
+    }
+
+    @Unique
+    private static List<String> rte$exitRails(List<PathData> path, int index, Vehicle vehicle) {
+        final List<String> exits = new java.util.ArrayList<>();
+        double needed = vehicle.vehicleExtraData.getTotalVehicleLength() + 20;
+        for (int i = index + 1; i < path.size() && needed > 0; i++) {
+            final PathData pathData = path.get(i);
+            if (pathData.getRail() != null) {
+                exits.add(pathData.getRail().getHexId());
+            }
+            needed -= pathData.getEndDistance() - pathData.getStartDistance();
+        }
+        return exits;
     }
 
     @Unique

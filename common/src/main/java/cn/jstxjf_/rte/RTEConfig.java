@@ -27,6 +27,7 @@ public class RTEConfig {
     public static int webDispatchOpLevel = 2;
     public static boolean webMapShowPlayers = false;
     public static boolean webDispatchBroadcast = false;
+    public static boolean crossingInterlock = false;
 
     public static void load(MinecraftServer server) {
         loadFile(server);
@@ -67,8 +68,9 @@ public class RTEConfig {
                 : 2;
             webMapShowPlayers = readBoolean(configObject, "webMapShowPlayers", false);
             webDispatchBroadcast = readBoolean(configObject, "webDispatchBroadcast", false);
+            crossingInterlock = readBoolean(configObject, "crossingInterlock", false);
             if (java.util.stream.Stream.of("webMapEnabled", "webMapPublic", "webMapTerrain", "terrainChunksPerTick", "webMapRequireLogin",
-                "webDispatchOpLevel", "webMapShowPlayers", "terrainScanChunksPerTick", "webDispatchBroadcast").anyMatch(key -> !configObject.has(key))) {
+                "webDispatchOpLevel", "webMapShowPlayers", "terrainScanChunksPerTick", "webDispatchBroadcast", "crossingInterlock").anyMatch(key -> !configObject.has(key))) {
                 save();
             }
         } catch (Exception ex) {
@@ -97,6 +99,7 @@ public class RTEConfig {
             configObject.addProperty("webDispatchOpLevel", webDispatchOpLevel);
             configObject.addProperty("webMapShowPlayers", webMapShowPlayers);
             configObject.addProperty("webDispatchBroadcast", webDispatchBroadcast);
+            configObject.addProperty("crossingInterlock", crossingInterlock);
             cn.jstxjf_.rte.util.AtomicFileWriter.writeString(path,
                 new GsonBuilder().setPrettyPrinting().create().toJson(configObject));
         } catch (Exception ex) {

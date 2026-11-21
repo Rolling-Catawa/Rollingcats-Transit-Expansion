@@ -2,6 +2,8 @@ package cn.jstxjf_.rte.util;
 
 public final class LightFallback {
 
+    private static final int FULL_SKY = 15;
+
     private LightFallback() {
     }
 
@@ -9,7 +11,15 @@ public final class LightFallback {
         return blocked || block <= 0 && sky <= 0;
     }
 
-    public static int[] resolve(int block, int sky, boolean blocked, int[][] neighbours) {
+    public static int[] resolve(int block, int sky, boolean blocked, boolean skyVisible, int[][] neighbours) {
+        final int[] result = sampled(block, sky, blocked, neighbours);
+        if (skyVisible && !blocked) {
+            result[1] = FULL_SKY;
+        }
+        return result;
+    }
+
+    private static int[] sampled(int block, int sky, boolean blocked, int[][] neighbours) {
         if (!needsFallback(block, sky, blocked)) {
             return new int[]{block, sky};
         }

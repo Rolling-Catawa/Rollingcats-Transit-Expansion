@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| 版本 | 1.0.0 |
+| 版本 | 1.1.0（开发中） |
 | Minecraft | 1.20.1 / 1.20.4，1.19.2（测试版） |
 | 加载器 | Fabric / Forge(Architectury) |
 | 必需前置 | Minecraft Transit Railway 4.0.0+ |

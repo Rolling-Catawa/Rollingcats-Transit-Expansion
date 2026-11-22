@@ -5,19 +5,21 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
-## 1.0.1（计划中）
+## 1.1.0（开发中）
 
 ### English
 
+- A completely new manual driving system.
 - Coupling and uncoupling physics: cars couple when they meet at low speed and can be uncoupled anywhere along the train, with buffer and coupler forces.
 - Unpowered car physics: cars without traction roll, coast and brake according to grade, curves and resistance, so they can be pushed, pulled or left to run free.
-- A major overhaul of manual driving.
+- JavaScript API for car crowding: scripts can read how full each car is.
 
 ### 中文
 
+- 全新的手动驾驶系统。
 - 车厢连挂与脱钩物理：低速相遇时自动连挂，可以在列车任意位置摘钩，带缓冲器和车钩受力。
 - 无牵引车辆物理：没有动力的车厢按坡度、曲线和阻力溜行、惰行和制动，可以被推、被拉，也可以放任溜车。
-- 手动驾驶系统全面加强。
+- 车厢拥挤度 JS API：脚本可以读取每节车厢的拥挤程度。
 
 ---
 

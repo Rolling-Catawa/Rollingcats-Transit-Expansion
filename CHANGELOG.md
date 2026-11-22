@@ -54,6 +54,7 @@ Release notes for Rollingcats Transit Expansion.
 - Trains that loop back to the start of their route no longer drag their cars across the online map.
 - Rails used by several routes take the colour of the main line instead of a branch or through service.
 - Yielding is stricter: a train only waits for a faster train that runs over the same approach rails, is moving and not blocked, and is close enough to arrive soon; it never waits when its own departure track is occupied.
+- A train that yields or is held at a platform keeps its doors open while it waits and leaves as soon as it is released, instead of waiting with closed doors and then opening them again. This also covers platforms with very short dwell times.
 
 ### 中文
 
@@ -86,6 +87,7 @@ Release notes for Rollingcats Transit Expansion.
 - 跑完一圈回到起点的列车，不再在在线线路图上拖着车厢横穿地图。
 - 多条线路共用的轨道按干线配色，不再被支线或跨线车的颜色覆盖。
 - 待避判断更严格：只等走同一进站轨道、正在行驶且没有被挡住、并且很快就会到达的快车；本车出站轨道被占用时不待避。
+- 待避或被扣在站台的列车，等待期间保持开门，放行后直接关门发车，不再关着门等完再重新开门停站；停站时间很短的站台也一样。
 
 ---
 

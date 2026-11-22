@@ -22,9 +22,6 @@ import java.util.List;
 @Mixin(value = Vehicle.class, remap = false)
 public abstract class VehicleDispatchMixin {
 
-    @Unique
-    private static final long RTE_DOOR_CLOSE_MARGIN = 4200;
-
     @Shadow
     @Final
     private boolean isClientside;
@@ -78,10 +75,13 @@ public abstract class VehicleDispatchMixin {
             return;
         }
         if (state.blocksDeparture(id, System.currentTimeMillis()) || state.isYielding(id)) {
-            final long doorCloseTime = Math.max(totalDwell / 2, totalDwell - RTE_DOOR_CLOSE_MARGIN);
-            final long cap = Math.max(0, doorCloseTime - 1 - millisElapsed);
-            if (accessor.rte$getElapsedDwellTime() > cap) {
-                accessor.rte$setElapsedDwellTime(cap);
+            final long elapsed = accessor.rte$getElapsedDwellTime();
+            final long held = cn.jstxjf_.rte.web.core.DwellHold.heldElapsed(totalDwell, elapsed, millisElapsed);
+            if (held != elapsed) {
+                accessor.rte$setElapsedDwellTime(held);
+            }
+            if (cn.jstxjf_.rte.web.core.DwellHold.forceDoors(totalDwell, millisElapsed)) {
+                ((VehicleExtraDataAccessor) self.vehicleExtraData).rte$openDoors();
             }
         }
     }

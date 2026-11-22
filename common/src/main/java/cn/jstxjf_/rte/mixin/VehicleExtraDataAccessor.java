@@ -22,6 +22,9 @@ public interface VehicleExtraDataAccessor {
     @Invoker("setSpeedTarget")
     void rte$setSpeedTarget(double value);
 
+    @Invoker("openDoors")
+    void rte$openDoors();
+
     @Invoker("setRoutePlatformInfo")
     void rte$setRoutePlatformInfo(org.mtr.core.data.Depot depot, int currentIndex);
 }

@@ -31,6 +31,73 @@ public record TrainPhysicsProfile(Double carMassTonnes, Integer poweredCars, Dou
         return new Resolved(consist, service, or(clean.emergencyBrake, service * EMERGENCY_RATIO));
     }
 
+    public static final java.util.List<String> KEYS = java.util.List.of("mass", "powered", "traction", "power", "brake", "emergency", "davisA", "davisB", "davisC", "curve");
+
+    public TrainPhysicsProfile with(String key, String value) {
+        final int index = KEYS.indexOf(key);
+        if (index < 0 || value == null) {
+            return null;
+        }
+        final boolean auto = "auto".equalsIgnoreCase(value.trim());
+        final Double number;
+        if (auto) {
+            number = null;
+        } else {
+            try {
+                number = Double.parseDouble(value.trim());
+            } catch (NumberFormatException e) {
+                return null;
+            }
+            if (index == 1 && number != Math.rint(number)) {
+                return null;
+            }
+        }
+        final Object[] fields = {carMassTonnes, poweredCars, tractionKiloNewtons, powerKiloWatts, serviceBrake, emergencyBrake, davisA, davisB, davisC, curveFactor};
+        fields[index] = number == null ? null : index == 1 ? (Object) (int) Math.round(number) : number;
+        final TrainPhysicsProfile changed = new TrainPhysicsProfile((Double) fields[0], (Integer) fields[1], (Double) fields[2], (Double) fields[3],
+            (Double) fields[4], (Double) fields[5], (Double) fields[6], (Double) fields[7], (Double) fields[8], (Double) fields[9]);
+        final TrainPhysicsProfile clean = changed.sanitized();
+        return clean.equals(changed) ? clean : null;
+    }
+
+    public String describe() {
+        final Object[] fields = {carMassTonnes, poweredCars, tractionKiloNewtons, powerKiloWatts, serviceBrake, emergencyBrake, davisA, davisB, davisC, curveFactor};
+        final StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < KEYS.size(); i++) {
+            builder.append(i == 0 ? "" : ", ").append(KEYS.get(i)).append('=').append(fields[i] == null ? "auto" : fields[i]);
+        }
+        return builder.toString();
+    }
+
+    public static String bookToJson(java.util.Map<Long, TrainPhysicsProfile> book) {
+        final JsonObject json = new JsonObject();
+        book.forEach((id, profile) -> {
+            final TrainPhysicsProfile clean = profile.sanitized();
+            if (!clean.equals(AUTO)) {
+                json.add(Long.toString(id), clean.toJson());
+            }
+        });
+        return json.toString();
+    }
+
+    public static java.util.Map<Long, TrainPhysicsProfile> bookFromJson(String text) {
+        final java.util.Map<Long, TrainPhysicsProfile> book = new java.util.HashMap<>();
+        try {
+            final JsonObject json = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+            for (final java.util.Map.Entry<String, com.google.gson.JsonElement> entry : json.entrySet()) {
+                if (entry.getValue().isJsonObject()) {
+                    final TrainPhysicsProfile profile = fromJson(entry.getValue().getAsJsonObject());
+                    if (!profile.equals(AUTO)) {
+                        book.put(Long.parseLong(entry.getKey()), profile);
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            return new java.util.HashMap<>();
+        }
+        return book;
+    }
+
     public JsonObject toJson() {
         final JsonObject json = new JsonObject();
         put(json, "carMassTonnes", carMassTonnes);

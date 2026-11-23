@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.data;
 
+import cn.jstxjf_.rte.physics.AtpSupervisor;
 import cn.jstxjf_.rte.physics.TrackGeometry;
 import cn.jstxjf_.rte.physics.TrainDynamics;
 import cn.jstxjf_.rte.physics.TrainPhysicsProfile;
@@ -9,6 +10,7 @@ import org.mtr.core.data.VehicleExtraData;
 import org.mtr.core.tool.Utilities;
 import org.mtr.core.tool.Vector;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class ManualDrivingPhysics {
@@ -17,6 +19,8 @@ public final class ManualDrivingPhysics {
     private static final double MTR_ACCELERATION_TO_SI = 1e6;
     private static final double GRADE_SPAN = 10;
     private static final int MTR_FULL_NOTCH = 7;
+    private static final double ATP_LOOKAHEAD = 3000;
+    private static final double STOP_OVERRUN = 50;
 
     private ManualDrivingPhysics() {
     }
@@ -26,16 +30,61 @@ public final class ManualDrivingPhysics {
         final int multiplier = Math.max(1, cn.jstxjf_.rte.RTEConfig.manualNotchMultiplier);
         final int fullNotch = MTR_FULL_NOTCH * multiplier;
         final double maxSpeed = extraData.getMaxManualSpeed() * MILLIS_PER_SECOND;
-        final TrainPhysicsProfile.Resolved resolved = TrainPhysicsStore.get(extraData.getSidingId()).resolve(
-            extraData.immutableVehicleCars.size(), extraData.getTotalVehicleLength(),
-            extraData.getAcceleration() * MTR_ACCELERATION_TO_SI, extraData.getDeceleration() * MTR_ACCELERATION_TO_SI, maxSpeed);
+        final TrainPhysicsProfile.Resolved resolved = resolve(extraData);
         final int level = extraData.getPowerLevel();
-        final double powerShare = level > 0 ? Math.min(1, level / (double) fullNotch) : 0;
-        final double brake = level >= 0 ? 0 : level < -fullNotch ? resolved.emergencyBrake() : resolved.serviceBrake() * Math.min(1, -level / (double) fullNotch);
+        double powerShare = level > 0 ? Math.min(1, level / (double) fullNotch) : 0;
+        double brake = level >= 0 ? 0 : level < -fullNotch ? resolved.emergencyBrake() : resolved.serviceBrake() * Math.min(1, -level / (double) fullNotch);
+        final AtpSupervisor.Level atp = supervise(extraData, speed * MILLIS_PER_SECOND, railProgress, resolved.serviceBrake()).level();
+        if (atp == AtpSupervisor.Level.EMERGENCY) {
+            powerShare = 0;
+            brake = Math.max(brake, resolved.emergencyBrake());
+        } else if (atp == AtpSupervisor.Level.INTERVENE) {
+            powerShare = 0;
+            brake = Math.max(brake, resolved.serviceBrake());
+        }
 
         final double[] geometry = geometry(path, data, railProgress - extraData.getTotalVehicleLength() / 2);
         final double next = TrainDynamics.step(resolved.consist(), speed * MILLIS_PER_SECOND, powerShare, brake, geometry[0], geometry[1], millisElapsed / MILLIS_PER_SECOND);
         return Math.max(0, Math.min(next, Math.max(maxSpeed, speed * MILLIS_PER_SECOND))) / MILLIS_PER_SECOND;
+    }
+
+    public static TrainPhysicsProfile.Resolved resolve(VehicleExtraData extraData) {
+        return TrainPhysicsStore.get(extraData.getSidingId()).resolve(
+            extraData.immutableVehicleCars.size(), extraData.getTotalVehicleLength(),
+            extraData.getAcceleration() * MTR_ACCELERATION_TO_SI, extraData.getDeceleration() * MTR_ACCELERATION_TO_SI,
+            extraData.getMaxManualSpeed() * MILLIS_PER_SECOND);
+    }
+
+    public static AtpSupervisor.Result supervise(VehicleExtraData extraData, double speed, double railProgress, double serviceBrake) {
+        final List<PathData> path = extraData.immutablePath;
+        final double maxSpeed = extraData.getMaxManualSpeed() * MILLIS_PER_SECOND;
+        if (path.isEmpty()) {
+            return AtpSupervisor.evaluate(speed, maxSpeed, List.of(), serviceBrake);
+        }
+        final int index = Math.max(0, Math.min(path.size() - 1, Utilities.getIndexFromConditionalList(path, railProgress)));
+        final double lineSpeed = Math.min(maxSpeed, limit(path.get(index)));
+        final List<AtpSupervisor.Target> targets = new ArrayList<>();
+        for (int i = index + 1; i < path.size(); i++) {
+            final PathData pathData = path.get(i);
+            final double distance = pathData.getStartDistance() - railProgress;
+            if (distance > ATP_LOOKAHEAD) {
+                break;
+            }
+            final double limit = limit(pathData);
+            if (limit < lineSpeed) {
+                targets.add(new AtpSupervisor.Target(distance, limit));
+            }
+        }
+        final double stoppingPoint = extraData.getStoppingPoint();
+        if (stoppingPoint - railProgress < ATP_LOOKAHEAD && stoppingPoint > railProgress - STOP_OVERRUN) {
+            targets.add(new AtpSupervisor.Target(stoppingPoint - railProgress, 0));
+        }
+        return AtpSupervisor.evaluate(speed, lineSpeed, targets, serviceBrake);
+    }
+
+    private static double limit(PathData pathData) {
+        final double limit = pathData.getSpeedLimitMetersPerMillisecond() * MILLIS_PER_SECOND;
+        return limit > 0 ? limit : Double.POSITIVE_INFINITY;
     }
 
     public static double[] geometry(List<PathData> path, Data data, double distance) {

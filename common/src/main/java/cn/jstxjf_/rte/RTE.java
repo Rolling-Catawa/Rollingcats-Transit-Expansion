@@ -29,6 +29,7 @@ public class RTE {
         REGISTRY.eventRegistry.registerEndWorldTick(world -> cn.jstxjf_.rte.web.TerrainService.tick((net.minecraft.server.level.ServerLevel) world.data));
         REGISTRY.registerCommand("rte", commandBuilder -> {
             commandBuilder.permissionLevel(2);
+            cn.jstxjf_.rte.data.TrainPhysicsCommand.register(commandBuilder);
             commandBuilder.then("repairrails", repairBuilder -> repairBuilder.executes(context -> {
                 if (!(context.getWorld().data instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
                     context.sendFailure("commands.rte.repair_rails.failed");

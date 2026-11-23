@@ -575,6 +575,29 @@ function render(ctx, state, train) {
 }
 ```
 
+**列车物理参数**
+
+打开 `realisticManualDriving`（默认打开）后，手动驾驶的列车按物理计算速度。每条存车线的列车可以单独设置参数，用 OP 权限执行：
+
+```
+/rte trainphysics "<车厂名>" "<存车线名>" show
+/rte trainphysics "<车厂名>" "<存车线名>" set <参数> <数值|auto>
+/rte trainphysics "<车厂名>" "<存车线名>" reset
+```
+
+| 参数 | 含义 | 不设置时 |
+|---|---|---|
+| `mass` | 每节车厢质量，吨 | 按车长每米 1.6 吨 |
+| `powered` | 动车节数，0 表示无动力 | 全部是动车 |
+| `traction` | 每节动车最大牵引力，千牛 | 按车厂加速度推算 |
+| `power` | 每节动车功率，千瓦 | 牵引力 × 0.45 倍最高速度 |
+| `brake` | 常用制动最大减速度，米每二次方秒 | 车厂减速度 |
+| `emergency` | 紧急制动减速度 | 常用制动的 1.4 倍 |
+| `davisA` / `davisB` / `davisC` | 运行阻力 A + Bv + Cv² 三项，牛 | 按质量和节数估算 |
+| `curve` | 曲线阻力系数 | 0.6 |
+
+车厂名和存车线名可以写中文或英文名，含空格时加引号。参数保存在存档的 `rte_train_physics.json`，会同步给所有玩家。
+
 **车厢拥挤度**
 
 | 写法 | 含义 |

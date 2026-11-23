@@ -13,6 +13,7 @@ Release notes for Rollingcats Transit Expansion.
 - Coupling and uncoupling physics: cars couple when they meet at low speed and can be uncoupled anywhere along the train, with buffer and coupler forces.
 - Unpowered car physics: cars without traction roll, coast and brake according to grade, curves and resistance, so they can be pushed, pulled or left to run free.
 - JavaScript API for car crowding: scripts can read how full each car is.
+- Manual driving now follows train physics (`realisticManualDriving`, on by default): traction changes with notch and speed, and grades, curves and running resistance all affect speed. Every train parameter can be set per siding with `/rte trainphysics`.
 
 ### 中文
 
@@ -20,6 +21,7 @@ Release notes for Rollingcats Transit Expansion.
 - 车厢连挂与脱钩物理：低速相遇时自动连挂，可以在列车任意位置摘钩，带缓冲器和车钩受力。
 - 无牵引车辆物理：没有动力的车厢按坡度、曲线和阻力溜行、惰行和制动，可以被推、被拉，也可以放任溜车。
 - 车厢拥挤度 JS API：脚本可以读取每节车厢的拥挤程度。
+- 手动驾驶改为按列车物理计算（`realisticManualDriving`，默认打开）：牵引力随档位和速度变化，坡道、曲线和运行阻力都会影响速度。所有列车参数都可以用 `/rte trainphysics` 按存车线单独设置。
 
 ---
 

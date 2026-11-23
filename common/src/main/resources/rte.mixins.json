@@ -145,6 +145,8 @@
     "VehicleExtensionSafeStopMixin",
     "VehicleManualNotchMixin",
     "VehicleDispatchMixin",
+    "VehicleManualPhysicsMixin",
+    "VehicleDataAccessor",
     "VehicleDispatchAccessor",
     "SidingDispatchMixin",
     "VehicleSchemaMixin"

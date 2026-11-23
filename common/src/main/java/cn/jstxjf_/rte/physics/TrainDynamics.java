@@ -1,0 +1,84 @@
+package cn.jstxjf_.rte.physics;
+
+public final class TrainDynamics {
+
+    public static final int MAX_POWER_NOTCH = 5;
+    public static final int MAX_BRAKE_NOTCH = 7;
+    public static final int EMERGENCY = -MAX_BRAKE_NOTCH - 1;
+    public static final double GRAVITY = 9.81;
+    public static final double SERVICE_BRAKE = 1.0;
+    public static final double EMERGENCY_BRAKE = 1.4;
+    private static final double CURVE_FACTOR = 0.6;
+    private static final double CURVE_OFFSET = 55;
+    private static final double MIN_CURVE_RADIUS = 60;
+    private static final double POWER_SPEED_FLOOR = 0.5;
+
+    private TrainDynamics() {
+    }
+
+    public static double step(Consist consist, double speed, int notch, double grade, double curveRadius, double seconds) {
+        final double mass = consist.mass();
+        if (mass <= 0 || seconds <= 0) {
+            return speed;
+        }
+        final double gradeForce = -mass * GRAVITY * grade;
+        final double traction = traction(consist, Math.abs(speed), notch);
+        final double brake = brakeDeceleration(notch) * mass;
+        final double rolling = consist.davisA() + curveResistance(curveRadius) * mass;
+
+        if (speed == 0) {
+            final double drive = traction + gradeForce;
+            final double hold = brake + rolling;
+            if (Math.abs(drive) <= hold) {
+                return 0;
+            }
+            final double net = drive - Math.signum(drive) * hold;
+            return net / mass * seconds;
+        }
+
+        final double direction = Math.signum(speed);
+        final double magnitude = Math.abs(speed);
+        final double resistance = rolling + consist.davisB() * magnitude + consist.davisC() * magnitude * magnitude;
+        final double net = traction * direction + gradeForce - direction * (resistance + brake);
+        final double next = speed + net / mass * seconds;
+        if (Math.signum(next) != direction) {
+            final double driveAtRest = traction * direction + gradeForce;
+            return Math.abs(driveAtRest) > brake + rolling && Math.signum(driveAtRest) != direction ? next : 0;
+        }
+        return next;
+    }
+
+    public static double traction(Consist consist, double speed, int notch) {
+        if (notch <= 0 || consist.poweredCars() <= 0) {
+            return 0;
+        }
+        final double share = Math.min(notch, MAX_POWER_NOTCH) / (double) MAX_POWER_NOTCH;
+        final double perCar = Math.min(consist.tractionPerPoweredCar(), consist.powerPerPoweredCar() / Math.max(speed, POWER_SPEED_FLOOR));
+        return perCar * consist.poweredCars() * share;
+    }
+
+    public static double brakeDeceleration(int notch) {
+        if (notch >= 0) {
+            return 0;
+        }
+        if (notch <= EMERGENCY) {
+            return EMERGENCY_BRAKE;
+        }
+        return SERVICE_BRAKE * -notch / MAX_BRAKE_NOTCH;
+    }
+
+    private static double curveResistance(double radius) {
+        if (!(radius < 1e6)) {
+            return 0;
+        }
+        return CURVE_FACTOR / (Math.max(radius, MIN_CURVE_RADIUS) - CURVE_OFFSET);
+    }
+
+    public record Consist(int cars, int poweredCars, double carMass, double tractionPerPoweredCar, double powerPerPoweredCar,
+                          double davisA, double davisB, double davisC) {
+
+        public double mass() {
+            return cars * carMass;
+        }
+    }
+}

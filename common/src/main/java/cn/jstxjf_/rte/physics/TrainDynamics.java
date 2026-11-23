@@ -17,13 +17,18 @@ public final class TrainDynamics {
     }
 
     public static double step(Consist consist, double speed, int notch, double grade, double curveRadius, double seconds) {
+        final double share = notch > 0 ? Math.min(notch, MAX_POWER_NOTCH) / (double) MAX_POWER_NOTCH : 0;
+        return step(consist, speed, share, brakeDeceleration(notch), grade, curveRadius, seconds);
+    }
+
+    public static double step(Consist consist, double speed, double powerShare, double brakeDeceleration, double grade, double curveRadius, double seconds) {
         final double mass = consist.mass();
         if (mass <= 0 || seconds <= 0) {
             return speed;
         }
         final double gradeForce = -mass * GRAVITY * grade;
-        final double traction = traction(consist, Math.abs(speed), notch);
-        final double brake = brakeDeceleration(notch) * mass;
+        final double traction = traction(consist, Math.abs(speed), powerShare);
+        final double brake = Math.max(0, brakeDeceleration) * mass;
         final double rolling = consist.davisA() + curveResistance(curveRadius) * mass;
 
         if (speed == 0) {
@@ -48,11 +53,10 @@ public final class TrainDynamics {
         return next;
     }
 
-    public static double traction(Consist consist, double speed, int notch) {
-        if (notch <= 0 || consist.poweredCars() <= 0) {
+    public static double traction(Consist consist, double speed, double share) {
+        if (share <= 0 || consist.poweredCars() <= 0) {
             return 0;
         }
-        final double share = Math.min(notch, MAX_POWER_NOTCH) / (double) MAX_POWER_NOTCH;
         final double perCar = Math.min(consist.tractionPerPoweredCar(), consist.powerPerPoweredCar() / Math.max(speed, POWER_SPEED_FLOOR));
         return perCar * consist.poweredCars() * share;
     }
@@ -76,6 +80,25 @@ public final class TrainDynamics {
 
     public record Consist(int cars, int poweredCars, double carMass, double tractionPerPoweredCar, double powerPerPoweredCar,
                           double davisA, double davisB, double davisC) {
+
+        private static final double MASS_PER_METRE = 1600;
+        private static final double DAVIS_A_PER_KG = 0.012;
+        private static final double DAVIS_B_PER_KG = 0.0002;
+        private static final double DAVIS_C_BASE = 6;
+        private static final double DAVIS_C_PER_CAR = 0.6;
+        private static final double BASE_SPEED_SHARE = 0.45;
+
+        public static Consist fromSettings(int cars, int poweredCars, double totalLength, double acceleration, double maxSpeed) {
+            final int count = Math.max(1, cars);
+            final int powered = Math.max(0, Math.min(poweredCars, count));
+            final double carMass = Math.max(1, totalLength) * MASS_PER_METRE / count;
+            final double mass = carMass * count;
+            final double davisA = DAVIS_A_PER_KG * mass;
+            final double tractionPerCar = powered == 0 ? 0 : (acceleration * mass + davisA) / powered;
+            final double baseSpeed = Math.max(1, maxSpeed * BASE_SPEED_SHARE);
+            return new Consist(count, powered, carMass, tractionPerCar, tractionPerCar * baseSpeed,
+                davisA, DAVIS_B_PER_KG * mass, DAVIS_C_BASE + DAVIS_C_PER_CAR * count);
+        }
 
         public double mass() {
             return cars * carMass;

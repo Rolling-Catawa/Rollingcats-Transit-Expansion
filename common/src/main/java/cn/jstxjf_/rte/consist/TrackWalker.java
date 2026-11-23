@@ -29,11 +29,10 @@ public final class TrackWalker {
             }
             remaining -= room;
             travelled += room;
-            final List<TrackGraph.Link> links = graph.links(segment, towardEnd);
-            if (links.isEmpty()) {
+            final TrackGraph.Link link = graph.next(segment, towardEnd);
+            if (link == null) {
                 return new Move(location(segment, towardEnd ? length : 0, towardEnd, facingMotion), travelled, true);
             }
-            final TrackGraph.Link link = links.get(0);
             segment = link.segment();
             towardEnd = link.enterAtStart();
             offset = towardEnd ? 0 : graph.length(segment);
@@ -57,11 +56,10 @@ public final class TrackWalker {
             if (remaining <= EPSILON) {
                 break;
             }
-            final List<TrackGraph.Link> links = graph.links(segment, towardEnd);
-            if (links.isEmpty()) {
+            final TrackGraph.Link link = graph.next(segment, towardEnd);
+            if (link == null) {
                 break;
             }
-            final TrackGraph.Link link = links.get(0);
             segment = link.segment();
             towardEnd = link.enterAtStart();
             offset = towardEnd ? 0 : graph.length(segment);
@@ -91,16 +89,39 @@ public final class TrackWalker {
                 return gap <= maxDistance ? gap : Double.POSITIVE_INFINITY;
             }
             travelled += towardEnd ? length - offset : offset;
-            final List<TrackGraph.Link> links = graph.links(segment, towardEnd);
-            if (links.isEmpty()) {
+            final TrackGraph.Link link = graph.next(segment, towardEnd);
+            if (link == null) {
                 break;
             }
-            final TrackGraph.Link link = links.get(0);
             segment = link.segment();
             towardEnd = link.enterAtStart();
             offset = towardEnd ? 0 : graph.length(segment);
         }
         return Double.POSITIVE_INFINITY;
+    }
+
+    public static Junction nextJunction(TrackGraph graph, TrackLocation from, double maxDistance) {
+        String segment = from.segment();
+        double offset = from.offset();
+        boolean towardEnd = from.forward();
+        double travelled = 0;
+        for (int guard = 0; guard < MAX_SEGMENTS; guard++) {
+            travelled += towardEnd ? graph.length(segment) - offset : offset;
+            if (travelled > maxDistance) {
+                return null;
+            }
+            if (graph.links(segment, towardEnd).size() > 1) {
+                return new Junction(segment, towardEnd, travelled);
+            }
+            final TrackGraph.Link link = graph.next(segment, towardEnd);
+            if (link == null) {
+                return null;
+            }
+            segment = link.segment();
+            towardEnd = link.enterAtStart();
+            offset = towardEnd ? 0 : graph.length(segment);
+        }
+        return null;
     }
 
     private static TrackLocation location(String segment, double offset, boolean towardEnd, boolean facingMotion) {
@@ -115,5 +136,8 @@ public final class TrackWalker {
     }
 
     public record Span(String segment, double from, double to) {
+    }
+
+    public record Junction(String segment, boolean atEnd, double distance) {
     }
 }

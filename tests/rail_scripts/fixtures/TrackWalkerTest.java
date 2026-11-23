@@ -50,6 +50,10 @@ public class TrackWalkerTest {
         check(TrackWalker.gapAhead(graph, new TrackLocation("b", 40, true), 20, others) == Double.POSITIVE_INFINITY, "nothing within the search distance means no gap");
         others.put("e", List.of(new TrackWalker.Span("e", 0, 10)));
         check(near(TrackWalker.gapAhead(graph, new TrackLocation("c", 75, true), 500, others), 35), "a train on a reversed segment is found from the right end");
+        final TrackWalker.Junction junction1 = TrackWalker.nextJunction(graph, new TrackLocation("a", 10, true), 500);
+        check(junction1 != null && junction1.segment().equals("b") && junction1.atEnd() && near(junction1.distance(), 140), "the next junction with a choice is found along the track");
+        check(TrackWalker.nextJunction(graph, new TrackLocation("a", 10, true), 100) == null, "a junction beyond the search distance is not reported");
+        check(TrackWalker.nextJunction(graph, new TrackLocation("c", 10, true), 500) == null, "trailing through a junction is not a choice");
         System.out.println("TrackWalkerTest passed");
     }
 

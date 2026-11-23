@@ -8,6 +8,11 @@ public interface TrackGraph {
 
     List<Link> links(String segment, boolean atEnd);
 
+    default Link next(String segment, boolean atEnd) {
+        final List<Link> links = links(segment, atEnd);
+        return links.isEmpty() ? null : links.get(0);
+    }
+
     default double grade(String segment, double offset, boolean forward) {
         return 0;
     }

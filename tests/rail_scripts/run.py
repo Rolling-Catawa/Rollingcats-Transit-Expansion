@@ -15,6 +15,7 @@ SOURCES = [
     'consist/TrackGraph',
     'consist/TrackLocation',
     'consist/TrackWalker',
+    'consist/ConsistWorld',
     'mechanism/RailPose',
     'mechanism/MechanismTransform',
     'mechanism/RailScriptStore',
@@ -55,3 +56,4 @@ with tempfile.TemporaryDirectory(prefix='rte-rail-scripts-') as tmp:
     subprocess.run([java, '-cp', cp, 'TrainPhysicsProfileTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'AtpSupervisorTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'TrackWalkerTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'ConsistWorldTest'], check=True, cwd=root)

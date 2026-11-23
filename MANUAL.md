@@ -575,6 +575,17 @@ function render(ctx, state, train) {
 }
 ```
 
+**车厢拥挤度**
+
+| 写法 | 含义 |
+|---|---|
+| `train.crowding(car)` | 这节车厢的满载率：0 为空车，1 为额定载客，最高 1.2 |
+| `train.crowdings()` | 本车组每节车厢的满载率，Java 数组 |
+| `train.crowdingLevel(car)` | 拥挤等级：0 宽松、1 适中、2 较拥挤、3 拥挤 |
+| `train.ridingPlayers(car)` | 这节车厢里实际坐着几个玩家 |
+
+拥挤度是模拟客流：早 8 点、晚 6 点前后是高峰，中间车厢比两头挤，每停一站变一次；有玩家坐进某节车厢，就在那节车厢上再加上。所有玩家看到的数值一样，适合做车厢拥挤度指示屏。
+
 **常见问题**
 
 - 车型 ID 就是资源包 `mtr_custom_resources.json`（或 MTR 4 车辆 JSON）里的 ID，大小写和资源包里一致。不确定时可以在 `create` 里用 `for (let i = 0; i < train.trainCars(); i++) print(i + ": " + train.carTypeId(i));` 打出来看，开着 `enableRenderDiagnostics` 时会写进日志。`carTypeIds()` 返回的是 Java 数组，能用 `length` 和 `[i]`，但没有 `join`、`map` 这些 JS 数组方法。

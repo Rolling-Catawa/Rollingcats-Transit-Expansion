@@ -22,6 +22,7 @@ import org.mtr.mod.client.MinecraftClientData;
 import org.mtr.mod.data.VehicleExtension;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -691,6 +692,55 @@ public class TrainWrapper {
 
     public int trainCars() {
         return rte$unitCars().size();
+    }
+
+    public double crowding(int car) {
+        final List<VehicleCar> unit = rte$unitCars();
+        if (car < 0 || car >= unit.size()) {
+            return 0;
+        }
+        final List<VehicleCar> all = train.vehicleExtraData.immutableVehicleCars;
+        final int index = unitStart + car;
+        final Level level = Minecraft.getInstance().level;
+        return cn.jstxjf_.rte.util.CrowdingModel.load(train.getId(), rte$passedStops(), index, all.size(),
+            level == null ? 0 : level.getDayTime(), ridingPlayers(car), unit.get(car).getLength());
+    }
+
+    public double[] crowdings() {
+        final double[] values = new double[trainCars()];
+        for (int i = 0; i < values.length; i++) {
+            values[i] = crowding(i);
+        }
+        return values;
+    }
+
+    public int crowdingLevel(int car) {
+        return cn.jstxjf_.rte.util.CrowdingModel.level(crowding(car));
+    }
+
+    public int ridingPlayers(int car) {
+        if (car < 0 || car >= trainCars()) {
+            return 0;
+        }
+        final long index = unitStart + car;
+        final int[] count = {0};
+        train.vehicleExtraData.iterateRidingEntities(entity -> {
+            if (entity.getRidingCar() == index) {
+                count[0]++;
+            }
+        });
+        return count[0];
+    }
+
+    private int rte$passedStops() {
+        final double progress = railProgress();
+        int passed = 0;
+        for (final PathData pathData : train.vehicleExtraData.immutablePath) {
+            if (pathData.getDwellTime() > 0 && pathData.getEndDistance() <= progress + 0.01) {
+                passed++;
+            }
+        }
+        return passed;
     }
 
     public float accelerationConstant() {

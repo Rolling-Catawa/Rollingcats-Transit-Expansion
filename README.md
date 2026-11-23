@@ -5,9 +5,9 @@
 | | |
 |---|---|
 | 版本 | 1.0.0 |
-| Minecraft | 1.20.1 / 1.20.4，1.19.2（测试版） |
-| 加载器 | Fabric / Forge(Architectury) |
-| 必需前置 | Minecraft Transit Railway 4.0.0+ |
+| Minecraft | 1.20.1 / 1.20.4，1.19.2 与 1.21.1（测试版） |
+| 加载器 | Fabric / Forge(Architectury)；1.21.1 为 Fabric / NeoForge |
+| 必需前置 | Minecraft Transit Railway 4.0.0+（1.21.1 需要 4.1.0-beta.2+） |
 | 可选前置 | MSD(接触网功能需要) |
 | 作者 | Rolling-Catawa |
 
@@ -170,9 +170,9 @@ RTE 的数据以附加字段形式挂载于 MTR 轨道序列化结构之上,不�
 
 需要 JDK 21 和 Python 3（构建时用来下载 MTR、MSD 依赖）。若默认 JDK 不是 21，可加参数 `-Dorg.gradle.java.home=<JDK 21 路径>`。
 
-该命令会自动准备构建依赖、运行兼容性测试，并生成 Minecraft 1.19.2 / 1.20.1 / 1.20.4 的 Fabric 与 Forge 六个发布包，同时校验构建元数据和 SHA-256。发布产物统一位于 `build/dist/`。开发环境运行使用 `./gradlew :fabric:runClient`。
+该命令会自动准备构建依赖、运行兼容性测试，并生成 Minecraft 1.19.2 / 1.20.1 / 1.20.4 的 Fabric 与 Forge 包，以及 1.21.1 的 Fabric 与 NeoForge 包，共八个发布包，同时校验构建元数据和 SHA-256。发布产物统一位于 `build/dist/`。开发环境运行使用 `./gradlew :fabric:runClient`。
 
-Minecraft 1.21.1 + MTR 4.1（Fabric / NeoForge）的支持正在开发中，尚未加入发布矩阵。单独构建可用 `./gradlew -Pminecraft_version=1.21.1 -PrteMatrixChild=true releaseBuild`。
+Minecraft 1.21.1 + MTR 4.1（Fabric / NeoForge）为测试版：接触网规划器（MSD 没有 1.21.1 版本）、老资源包 OBJ 的车门与地板修正、节点与轨道工具的扩展操作、车厂界面与地图的附加功能暂不可用。单独构建可用 `./gradlew -Pminecraft_version=1.21.1 -PrteMatrixChild=true releaseBuild`。
 
 ### 测试代码与发布代码的隔离
 

@@ -39,6 +39,7 @@ Release notes for Rollingcats Transit Expansion.
 - Fixed scripted LCDs going blank when two packs declare the same top-level `const` (for example several Wanfang packs together), and the GraalJS fallback failing to start since beta.3.
 - Volumetric headlight beams are smoother: less grain, no hard edge at the beam boundary, and slightly less haze.
 - Experimental builds for Minecraft 1.19.2 with MTR 4.0.5 (Fabric and Forge).
+- Experimental builds for Minecraft 1.21.1 with MTR 4.1.0-beta.2 (Fabric and NeoForge). Not yet available on 1.21.1: the catenary planner (MSD has no 1.21.1 release), the door and floor fixes for old OBJ resource packs, the extra node and rail tool actions, and the depot screen and map additions.
 - OBJ and CSV models whose material names carry an unknown render type (such as Blender's `436.002`) now load and draw as exterior instead of failing.
 - Scripted rails expose the NTE-style rail getters such as `getRenderReversed()`.
 - One runaway script on a train no longer stops the other scripts on that train from creating their textures.
@@ -72,6 +73,7 @@ Release notes for Rollingcats Transit Expansion.
 - 修复多个资源包在顶层重复声明同名 `const`（例如同时装多个万方包）时脚本 LCD 不显示，以及 beta.3 起 GraalJS 备用引擎无法启动的问题。
 - 车头灯体积光更平滑：噪点更少，光锥边缘不再出现硬边，整体雾感略微减弱。
 - 新增 Minecraft 1.19.2（MTR 4.0.5）测试版构建，支持 Fabric 和 Forge。
+- 新增 Minecraft 1.21.1（MTR 4.1.0-beta.2）测试版构建，支持 Fabric 和 NeoForge。1.21.1 上暂不可用：接触网规划器（MSD 没有 1.21.1 版本）、老资源包 OBJ 的车门与地板修正、节点与轨道工具的扩展操作、车厂界面与地图的附加功能。
 - 材质名带有未知渲染类型（例如 Blender 自动生成的 `436.002`）的 OBJ、CSV 模型不再加载失败，按 exterior 绘制。
 - 脚本轨道补上 `getRenderReversed()` 等 NTE 风格的轨道属性方法。
 - 同一列车上某个脚本陷入死循环时，不再连带其他脚本无法创建贴图。

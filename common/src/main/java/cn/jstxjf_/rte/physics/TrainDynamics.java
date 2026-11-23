@@ -8,7 +8,7 @@ public final class TrainDynamics {
     public static final double GRAVITY = 9.81;
     public static final double SERVICE_BRAKE = 1.0;
     public static final double EMERGENCY_BRAKE = 1.4;
-    private static final double CURVE_FACTOR = 0.6;
+    public static final double DEFAULT_CURVE_FACTOR = 0.6;
     private static final double CURVE_OFFSET = 55;
     private static final double MIN_CURVE_RADIUS = 60;
     private static final double POWER_SPEED_FLOOR = 0.5;
@@ -29,7 +29,7 @@ public final class TrainDynamics {
         final double gradeForce = -mass * GRAVITY * grade;
         final double traction = traction(consist, Math.abs(speed), powerShare);
         final double brake = Math.max(0, brakeDeceleration) * mass;
-        final double rolling = consist.davisA() + curveResistance(curveRadius) * mass;
+        final double rolling = consist.davisA() + curveResistance(consist.curveFactor(), curveRadius) * mass;
 
         if (speed == 0) {
             final double drive = traction + gradeForce;
@@ -71,27 +71,36 @@ public final class TrainDynamics {
         return SERVICE_BRAKE * -notch / MAX_BRAKE_NOTCH;
     }
 
-    private static double curveResistance(double radius) {
+    private static double curveResistance(double factor, double radius) {
         if (!(radius < 1e6)) {
             return 0;
         }
-        return CURVE_FACTOR / (Math.max(radius, MIN_CURVE_RADIUS) - CURVE_OFFSET);
+        return factor / (Math.max(radius, MIN_CURVE_RADIUS) - CURVE_OFFSET);
     }
 
     public record Consist(int cars, int poweredCars, double carMass, double tractionPerPoweredCar, double powerPerPoweredCar,
-                          double davisA, double davisB, double davisC) {
+                          double davisA, double davisB, double davisC, double curveFactor) {
+
+        public Consist(int cars, int poweredCars, double carMass, double tractionPerPoweredCar, double powerPerPoweredCar,
+                       double davisA, double davisB, double davisC) {
+            this(cars, poweredCars, carMass, tractionPerPoweredCar, powerPerPoweredCar, davisA, davisB, davisC, DEFAULT_CURVE_FACTOR);
+        }
 
         private static final double MASS_PER_METRE = 1600;
         private static final double DAVIS_A_PER_KG = 0.012;
         private static final double DAVIS_B_PER_KG = 0.0002;
         private static final double DAVIS_C_BASE = 6;
         private static final double DAVIS_C_PER_CAR = 0.6;
-        private static final double BASE_SPEED_SHARE = 0.45;
+        public static final double BASE_SPEED_SHARE = 0.45;
 
         public static Consist fromSettings(int cars, int poweredCars, double totalLength, double acceleration, double maxSpeed) {
             final int count = Math.max(1, cars);
+            return fromMass(count, poweredCars, Math.max(1, totalLength) * MASS_PER_METRE / count, acceleration, maxSpeed);
+        }
+
+        public static Consist fromMass(int cars, int poweredCars, double carMass, double acceleration, double maxSpeed) {
+            final int count = Math.max(1, cars);
             final int powered = Math.max(0, Math.min(poweredCars, count));
-            final double carMass = Math.max(1, totalLength) * MASS_PER_METRE / count;
             final double mass = carMass * count;
             final double davisA = DAVIS_A_PER_KG * mass;
             final double tractionPerCar = powered == 0 ? 0 : (acceleration * mass + davisA) / powered;

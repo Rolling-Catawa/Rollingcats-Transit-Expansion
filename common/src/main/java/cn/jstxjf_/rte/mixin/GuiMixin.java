@@ -27,5 +27,6 @@ public class GuiMixin {
     //#endif
         FreeNodeEditor.renderHud(graphics);
         ScriptDebugOverlay.render(graphics);
+        cn.jstxjf_.rte.render.FreeConsistDriving.renderHud(graphics);
     }
 }

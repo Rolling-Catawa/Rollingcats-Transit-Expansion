@@ -136,6 +136,19 @@ public final class FreeConsistService {
             final JsonObject json = new JsonObject();
             json.addProperty("id", consist.id());
             json.addProperty("speed", consist.speed());
+            json.addProperty("dir", consist.direction());
+            final cn.jstxjf_.rte.consist.SwitchStates.Approach approach = junctionAhead(dimension, consist);
+            if (approach != null) {
+                final java.util.List<cn.jstxjf_.rte.consist.SwitchStates.Branch> branches = dimension.graph.branches(approach);
+                final cn.jstxjf_.rte.consist.SwitchStates.Branch selected = dimension.switches.select(approach, branches);
+                final JsonArray sides = new JsonArray();
+                for (final cn.jstxjf_.rte.consist.SwitchStates.Branch branch : branches) {
+                    sides.add(branch.side().name());
+                }
+                json.add("jb", sides);
+                json.addProperty("js", branches.indexOf(selected));
+                json.addProperty("jd", junctionDistance(dimension, consist));
+            }
             final JsonArray cars = new JsonArray();
             TrackLocation carFront = consist.front();
             for (final ConsistWorld.Car car : consist.cars()) {
@@ -162,6 +175,27 @@ public final class FreeConsistService {
         return array.toString();
     }
 
+    public static final double JUNCTION_LOOKAHEAD = 400;
+
+    public static TrackLocation lead(MtrTrackGraph graph, ConsistWorld.FreeConsist consist) {
+        final int heading = consist.direction() != 0 ? consist.direction() : consist.speed() < 0 ? -1 : 1;
+        return heading >= 0 ? consist.front() : consist.rear(graph).reversed();
+    }
+
+    public static cn.jstxjf_.rte.consist.SwitchStates.Approach junctionAhead(Dimension dimension, ConsistWorld.FreeConsist consist) {
+        return junctionAhead(dimension.graph, consist);
+    }
+
+    public static cn.jstxjf_.rte.consist.SwitchStates.Approach junctionAhead(MtrTrackGraph graph, ConsistWorld.FreeConsist consist) {
+        final TrackWalker.Junction junction = TrackWalker.nextJunction(graph, lead(graph, consist), JUNCTION_LOOKAHEAD);
+        return junction == null ? null : new cn.jstxjf_.rte.consist.SwitchStates.Approach(junction.segment(), junction.atEnd());
+    }
+
+    private static double junctionDistance(Dimension dimension, ConsistWorld.FreeConsist consist) {
+        final TrackWalker.Junction junction = TrackWalker.nextJunction(dimension.graph, lead(dimension.graph, consist), JUNCTION_LOOKAHEAD);
+        return junction == null ? -1 : junction.distance();
+    }
+
     private static Simulator simulator(ServerLevel level) {
         try {
             return cn.jstxjf_.rte.bridge.MtrBridge.simulator(level);
@@ -181,7 +215,7 @@ public final class FreeConsistService {
     public record Context(ConsistWorld world, MtrTrackGraph graph, SwitchStates switches) {
     }
 
-    private static final class Dimension {
+    static final class Dimension {
         private final ConsistWorld world = new ConsistWorld(null);
         private SwitchStates switches = new SwitchStates();
         private MtrTrackGraph graph;

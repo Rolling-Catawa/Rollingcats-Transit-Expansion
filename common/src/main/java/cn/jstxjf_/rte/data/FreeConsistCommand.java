@@ -78,6 +78,24 @@ public final class FreeConsistCommand {
                         }
                     });
                 }))));
+            consistBuilder.then("drive", driveBuilder -> driveBuilder.then("id", LongArgumentType.longArg(1), idBuilder -> idBuilder.executes(context -> {
+                final long id = context.getLong("id");
+                return run(context, (player, consistContext) -> {
+                    if (consistContext.world().find(id) == null) {
+                        tell(player, "commands.rte.consist.not_found", id);
+                        return;
+                    }
+                    player.getServer().execute(() -> FreeConsistDrivers.drive(player, id));
+                    tell(player, "commands.rte.consist.driving", id);
+                });
+            })));
+            consistBuilder.then("leave", leaveBuilder -> leaveBuilder.executes(context -> {
+                if (context.getServerPlayer() == null) {
+                    return 0;
+                }
+                FreeConsistDrivers.leave(context.getServerPlayer().data);
+                return 1;
+            }));
             consistBuilder.then("remove", removeBuilder -> removeBuilder.then("id", LongArgumentType.longArg(1), idBuilder -> idBuilder.executes(context -> {
                 final long id = context.getLong("id");
                 return run(context, (player, consistContext) -> tell(player, consistContext.world().remove(id) ? "commands.rte.consist.removed" : "commands.rte.consist.not_found", id));
@@ -164,7 +182,7 @@ public final class FreeConsistCommand {
         });
     }
 
-    private static boolean occupied(FreeConsistService.Context context, SwitchStates.Approach approach, List<SwitchStates.Branch> branches) {
+    public static boolean occupied(FreeConsistService.Context context, SwitchStates.Approach approach, List<SwitchStates.Branch> branches) {
         final MtrTrackGraph graph = context.graph();
         for (final ConsistWorld.FreeConsist consist : context.world().consists()) {
             for (final TrackWalker.Span span : TrackWalker.spans(graph, consist.front(), consist.length())) {

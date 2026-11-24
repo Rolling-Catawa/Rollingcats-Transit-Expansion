@@ -190,6 +190,20 @@ public final class MtrTrackGraph implements TrackGraph {
         return SwitchStates.branches(exit, candidates);
     }
 
+    public double[] direction(Link link) {
+        return chord(link.segment(), link.enterAtStart());
+    }
+
+    public java.util.Set<Position> junctionNodes() {
+        final java.util.Set<Position> junctions = new java.util.HashSet<>();
+        for (final Position node : nodes.keySet()) {
+            if (!approachesWithChoice(node).isEmpty()) {
+                junctions.add(node);
+            }
+        }
+        return junctions;
+    }
+
     private double[] chord(String segment, boolean fromStart) {
         final double length = length(segment);
         final double reach = Math.min(CHORD, length);

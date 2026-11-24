@@ -110,6 +110,8 @@ public class PacketConsistControl extends RtePacket {
         }
         if (!context.switches().set(approach, branches.get(target).link().segment(), branches, cn.jstxjf_.rte.data.FreeConsistCommand.occupied(context, approach, branches))) {
             tell(server, player, "commands.rte.switch.occupied");
+        } else {
+            server.execute(() -> FreeConsistService.syncSwitches(cn.jstxjf_.rte.compat.McCompat.serverLevel(player), null));
         }
     }
 

@@ -70,6 +70,7 @@ public class PacketVersionCheck extends RtePacket {
         cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, new PacketVersionCheck());
         cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, new PacketTrainPhysics());
         cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, PacketReverser.sync());
+        cn.jstxjf_.rte.data.FreeConsistService.syncSwitches(cn.jstxjf_.rte.compat.McCompat.serverLevel(player), player);
     }
 
     private static final class ClientHandler {

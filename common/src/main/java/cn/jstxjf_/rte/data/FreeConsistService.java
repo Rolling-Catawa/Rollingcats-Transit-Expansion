@@ -176,6 +176,75 @@ public final class FreeConsistService {
     }
 
     public static final double JUNCTION_LOOKAHEAD = 400;
+    private static final double THROW_REACH = 8;
+
+    public static void syncSwitches(ServerLevel level, ServerPlayer only) {
+        edit(level, context -> {
+            final String json = switchesJson(context);
+            level.getServer().execute(() -> {
+                final cn.jstxjf_.rte.network.PacketSwitchView packet = new cn.jstxjf_.rte.network.PacketSwitchView(key(level), json);
+                for (final ServerPlayer player : only == null ? level.players() : java.util.List.of(only)) {
+                    cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, packet);
+                }
+            });
+        });
+    }
+
+    public static void throwAt(ServerLevel level, ServerPlayer player, long x, long y, long z) {
+        if (player.distanceToSqr(x + 0.5, y + 0.5, z + 0.5) > THROW_REACH * THROW_REACH) {
+            return;
+        }
+        edit(level, context -> {
+            final org.mtr.core.data.Position node = new org.mtr.core.data.Position(x, y, z);
+            final java.util.List<cn.jstxjf_.rte.consist.SwitchStates.Approach> approaches = context.graph().approachesWithChoice(node);
+            if (approaches.isEmpty()) {
+                return;
+            }
+            boolean blocked = false;
+            String side = null;
+            for (final cn.jstxjf_.rte.consist.SwitchStates.Approach approach : approaches) {
+                final java.util.List<cn.jstxjf_.rte.consist.SwitchStates.Branch> branches = context.graph().branches(approach);
+                final boolean occupied = FreeConsistCommand.occupied(context, approach, branches);
+                if (occupied) {
+                    blocked = true;
+                } else {
+                    context.switches().cycle(approach, branches, false);
+                    side = context.switches().select(approach, branches).side().name().toLowerCase(java.util.Locale.ROOT);
+                }
+            }
+            final boolean wasBlocked = blocked;
+            final String result = side;
+            level.getServer().execute(() -> player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                wasBlocked ? "commands.rte.switch.occupied" : "commands.rte.switch.set", x + " " + y + " " + z,
+                result == null ? "" : net.minecraft.network.chat.Component.translatable("gui.rte.consist.side." + result)), true));
+            syncSwitches(level, null);
+        });
+    }
+
+    private static String switchesJson(Context context) {
+        final JsonArray array = new JsonArray();
+        for (final org.mtr.core.data.Position node : context.graph().junctionNodes()) {
+            for (final cn.jstxjf_.rte.consist.SwitchStates.Approach approach : context.graph().approachesWithChoice(node)) {
+                final java.util.List<cn.jstxjf_.rte.consist.SwitchStates.Branch> branches = context.graph().branches(approach);
+                final cn.jstxjf_.rte.consist.SwitchStates.Branch selected = context.switches().select(approach, branches);
+                final JsonObject json = new JsonObject();
+                json.addProperty("x", node.getX());
+                json.addProperty("y", node.getY());
+                json.addProperty("z", node.getZ());
+                final JsonArray directions = new JsonArray();
+                for (final cn.jstxjf_.rte.consist.SwitchStates.Branch branch : branches) {
+                    final double[] direction = context.graph().direction(branch.link());
+                    directions.add(direction[0]);
+                    directions.add(direction[1]);
+                }
+                json.add("d", directions);
+                json.addProperty("s", branches.indexOf(selected));
+                array.add(json);
+            }
+        }
+        return array.toString();
+    }
+
 
     public static TrackLocation lead(MtrTrackGraph graph, ConsistWorld.FreeConsist consist) {
         final int heading = consist.direction() != 0 ? consist.direction() : consist.speed() < 0 ? -1 : 1;

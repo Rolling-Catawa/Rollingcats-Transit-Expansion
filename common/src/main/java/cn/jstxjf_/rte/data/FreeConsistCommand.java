@@ -177,6 +177,7 @@ public final class FreeConsistCommand {
                     return;
                 }
                 final SwitchStates.Branch selected = consistContext.switches().select(approach, branches);
+                FreeConsistService.syncSwitches(cn.jstxjf_.rte.compat.McCompat.serverLevel(player), null);
                 tell(player, "commands.rte.switch.set", node.getX() + " " + node.getY() + " " + node.getZ(), selected.side().name().toLowerCase(Locale.ROOT));
             }
         });

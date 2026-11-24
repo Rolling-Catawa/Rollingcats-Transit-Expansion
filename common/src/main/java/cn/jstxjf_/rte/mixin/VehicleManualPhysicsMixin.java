@@ -38,7 +38,7 @@ public abstract class VehicleManualPhysicsMixin {
         double progress = value;
         if (TrainPhysicsStore.enabled() && rte$physicsMillis > 0 && self.vehicleExtraData.getIsCurrentlyManual() && self.vehicleExtraData.getSpeedTarget() >= 0) {
             final double speed = ManualDrivingPhysics.nextSpeed(self.vehicleExtraData, ((VehicleDataAccessor) (Object) self).rte$getData(),
-                rte$physicsSpeed, rte$physicsProgress, rte$physicsMillis);
+                rte$physicsSpeed, rte$physicsProgress, rte$physicsMillis, cn.jstxjf_.rte.data.ReverserStore.get(self.getId()));
             accessor.rte$setSpeed(speed);
             progress = rte$physicsProgress + speed * rte$physicsMillis;
         }

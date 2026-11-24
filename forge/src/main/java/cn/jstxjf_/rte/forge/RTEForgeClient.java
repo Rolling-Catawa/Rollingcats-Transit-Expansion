@@ -50,6 +50,7 @@ public final class RTEForgeClient {
         event.register(KeyMappings.DEBUG_KEY);
         event.register(KeyMappings.TRAIN_SCREEN);
         event.register(KeyMappings.CONFIG_SCREEN);
+        event.register(KeyMappings.REVERSER);
     }
 
     //#if MC>=11903

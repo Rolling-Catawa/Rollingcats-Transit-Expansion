@@ -33,6 +33,13 @@ public class KeyMappings {
             "category.rte.keybinding"
     );
 
+    public static final KeyMapping REVERSER = new KeyMapping(
+            "key.rte.reverser",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_N,
+            "category.rte.keybinding"
+    );
+
     public static void register() {
     }
 }

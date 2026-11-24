@@ -15,6 +15,7 @@ Release notes for Rollingcats Transit Expansion.
 - JavaScript API for car crowding: scripts can read how full each car is.
 - Manual driving now follows train physics (`realisticManualDriving`, on by default): traction changes with notch and speed, and grades, curves and running resistance all affect speed. Every train parameter can be set per siding with `/rte trainphysics`.
 - ATP for manual driving: the permitted speed follows the line speed, lower limits ahead and the next point the train must stop at. A few km/h over only warns, more applies the service brake, far over applies the emergency brake. The driving screen shows the ATP state, the permitted speed and the next target.
+- A reverser handle for manual driving (key N by default): forward, neutral and reverse, changed only at a standstill. Timetabled trains reverse at up to 10 km/h for up to 50 m per move, and not when another train is within 30 m behind.
 
 ### 中文
 
@@ -24,6 +25,7 @@ Release notes for Rollingcats Transit Expansion.
 - 车厢拥挤度 JS API：脚本可以读取每节车厢的拥挤程度。
 - 手动驾驶改为按列车物理计算（`realisticManualDriving`，默认打开）：牵引力随档位和速度变化，坡道、曲线和运行阻力都会影响速度。所有列车参数都可以用 `/rte trainphysics` 按存车线单独设置。
 - 手动驾驶加入 ATP：允许速度按线路限速、前方更低的限速和前方必须停车的位置计算；超速不多只报警，超得多施加常用制动，超得很多施加紧急制动。驾驶界面显示 ATP 状态、允许速度和下一个目标。
+- 手动驾驶加入换向手柄（默认 N 键）：前进、中立、后退三挡，只能在停稳时扳动。时刻表列车倒车最快 10 km/h、单次最多 50 米，车尾后方 30 米内有别的列车时不能倒车。
 
 ---
 

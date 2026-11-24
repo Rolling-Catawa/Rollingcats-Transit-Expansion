@@ -41,6 +41,7 @@ public final class RTENeoForgeClient {
         event.register(KeyMappings.DEBUG_KEY);
         event.register(KeyMappings.TRAIN_SCREEN);
         event.register(KeyMappings.CONFIG_SCREEN);
+        event.register(KeyMappings.REVERSER);
     }
 
     @SubscribeEvent

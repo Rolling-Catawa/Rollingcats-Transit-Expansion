@@ -14,6 +14,14 @@ import org.mtr.mod.data.VehicleExtension;
 public class TrainScreen {
 
     public static void tick() {
+        if (KeyMappings.REVERSER != null) {
+            while (KeyMappings.REVERSER.consumeClick()) {
+                final long riding = VehicleRidingMovementAccessor.rte$getRidingVehicleId();
+                if (riding != 0) {
+                    cn.jstxjf_.rte.bridge.network.RteClientNetwork.sendToServer(cn.jstxjf_.rte.network.PacketReverser.toggle(riding));
+                }
+            }
+        }
         if (KeyMappings.TRAIN_SCREEN == null) {
             return;
         }

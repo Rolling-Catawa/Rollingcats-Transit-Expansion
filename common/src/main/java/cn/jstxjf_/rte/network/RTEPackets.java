@@ -19,6 +19,7 @@ public class RTEPackets {
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketDeleteRail.class, PacketDeleteRail::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketVersionCheck.class, PacketVersionCheck::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketTrainPhysics.class, PacketTrainPhysics::new);
+        cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketReverser.class, PacketReverser::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketScreen.class, PacketScreen::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketPlaceParallelNodes.class, PacketPlaceParallelNodes::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketPlaceTrackside.class, PacketPlaceTrackside::new);

@@ -26,13 +26,17 @@ public final class ManualDrivingPhysics {
     }
 
     public static double nextSpeed(VehicleExtraData extraData, Data data, double speed, double railProgress, long millisElapsed) {
+        return nextSpeed(extraData, data, speed, railProgress, millisElapsed, cn.jstxjf_.rte.physics.Reverser.FORWARD);
+    }
+
+    public static double nextSpeed(VehicleExtraData extraData, Data data, double speed, double railProgress, long millisElapsed, cn.jstxjf_.rte.physics.Reverser reverser) {
         final List<PathData> path = extraData.immutablePath;
         final int multiplier = Math.max(1, cn.jstxjf_.rte.RTEConfig.manualNotchMultiplier);
         final int fullNotch = MTR_FULL_NOTCH * multiplier;
         final double maxSpeed = extraData.getMaxManualSpeed() * MILLIS_PER_SECOND;
         final TrainPhysicsProfile.Resolved resolved = resolve(extraData);
         final int level = extraData.getPowerLevel();
-        double powerShare = level > 0 ? Math.min(1, level / (double) fullNotch) : 0;
+        double powerShare = level > 0 && reverser == cn.jstxjf_.rte.physics.Reverser.FORWARD ? Math.min(1, level / (double) fullNotch) : 0;
         double brake = level >= 0 ? 0 : level < -fullNotch ? resolved.emergencyBrake() : resolved.serviceBrake() * Math.min(1, -level / (double) fullNotch);
         final AtpSupervisor.Level atp = supervise(extraData, speed * MILLIS_PER_SECOND, railProgress, resolved.serviceBrake()).level();
         if (atp == AtpSupervisor.Level.EMERGENCY) {
@@ -46,6 +50,21 @@ public final class ManualDrivingPhysics {
         final double[] geometry = geometry(path, data, railProgress - extraData.getTotalVehicleLength() / 2);
         final double next = TrainDynamics.step(resolved.consist(), speed * MILLIS_PER_SECOND, powerShare, brake, geometry[0], geometry[1], millisElapsed / MILLIS_PER_SECOND);
         return Math.max(0, Math.min(next, Math.max(maxSpeed, speed * MILLIS_PER_SECOND))) / MILLIS_PER_SECOND;
+    }
+
+    public static double reverseSpeed(VehicleExtraData extraData, Data data, double reverseSpeed, double railProgress, long millisElapsed) {
+        final int fullNotch = MTR_FULL_NOTCH * Math.max(1, cn.jstxjf_.rte.RTEConfig.manualNotchMultiplier);
+        final TrainPhysicsProfile.Resolved resolved = resolve(extraData);
+        final int level = extraData.getPowerLevel();
+        final double powerShare = level > 0 ? Math.min(1, level / (double) fullNotch) : 0;
+        final double brake = level >= 0 ? 0 : level < -fullNotch ? resolved.emergencyBrake() : resolved.serviceBrake() * Math.min(1, -level / (double) fullNotch);
+        final double[] geometry = geometry(extraData.immutablePath, data, railProgress - extraData.getTotalVehicleLength() / 2);
+        final double next = TrainDynamics.step(resolved.consist(), reverseSpeed, powerShare, brake, -geometry[0], geometry[1], millisElapsed / MILLIS_PER_SECOND);
+        return cn.jstxjf_.rte.physics.Reverser.cappedReverseSpeed(Math.max(0, next));
+    }
+
+    public static Vector positionAt(List<PathData> path, Data data, double distance) {
+        return path.isEmpty() ? null : position(path, data, distance);
     }
 
     public static TrainPhysicsProfile.Resolved resolve(VehicleExtraData extraData) {

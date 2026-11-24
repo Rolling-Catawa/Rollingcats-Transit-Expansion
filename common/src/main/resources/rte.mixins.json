@@ -147,6 +147,7 @@
     "VehicleManualNotchMixin",
     "VehicleDispatchMixin",
     "VehicleManualPhysicsMixin",
+    "VehicleReverseMixin",
     "VehicleDataAccessor",
     "VehicleDispatchAccessor",
     "SidingDispatchMixin",

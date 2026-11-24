@@ -14,12 +14,20 @@ public final class ConsistWorld {
     public static final double RESTITUTION = 0.3;
     private static final double MATCH = 1e-6;
 
-    private final TrackGraph graph;
+    private TrackGraph graph;
     private final List<FreeConsist> consists = new ArrayList<>();
     private long nextId = 1;
 
     public ConsistWorld(TrackGraph graph) {
         this.graph = graph;
+    }
+
+    public void setGraph(TrackGraph graph) {
+        this.graph = graph;
+    }
+
+    public TrackGraph graph() {
+        return graph;
     }
 
     public FreeConsist add(List<Car> cars, TrackLocation front, double speed) {
@@ -76,7 +84,10 @@ public final class ConsistWorld {
         final TrackLocation middle = TrackWalker.advance(graph, consist.front, -consist.length() / 2).location();
         final double grade = graph.grade(middle.segment(), middle.offset(), middle.forward());
         final double radius = graph.radius(middle.segment(), middle.offset());
-        final double speed = TrainDynamics.step(consist.dynamics(), consist.speed, consist.powerShare, consist.brake, grade, radius, seconds);
+        final double share = consist.direction == 0 ? 0 : consist.powerShare;
+        final double speed = consist.direction < 0
+            ? -TrainDynamics.step(consist.dynamics(), -consist.speed, share, consist.brake, -grade, radius, seconds)
+            : TrainDynamics.step(consist.dynamics(), consist.speed, share, consist.brake, grade, radius, seconds);
         final double move = speed * seconds;
         if (move == 0) {
             consist.speed = speed;
@@ -199,6 +210,7 @@ public final class ConsistWorld {
         private double speed;
         private double powerShare;
         private double brake;
+        private int direction = 1;
         private Traits traits;
 
         private FreeConsist(long id, List<Car> cars, TrackLocation front, double speed, Traits traits) {
@@ -239,6 +251,14 @@ public final class ConsistWorld {
 
         public void setPower(double share) {
             powerShare = Math.max(0, Math.min(1, share));
+        }
+
+        public int direction() {
+            return direction;
+        }
+
+        public void setDirection(int value) {
+            direction = Integer.signum(value);
         }
 
         public void setBrake(double deceleration) {

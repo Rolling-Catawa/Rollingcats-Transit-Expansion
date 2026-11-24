@@ -18,6 +18,7 @@ SOURCES = [
     'consist/TrackWalker',
     'consist/ConsistWorld',
     'consist/SwitchStates',
+    'consist/ConsistCodec',
     'mechanism/RailPose',
     'mechanism/MechanismTransform',
     'mechanism/RailScriptStore',
@@ -61,3 +62,4 @@ with tempfile.TemporaryDirectory(prefix='rte-rail-scripts-') as tmp:
     subprocess.run([java, '-cp', cp, 'ConsistWorldTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'SwitchStatesTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'ReverserTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'ConsistCodecTest'], check=True, cwd=root)

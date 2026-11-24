@@ -56,6 +56,21 @@ public class ConsistWorldTest {
         check(shunt.uncouple(train.id(), 0) == null && shunt.uncouple(train.id(), 1) == null, "there must be cars on both sides of the cut");
         run(shunt, 30);
         check(train.speed() == 0 && cut.speed() < -0.5, "the braked loco stays while the cut wagons roll back down the grade");
+        final ConsistWorld yard = new ConsistWorld(flat);
+        final FreeConsist shunter = yard.add(List.of(LOCO), new TrackLocation("line", 500, true), 0);
+        shunter.setDirection(-1);
+        shunter.setPower(0.5);
+        run(yard, 5);
+        check(shunter.speed() < -0.5 && shunter.front().offset() < 500, "with the reverser in reverse the loco drives backwards from rest");
+        shunter.setPower(0);
+        shunter.setBrake(1.0);
+        run(yard, 10);
+        check(shunter.speed() == 0, "braking stops a reversing loco");
+        shunter.setDirection(0);
+        shunter.setBrake(0);
+        shunter.setPower(1);
+        run(yard, 5);
+        check(shunter.speed() == 0, "in neutral the motors do not drive");
         System.out.println("ConsistWorldTest passed");
     }
 

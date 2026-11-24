@@ -34,6 +34,8 @@ public class RTEConfig {
         loadFile(server);
         cn.jstxjf_.rte.data.TrainPhysicsStore.bindStorage(
             server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("rte_train_physics.json"), realisticManualDriving);
+        cn.jstxjf_.rte.data.FreeConsistService.bindStorage(
+            server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("rte_free_consists.json"));
         cn.jstxjf_.rte.web.WebStorage.onServerStarted(server);
     }
 

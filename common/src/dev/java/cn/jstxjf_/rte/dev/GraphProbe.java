@@ -62,8 +62,9 @@ final class GraphProbe {
                 visited.add(wagon.front().segment());
                 maxSpeed = Math.max(maxSpeed, Math.abs(wagon.speed()));
             }
-            rolled = String.format("wagon placed on %.1f%% grade visited %d segments, top speed %.0f km/h, final speed %.1f km/h",
-                Math.abs(grade) * 100, visited.size(), maxSpeed * 3.6, wagon.speed() * 3.6);
+            final org.mtr.core.tool.Vector where = graph.position(id, graph.length(id) / 2);
+            rolled = String.format("wagon placed on %.1f%% grade at %d %d %d visited %d segments, top speed %.0f km/h, final speed %.1f km/h",
+                Math.abs(grade) * 100, Math.round(where.x()), Math.round(where.y()), Math.round(where.z()), visited.size(), maxSpeed * 3.6, wagon.speed() * 3.6);
             break;
         }
         final String summary = String.format("graph probe: %d rails, %d junction nodes, %d facing approaches, branches %s; %s",

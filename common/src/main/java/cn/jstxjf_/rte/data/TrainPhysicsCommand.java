@@ -71,7 +71,7 @@ public final class TrainPhysicsCommand {
         }
     }
 
-    private static Siding find(CommandBuilder.ContextHandler context) {
+    static Siding find(CommandBuilder.ContextHandler context) {
         final String depot = context.getString("depot");
         final String sidingName = context.getString("siding");
         Simulator simulator = null;
@@ -115,7 +115,7 @@ public final class TrainPhysicsCommand {
         return false;
     }
 
-    private static String label(Siding siding) {
+    static String label(Siding siding) {
         return (siding.area == null ? "" : siding.area.getName().split("\\|")[0]) + " / " + siding.getName().split("\\|")[0];
     }
 }

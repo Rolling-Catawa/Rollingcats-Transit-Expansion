@@ -34,6 +34,10 @@ public final class ConsistWorld {
         return add(nextId, cars, front, speed, Traits.DEFAULT);
     }
 
+    public FreeConsist add(List<Car> cars, TrackLocation front, double speed, Traits traits) {
+        return add(nextId, cars, front, speed, traits);
+    }
+
     public FreeConsist add(long id, List<Car> cars, TrackLocation front, double speed, Traits traits) {
         nextId = Math.max(nextId, id + 1);
         final FreeConsist consist = new FreeConsist(id, cars, front, speed, traits);

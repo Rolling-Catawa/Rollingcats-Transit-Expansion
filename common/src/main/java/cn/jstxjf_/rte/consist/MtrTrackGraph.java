@@ -52,6 +52,10 @@ public final class MtrTrackGraph implements TrackGraph {
         return data.rails.size() != railCount;
     }
 
+    public int segmentCount() {
+        return segments.size();
+    }
+
     public boolean contains(String segment) {
         return segments.containsKey(segment);
     }
@@ -70,6 +74,19 @@ public final class MtrTrackGraph implements TrackGraph {
             }
         }
         return approaches;
+    }
+
+    public Position nearestJunction(double x, double y, double z, double maxDistance) {
+        Position best = null;
+        double bestDistance = maxDistance;
+        for (final Position node : nodes.keySet()) {
+            final double distance = Math.sqrt(square(node.getX() + 0.5 - x) + square(node.getY() - y) + square(node.getZ() + 0.5 - z));
+            if (distance < bestDistance && !approachesWithChoice(node).isEmpty()) {
+                bestDistance = distance;
+                best = node;
+            }
+        }
+        return best;
     }
 
     public List<SwitchStates.Branch> branches(SwitchStates.Approach approach) {

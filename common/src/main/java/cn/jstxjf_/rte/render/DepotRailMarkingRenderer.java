@@ -72,7 +72,7 @@ public final class DepotRailMarkingRenderer {
         }
     }
 
-    private static void line(VertexConsumer buffer, Matrix4f mat, Matrix3f normal,
+    static void line(VertexConsumer buffer, Matrix4f mat, Matrix3f normal,
                              double x1, double y1, double z1, double x2, double y2, double z2,
                              int r, int g, int b, int a) {
         float dx = (float) (x2 - x1);

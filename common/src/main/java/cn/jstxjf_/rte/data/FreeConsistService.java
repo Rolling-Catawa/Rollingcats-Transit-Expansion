@@ -1,0 +1,190 @@
+package cn.jstxjf_.rte.data;
+
+import cn.jstxjf_.rte.RTE;
+import cn.jstxjf_.rte.consist.ConsistCodec;
+import cn.jstxjf_.rte.consist.ConsistWorld;
+import cn.jstxjf_.rte.consist.MtrTrackGraph;
+import cn.jstxjf_.rte.consist.SwitchStates;
+import cn.jstxjf_.rte.consist.TrackLocation;
+import cn.jstxjf_.rte.consist.TrackWalker;
+import cn.jstxjf_.rte.network.PacketFreeConsists;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import org.mtr.core.simulation.Simulator;
+import org.mtr.core.tool.Vector;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+
+public final class FreeConsistService {
+
+    public static final double STEP_SECONDS = 0.05;
+    private static final int SYNC_INTERVAL = 4;
+    private static final int SAVE_INTERVAL = 1200;
+
+    private static final Map<String, Dimension> DIMENSIONS = new ConcurrentHashMap<>();
+    private static Path storagePath;
+    private static int ticks;
+
+    private FreeConsistService() {
+    }
+
+    public static synchronized void bindStorage(Path path) {
+        storagePath = path;
+        DIMENSIONS.clear();
+        try {
+            if (!Files.exists(path)) {
+                return;
+            }
+            final JsonObject json = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+            for (final Map.Entry<String, JsonElement> entry : json.entrySet()) {
+                final JsonObject value = entry.getValue().getAsJsonObject();
+                final Dimension dimension = dimension(entry.getKey());
+                ConsistCodec.restore(dimension.world, value.get("consists").toString());
+                dimension.switches = SwitchStates.fromJson(value.get("switches").toString());
+            }
+        } catch (Exception e) {
+            RTE.LOGGER.warn("Failed loading free consists:", e);
+        }
+    }
+
+    public static synchronized void save() {
+        if (storagePath == null) {
+            return;
+        }
+        final JsonObject json = new JsonObject();
+        DIMENSIONS.forEach((key, dimension) -> {
+            final JsonObject value = new JsonObject();
+            value.add("consists", JsonParser.parseString(ConsistCodec.toJson(dimension.world)));
+            value.add("switches", JsonParser.parseString(dimension.switches.toJson()));
+            json.add(key, value);
+        });
+        try {
+            cn.jstxjf_.rte.util.AtomicFileWriter.writeString(storagePath, json.toString());
+        } catch (Exception e) {
+            RTE.LOGGER.warn("Failed saving free consists:", e);
+        }
+    }
+
+    public static void tick(ServerLevel level) {
+        final Dimension dimension = DIMENSIONS.get(key(level));
+        if (dimension == null || dimension.world.consists().isEmpty()) {
+            return;
+        }
+        final Simulator simulator = simulator(level);
+        if (simulator == null) {
+            return;
+        }
+        final boolean sync = ++dimension.ticks % SYNC_INTERVAL == 0;
+        simulator.run(() -> {
+            if (!ensureGraph(dimension, simulator)) {
+                return;
+            }
+            dimension.world.step(STEP_SECONDS);
+            if (sync) {
+                final String snapshot = snapshot(dimension);
+                level.getServer().execute(() -> {
+                    final PacketFreeConsists packet = new PacketFreeConsists(key(level), snapshot);
+                    for (final ServerPlayer player : level.players()) {
+                        cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, packet);
+                    }
+                });
+            }
+        });
+        if (++ticks % SAVE_INTERVAL == 0) {
+            save();
+        }
+    }
+
+    public static void edit(ServerLevel level, Consumer<Context> action) {
+        final Simulator simulator = simulator(level);
+        if (simulator == null) {
+            return;
+        }
+        final Dimension dimension = dimension(key(level));
+        simulator.run(() -> {
+            if (ensureGraph(dimension, simulator)) {
+                action.accept(new Context(dimension.world, dimension.graph, dimension.switches));
+                save();
+            }
+        });
+    }
+
+    private static boolean ensureGraph(Dimension dimension, Simulator simulator) {
+        if (dimension.graph == null || dimension.graph.isStale(simulator)) {
+            dimension.graph = MtrTrackGraph.build(simulator, dimension.switches);
+            dimension.world.setGraph(dimension.graph);
+            for (final ConsistWorld.FreeConsist consist : dimension.world.consists()) {
+                if (!dimension.graph.contains(consist.front().segment())) {
+                    dimension.world.remove(consist.id());
+                }
+            }
+        }
+        return true;
+    }
+
+    private static String snapshot(Dimension dimension) {
+        final JsonArray array = new JsonArray();
+        for (final ConsistWorld.FreeConsist consist : dimension.world.consists()) {
+            final JsonObject json = new JsonObject();
+            json.addProperty("id", consist.id());
+            json.addProperty("speed", consist.speed());
+            final JsonArray cars = new JsonArray();
+            TrackLocation carFront = consist.front();
+            for (final ConsistWorld.Car car : consist.cars()) {
+                final TrackLocation carRear = TrackWalker.advance(dimension.graph, carFront, -car.length()).location();
+                final Vector a = dimension.graph.position(carFront.segment(), carFront.offset());
+                final Vector b = dimension.graph.position(carRear.segment(), carRear.offset());
+                final JsonObject carJson = new JsonObject();
+                carJson.addProperty("t", car.type());
+                carJson.addProperty("p", car.powered());
+                final JsonArray points = new JsonArray();
+                points.add(a.x());
+                points.add(a.y());
+                points.add(a.z());
+                points.add(b.x());
+                points.add(b.y());
+                points.add(b.z());
+                carJson.add("xyz", points);
+                cars.add(carJson);
+                carFront = carRear;
+            }
+            json.add("cars", cars);
+            array.add(json);
+        }
+        return array.toString();
+    }
+
+    private static Simulator simulator(ServerLevel level) {
+        try {
+            return cn.jstxjf_.rte.bridge.MtrBridge.simulator(level);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static Dimension dimension(String key) {
+        return DIMENSIONS.computeIfAbsent(key, ignored -> new Dimension());
+    }
+
+    public static String key(ServerLevel level) {
+        return level.dimension().location().toString();
+    }
+
+    public record Context(ConsistWorld world, MtrTrackGraph graph, SwitchStates switches) {
+    }
+
+    private static final class Dimension {
+        private final ConsistWorld world = new ConsistWorld(null);
+        private SwitchStates switches = new SwitchStates();
+        private MtrTrackGraph graph;
+        private int ticks;
+    }
+}

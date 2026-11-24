@@ -611,7 +611,7 @@
   "gui.rte.reverser.short.neutral": "N",
   "gui.rte.reverser.short.reverse": "R",
   "commands.rte.consist.list": "%s free consists",
-  "commands.rte.consist.entry": "#%s: %s cars, %s km/h, reverser %s",
+  "commands.rte.consist.entry": "#%s: %s cars, %s km/h, reverser %s, head at %s",
   "commands.rte.consist.uncoupled": "Consist #%s uncoupled; the rear part is now consist #%s",
   "commands.rte.consist.uncouple_failed": "Consist #%s cannot be uncoupled there (unknown id, or the place is not between two cars)",
   "commands.rte.consist.removed": "Removed consist #%s",

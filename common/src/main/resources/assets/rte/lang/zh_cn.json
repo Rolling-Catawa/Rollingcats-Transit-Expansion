@@ -611,7 +611,7 @@
   "gui.rte.reverser.short.neutral": "中",
   "gui.rte.reverser.short.reverse": "后",
   "commands.rte.consist.list": "共 %s 个自由车组",
-  "commands.rte.consist.entry": "#%s：%s 节，%s km/h，换向 %s",
+  "commands.rte.consist.entry": "#%s：%s 节，%s km/h，换向 %s，车头 %s",
   "commands.rte.consist.uncoupled": "车组 #%s 已摘钩，后部成为车组 #%s",
   "commands.rte.consist.uncouple_failed": "车组 #%s 无法在这里摘钩（编号不存在或摘钩位置不在两节车厢之间）",
   "commands.rte.consist.removed": "已删除车组 #%s",

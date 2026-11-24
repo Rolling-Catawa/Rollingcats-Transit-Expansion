@@ -41,7 +41,9 @@ public final class FreeConsistCommand {
                 final List<ConsistWorld.FreeConsist> consists = consistContext.world().consists();
                 tell(player, "commands.rte.consist.list", consists.size());
                 for (final ConsistWorld.FreeConsist consist : consists) {
-                    tell(player, "commands.rte.consist.entry", consist.id(), consist.cars().size(), Math.round(consist.speed() * 3.6), direction(consist.direction()));
+                    final org.mtr.core.tool.Vector head = consistContext.graph().position(consist.front().segment(), consist.front().offset());
+                    tell(player, "commands.rte.consist.entry", consist.id(), consist.cars().size(), Math.round(consist.speed() * 3.6), direction(consist.direction()),
+                        Math.round(head.x()) + " " + Math.round(head.y()) + " " + Math.round(head.z()));
                 }
             })));
             consistBuilder.then("uncouple", uncoupleBuilder -> uncoupleBuilder.then("id", LongArgumentType.longArg(1), idBuilder ->

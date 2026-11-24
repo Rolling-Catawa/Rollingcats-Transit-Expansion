@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class SwitchStates {
 
     public static final double MAX_TURN = Math.toRadians(90);
-    public static final double STRAIGHT_TOLERANCE = Math.toRadians(3);
+    public static final double STRAIGHT_TOLERANCE = Math.toRadians(1);
 
     private final Map<Approach, String> selected = new ConcurrentHashMap<>();
 

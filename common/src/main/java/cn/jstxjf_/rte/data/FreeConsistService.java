@@ -178,15 +178,55 @@ public final class FreeConsistService {
     public static final double JUNCTION_LOOKAHEAD = 400;
     private static final double THROW_REACH = 8;
 
-    public static void syncSwitches(ServerLevel level, ServerPlayer only) {
+    public static void syncSwitches(ServerLevel level, java.util.List<ServerPlayer> targets) {
         edit(level, context -> {
             final String json = switchesJson(context);
+            SWITCH_CACHE.put(key(level), json);
             level.getServer().execute(() -> {
                 final cn.jstxjf_.rte.network.PacketSwitchView packet = new cn.jstxjf_.rte.network.PacketSwitchView(key(level), json);
-                for (final ServerPlayer player : only == null ? level.players() : java.util.List.of(only)) {
+                for (final ServerPlayer player : targets == null ? level.players() : targets) {
                     cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, packet);
                 }
             });
+        });
+    }
+
+    private static final Map<String, String> SWITCH_CACHE = new ConcurrentHashMap<>();
+
+    public static String cachedSwitches(String dimension) {
+        return SWITCH_CACHE.getOrDefault(dimension, "[]");
+    }
+
+    public static void warmSwitches(ServerLevel level) {
+        if (!SWITCH_CACHE.containsKey(key(level))) {
+            SWITCH_CACHE.put(key(level), "[]");
+            syncSwitches(level, java.util.List.of());
+        }
+    }
+
+    public static void throwFromDispatch(ServerLevel level, long x, long y, long z, Consumer<String> done) {
+        if (simulator(level) == null) {
+            done.accept("no_simulator");
+            return;
+        }
+        edit(level, context -> {
+            final java.util.List<cn.jstxjf_.rte.consist.SwitchStates.Approach> approaches = context.graph().approachesWithChoice(new org.mtr.core.data.Position(x, y, z));
+            if (approaches.isEmpty()) {
+                done.accept("switch_not_found");
+                return;
+            }
+            for (final cn.jstxjf_.rte.consist.SwitchStates.Approach approach : approaches) {
+                final java.util.List<cn.jstxjf_.rte.consist.SwitchStates.Branch> branches = context.graph().branches(approach);
+                if (FreeConsistCommand.occupied(context, approach, branches)) {
+                    done.accept("switch_occupied");
+                    return;
+                }
+            }
+            for (final cn.jstxjf_.rte.consist.SwitchStates.Approach approach : approaches) {
+                context.switches().cycle(approach, context.graph().branches(approach), false);
+            }
+            done.accept(null);
+            syncSwitches(level, null);
         });
     }
 

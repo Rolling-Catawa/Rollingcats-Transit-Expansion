@@ -154,6 +154,12 @@ public final class DispatchService {
                 pending.future.complete(Outcome.failed("unknown_dimension"));
                 return;
             }
+            if (command.action().scope == DispatchCommand.Scope.SWITCH) {
+                final long[] node = command.switchNode();
+                cn.jstxjf_.rte.data.FreeConsistService.throwFromDispatch(target, node[0], node[1], node[2],
+                    error -> pending.future.complete(error == null ? Outcome.ok() : Outcome.failed(error)));
+                return;
+            }
             final Simulator simulator = cn.jstxjf_.rte.bridge.MtrBridge.simulator(target);
             if (simulator == null) {
                 pending.future.complete(Outcome.failed("no_simulator"));
@@ -179,7 +185,7 @@ public final class DispatchService {
             case VEHICLE -> executeVehicle(simulator, command, now);
             case DEPOT -> executeDepot(simulator, command);
             case RAIL -> executeRail(simulator, command, now);
-            case WORLD -> Outcome.failed("unsupported");
+            case WORLD, SWITCH -> Outcome.failed("unsupported");
             case SIDING -> command.action() == DispatchCommand.Action.PLAN_TRIP ? TripPlanner.plan(simulator, command) : TripPlanner.launch(simulator, command, now);
             case ROUTE -> {
                 if (!simulator.routeIdMap.containsKey(command.vehicleId())) {

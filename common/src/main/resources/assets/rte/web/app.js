@@ -10,7 +10,7 @@ import {levelFor, visibleTiles, tileKey} from './map/tiles.mjs';
 import {parseHash, formatHash} from './map/urlstate.mjs';
 import {decodeStatus, statusKey, badges} from './map/status.mjs';
 import {pathLength} from './map/diagram.mjs';
-import {fetchSession, login, logout, fetchDispatchState, search, fetchPlayers, fetchHistory} from './map/api.mjs';
+import {fetchSession, login, logout, fetchDispatchState, search, fetchPlayers, fetchHistory, fetchSwitches} from './map/api.mjs';
 import {element, button, labelled, detailRows, modal, toast, formatClock} from './ui/dom.mjs';
 import {createDispatcher} from './ui/dispatch.mjs';
 import {openDiagram} from './ui/diagram-view.mjs';
@@ -30,6 +30,8 @@ const TILE_MISSING_RETRY_MS = 30000;
 const MAX_TILE_LOADS = 6;
 const DISPATCH_REFRESH_MS = 3000;
 const PLAYER_REFRESH_MS = 2000;
+const SWITCH_REFRESH_MS = 5000;
+const SWITCH_ARROW = 8;
 const FOLLOW_REFRESH_MS = 1000;
 const HASH_DELAY_MS = 400;
 const SEARCH_DELAY_MS = 200;
@@ -37,6 +39,7 @@ const BLOCKED_COLOR = '#E53935';
 const SECTION_LIMIT_COLOR = '#FB8C00';
 const MEASURE_COLOR = '#80DEEA';
 const PLAYER_COLOR = '#4FC3F7';
+const SWITCH_COLOR = '#FFD54F';
 const BADGE_COLOR = '#FFD54F';
 const VIEW3D_DATA_DELAY_MS = 250;
 const VIEW3D_MIN_DISTANCE = 150;
@@ -51,7 +54,7 @@ const camera = createCamera({centerX: 0, centerZ: 0, blocksPerPixel: 1});
 const view = {
     dimension: '', areas: null, rails: [], strings: {}, railTimer: 0, railRequest: 0, selection: null, trainState: createTrainState(), stream: null,
     trains: [], tiles: new Map(), tileLoads: 0, terrain: true, zoomTarget: null, lastFrame: 0, session: {loggedIn: false, canDispatch: false},
-    dispatch: null, routeFilter: '', follow: null, followRefresh: 0, measure: null, replay: null, players: [], showPlayers: false,
+    dispatch: null, routeFilter: '', follow: null, followRefresh: 0, measure: null, replay: null, players: [], showPlayers: false, switches: [],
     hashTimer: 0, embed: false, colorMode: 'type', mode3d: null
 };
 let renderer;
@@ -224,6 +227,14 @@ function markers() {
         for (const player of view.players) {
             result.push({kind: 'dot', x: player.x, z: player.z, text: player.name, color: PLAYER_COLOR});
         }
+    }
+    for (const junction of view.switches) {
+        const x = junction.x + 0.5;
+        const z = junction.z + 0.5;
+        const dx = junction.d[junction.s * 2] ?? 0;
+        const dz = junction.d[junction.s * 2 + 1] ?? 0;
+        result.push({kind: 'path', points: [[x, z], [x + dx * SWITCH_ARROW, z + dz * SWITCH_ARROW]], color: SWITCH_COLOR});
+        result.push({kind: 'dot', x, z, text: '', color: SWITCH_COLOR});
     }
     result.push(...(tripPlanner?.markers() ?? []));
     if (view.measure && view.measure.points.length > 0) {
@@ -717,6 +728,32 @@ function applyOverrides() {
     renderer?.setRailOverrides(merged);
 }
 
+async function refreshSwitches() {
+    if (!view.dimension) {
+        view.switches = [];
+        return;
+    }
+    try {
+        const response = await fetchSwitches(view.dimension);
+        view.switches = response.ok && Array.isArray(response.data) ? response.data : [];
+    } catch (e) {
+        view.switches = [];
+    }
+}
+
+function switchAt(x, z, radius) {
+    let best = null;
+    let bestDistance = radius;
+    for (const junction of view.switches) {
+        const distance = Math.hypot(junction.x + 0.5 - x, junction.z + 0.5 - z);
+        if (distance <= bestDistance) {
+            best = junction;
+            bestDistance = distance;
+        }
+    }
+    return best;
+}
+
 async function refreshPlayers() {
     if (!view.showPlayers || !view.dimension) {
         view.players = [];
@@ -953,6 +990,13 @@ function select(sx, sy) {
         view.measure.points.push([x, z]);
         setStatus(`${t('measure')}: ${pathLength(view.measure.points).toFixed(1)} m`);
         return;
+    }
+    if (view.session.canDispatch && dispatcher) {
+        const junction = switchAt(x, z, HIT_PIXELS * camera.blocksPerPixel);
+        if (junction) {
+            dispatcher.run('throw_switch', `${junction.x},${junction.y},${junction.z}`).then(() => refreshSwitches());
+            return;
+        }
     }
     const train = trainAt(view.trains, x, z, HIT_PIXELS * camera.blocksPerPixel);
     if (train) {
@@ -1304,6 +1348,8 @@ async function start() {
     setInterval(refreshRails, RAIL_REFRESH_MS);
     setInterval(refreshDispatch, DISPATCH_REFRESH_MS);
     setInterval(refreshPlayers, PLAYER_REFRESH_MS);
+    setInterval(refreshSwitches, SWITCH_REFRESH_MS);
+    refreshSwitches();
     setInterval(() => {
         if (view.selection?.kind === 'train' && !document.querySelector('#panel input:focus') && !panel.matches(':hover')) {
             renderPanel();

@@ -223,5 +223,8 @@
   "view3d": "3D",
   "view2d": "2D",
   "colorRoute": "依路線",
-  "view3dUnavailable": "無法開啟 3D 檢視"
+  "view3dUnavailable": "無法開啟 3D 檢視",
+  "action.throw_switch": "扳道岔",
+  "result.switch_not_found": "這裡沒有道岔",
+  "result.switch_occupied": "道岔上有車"
 }

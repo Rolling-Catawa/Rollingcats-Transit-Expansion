@@ -223,5 +223,8 @@
   "view3d": "3D",
   "view2d": "2D",
   "colorRoute": "By route",
-  "view3dUnavailable": "Could not open the 3D view"
+  "view3dUnavailable": "Could not open the 3D view",
+  "action.throw_switch": "Throw switch",
+  "result.switch_not_found": "no switch here",
+  "result.switch_occupied": "a train is on the switch"
 }

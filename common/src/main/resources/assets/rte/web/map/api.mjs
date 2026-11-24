@@ -28,6 +28,7 @@ export const fetchDispatchState = dimension => getJson(`${dimensionPath(dimensio
 export const fetchAudit = limit => getJson(`api/audit?limit=${limit}`);
 export const search = (dimension, query) => getJson(`${dimensionPath(dimension)}/search?q=${encodeURIComponent(query)}`);
 export const fetchPlayers = dimension => getJson(`${dimensionPath(dimension)}/players`);
+export const fetchSwitches = dimension => getJson(`${dimensionPath(dimension)}/switches`);
 
 export function fetchHistory(dimension, {box, route, since} = {}) {
     const params = [];

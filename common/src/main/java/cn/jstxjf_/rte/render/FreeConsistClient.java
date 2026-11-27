@@ -21,6 +21,10 @@ public final class FreeConsistClient {
     private static volatile Map<String, Boolean> powered = Map.of();
     private static volatile long updatedAt;
     private static volatile Map<Long, View> views = Map.of();
+    private static volatile Map<String, double[]> previousBogies = Map.of();
+    private static volatile Map<String, double[]> currentBogies = Map.of();
+    private static volatile Map<String, long[]> sources = Map.of();
+    private static volatile Map<String, Definition> definitions = Map.of();
 
     private FreeConsistClient() {
     }
@@ -29,6 +33,9 @@ public final class FreeConsistClient {
         final Map<String, double[]> cars = new HashMap<>();
         final Map<String, Boolean> poweredCars = new HashMap<>();
         final Map<Long, View> consistViews = new HashMap<>();
+        final Map<String, double[]> bogies = new HashMap<>();
+        final Map<String, long[]> carSources = new HashMap<>();
+        final Map<String, Definition> carDefinitions = new HashMap<>();
         try {
             for (final JsonElement element : JsonParser.parseString(json).getAsJsonArray()) {
                 final JsonObject consist = element.getAsJsonObject();
@@ -50,6 +57,22 @@ public final class FreeConsistClient {
                         points[j] = xyz.get(j).getAsDouble();
                     }
                     final String key = id + ":" + i;
+                    if (car.has("bg")) {
+                        final JsonArray bg = car.getAsJsonArray("bg");
+                        final double[] bogiePoints = new double[bg.size()];
+                        for (int j = 0; j < bogiePoints.length; j++) {
+                            bogiePoints[j] = bg.get(j).getAsDouble();
+                        }
+                        bogies.put(key, bogiePoints);
+                    }
+                    if (car.has("vc") && car.has("t")) {
+                        final JsonArray vc = car.getAsJsonArray("vc");
+                        carDefinitions.put(key, new Definition(car.get("t").getAsString(), vc.get(0).getAsDouble(), vc.get(1).getAsDouble(), vc.get(2).getAsDouble(),
+                            vc.get(3).getAsDouble(), vc.get(4).getAsDouble(), vc.get(5).getAsDouble()));
+                    }
+                    if (car.has("s") && car.has("i")) {
+                        carSources.put(key, new long[]{car.get("s").getAsLong(), car.get("i").getAsLong()});
+                    }
                     cars.put(key, points);
                     poweredCars.put(key, car.get("p").getAsBoolean());
                 }
@@ -58,6 +81,10 @@ public final class FreeConsistClient {
             return;
         }
         previous = dimensionKey.equals(dimension) ? current : cars;
+        previousBogies = dimensionKey.equals(dimension) ? currentBogies : bogies;
+        currentBogies = bogies;
+        sources = carSources;
+        definitions = carDefinitions;
         current = cars;
         powered = poweredCars;
         views = consistViews;
@@ -78,13 +105,47 @@ public final class FreeConsistClient {
             for (int i = 0; i < 6; i++) {
                 points[i] = before[i] + (now[i] - before[i]) * t;
             }
-            cars.add(new Car(points, Boolean.TRUE.equals(powered.get(key))));
+            cars.add(new Car(points, Boolean.TRUE.equals(powered.get(key)), Long.parseLong(key.substring(0, key.indexOf(':')))));
         });
         return cars;
     }
 
     public static View view(long id) {
         return System.currentTimeMillis() - updatedAt > STALE_MILLIS ? null : views.get(id);
+    }
+
+    public static String dimension() {
+        return dimension;
+    }
+
+    public static java.util.Collection<View> views() {
+        return System.currentTimeMillis() - updatedAt > STALE_MILLIS ? List.of() : views.values();
+    }
+
+    public static Definition definition(long id, int index) {
+        return definitions.get(id + ":" + index);
+    }
+
+    public static long[] source(long id, int index) {
+        return sources.get(id + ":" + index);
+    }
+
+    public static double[] bogiePoints(long id, int index) {
+        final String key = id + ":" + index;
+        final double[] now = currentBogies.get(key);
+        if (now == null) {
+            return null;
+        }
+        final double t = Math.min(1, (System.currentTimeMillis() - updatedAt) / (double) FRAME_MILLIS);
+        final double[] before = previousBogies.get(key);
+        if (before == null || before.length != now.length) {
+            return now;
+        }
+        final double[] points = new double[now.length];
+        for (int i = 0; i < now.length; i++) {
+            points[i] = before[i] + (now[i] - before[i]) * t;
+        }
+        return points;
     }
 
     public static double[] carPoints(long id, int index) {
@@ -102,7 +163,10 @@ public final class FreeConsistClient {
         return points;
     }
 
-    public record Car(double[] points, boolean powered) {
+    public record Definition(String type, double length, double width, double bogie1, double bogie2, double padding1, double padding2) {
+    }
+
+    public record Car(double[] points, boolean powered, long consistId) {
     }
 
     public record View(long id, double speed, int direction, int cars, List<String> branches, int selected, double junctionDistance) {

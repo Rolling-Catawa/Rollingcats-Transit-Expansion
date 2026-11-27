@@ -45,6 +45,9 @@ public final class FreeConsistRenderer {
         final Matrix4f mat = matrices.last().pose();
         final Matrix3f normal = matrices.last().normal();
         for (final FreeConsistClient.Car car : cars) {
+            if (FakeConsistVehicles.hasModel(car.consistId())) {
+                continue;
+            }
             final double[] p = car.points();
             final double dx = p[3] - p[0];
             final double dz = p[5] - p[2];

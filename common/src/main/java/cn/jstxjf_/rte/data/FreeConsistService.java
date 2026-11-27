@@ -89,7 +89,7 @@ public final class FreeConsistService {
             }
             dimension.world.step(STEP_SECONDS);
             if (sync) {
-                final String snapshot = snapshot(dimension);
+                final String snapshot = snapshot(dimension, simulator);
                 level.getServer().execute(() -> {
                     final PacketFreeConsists packet = new PacketFreeConsists(key(level), snapshot);
                     for (final ServerPlayer player : level.players()) {
@@ -130,7 +130,7 @@ public final class FreeConsistService {
         return true;
     }
 
-    private static String snapshot(Dimension dimension) {
+    private static String snapshot(Dimension dimension, Simulator simulator) {
         final JsonArray array = new JsonArray();
         for (final ConsistWorld.FreeConsist consist : dimension.world.consists()) {
             final JsonObject json = new JsonObject();
@@ -166,6 +166,33 @@ public final class FreeConsistService {
                 points.add(b.y());
                 points.add(b.z());
                 carJson.add("xyz", points);
+                carJson.addProperty("s", car.sidingId());
+                carJson.addProperty("i", car.carIndex());
+                final org.mtr.core.data.VehicleCar definition = definition(simulator, car);
+                if (definition != null) {
+                    final cn.jstxjf_.rte.mixin.VehicleCarAccessor paddings = (cn.jstxjf_.rte.mixin.VehicleCarAccessor) (Object) definition;
+                    final JsonArray vc = new JsonArray();
+                    vc.add(definition.getLength());
+                    vc.add(definition.getWidth());
+                    vc.add(definition.getBogie1Position());
+                    vc.add(definition.getBogie2Position());
+                    vc.add(paddings.rte$getCouplingPadding1());
+                    vc.add(paddings.rte$getCouplingPadding2());
+                    carJson.add("vc", vc);
+                }
+                final JsonArray bogies = new JsonArray();
+                for (final double distance : bogieDistances(simulator, car)) {
+                    final TrackLocation centre = TrackWalker.advance(dimension.graph, carFront, -distance).location();
+                    final TrackLocation ahead = TrackWalker.advance(dimension.graph, centre, BOGIE_SPAN).location();
+                    final TrackLocation behind = TrackWalker.advance(dimension.graph, centre, -BOGIE_SPAN).location();
+                    for (final TrackLocation point : new TrackLocation[]{ahead, behind}) {
+                        final Vector position = dimension.graph.position(point.segment(), point.offset());
+                        bogies.add(position.x());
+                        bogies.add(position.y());
+                        bogies.add(position.z());
+                    }
+                }
+                carJson.add("bg", bogies);
                 cars.add(carJson);
                 carFront = carRear;
             }
@@ -303,6 +330,24 @@ public final class FreeConsistService {
     private static double junctionDistance(Dimension dimension, ConsistWorld.FreeConsist consist) {
         final TrackWalker.Junction junction = TrackWalker.nextJunction(dimension.graph, lead(dimension.graph, consist), JUNCTION_LOOKAHEAD);
         return junction == null ? -1 : junction.distance();
+    }
+
+    private static final double BOGIE_SPAN = 1;
+
+    private static org.mtr.core.data.VehicleCar definition(Simulator simulator, ConsistWorld.Car car) {
+        final org.mtr.core.data.Siding siding = car.sidingId() == 0 ? null : simulator.sidingIdMap.get(car.sidingId());
+        return siding != null && car.carIndex() >= 0 && car.carIndex() < siding.getVehicleCars().size() ? siding.getVehicleCars().get(car.carIndex()) : null;
+    }
+
+    private static double[] bogieDistances(Simulator simulator, ConsistWorld.Car car) {
+        final double half = car.length() / 2;
+        final org.mtr.core.data.Siding siding = car.sidingId() == 0 ? null : simulator.sidingIdMap.get(car.sidingId());
+        if (siding != null && car.carIndex() >= 0 && car.carIndex() < siding.getVehicleCars().size()) {
+            final org.mtr.core.data.VehicleCar vehicleCar = siding.getVehicleCars().get(car.carIndex());
+            return vehicleCar.hasOneBogie ? new double[]{half + vehicleCar.getBogie1Position()}
+                : new double[]{half + vehicleCar.getBogie1Position(), half + vehicleCar.getBogie2Position()};
+        }
+        return new double[]{half * 0.4, half * 1.6};
     }
 
     private static Simulator simulator(ServerLevel level) {

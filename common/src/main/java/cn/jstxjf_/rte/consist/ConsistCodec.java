@@ -25,6 +25,8 @@ public final class ConsistCodec {
                 carJson.addProperty("length", car.length());
                 carJson.addProperty("mass", car.mass());
                 carJson.addProperty("powered", car.powered());
+                carJson.addProperty("siding", car.sidingId());
+                carJson.addProperty("index", car.carIndex());
                 cars.add(carJson);
             }
             json.add("cars", cars);
@@ -58,7 +60,8 @@ public final class ConsistCodec {
                 final List<ConsistWorld.Car> cars = new ArrayList<>();
                 for (final JsonElement carElement : json.getAsJsonArray("cars")) {
                     final JsonObject car = carElement.getAsJsonObject();
-                    cars.add(new ConsistWorld.Car(car.get("type").getAsString(), car.get("length").getAsDouble(), car.get("mass").getAsDouble(), car.get("powered").getAsBoolean()));
+                    cars.add(new ConsistWorld.Car(car.get("type").getAsString(), car.get("length").getAsDouble(), car.get("mass").getAsDouble(), car.get("powered").getAsBoolean(),
+                        car.has("siding") ? car.get("siding").getAsLong() : 0, car.has("index") ? car.get("index").getAsInt() : -1));
                 }
                 if (cars.isEmpty()) {
                     continue;

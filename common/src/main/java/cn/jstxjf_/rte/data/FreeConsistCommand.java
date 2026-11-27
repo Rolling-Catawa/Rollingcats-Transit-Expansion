@@ -124,7 +124,7 @@ public final class FreeConsistCommand {
         final List<ConsistWorld.Car> cars = new ArrayList<>();
         for (int i = 0; i < vehicleCars.size(); i++) {
             final boolean isPowered = (i + 1) * powered / vehicleCars.size() > i * powered / vehicleCars.size();
-            cars.add(new ConsistWorld.Car(vehicleCars.get(i).getVehicleId(), vehicleCars.get(i).getLength(), resolved.consist().carMass(), isPowered));
+            cars.add(new ConsistWorld.Car(vehicleCars.get(i).getVehicleId(), vehicleCars.get(i).getLength(), resolved.consist().carMass(), isPowered, siding.getId(), i));
         }
         final ConsistWorld.Traits traits = new ConsistWorld.Traits(resolved.consist().tractionPerPoweredCar(), resolved.consist().powerPerPoweredCar(),
             resolved.serviceBrake(), resolved.emergencyBrake());

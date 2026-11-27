@@ -188,7 +188,11 @@ public final class ConsistWorld {
         return length;
     }
 
-    public record Car(String type, double length, double mass, boolean powered) {
+    public record Car(String type, double length, double mass, boolean powered, long sidingId, int carIndex) {
+
+        public Car(String type, double length, double mass, boolean powered) {
+            this(type, length, mass, powered, 0, -1);
+        }
     }
 
     public record Traits(double tractionPerPoweredCar, double powerPerPoweredCar, double serviceBrake, double emergencyBrake) {

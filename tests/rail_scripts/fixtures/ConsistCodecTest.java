@@ -9,7 +9,7 @@ public class ConsistCodecTest {
 
     public static void main(String[] args) {
         final ConsistWorld world = new ConsistWorld(new Line());
-        final ConsistWorld.FreeConsist first = world.add(List.of(new ConsistWorld.Car("loco", 20, 80000, true), new ConsistWorld.Car("van", 12.5, 15000, false)),
+        final ConsistWorld.FreeConsist first = world.add(List.of(new ConsistWorld.Car("loco", 20, 80000, true), new ConsistWorld.Car("van", 12.5, 15000, false, 777, 3)),
             new TrackLocation("abc", 42.5, false), -1.25);
         first.setPower(0.4);
         first.setBrake(0.7);
@@ -21,6 +21,7 @@ public class ConsistCodecTest {
         check(restored.consists().size() == 2, "every consist is restored");
         final ConsistWorld.FreeConsist copy = restored.find(first.id());
         check(copy != null && copy.cars().equals(first.cars()), "cars are restored in order");
+        check(copy.cars().get(1).sidingId() == 777 && copy.cars().get(1).carIndex() == 3, "each car remembers which depot car it came from");
         check(copy.front().equals(first.front()), "the position and facing are restored");
         check(copy.speed() == -1.25 && copy.powerShare() == 0.4 && copy.brake() == 0.7 && copy.direction() == -1, "speed and controls are restored");
         check(restored.find(9).traits().equals(new ConsistWorld.Traits(60000, 700000, 0.9, 1.3)), "traction and brake settings are restored");

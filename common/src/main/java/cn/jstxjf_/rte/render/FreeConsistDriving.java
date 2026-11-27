@@ -27,10 +27,10 @@ public final class FreeConsistDriving {
     private FreeConsistDriving() {
     }
 
-    public static void setDriving(long id, int end) {
+    public static void setDriving(long id, int end, int currentNotch) {
         drivingId = id;
         cabEnd = end < 0 ? -1 : 1;
-        notch = -TrainDynamics.MAX_BRAKE_NOTCH;
+        notch = Math.max(TrainDynamics.EMERGENCY, Math.min(TrainDynamics.MAX_POWER_NOTCH, currentNotch));
         seated = false;
         if (id == 0 && Minecraft.getInstance().screen instanceof DriverConsoleScreen) {
             Minecraft.getInstance().setScreen(null);
@@ -77,7 +77,7 @@ public final class FreeConsistDriving {
             return;
         }
         send(PacketConsistControl.LEAVE, id, 0);
-        setDriving(0, 1);
+        setDriving(0, 1, 0);
     }
 
     public static void tick() {

@@ -75,11 +75,13 @@ public final class FreeConsistCommand {
             consistBuilder.then("drive", driveBuilder -> driveBuilder.then("id", LongArgumentType.longArg(1), idBuilder -> idBuilder.executes(context -> {
                 final long id = context.getLong("id");
                 return run(context, (player, consistContext) -> {
-                    if (consistContext.world().find(id) == null) {
+                    final ConsistWorld.FreeConsist consist = consistContext.world().find(id);
+                    if (consist == null) {
                         tell(player, "commands.rte.consist.not_found", id);
                         return;
                     }
-                    player.getServer().execute(() -> FreeConsistDrivers.drive(player, id, 1));
+                    final int notch = cn.jstxjf_.rte.network.PacketConsistControl.notchOf(consist);
+                    player.getServer().execute(() -> FreeConsistDrivers.drive(player, id, 1, notch));
                     tell(player, "commands.rte.consist.driving", id);
                 });
             })));

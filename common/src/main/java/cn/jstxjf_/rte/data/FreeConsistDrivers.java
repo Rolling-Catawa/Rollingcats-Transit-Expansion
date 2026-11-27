@@ -1,7 +1,6 @@
 package cn.jstxjf_.rte.data;
 
 import cn.jstxjf_.rte.network.PacketConsistControl;
-import cn.jstxjf_.rte.physics.TrainDynamics;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Map;
@@ -16,24 +15,18 @@ public final class FreeConsistDrivers {
     private FreeConsistDrivers() {
     }
 
-    public static void drive(ServerPlayer player, long consistId, int cabEnd) {
+    public static void drive(ServerPlayer player, long consistId, int cabEnd, int notch) {
         DRIVERS.values().removeIf(session -> session.consistId == consistId);
         final int end = cabEnd < 0 ? -1 : 1;
         DRIVERS.put(player.getUUID(), new Session(consistId, end));
-        cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, new PacketConsistControl(PacketConsistControl.DRIVING, consistId, end));
+        cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, new PacketConsistControl(PacketConsistControl.DRIVING, consistId,
+            PacketConsistControl.encodeDriving(end, notch)));
     }
 
     public static void leave(ServerPlayer player) {
-        final Session session = DRIVERS.remove(player.getUUID());
-        if (session == null) {
+        if (DRIVERS.remove(player.getUUID()) == null) {
             return;
         }
-        FreeConsistService.edit(cn.jstxjf_.rte.compat.McCompat.serverLevel(player), context -> {
-            final cn.jstxjf_.rte.consist.ConsistWorld.FreeConsist consist = context.world().find(session.consistId);
-            if (consist != null) {
-                PacketConsistControl.applyNotch(consist, -TrainDynamics.MAX_BRAKE_NOTCH);
-            }
-        });
         cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, new PacketConsistControl(PacketConsistControl.DRIVING, 0, 0));
     }
 

@@ -102,7 +102,7 @@ public class PacketConsistControl extends RtePacket {
                     if (FreeConsistDrivers.drivenBy(player) == consistId) {
                         FreeConsistDrivers.leave(player);
                     } else {
-                        FreeConsistDrivers.drive(player, consistId, value);
+                        FreeConsistDrivers.drive(player, consistId, value, notchOf(consist));
                     }
                 });
                 case UNCOUPLE -> {
@@ -178,8 +178,35 @@ public class PacketConsistControl extends RtePacket {
     @Override
     protected void handleClient() {
         if (mode == DRIVING) {
-            FreeConsistDriving.setDriving(consistId, value);
+            FreeConsistDriving.setDriving(consistId, drivingEnd(value), drivingNotch(value));
         }
+    }
+
+    public static int encodeDriving(int cabEnd, int notch) {
+        return (notch - TrainDynamics.EMERGENCY) * 2 + (cabEnd < 0 ? 1 : 0);
+    }
+
+    public static int drivingEnd(int value) {
+        return (value & 1) == 1 ? -1 : 1;
+    }
+
+    public static int drivingNotch(int value) {
+        return (value >> 1) + TrainDynamics.EMERGENCY;
+    }
+
+    public static int notchOf(ConsistWorld.FreeConsist consist) {
+        if (consist.powerShare() > 0) {
+            return Math.max(1, Math.min(TrainDynamics.MAX_POWER_NOTCH, (int) Math.round(consist.powerShare() * TrainDynamics.MAX_POWER_NOTCH)));
+        }
+        final double brake = consist.brake();
+        if (brake <= 0) {
+            return 0;
+        }
+        if (brake > consist.traits().serviceBrake() + 1e-9) {
+            return TrainDynamics.EMERGENCY;
+        }
+        final double service = Math.max(1e-9, consist.traits().serviceBrake());
+        return -Math.max(1, Math.min(TrainDynamics.MAX_BRAKE_NOTCH, (int) Math.round(brake / service * TrainDynamics.MAX_BRAKE_NOTCH)));
     }
 
     public static void applyNotch(ConsistWorld.FreeConsist consist, int notch) {

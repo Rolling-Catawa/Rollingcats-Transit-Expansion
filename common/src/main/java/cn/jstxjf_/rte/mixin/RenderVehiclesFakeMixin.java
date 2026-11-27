@@ -19,6 +19,10 @@ public abstract class RenderVehiclesFakeMixin {
     @Redirect(method = "render", at = @At(value = "FIELD", target = "Lorg/mtr/mod/client/MinecraftClientData;vehicles:Lorg/mtr/libraries/it/unimi/dsi/fastutil/objects/ObjectArraySet;", opcode = Opcodes.GETFIELD), require = 0)
     //#endif
     private static ObjectArraySet<VehicleExtension> rte$withFreeConsists(MinecraftClientData data) {
-        return FakeConsistVehicles.merge(data.vehicles);
+        try {
+            return FakeConsistVehicles.merge(data.vehicles);
+        } catch (Throwable e) {
+            return data.vehicles;
+        }
     }
 }

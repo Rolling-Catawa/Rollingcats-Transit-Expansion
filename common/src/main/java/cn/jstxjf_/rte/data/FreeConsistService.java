@@ -137,6 +137,10 @@ public final class FreeConsistService {
             json.addProperty("id", consist.id());
             json.addProperty("speed", consist.speed());
             json.addProperty("dir", consist.direction());
+            final double limit = dimension.graph.speedLimitKph(consist.front().segment());
+            if (Double.isFinite(limit) && limit > 0) {
+                json.addProperty("lim", limit);
+            }
             final cn.jstxjf_.rte.consist.SwitchStates.Approach approach = junctionAhead(dimension, consist);
             if (approach != null) {
                 final java.util.List<cn.jstxjf_.rte.consist.SwitchStates.Branch> branches = dimension.graph.branches(approach);

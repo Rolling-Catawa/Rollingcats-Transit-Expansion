@@ -13,6 +13,7 @@ SOURCES = [
     'physics/TrainPhysicsProfile',
     'physics/AtpSupervisor',
     'physics/Reverser',
+    'physics/DashboardModel',
     'consist/TrackGraph',
     'consist/TrackLocation',
     'consist/TrackWalker',
@@ -63,3 +64,4 @@ with tempfile.TemporaryDirectory(prefix='rte-rail-scripts-') as tmp:
     subprocess.run([java, '-cp', cp, 'SwitchStatesTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'ReverserTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'ConsistCodecTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'DashboardModelTest'], check=True, cwd=root)

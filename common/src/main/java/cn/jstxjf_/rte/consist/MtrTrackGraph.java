@@ -52,6 +52,11 @@ public final class MtrTrackGraph implements TrackGraph {
         return data.rails.size() != railCount;
     }
 
+    public double speedLimitKph(String segment) {
+        final Segment value = segments.get(segment);
+        return value == null ? Double.NaN : Math.max(value.rail.getSpeedLimitKilometersPerHour(true), value.rail.getSpeedLimitKilometersPerHour(false));
+    }
+
     public int segmentCount() {
         return segments.size();
     }

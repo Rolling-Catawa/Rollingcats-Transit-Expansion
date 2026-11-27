@@ -18,7 +18,6 @@
     "CameraMixin",
     "ClientMixin",
     "DrivingGuiRendererMixin",
-    "DrivingAtpDisplayMixin",
     "RenderVehiclesFakeMixin",
     "CustomResourceLoaderMixin",
     "DynamicVehicleModelMixin",

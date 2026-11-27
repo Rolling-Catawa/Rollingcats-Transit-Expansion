@@ -12,9 +12,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public final class FreeConsistDriving {
 
@@ -91,36 +89,15 @@ public final class FreeConsistDriving {
             return;
         }
         final FreeConsistClient.View view = FreeConsistClient.view(id);
-        final Minecraft minecraft = Minecraft.getInstance();
-        final List<String> lines = new ArrayList<>();
+        final String title = I18n.get("gui.rte.dashboard.consist", id);
+        final String hints = I18n.get("gui.rte.consist.hud.keys");
         if (view == null) {
-            lines.add(I18n.get("gui.rte.consist.hud.lost", id));
-        } else {
-            lines.add(I18n.get("gui.rte.consist.hud.state", id, Math.round(Math.abs(view.speed()) * 3.6), notchLabel(notch),
-                I18n.get("gui.rte.reverser.short." + (view.direction() > 0 ? "forward" : view.direction() < 0 ? "reverse" : "neutral"))));
-            if (view.branches().isEmpty()) {
-                lines.add(I18n.get("gui.rte.consist.hud.no_junction"));
-            } else {
-                final StringBuilder branches = new StringBuilder();
-                for (int i = 0; i < view.branches().size(); i++) {
-                    final String side = I18n.get("gui.rte.consist.side." + view.branches().get(i).toLowerCase(Locale.ROOT));
-                    branches.append(i == 0 ? "" : "  ").append(i == view.selected() ? "[" + side + "]" : side);
-                }
-                lines.add(I18n.get("gui.rte.consist.hud.junction", Math.round(view.junctionDistance()), branches));
-            }
+            DriverDashboard.render(graphics, new DriverDashboard.State(I18n.get("gui.rte.consist.hud.lost", id), 0, Double.NaN, Double.NaN, Double.NaN, -1, 0,
+                notch, 1, List.of(), -1, -1, hints));
+            return;
         }
-        lines.add(I18n.get("gui.rte.consist.hud.keys"));
-        int width = 0;
-        for (final String line : lines) {
-            width = Math.max(width, minecraft.font.width(line));
-        }
-        final int lineHeight = minecraft.font.lineHeight + 2;
-        final int x = 12;
-        final int y = graphics.guiHeight() - lines.size() * lineHeight - 42;
-        graphics.fill(x - 6, y - 5, x + width + 6, y + lines.size() * lineHeight + 3, 0xA0101010);
-        for (int i = 0; i < lines.size(); i++) {
-            graphics.drawString(minecraft.font, lines.get(i), x, y + i * lineHeight, i == 1 && view != null && !view.branches().isEmpty() ? 0xFFFFDD55 : 0xFFF2F2F2, false);
-        }
+        DriverDashboard.render(graphics, new DriverDashboard.State(title, view.speed() * 3.6, view.limitKph(), Double.NaN, Double.NaN, -1, view.limitKph(),
+            notch, view.direction(), view.branches(), view.selected(), view.junctionDistance(), hints));
     }
 
     private static double[] cab(FreeConsistClient.View view) {

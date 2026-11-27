@@ -28,33 +28,42 @@ public final class FakeConsistVehicles {
 
     private static final Map<Long, Fake> FAKES = new HashMap<>();
     private static boolean failureLogged;
+    private static boolean disabled;
 
     private FakeConsistVehicles() {
     }
 
     public static ObjectArraySet<VehicleExtension> merge(ObjectArraySet<VehicleExtension> real) {
+        if (disabled) {
+            return real;
+        }
         try {
             refresh();
-        } catch (RuntimeException e) {
+            if (FAKES.isEmpty()) {
+                return real;
+            }
+            final ObjectArraySet<VehicleExtension> merged = new ObjectArraySet<>(real);
+            for (final Fake fake : FAKES.values()) {
+                merged.add(fake.vehicle);
+            }
+            return merged;
+        } catch (Throwable e) {
+            disabled = true;
             if (!failureLogged) {
                 failureLogged = true;
                 cn.jstxjf_.rte.RTE.LOGGER.warn("[FreeConsist] model rendering unavailable, falling back to outlines", e);
             }
-            clear();
+            try {
+                clear();
+            } catch (Throwable ignored) {
+                FAKES.clear();
+            }
             return real;
         }
-        if (FAKES.isEmpty()) {
-            return real;
-        }
-        final ObjectArraySet<VehicleExtension> merged = new ObjectArraySet<>(real);
-        for (final Fake fake : FAKES.values()) {
-            merged.add(fake.vehicle);
-        }
-        return merged;
     }
 
     public static boolean hasModel(long consistId) {
-        return FAKES.containsKey(consistId);
+        return !disabled && FAKES.containsKey(consistId);
     }
 
     private static void refresh() {

@@ -18,14 +18,14 @@ public abstract class VehicleFakePositionsMixin {
     //#if MC>=12101
     private void rte$fakePositions(CallbackInfoReturnable<ObjectArrayList<ObjectObjectImmutablePair<VehicleCar, ObjectArrayList<Vehicle.BogiePosition>>>> cir) {
         final Object positions = FakeVehiclePositions.get(((Vehicle) (Object) this).getId());
-        if (positions != null) {
+        if (positions instanceof ObjectArrayList<?>) {
             cir.setReturnValue((ObjectArrayList<ObjectObjectImmutablePair<VehicleCar, ObjectArrayList<Vehicle.BogiePosition>>>) positions);
         }
     }
     //#else
     private void rte$fakePositions(CallbackInfoReturnable<ObjectArrayList<ObjectObjectImmutablePair<VehicleCar, ObjectArrayList<ObjectObjectImmutablePair<org.mtr.core.tool.Vector, org.mtr.core.tool.Vector>>>>> cir) {
         final Object positions = FakeVehiclePositions.get(((Vehicle) (Object) this).getId());
-        if (positions != null) {
+        if (positions instanceof ObjectArrayList<?>) {
             cir.setReturnValue((ObjectArrayList<ObjectObjectImmutablePair<VehicleCar, ObjectArrayList<ObjectObjectImmutablePair<org.mtr.core.tool.Vector, org.mtr.core.tool.Vector>>>>) positions);
         }
     }

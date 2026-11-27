@@ -132,13 +132,6 @@ public final class FreeConsistDriving {
     }
 
     public static void renderHud(GuiGraphics graphics) {
-        final float dismount = FreeConsistRiding.dismountProgress();
-        if (dismount > 0) {
-            final int centerX = graphics.guiWidth() / 2;
-            final int barY = graphics.guiHeight() / 2 + 12;
-            graphics.fill(centerX - 31, barY - 1, centerX + 31, barY + 4, 0xC0000000);
-            graphics.fill(centerX - 30, barY, centerX - 30 + Math.round(60 * dismount), barY + 3, 0xFFFFD43B);
-        }
         if (drivingId == 0 || Minecraft.getInstance().screen instanceof DriverConsoleScreen) {
             return;
         }

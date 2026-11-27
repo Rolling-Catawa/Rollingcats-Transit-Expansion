@@ -624,7 +624,7 @@
   "commands.rte.switch.occupied": "A train is standing on the switch",
   "commands.rte.switch.no_branch": "This switch has no %s branch",
   "commands.rte.switch.set": "Switch at %s now leads %s",
-  "commands.rte.consist.driving": "Driving consist #%s: ↑↓ notch, ←→ set the switch ahead, N reverser, V driver console. Walking out of the cab stops driving; hold sneak to get off",
+  "commands.rte.consist.driving": "Driving consist #%s: ↑↓ notch, ←→ set the switch ahead, N reverser, V driver console. Walking out of the cab stops driving",
   "gui.rte.consist.hud.state": "Consist #%s  %s km/h  notch %s  reverser %s",
   "gui.rte.consist.hud.lost": "Lost contact with consist #%s",
   "gui.rte.consist.hud.no_junction": "No switch to set within 400 m",

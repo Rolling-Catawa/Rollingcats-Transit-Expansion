@@ -506,7 +506,7 @@
   "gui.rte.web.action.plan_trip": "預覽路徑",
   "gui.rte.web.action.route_priority": "設定路線優先級",
   "gui.rte.consist.hud.keys": "↑↓ 級位  ←→ 道岔  N 換向  V 司機台",
-  "commands.rte.consist.driving": "開始駕駛車組 #%s：↑↓ 級位，←→ 扳前方道岔，N 換向，V 打開司機台；走出駕駛室即停止駕駛，按住潛行下車",
+  "commands.rte.consist.driving": "開始駕駛車組 #%s：↑↓ 級位，←→ 扳前方道岔，N 換向，V 打開司機台；走出駕駛室即停止駕駛",
   "key.rte.notch_up": "司控器加級位（牽引方向）",
   "key.rte.notch_down": "司控器减級位（制動方向）",
   "key.rte.branch_left": "前方道岔向左",

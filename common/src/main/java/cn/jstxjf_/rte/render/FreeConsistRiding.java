@@ -12,27 +12,19 @@ public final class FreeConsistRiding {
 
     public static final double FLOOR = 1.0;
 
-    private static final double WALL_MARGIN = 0.35;
-    private static final double END_MARGIN = 0.4;
     private static final double DEFAULT_WIDTH = 3;
-    private static final double BOARD_HEIGHT = 1.2;
-    private static final int DISMOUNT_TICKS = 20;
-    private static final long LOST_MILLIS = 1500;
+    private static final double STAND_TOLERANCE = 0.2;
+    private static final double FALL_LIMIT = 3;
 
     private static long ridingId;
     private static List<CarFrame> lastFrames;
-    private static int sneakTicks;
-    private static long lostSince;
+    private static double standY;
 
     private FreeConsistRiding() {
     }
 
     public static long ridingId() {
         return ridingId;
-    }
-
-    public static float dismountProgress() {
-        return ridingId == 0 ? 0 : Math.min(1, sneakTicks / (float) DISMOUNT_TICKS);
     }
 
     public static void boardAt(long consistId, int carIndex, double depth, boolean fromRear) {
@@ -47,13 +39,22 @@ public final class FreeConsistRiding {
         }
         final CarFrame car = frames.get(Math.max(0, Math.min(frames.size() - 1, carIndex)));
         final double along = fromRear ? car.length - depth : depth;
-        final double[] point = car.point(along, 0);
-        place(player, point[0], point[1], point[2]);
+        final double[] point = car.point(along, 0, 0);
+        player.setPos(point[0], point[1], point[2]);
+        player.xo = point[0];
+        player.xOld = point[0];
+        player.yo = point[1];
+        player.yOld = point[1];
+        player.zo = point[2];
+        player.zOld = point[2];
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0;
         final double headingX = fromRear ? car.ux : -car.ux;
         final double headingZ = fromRear ? car.uz : -car.uz;
         final float yaw = (float) Math.toDegrees(Math.atan2(-headingX, headingZ));
         player.setYRot(yaw);
         player.yRotO = yaw;
+        standY = point[1];
         setRiding(consistId);
         lastFrames = frames;
     }
@@ -64,17 +65,32 @@ public final class FreeConsistRiding {
             setRiding(0);
             return;
         }
-        if (ridingId == 0) {
-            tryBoard(player);
+        if (!cn.jstxjf_.rte.compat.McCompat.onGround(player)) {
+            if (ridingId != 0 && player.getY() < standY - FALL_LIMIT) {
+                setRiding(0);
+            }
             return;
         }
-        if (player.isShiftKeyDown() && Minecraft.getInstance().screen == null) {
-            if (++sneakTicks >= DISMOUNT_TICKS) {
-                dismount(player);
+        for (final FreeConsistClient.View view : FreeConsistClient.views()) {
+            final List<CarFrame> frames = frames(view);
+            for (final CarFrame car : frames) {
+                final double[] local = car.local(player.getX(), player.getZ());
+                if (local[0] < 0 || local[0] > car.length || Math.abs(local[1]) > car.width / 2) {
+                    continue;
+                }
+                final double floor = car.floorY(local[0]);
+                final double roof = floor + roofHeight();
+                if (Math.abs(player.getY() - floor) <= STAND_TOLERANCE || Math.abs(player.getY() - roof) <= STAND_TOLERANCE) {
+                    standY = player.getY();
+                    if (ridingId != view.id()) {
+                        setRiding(view.id());
+                        lastFrames = frames;
+                    }
+                    return;
+                }
             }
-        } else {
-            sneakTicks = 0;
         }
+        setRiding(0);
     }
 
     public static void frame() {
@@ -86,54 +102,34 @@ public final class FreeConsistRiding {
         final FreeConsistClient.View view = FreeConsistClient.view(id);
         final List<CarFrame> frames = view == null ? List.of() : frames(view);
         if (frames.isEmpty()) {
-            if (lostSince == 0) {
-                lostSince = System.currentTimeMillis();
-            } else if (System.currentTimeMillis() - lostSince > LOST_MILLIS) {
-                setRiding(0);
-            }
             return;
         }
-        lostSince = 0;
         final List<CarFrame> previous = lastFrames;
         lastFrames = frames;
-        if (previous == null) {
-            return;
-        }
-        if (previous.size() != frames.size()) {
-            ridingId = 0;
-            lastFrames = null;
+        if (previous == null || previous.size() != frames.size()) {
             return;
         }
         final int index = containing(previous, player.getX(), player.getZ());
         final CarFrame before = previous.get(index);
         final CarFrame now = frames.get(index);
         final double[] local = before.local(player.getX(), player.getZ());
-        final double halfWidth = now.width / 2 - WALL_MARGIN;
-        double along = local[0];
-        if (index == 0) {
-            along = Math.max(END_MARGIN, along);
-        }
-        if (index == frames.size() - 1) {
-            along = Math.min(now.length - END_MARGIN, along);
-        }
-        final double side = Math.max(-halfWidth, Math.min(halfWidth, local[1]));
-        final double[] point = now.point(along, side);
+        final double height = player.getY() - before.floorY(local[0]);
+        final double[] point = now.point(local[0], local[1], height);
         final double shiftX = point[0] - player.getX();
+        final double shiftY = point[1] - player.getY();
         final double shiftZ = point[2] - player.getZ();
         player.setPos(point[0], point[1], point[2]);
         player.xo += shiftX;
         player.xOld += shiftX;
+        player.yo += shiftY;
+        player.yOld += shiftY;
         player.zo += shiftZ;
         player.zOld += shiftZ;
-        player.yo = point[1];
-        player.yOld = point[1];
+        standY += shiftY;
         final float turn = (float) Math.toDegrees(Math.atan2(now.uz, now.ux) - Math.atan2(before.uz, before.ux));
         final float wrapped = ((turn + 540F) % 360F) - 180F;
         player.setYRot(player.getYRot() + wrapped);
         player.yRotO += wrapped;
-        final Vec3 motion = player.getDeltaMovement();
-        player.setDeltaMovement(motion.x, 0, motion.z);
-        player.setOnGround(true);
         player.fallDistance = 0;
     }
 
@@ -152,48 +148,8 @@ public final class FreeConsistRiding {
         return new double[]{cabEnd > 0 ? local[0] : cab.length - local[0], local[1]};
     }
 
-    private static void tryBoard(LocalPlayer player) {
-        final double feet = player.getY();
-        for (final FreeConsistClient.View view : FreeConsistClient.views()) {
-            final List<CarFrame> frames = frames(view);
-            for (final CarFrame car : frames) {
-                final double[] local = car.local(player.getX(), player.getZ());
-                if (local[0] < 0 || local[0] > car.length || Math.abs(local[1]) > car.width / 2 - 0.1) {
-                    continue;
-                }
-                final double floor = car.floorY(local[0]);
-                if (feet >= floor - BOARD_HEIGHT && feet <= floor + BOARD_HEIGHT) {
-                    setRiding(view.id());
-                    lastFrames = frames;
-                    return;
-                }
-            }
-        }
-    }
-
-    private static void dismount(LocalPlayer player) {
-        final List<CarFrame> frames = lastFrames;
-        if (frames != null && !frames.isEmpty()) {
-            final CarFrame car = frames.get(containing(frames, player.getX(), player.getZ()));
-            final double[] local = car.local(player.getX(), player.getZ());
-            final double side = (local[1] >= 0 ? 1 : -1) * (car.width / 2 + 0.8);
-            final double[] point = car.point(Math.max(0, Math.min(car.length, local[0])), side);
-            place(player, point[0], point[1], point[2]);
-        }
-        FreeConsistDriving.leave();
-        setRiding(0);
-    }
-
-    private static void place(LocalPlayer player, double x, double y, double z) {
-        player.setPos(x, y, z);
-        player.xo = x;
-        player.xOld = x;
-        player.yo = y;
-        player.yOld = y;
-        player.zo = z;
-        player.zOld = z;
-        player.setDeltaMovement(Vec3.ZERO);
-        player.fallDistance = 0;
+    private static double roofHeight() {
+        return Math.max(1, Math.min(8, cn.jstxjf_.rte.ClientConfig.trainCollisionHeight));
     }
 
     private static void setRiding(long id) {
@@ -201,8 +157,6 @@ public final class FreeConsistRiding {
             return;
         }
         ridingId = id;
-        sneakTicks = 0;
-        lostSince = 0;
         if (id == 0) {
             lastFrames = null;
             FreeConsistDriving.leave();
@@ -257,8 +211,8 @@ public final class FreeConsistRiding {
             return y + (rearY - y) * Math.max(0, Math.min(1, along / length)) + FLOOR;
         }
 
-        double[] point(double along, double side) {
-            return new double[]{x + ux * along - uz * side, floorY(along), z + uz * along + ux * side};
+        double[] point(double along, double side, double height) {
+            return new double[]{x + ux * along - uz * side, floorY(along) + height, z + uz * along + ux * side};
         }
     }
 }

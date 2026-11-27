@@ -1,6 +1,8 @@
 package cn.jstxjf_.rte.mixin;
 
 import cn.jstxjf_.rte.util.RailCollisionManager;
+import cn.jstxjf_.rte.util.OrientedBox;
+import cn.jstxjf_.rte.util.OrientedCollider;
 import cn.jstxjf_.rte.util.TrainCollisionManager;
 import net.minecraft.world.entity.Entity;
 //#if MC>=11904
@@ -41,17 +43,28 @@ public abstract class EntityMixin {
         if (vanilla == null) {
             return;
         }
-        final AABB query = box.expandTowards(vanilla).inflate(0.001);
-        final List<VoxelShape> railShapes = RailCollisionManager.getShapes(level, query);
-        final List<VoxelShape> trainShapes = level != null && level.isClientSide()
-            ? TrainCollisionManager.getClientShapes(entity, query)
+        final AABB query = box.expandTowards(vanilla).inflate(0.5);
+        final List<OrientedBox> railBoxes = RailCollisionManager.getBoxes(level, query);
+        final List<OrientedBox> trainBoxes = level != null && level.isClientSide()
+            ? TrainCollisionManager.getClientBoxes(entity, query)
             : List.of();
-        if (railShapes.isEmpty() && trainShapes.isEmpty()) {
+        if (railBoxes.isEmpty() && trainBoxes.isEmpty()) {
             return;
         }
-        final List<VoxelShape> shapes = new ArrayList<>(railShapes.size() + trainShapes.size());
-        shapes.addAll(railShapes);
-        shapes.addAll(trainShapes);
-        cir.setReturnValue(collideWithShapes(vanilla, box, shapes));
+        final List<OrientedBox> boxes = new ArrayList<>(railBoxes.size() + trainBoxes.size());
+        boxes.addAll(railBoxes);
+        boxes.addAll(trainBoxes);
+        final double[] clipped = OrientedCollider.collide(vanilla.x, vanilla.y, vanilla.z, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, boxes);
+        if (clipped[0] == vanilla.x && clipped[1] == vanilla.y && clipped[2] == vanilla.z) {
+            return;
+        }
+        final Vec3 adjusted = new Vec3(clipped[0], clipped[1], clipped[2]);
+        if (level == null) {
+            cir.setReturnValue(adjusted);
+            return;
+        }
+        final List<VoxelShape> blocks = new ArrayList<>();
+        level.getBlockCollisions(entity, box.expandTowards(adjusted)).forEach(blocks::add);
+        cir.setReturnValue(blocks.isEmpty() ? adjusted : collideWithShapes(adjusted, box, blocks));
     }
 }

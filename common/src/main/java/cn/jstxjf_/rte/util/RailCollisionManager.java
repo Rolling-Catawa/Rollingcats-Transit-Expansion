@@ -43,6 +43,14 @@ public final class RailCollisionManager {
     }
 
     public static List<VoxelShape> getShapes(Level level, AABB query) {
+        return lookup(level, query, entry -> entry.shape);
+    }
+
+    public static List<OrientedBox> getBoxes(Level level, AABB query) {
+        return lookup(level, query, entry -> entry.oriented);
+    }
+
+    private static <T> List<T> lookup(Level level, AABB query, java.util.function.Function<Entry, T> mapper) {
         if (level == null || query == null) {
             return Collections.emptyList();
         }
@@ -61,7 +69,7 @@ public final class RailCollisionManager {
                     cache.rebuild(new ArrayList<>(rails), revision);
                 }
             }
-            return cache.query(query);
+            return cache.query(query, mapper);
         } catch (Throwable ignored) {
             return Collections.emptyList();
         }
@@ -131,8 +139,8 @@ public final class RailCollisionManager {
         return 31 * (31 * sum + xor) + count;
     }
 
-    public static List<AABB> createBoxes(RailExtraSupplier extra) {
-        final List<AABB> boxes = new ArrayList<>();
+    public static List<OrientedBox> createBoxes(RailExtraSupplier extra) {
+        final List<OrientedBox> boxes = new ArrayList<>();
         if (extra == null || !extra.isCollisionEnabled()) {
             return boxes;
         }
@@ -263,7 +271,7 @@ public final class RailCollisionManager {
         return result;
     }
 
-    private static void addBox(List<AABB> boxes, RailExtraSupplier extra, double distance,
+    private static void addBox(List<OrientedBox> boxes, RailExtraSupplier extra, double distance,
                                double sideOffset, double yOffset, double width, double height,
                                double boxLength, double sampleStep) {
         final double railLength = extra.getLength();
@@ -274,6 +282,7 @@ public final class RailCollisionManager {
         final Vec3 after = extra.getPosition(Math.min(railLength, distance + epsilon));
         if (before == null || after == null) return;
         double tx = after.x - before.x;
+        final double ty = after.y - before.y;
         double tz = after.z - before.z;
         final double horizontal = Math.hypot(tx, tz);
         if (horizontal <= 1E-7) {
@@ -288,11 +297,8 @@ public final class RailCollisionManager {
         final double x = center.x + nx * sideOffset;
         final double y = center.y + yOffset;
         final double z = center.z + nz * sideOffset;
-        final double halfWidth = width * 0.5;
-        final double halfLength = boxLength * 0.5;
-        final double extentX = Math.abs(nx) * halfWidth + Math.abs(tx) * halfLength;
-        final double extentZ = Math.abs(nz) * halfWidth + Math.abs(tz) * halfLength;
-        boxes.add(new AABB(x - extentX, y, z - extentZ, x + extentX, y + height, z + extentZ));
+        final double slope = horizontal <= 1E-7 ? 0 : ty / horizontal;
+        boxes.add(OrientedBox.along(x, y + height * 0.5, z, tx, slope, tz, width * 0.5, height * 0.5, boxLength * 0.5));
     }
 
     private static String format(double value) {
@@ -318,11 +324,14 @@ public final class RailCollisionManager {
 
     private static final class Entry {
 
+        private final OrientedBox oriented;
         private final AABB box;
         private final VoxelShape shape;
 
-        private Entry(AABB box) {
-            this.box = box;
+        private Entry(OrientedBox oriented) {
+            final double[] bounds = oriented.bounds();
+            this.oriented = oriented;
+            this.box = new AABB(bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5]);
             this.shape = Shapes.create(box);
         }
     }
@@ -345,7 +354,7 @@ public final class RailCollisionManager {
                 if (key == null || !physicalRails.add(key)) {
                     continue;
                 }
-                for (final AABB box : createBoxes(extra)) {
+                for (final OrientedBox box : createBoxes(extra)) {
                     add(box);
                 }
             }
@@ -353,8 +362,9 @@ public final class RailCollisionManager {
             sourceSignature = sourceSignature(rails);
         }
 
-        private void add(AABB box) {
-            final Entry entry = new Entry(box);
+        private void add(OrientedBox oriented) {
+            final Entry entry = new Entry(oriented);
+            final AABB box = entry.box;
             final int minChunkX = ((int) Math.floor(box.minX)) >> 4;
             final int maxChunkX = ((int) Math.floor(box.maxX)) >> 4;
             final int minChunkZ = ((int) Math.floor(box.minZ)) >> 4;
@@ -366,13 +376,13 @@ public final class RailCollisionManager {
             }
         }
 
-        private List<VoxelShape> query(AABB query) {
+        private <T> List<T> query(AABB query, java.util.function.Function<Entry, T> mapper) {
             final int minChunkX = ((int) Math.floor(query.minX)) >> 4;
             final int maxChunkX = ((int) Math.floor(query.maxX)) >> 4;
             final int minChunkZ = ((int) Math.floor(query.minZ)) >> 4;
             final int maxChunkZ = ((int) Math.floor(query.maxZ)) >> 4;
             final Set<Entry> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-            final List<VoxelShape> result = new ArrayList<>();
+            final List<T> result = new ArrayList<>();
             for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
                 for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
                     final List<Entry> entries = chunks.get(chunkKey(chunkX, chunkZ));
@@ -381,7 +391,7 @@ public final class RailCollisionManager {
                     }
                     for (final Entry entry : entries) {
                         if (seen.add(entry) && entry.box.intersects(query)) {
-                            result.add(entry.shape);
+                            result.add(mapper.apply(entry));
                         }
                     }
                 }

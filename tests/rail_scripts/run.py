@@ -8,6 +8,8 @@ SOURCES = [
     'util/LightFallback',
     'util/MarkerInterpolation',
     'util/CrowdingModel',
+    'util/OrientedBox',
+    'util/OrientedCollider',
     'physics/TrainDynamics',
     'physics/TrackGeometry',
     'physics/TrainPhysicsProfile',
@@ -55,6 +57,7 @@ with tempfile.TemporaryDirectory(prefix='rte-rail-scripts-') as tmp:
     subprocess.run([java, '-cp', cp, 'LightFallbackTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'MarkerInterpolationTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'CrowdingModelTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'OrientedColliderTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'TrainDynamicsTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'TrackGeometryTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'TrainPhysicsProfileTest'], check=True, cwd=root)

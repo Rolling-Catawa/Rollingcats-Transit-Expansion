@@ -9,6 +9,7 @@ Release notes for Rollingcats Transit Expansion.
 
 ### English
 
+- Rotated collision boxes, like Create: rail and train collision boxes now follow the actual direction and slope of curved, diagonal and sloped track instead of being enlarged into axis-aligned blocks. You can walk right next to a diagonal train or rail without bumping into invisible corners, slide along diagonal walls, and stand on slopes without creeping downhill.
 - Manual driving follows train physics (`realisticManualDriving`, on by default): traction changes with notch and speed, and grades, curves and running resistance all affect speed. Every train parameter can be set per siding with `/rte trainphysics`.
 - ATP for manual driving: the permitted speed follows the line speed, lower limits ahead and the next point the train must stop at. A few km/h over only warns, more applies the service brake, far over applies the emergency brake.
 - A reverser handle (key N by default): forward, neutral and reverse, changed only at a standstill. Timetabled trains reverse at up to 10 km/h for up to 50 m per move, and not when another train is within 30 m behind.
@@ -22,6 +23,7 @@ Release notes for Rollingcats Transit Expansion.
 
 ### 中文
 
+- 斜向碰撞箱（类似 Create）：轨道和列车的碰撞箱现在会跟着弯道、斜线和坡道的实际走向与坡度旋转，不再被放大成横平竖直的方块。斜着的列车或轨道旁边可以贴着走，不会被看不见的角挡住；撞到斜墙会顺着墙滑开；站在坡上不会慢慢往下溜。碰撞箱预览也画成旋转后的形状。
 - 手动驾驶按列车物理计算（`realisticManualDriving`，默认打开）：牵引力随档位和速度变化，坡道、曲线和运行阻力都会影响速度。所有列车参数都可以用 `/rte trainphysics` 按存车线单独设置。
 - 手动驾驶加入 ATP：允许速度按线路限速、前方更低的限速和前方必须停车的位置计算；超速不多只报警，超得多施加常用制动，超得很多施加紧急制动。
 - 换向手柄（默认 N 键）：前进、中立、后退三挡，只能在停稳时扳动。时刻表列车倒车最快 10 km/h、单次最多 50 米，车尾后方 30 米内有别的列车时不能倒车。

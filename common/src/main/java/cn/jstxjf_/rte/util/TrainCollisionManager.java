@@ -7,8 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.mtr.core.data.VehicleCar;
 import org.mtr.core.tool.Vector;
 import org.mtr.mod.client.MinecraftClientData;
@@ -29,7 +27,6 @@ public final class TrainCollisionManager {
     public static final double MIN_HEIGHT = 1;
     public static final double MAX_HEIGHT = 8;
     public static final int MAX_LAYOUT_BOXES = 256;
-    private static final double STEP = 0.5;
     private static final double WALL = 0.25;
     private static final double ROOF = 0.25;
     private static final double STAND_TOLERANCE = 0.15;
@@ -71,22 +68,44 @@ public final class TrainCollisionManager {
     private record CarPose(VehicleExtension vehicle, int car, VehicleCar data, PositionAndRotation pose) {
     }
 
-    public static List<VoxelShape> getClientShapes(Entity entity, AABB query) {
+    public static List<OrientedBox> getClientBoxes(Entity entity, AABB query) {
         if (!ClientConfig.trainCollision || !(entity instanceof LocalPlayer) || isRiding()) {
             return Collections.emptyList();
         }
         try {
-            final List<VoxelShape> shapes = new ArrayList<>();
+            final List<OrientedBox> result = new ArrayList<>();
             for (final CarPose carPose : carsNear(query)) {
-                final double[] range = localRange(carPose.pose, query);
                 for (final LocalBox box : boxes(carPose)) {
-                    addSampledBox(shapes, carPose.pose, box, range);
+                    final OrientedBox oriented = orient(carPose.pose, box);
+                    final double[] bounds = oriented.bounds();
+                    if (bounds[3] >= query.minX && bounds[0] <= query.maxX && bounds[4] >= query.minY && bounds[1] <= query.maxY
+                        && bounds[5] >= query.minZ && bounds[2] <= query.maxZ) {
+                        result.add(oriented);
+                    }
                 }
             }
-            return shapes;
+            return result;
         } catch (Throwable ignored) {
             return Collections.emptyList();
         }
+    }
+
+    private static OrientedBox orient(PositionAndRotation pose, LocalBox box) {
+        final Vector origin = toWorld(pose, new Vector(0, 0, 0));
+        final Vector center = toWorld(pose, new Vector(box.x, box.y + box.height / 2, box.z));
+        final double[] right = axis(toWorld(pose, new Vector(1, 0, 0)), origin);
+        final double[] up = axis(toWorld(pose, new Vector(0, 1, 0)), origin);
+        final double[] forward = axis(toWorld(pose, new Vector(0, 0, 1)), origin);
+        return new OrientedBox(center.x(), center.y(), center.z(), right[0], right[1], right[2], up[0], up[1], up[2],
+            forward[0], forward[1], forward[2], box.width / 2, box.height / 2, box.length / 2);
+    }
+
+    private static double[] axis(Vector tip, Vector origin) {
+        final double x = tip.x() - origin.x();
+        final double y = tip.y() - origin.y();
+        final double z = tip.z() - origin.z();
+        final double length = Math.max(1e-9, Math.sqrt(x * x + y * y + z * z));
+        return new double[]{x / length, y / length, z / length};
     }
 
     public static void clientTick() {
@@ -322,59 +341,6 @@ public final class TrainCollisionManager {
             return vehicle.persistentVehicleData.getDoorValue() > 0;
         } catch (Throwable ignored) {
             return false;
-        }
-    }
-
-    private static double[] localRange(PositionAndRotation pose, AABB query) {
-        final double[] range = {
-            Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY,
-            Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY,
-            Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY
-        };
-        for (int corner = 0; corner < 8; corner++) {
-            final Vector local = toLocal(pose,
-                (corner & 1) == 0 ? query.minX : query.maxX,
-                (corner & 2) == 0 ? query.minY : query.maxY,
-                (corner & 4) == 0 ? query.minZ : query.maxZ);
-            range[0] = Math.min(range[0], local.x());
-            range[1] = Math.max(range[1], local.x());
-            range[2] = Math.min(range[2], local.y());
-            range[3] = Math.max(range[3], local.y());
-            range[4] = Math.min(range[4], local.z());
-            range[5] = Math.max(range[5], local.z());
-        }
-        return range;
-    }
-
-    private static void addSampledBox(List<VoxelShape> shapes, PositionAndRotation pose, LocalBox box, double[] range) {
-        if (box.y > range[3] + STEP || box.top() < range[2] - STEP) {
-            return;
-        }
-        final int countX = Math.max(1, (int) Math.ceil(box.width / STEP));
-        final int countZ = Math.max(1, (int) Math.ceil(box.length / STEP));
-        final double cellX = box.width / countX;
-        final double cellZ = box.length / countZ;
-        final double spread = Math.abs(Math.cos(pose.yaw)) + Math.abs(Math.sin(pose.yaw));
-        final double halfHorizontal = Math.max(cellX, cellZ) / 2 * spread;
-        final double pitchPad = cellZ / 2 * Math.abs(Math.sin(pose.pitch));
-        for (int i = 0; i < countX; i++) {
-            final double localX = box.x - box.width / 2 + (i + 0.5) * cellX;
-            if (localX < range[0] - STEP || localX > range[1] + STEP) {
-                continue;
-            }
-            for (int k = 0; k < countZ; k++) {
-                final double localZ = box.z - box.length / 2 + (k + 0.5) * cellZ;
-                if (localZ < range[4] - STEP || localZ > range[5] + STEP) {
-                    continue;
-                }
-                final Vector bottom = toWorld(pose, new Vector(localX, box.y, localZ));
-                final Vector top = toWorld(pose, new Vector(localX, box.top(), localZ));
-                final double centerX = (bottom.x() + top.x()) / 2;
-                final double centerZ = (bottom.z() + top.z()) / 2;
-                shapes.add(Shapes.create(
-                    centerX - halfHorizontal, Math.min(bottom.y(), top.y()) - pitchPad, centerZ - halfHorizontal,
-                    centerX + halfHorizontal, Math.max(bottom.y(), top.y()) + pitchPad, centerZ + halfHorizontal));
-            }
         }
     }
 

@@ -52,8 +52,7 @@ public final class FreeConsistRiding {
         final double headingX = fromRear ? car.ux : -car.ux;
         final double headingZ = fromRear ? car.uz : -car.uz;
         final float yaw = (float) Math.toDegrees(Math.atan2(-headingX, headingZ));
-        player.setYRot(yaw);
-        player.yRotO = yaw;
+        turn(player, yaw - player.getYRot());
         standY = point[1];
         setRiding(consistId);
         lastFrames = frames;
@@ -128,9 +127,17 @@ public final class FreeConsistRiding {
         standY += shiftY;
         final float turn = (float) Math.toDegrees(Math.atan2(now.uz, now.ux) - Math.atan2(before.uz, before.ux));
         final float wrapped = ((turn + 540F) % 360F) - 180F;
-        player.setYRot(player.getYRot() + wrapped);
-        player.yRotO += wrapped;
+        turn(player, wrapped);
         player.fallDistance = 0;
+    }
+
+    private static void turn(LocalPlayer player, float degrees) {
+        player.setYRot(player.getYRot() + degrees);
+        player.yRotO += degrees;
+        player.setYHeadRot(player.getYHeadRot() + degrees);
+        player.yHeadRotO += degrees;
+        player.yBodyRot += degrees;
+        player.yBodyRotO += degrees;
     }
 
     public static double[] cabLocal(long consistId, int cabEnd) {

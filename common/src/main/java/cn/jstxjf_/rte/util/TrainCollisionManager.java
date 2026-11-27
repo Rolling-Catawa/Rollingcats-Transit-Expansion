@@ -6,6 +6,8 @@ import cn.jstxjf_.rte.scripting.train.ScriptedTrainRenderers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
+import cn.jstxjf_.rte.render.FreeConsistClient;
+import cn.jstxjf_.rte.render.FreeConsistRiding;
 import net.minecraft.world.phys.AABB;
 import org.mtr.core.data.VehicleCar;
 import org.mtr.core.tool.Vector;
@@ -28,6 +30,8 @@ public final class TrainCollisionManager {
     public static final double MAX_HEIGHT = 8;
     public static final int MAX_LAYOUT_BOXES = 256;
     private static final double WALL = 0.25;
+    private static final double FREE_CONSIST_OPEN_SPEED = 0.1;
+    private static final double FREE_CONSIST_DEFAULT_WIDTH = 3;
     private static final double ROOF = 0.25;
     private static final double STAND_TOLERANCE = 0.15;
     private static final double STAND_MARGIN = 0.3;
@@ -69,25 +73,94 @@ public final class TrainCollisionManager {
     }
 
     public static List<OrientedBox> getClientBoxes(Entity entity, AABB query) {
-        if (!ClientConfig.trainCollision || !(entity instanceof LocalPlayer) || isRiding()) {
+        if (!ClientConfig.trainCollision || !(entity instanceof LocalPlayer)) {
             return Collections.emptyList();
         }
         try {
             final List<OrientedBox> result = new ArrayList<>();
-            for (final CarPose carPose : carsNear(query)) {
-                for (final LocalBox box : boxes(carPose)) {
-                    final OrientedBox oriented = orient(carPose.pose, box);
-                    final double[] bounds = oriented.bounds();
-                    if (bounds[3] >= query.minX && bounds[0] <= query.maxX && bounds[4] >= query.minY && bounds[1] <= query.maxY
-                        && bounds[5] >= query.minZ && bounds[2] <= query.maxZ) {
-                        result.add(oriented);
+            if (!isRiding()) {
+                for (final CarPose carPose : carsNear(query)) {
+                    for (final LocalBox box : boxes(carPose)) {
+                        addIfNear(result, orient(carPose.pose, box), query);
                     }
                 }
             }
+            addFreeConsistBoxes(result, query);
             return result;
         } catch (Throwable ignored) {
             return Collections.emptyList();
         }
+    }
+
+    private static void addIfNear(List<OrientedBox> result, OrientedBox box, AABB query) {
+        final double[] bounds = box.bounds();
+        if (bounds[3] >= query.minX && bounds[0] <= query.maxX && bounds[4] >= query.minY && bounds[1] <= query.maxY
+            && bounds[5] >= query.minZ && bounds[2] <= query.maxZ) {
+            result.add(box);
+        }
+    }
+
+    private static void addFreeConsistBoxes(List<OrientedBox> result, AABB query) {
+        final Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || !minecraft.level.dimension().location().toString().equals(FreeConsistClient.dimension())) {
+            return;
+        }
+        final long riding = FreeConsistRiding.ridingId();
+        final double height = clamp(ClientConfig.trainCollisionHeight, MIN_HEIGHT, MAX_HEIGHT);
+        final double centerX = (query.minX + query.maxX) / 2;
+        final double centerZ = (query.minZ + query.maxZ) / 2;
+        for (final FreeConsistClient.View view : FreeConsistClient.views()) {
+            if (view.id() == riding) {
+                continue;
+            }
+            final boolean open = Math.abs(view.speed()) < FREE_CONSIST_OPEN_SPEED;
+            for (int index = 0; index < view.cars(); index++) {
+                final double[] points = FreeConsistClient.carPoints(view.id(), index);
+                if (points == null) {
+                    continue;
+                }
+                final double midX = (points[0] + points[3]) / 2;
+                final double midY = (points[1] + points[4]) / 2 + FreeConsistRiding.FLOOR;
+                final double midZ = (points[2] + points[5]) / 2;
+                final double length = Math.sqrt(square(points[3] - points[0]) + square(points[4] - points[1]) + square(points[5] - points[2]));
+                if (length < 1e-6 || square(midX - centerX) + square(midZ - centerZ) > square(length / 2 + 8)) {
+                    continue;
+                }
+                final FreeConsistClient.Definition definition = FreeConsistClient.definition(view.id(), index);
+                final double width = definition == null || !(definition.width() > 0) ? FREE_CONSIST_DEFAULT_WIDTH : definition.width();
+                final OrientedBox frame = OrientedBox.along(midX, midY, midZ, points[3] - points[0], points[4] - points[1], points[5] - points[2], 0, 0, 0);
+                for (final LocalBox box : carShell(width, length, height, !open)) {
+                    addIfNear(result, place(frame, box), query);
+                }
+            }
+        }
+    }
+
+    private static List<LocalBox> carShell(double width, double length, double height, boolean sides) {
+        final double wallHeight = Math.max(0.05, height - ROOF);
+        final List<LocalBox> boxes = new ArrayList<>(5);
+        boxes.add(new LocalBox(0, height - ROOF, 0, width, ROOF, length));
+        boxes.add(new LocalBox(0, 0, length / 2 - WALL / 2, width, wallHeight, WALL));
+        boxes.add(new LocalBox(0, 0, -length / 2 + WALL / 2, width, wallHeight, WALL));
+        if (sides) {
+            boxes.add(new LocalBox(width / 2 - WALL / 2, 0, 0, WALL, wallHeight, length));
+            boxes.add(new LocalBox(-width / 2 + WALL / 2, 0, 0, WALL, wallHeight, length));
+        }
+        return boxes;
+    }
+
+    private static OrientedBox place(OrientedBox frame, LocalBox box) {
+        final double y = box.y + box.height / 2;
+        return new OrientedBox(
+            frame.cx() + frame.rx() * box.x + frame.ux() * y + frame.fx() * box.z,
+            frame.cy() + frame.ry() * box.x + frame.uy() * y + frame.fy() * box.z,
+            frame.cz() + frame.rz() * box.x + frame.uz() * y + frame.fz() * box.z,
+            frame.rx(), frame.ry(), frame.rz(), frame.ux(), frame.uy(), frame.uz(), frame.fx(), frame.fy(), frame.fz(),
+            box.width / 2, box.height / 2, box.length / 2);
+    }
+
+    private static double square(double value) {
+        return value * value;
     }
 
     private static OrientedBox orient(PositionAndRotation pose, LocalBox box) {

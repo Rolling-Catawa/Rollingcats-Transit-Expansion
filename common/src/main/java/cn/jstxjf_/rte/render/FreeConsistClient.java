@@ -81,8 +81,10 @@ public final class FreeConsistClient {
         } catch (RuntimeException e) {
             return;
         }
-        previous = dimensionKey.equals(dimension) ? current : cars;
-        previousBogies = dimensionKey.equals(dimension) ? currentBogies : bogies;
+        final boolean sameDimension = dimensionKey.equals(dimension);
+        final double shown = progress();
+        previous = sameDimension ? displayed(previous, current, shown) : cars;
+        previousBogies = sameDimension ? displayed(previousBogies, currentBogies, shown) : bogies;
         currentBogies = bogies;
         sources = carSources;
         definitions = carDefinitions;
@@ -93,19 +95,36 @@ public final class FreeConsistClient {
         updatedAt = System.currentTimeMillis();
     }
 
+    private static double progress() {
+        return Math.min(1, (System.currentTimeMillis() - updatedAt) / (double) FRAME_MILLIS);
+    }
+
+    private static Map<String, double[]> displayed(Map<String, double[]> before, Map<String, double[]> now, double t) {
+        final Map<String, double[]> shown = new HashMap<>(now.size());
+        now.forEach((key, target) -> shown.put(key, blend(before.get(key), target, t)));
+        return shown;
+    }
+
+    private static double[] blend(double[] before, double[] now, double t) {
+        if (before == null || before.length != now.length) {
+            return now;
+        }
+        final double[] points = new double[now.length];
+        for (int i = 0; i < now.length; i++) {
+            points[i] = before[i] + (now[i] - before[i]) * t;
+        }
+        return points;
+    }
+
     public static List<Car> cars(String dimensionKey) {
         final long age = System.currentTimeMillis() - updatedAt;
         if (!dimensionKey.equals(dimension) || age > STALE_MILLIS) {
             return List.of();
         }
-        final double t = Math.min(1, age / (double) FRAME_MILLIS);
+        final double t = progress();
         final List<Car> cars = new ArrayList<>(current.size());
         current.forEach((key, now) -> {
-            final double[] before = previous.getOrDefault(key, now);
-            final double[] points = new double[6];
-            for (int i = 0; i < 6; i++) {
-                points[i] = before[i] + (now[i] - before[i]) * t;
-            }
+            final double[] points = blend(previous.get(key), now, t);
             cars.add(new Car(points, Boolean.TRUE.equals(powered.get(key)), Long.parseLong(key.substring(0, key.indexOf(':')))));
         });
         return cars;
@@ -137,16 +156,7 @@ public final class FreeConsistClient {
         if (now == null) {
             return null;
         }
-        final double t = Math.min(1, (System.currentTimeMillis() - updatedAt) / (double) FRAME_MILLIS);
-        final double[] before = previousBogies.get(key);
-        if (before == null || before.length != now.length) {
-            return now;
-        }
-        final double[] points = new double[now.length];
-        for (int i = 0; i < now.length; i++) {
-            points[i] = before[i] + (now[i] - before[i]) * t;
-        }
-        return points;
+        return blend(previousBogies.get(key), now, progress());
     }
 
     public static double[] carPoints(long id, int index) {
@@ -155,13 +165,7 @@ public final class FreeConsistClient {
         if (now == null) {
             return null;
         }
-        final double t = Math.min(1, (System.currentTimeMillis() - updatedAt) / (double) FRAME_MILLIS);
-        final double[] before = previous.getOrDefault(key, now);
-        final double[] points = new double[6];
-        for (int i = 0; i < 6; i++) {
-            points[i] = before[i] + (now[i] - before[i]) * t;
-        }
-        return points;
+        return blend(previous.get(key), now, progress());
     }
 
     public record Definition(String type, double length, double width, double bogie1, double bogie2, double padding1, double padding2) {

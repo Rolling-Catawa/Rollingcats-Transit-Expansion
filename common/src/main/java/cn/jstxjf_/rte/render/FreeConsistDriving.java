@@ -66,12 +66,38 @@ public final class FreeConsistDriving {
             drivingId = 0;
             return;
         }
-        final double[] cab = cab(view);
-        if (cab != null) {
-            player.setPos(cab[0], cab[1] + EYE_LIFT, cab[2]);
-            player.setDeltaMovement(Vec3.ZERO);
-            player.fallDistance = 0;
+        follow(player, view);
+    }
+
+    public static void frame() {
+        final long id = drivingId;
+        final LocalPlayer player = Minecraft.getInstance().player;
+        if (id == 0 || player == null) {
+            return;
         }
+        final FreeConsistClient.View view = FreeConsistClient.view(id);
+        if (view != null) {
+            follow(player, view);
+        }
+    }
+
+    private static void follow(LocalPlayer player, FreeConsistClient.View view) {
+        final double[] cab = cab(view);
+        if (cab == null) {
+            return;
+        }
+        final double x = cab[0];
+        final double y = cab[1] + EYE_LIFT;
+        final double z = cab[2];
+        player.setPos(x, y, z);
+        player.xo = x;
+        player.yo = y;
+        player.zo = z;
+        player.xOld = x;
+        player.yOld = y;
+        player.zOld = z;
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0;
     }
 
     public static boolean toggleReverser() {

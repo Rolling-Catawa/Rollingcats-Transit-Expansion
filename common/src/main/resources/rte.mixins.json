@@ -22,6 +22,7 @@
     "CustomResourceLoaderMixin",
     "DynamicVehicleModelMixin",
     "GameRendererMixin",
+    "KeyboardInputDrivingMixin",
     "FrustumSafetyMixin",
     "GLFWMixin",
     "GuiMixin",

@@ -624,12 +624,12 @@
   "commands.rte.switch.occupied": "A train is standing on the switch",
   "commands.rte.switch.no_branch": "This switch has no %s branch",
   "commands.rte.switch.set": "Switch at %s now leads %s",
-  "commands.rte.consist.driving": "Driving consist #%s: ↑↓ notch, ←→ set the switch ahead, N reverser, V driver console, walk out of the cab to leave",
+  "commands.rte.consist.driving": "Driving consist #%s: ↑↓ notch, ←→ set the switch ahead, N reverser, V driver console. Walking out of the cab stops driving; hold sneak to get off",
   "gui.rte.consist.hud.state": "Consist #%s  %s km/h  notch %s  reverser %s",
   "gui.rte.consist.hud.lost": "Lost contact with consist #%s",
   "gui.rte.consist.hud.no_junction": "No switch to set within 400 m",
   "gui.rte.consist.hud.junction": "Switch in %s m: %s",
-  "gui.rte.consist.hud.keys": "↑↓ notch  ←→ switch  N reverser  V console  walk out of the cab to leave",
+  "gui.rte.consist.hud.keys": "↑↓ notch  ←→ switch  N reverser  V console",
   "gui.rte.consist.side.left": "left",
   "gui.rte.consist.side.straight": "straight",
   "gui.rte.consist.side.right": "right",
@@ -790,5 +790,10 @@
   "gui.rte.consist.menu.uncouple_front": "Uncouple in front of this car",
   "gui.rte.consist.menu.uncouple_rear": "Uncouple behind this car",
   "gui.rte.consist.menu.remove": "Remove whole consist",
-  "gui.rte.consist.menu.remove_confirm": "Click again to confirm"
+  "gui.rte.consist.menu.remove_confirm": "Click again to confirm",
+  "gui.rte.console.hud_size": "Mini display: %s",
+  "gui.rte.console.hud_size.0": "Large",
+  "gui.rte.console.hud_size.1": "Medium",
+  "gui.rte.console.hud_size.2": "Small",
+  "gui.rte.console.hud_size.3": "Hidden"
 }

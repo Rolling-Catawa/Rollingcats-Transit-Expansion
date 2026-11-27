@@ -23,7 +23,7 @@ public class GameRendererMixin {
 
     @Inject(method = "renderLevel", at = @At("HEAD"), require = 0)
     private void rte$followFreeConsistCab(CallbackInfo ci) {
-        cn.jstxjf_.rte.render.FreeConsistDriving.frame();
+        cn.jstxjf_.rte.render.FreeConsistRiding.frame();
     }
 
     @Inject(method = "getProjectionMatrix", at = @At("TAIL"), cancellable = true)

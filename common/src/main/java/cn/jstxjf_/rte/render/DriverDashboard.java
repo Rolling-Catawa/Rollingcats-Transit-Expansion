@@ -19,7 +19,15 @@ public final class DriverDashboard {
     }
 
     public static void render(GuiGraphics graphics, State state) {
-        draw(graphics, state, MARGIN + 3, graphics.guiHeight() - height() - MARGIN - 22);
+        final float scale = DashboardStyle.hudScale();
+        if (scale <= 0) {
+            return;
+        }
+        graphics.pose().pushPose();
+        graphics.pose().translate(graphics.guiWidth() - MARGIN - 3 - width() * scale, graphics.guiHeight() - MARGIN - 3 - height() * scale, 0);
+        graphics.pose().scale(scale, scale, 1);
+        draw(graphics, state, 0, 0);
+        graphics.pose().popPose();
     }
 
     public static void draw(GuiGraphics graphics, State state, int x, int y) {

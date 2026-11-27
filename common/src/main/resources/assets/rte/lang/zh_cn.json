@@ -624,12 +624,12 @@
   "commands.rte.switch.occupied": "道岔上有车，不能扳动",
   "commands.rte.switch.no_branch": "这个道岔没有「%s」方向",
   "commands.rte.switch.set": "道岔 %s 已开向 %s",
-  "commands.rte.consist.driving": "开始驾驶车组 #%s：↑↓ 级位，←→ 扳前方道岔，N 换向，V 打开司机台，走出驾驶室即下车",
+  "commands.rte.consist.driving": "开始驾驶车组 #%s：↑↓ 级位，←→ 扳前方道岔，N 换向，V 打开司机台；走出驾驶室即停止驾驶，按住潜行下车",
   "gui.rte.consist.hud.state": "车组 #%s  %s km/h  档位 %s  换向 %s",
   "gui.rte.consist.hud.lost": "车组 #%s 信号丢失",
   "gui.rte.consist.hud.no_junction": "前方 400 米内没有需要选向的道岔",
   "gui.rte.consist.hud.junction": "前方道岔 %s 米：%s",
-  "gui.rte.consist.hud.keys": "↑↓ 级位  ←→ 道岔  N 换向  V 司机台  走出驾驶室即下车",
+  "gui.rte.consist.hud.keys": "↑↓ 级位  ←→ 道岔  N 换向  V 司机台",
   "gui.rte.consist.side.left": "左股",
   "gui.rte.consist.side.straight": "直股",
   "gui.rte.consist.side.right": "右股",
@@ -790,5 +790,10 @@
   "gui.rte.consist.menu.uncouple_front": "在本节车厢前解钩",
   "gui.rte.consist.menu.uncouple_rear": "在本节车厢后解钩",
   "gui.rte.consist.menu.remove": "移除整列车组",
-  "gui.rte.consist.menu.remove_confirm": "再点一次确认移除"
+  "gui.rte.consist.menu.remove_confirm": "再点一次确认移除",
+  "gui.rte.console.hud_size": "小仪表：%s",
+  "gui.rte.console.hud_size.0": "大",
+  "gui.rte.console.hud_size.1": "中",
+  "gui.rte.console.hud_size.2": "小",
+  "gui.rte.console.hud_size.3": "隐藏"
 }

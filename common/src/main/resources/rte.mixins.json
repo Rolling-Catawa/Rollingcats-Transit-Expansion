@@ -52,6 +52,7 @@
     "SavedRailScreenBaseAccessor",
     "ShaderInstanceAccessor",
     "SidingScreenMixin",
+    "ScreenConsistSpawnMixin",
     "VehicleExtensionClientMixin",
     "VehicleModelAccessor",
     "ItemRailModifierAccessor",

@@ -12,13 +12,33 @@ public enum DashboardStyle {
     METRO,
     DMI;
 
+    private static final float[] HUD_SCALES = {1F, 0.75F, 0.55F, 0F};
+    private static final int DEFAULT_HUD_SIZE = 2;
+
     private static DashboardStyle current;
+    private static int hudSize = -1;
 
     public static DashboardStyle current() {
         if (current == null) {
             current = load();
         }
         return current;
+    }
+
+    public static float hudScale() {
+        current();
+        return HUD_SCALES[hudSize];
+    }
+
+    public static int hudSize() {
+        current();
+        return hudSize;
+    }
+
+    public static void cycleHudSize() {
+        current();
+        hudSize = (hudSize + 1) % HUD_SCALES.length;
+        save();
     }
 
     public static DashboardStyle toggle() {
@@ -36,17 +56,22 @@ public enum DashboardStyle {
     }
 
     private static DashboardStyle load() {
+        hudSize = DEFAULT_HUD_SIZE;
+        DashboardStyle style = METRO;
         try {
             final Path path = file();
             if (Files.exists(path)) {
                 final JsonObject json = JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)).getAsJsonObject();
                 if (json.has("dashboardStyle")) {
-                    return valueOf(json.get("dashboardStyle").getAsString());
+                    style = valueOf(json.get("dashboardStyle").getAsString());
+                }
+                if (json.has("hudSize")) {
+                    hudSize = Math.max(0, Math.min(HUD_SCALES.length - 1, json.get("hudSize").getAsInt()));
                 }
             }
         } catch (Exception ignored) {
         }
-        return METRO;
+        return style;
     }
 
     private static void save() {
@@ -54,6 +79,7 @@ public enum DashboardStyle {
             final Path path = file();
             final JsonObject json = Files.exists(path) ? JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)).getAsJsonObject() : new JsonObject();
             json.addProperty("dashboardStyle", current.name());
+            json.addProperty("hudSize", hudSize);
             Files.createDirectories(path.getParent());
             Files.writeString(path, json.toString(), StandardCharsets.UTF_8);
         } catch (Exception ignored) {

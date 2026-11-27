@@ -47,7 +47,7 @@ public class DriverConsoleScreen extends Screen {
 
     @Override
     protected void init() {
-        scale = Math.max(0.5F, Math.min(2.5F, Math.min((width - 16F) / VIRTUAL_WIDTH, (height - 24F) / VIRTUAL_HEIGHT)));
+        scale = Math.max(0.5F, Math.min(1.6F, Math.min((width - 16F) / VIRTUAL_WIDTH, (height - 24F) / VIRTUAL_HEIGHT)));
         originX = (width - VIRTUAL_WIDTH * scale) / 2;
         originY = height - VIRTUAL_HEIGHT * scale - 8;
     }
@@ -133,15 +133,16 @@ public class DriverConsoleScreen extends Screen {
     private void bar(GuiGraphics graphics, float mouseX, float mouseY) {
         button(graphics, 0, I18n.get("gui.rte.console.style", I18n.get(DashboardStyle.current().translationKey())), mouseX, mouseY);
         button(graphics, 1, I18n.get("gui.rte.console.leave"), mouseX, mouseY);
-        text(graphics, I18n.get("gui.rte.console.close_hint"), 186, BAR_Y + 3.5F, 0.6F, 0xFFC8CDD3, false);
+        button(graphics, 2, I18n.get("gui.rte.console.hud_size", I18n.get("gui.rte.console.hud_size." + DashboardStyle.hudSize())), mouseX, mouseY);
+        text(graphics, I18n.get("gui.rte.console.close_hint"), 262, BAR_Y + 3.5F, 0.6F, 0xFFC8CDD3, false);
     }
 
     private static int buttonX(int index) {
-        return index == 0 ? 0 : 118;
+        return index == 0 ? 0 : index == 1 ? 118 : 184;
     }
 
     private static int buttonWidth(int index) {
-        return index == 0 ? 112 : 60;
+        return index == 0 ? 112 : index == 1 ? 60 : 72;
     }
 
     private static void button(GuiGraphics graphics, int index, String label, float mouseX, float mouseY) {
@@ -209,6 +210,10 @@ public class DriverConsoleScreen extends Screen {
             }
             if (overButton(0, x, y)) {
                 DashboardStyle.toggle();
+                return true;
+            }
+            if (overButton(2, x, y)) {
+                DashboardStyle.cycleHudSize();
                 return true;
             }
             if (overButton(1, x, y)) {

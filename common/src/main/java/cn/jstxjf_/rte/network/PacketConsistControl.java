@@ -34,6 +34,7 @@ public class PacketConsistControl extends RtePacket {
     public static final int UNCOUPLE = 6;
     public static final int REMOVE = 7;
     public static final int SPAWN = 8;
+    public static final int ABOARD = 9;
 
     private static final double REACH = 12;
 
@@ -69,6 +70,7 @@ public class PacketConsistControl extends RtePacket {
             switch (mode) {
                 case LEAVE -> FreeConsistDrivers.leave(player);
                 case SPAWN -> spawn(player);
+                case ABOARD -> FreeConsistDrivers.aboard(player, consistId);
                 case REQUEST_DRIVE, UNCOUPLE, REMOVE -> manage(server, player);
                 default -> control(server, player);
             }

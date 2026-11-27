@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class FreeConsistDrivers {
 
     private static final Map<UUID, Session> DRIVERS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> RIDERS = new ConcurrentHashMap<>();
 
     private FreeConsistDrivers() {
     }
@@ -37,14 +38,22 @@ public final class FreeConsistDrivers {
     }
 
     public static void keepAboard(net.minecraft.server.level.ServerLevel level) {
-        if (DRIVERS.isEmpty()) {
+        if (DRIVERS.isEmpty() && RIDERS.isEmpty()) {
             return;
         }
         for (final ServerPlayer player : level.players()) {
-            if (DRIVERS.containsKey(player.getUUID())) {
+            if (DRIVERS.containsKey(player.getUUID()) || RIDERS.containsKey(player.getUUID())) {
                 player.fallDistance = 0;
                 ((cn.jstxjf_.rte.mixin.ServerGamePacketListenerFloatAccessor) player.connection).rte$setAboveGroundTickCount(0);
             }
+        }
+    }
+
+    public static void aboard(ServerPlayer player, long consistId) {
+        if (consistId == 0) {
+            RIDERS.remove(player.getUUID());
+        } else {
+            RIDERS.put(player.getUUID(), consistId);
         }
     }
 

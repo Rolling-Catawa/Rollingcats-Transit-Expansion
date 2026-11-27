@@ -505,8 +505,8 @@
   "gui.rte.web.action.custom_trip": "臨時開行",
   "gui.rte.web.action.plan_trip": "預覽路徑",
   "gui.rte.web.action.route_priority": "設定路線優先級",
-  "gui.rte.consist.hud.keys": "↑↓ 級位  ←→ 道岔  N 換向  V 司机台  走出駕駛室即下車",
-  "commands.rte.consist.driving": "開始駕駛車組 #%s：↑↓ 級位，←→ 扳前方道岔，N 換向，V 打開司机台，走出駕駛室即下車",
+  "gui.rte.consist.hud.keys": "↑↓ 級位  ←→ 道岔  N 換向  V 司機台",
+  "commands.rte.consist.driving": "開始駕駛車組 #%s：↑↓ 級位，←→ 扳前方道岔，N 換向，V 打開司機台；走出駕駛室即停止駕駛，按住潛行下車",
   "key.rte.notch_up": "司控器加級位（牽引方向）",
   "key.rte.notch_down": "司控器减級位（制動方向）",
   "key.rte.branch_left": "前方道岔向左",
@@ -534,5 +534,10 @@
   "gui.rte.consist.menu.uncouple_front": "在本節車廂前解鉤",
   "gui.rte.consist.menu.uncouple_rear": "在本節車廂後解鉤",
   "gui.rte.consist.menu.remove": "移除整列車組",
-  "gui.rte.consist.menu.remove_confirm": "再點一次確認移除"
+  "gui.rte.consist.menu.remove_confirm": "再點一次確認移除",
+  "gui.rte.console.hud_size": "小儀表：%s",
+  "gui.rte.console.hud_size.0": "大",
+  "gui.rte.console.hud_size.1": "中",
+  "gui.rte.console.hud_size.2": "小",
+  "gui.rte.console.hud_size.3": "隱藏"
 }

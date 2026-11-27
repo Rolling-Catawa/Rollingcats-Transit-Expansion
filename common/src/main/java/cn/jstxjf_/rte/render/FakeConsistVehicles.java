@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.render;
 
+import cn.jstxjf_.rte.mixin.VehicleAccessor;
 import cn.jstxjf_.rte.consist.FakeVehiclePositions;
 import net.minecraft.client.Minecraft;
 import org.mtr.core.data.PathData;
@@ -26,7 +27,12 @@ import java.util.Set;
 
 public final class FakeConsistVehicles {
 
+    private static final double MILLIS_PER_SECOND = 1000;
+    private static final double SYNC_TICKS = 4;
+    private static final long SPEED_HOLD_MILLIS = 450;
     private static final Map<Long, Fake> FAKES = new HashMap<>();
+    private static java.lang.reflect.Field oldSpeedField;
+    private static boolean oldSpeedMissing;
     private static boolean failureLogged;
     private static boolean disabled;
 
@@ -93,6 +99,7 @@ public final class FakeConsistVehicles {
                 continue;
             }
             FakeVehiclePositions.put(fake.vehicle.getId(), positions);
+            fake.updateSpeed(Math.abs(view.speed()) / MILLIS_PER_SECOND);
             alive.add(view.id());
         }
         FAKES.entrySet().removeIf(entry -> {
@@ -171,6 +178,47 @@ public final class FakeConsistVehicles {
         return list;
     }
 
-    private record Fake(VehicleExtension vehicle, String signature, List<VehicleCar> cars) {
+    private static void setOldSpeed(VehicleExtension vehicle, double value) {
+        if (oldSpeedMissing) {
+            return;
+        }
+        try {
+            if (oldSpeedField == null) {
+                oldSpeedField = VehicleExtension.class.getDeclaredField("oldSpeed");
+                oldSpeedField.setAccessible(true);
+            }
+            oldSpeedField.setDouble(vehicle, value);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            oldSpeedMissing = true;
+        }
+    }
+
+    private static final class Fake {
+
+        private final VehicleExtension vehicle;
+        private final String signature;
+        private final List<VehicleCar> cars;
+        private double lastSpeed;
+        private double changePerTick;
+        private long changedAt;
+
+        private Fake(VehicleExtension vehicle, String signature, List<VehicleCar> cars) {
+            this.vehicle = vehicle;
+            this.signature = signature;
+            this.cars = cars;
+        }
+
+        private void updateSpeed(double speed) {
+            final long now = System.currentTimeMillis();
+            if (speed != lastSpeed) {
+                changePerTick = (speed - lastSpeed) / SYNC_TICKS;
+                lastSpeed = speed;
+                changedAt = now;
+            } else if (now - changedAt > SPEED_HOLD_MILLIS) {
+                changePerTick = 0;
+            }
+            ((VehicleAccessor) (Object) vehicle).rte$setSpeed(speed);
+            setOldSpeed(vehicle, speed - changePerTick);
+        }
     }
 }

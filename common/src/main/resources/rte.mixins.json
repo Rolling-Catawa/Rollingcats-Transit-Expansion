@@ -22,7 +22,6 @@
     "CustomResourceLoaderMixin",
     "DynamicVehicleModelMixin",
     "GameRendererMixin",
-    "KeyboardInputDrivingMixin",
     "FrustumSafetyMixin",
     "GLFWMixin",
     "GuiMixin",
@@ -107,6 +106,7 @@
     "InitClientAccessor"
   ],
   "mixins": [
+    "ServerGamePacketListenerFloatAccessor",
     "WebserverMixin",
     "AngleMixin",
     "BlockBehaviourRedstoneMixin",

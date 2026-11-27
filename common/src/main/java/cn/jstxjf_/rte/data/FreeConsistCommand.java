@@ -3,9 +3,7 @@ package cn.jstxjf_.rte.data;
 import cn.jstxjf_.rte.consist.ConsistWorld;
 import cn.jstxjf_.rte.consist.MtrTrackGraph;
 import cn.jstxjf_.rte.consist.SwitchStates;
-import cn.jstxjf_.rte.consist.TrackLocation;
 import cn.jstxjf_.rte.consist.TrackWalker;
-import cn.jstxjf_.rte.physics.TrainPhysicsProfile;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
@@ -13,20 +11,16 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
 import org.mtr.core.data.Position;
 import org.mtr.core.data.Siding;
-import org.mtr.core.data.VehicleCar;
 import org.mtr.mapping.registry.CommandBuilder;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BiConsumer;
 
 public final class FreeConsistCommand {
 
-    private static final double PLACE_RANGE = 8;
     private static final double SWITCH_RANGE = 12;
     private static final double SWITCH_CLEARANCE = 2;
 
@@ -85,7 +79,7 @@ public final class FreeConsistCommand {
                         tell(player, "commands.rte.consist.not_found", id);
                         return;
                     }
-                    player.getServer().execute(() -> FreeConsistDrivers.drive(player, id));
+                    player.getServer().execute(() -> FreeConsistDrivers.drive(player, id, 1));
                     tell(player, "commands.rte.consist.driving", id);
                 });
             })));
@@ -106,42 +100,11 @@ public final class FreeConsistCommand {
 
     private static int spawn(CommandBuilder.ContextHandler context) {
         final Siding siding = TrainPhysicsCommand.find(context);
-        if (siding == null) {
+        if (siding == null || !(context.getWorld().data instanceof ServerLevel level) || context.getServerPlayer() == null) {
             return 0;
         }
-        final List<VehicleCar> vehicleCars = new ArrayList<>(siding.getVehicleCars());
-        if (vehicleCars.isEmpty()) {
-            context.sendFailure("commands.rte.consist.no_cars", TrainPhysicsCommand.label(siding));
-            return 0;
-        }
-        double totalLength = 0;
-        for (final VehicleCar car : vehicleCars) {
-            totalLength += car.getLength();
-        }
-        final TrainPhysicsProfile.Resolved resolved = TrainPhysicsStore.get(siding.getId()).resolve(vehicleCars.size(), totalLength,
-            siding.getAcceleration() * 1e6, siding.getDeceleration() * 1e6, siding.getMaxManualSpeed() * 1000);
-        final int powered = resolved.consist().poweredCars();
-        final List<ConsistWorld.Car> cars = new ArrayList<>();
-        for (int i = 0; i < vehicleCars.size(); i++) {
-            final boolean isPowered = (i + 1) * powered / vehicleCars.size() > i * powered / vehicleCars.size();
-            cars.add(new ConsistWorld.Car(vehicleCars.get(i).getVehicleId(), vehicleCars.get(i).getLength(), resolved.consist().carMass(), isPowered, siding.getId(), i));
-        }
-        final ConsistWorld.Traits traits = new ConsistWorld.Traits(resolved.consist().tractionPerPoweredCar(), resolved.consist().powerPerPoweredCar(),
-            resolved.serviceBrake(), resolved.emergencyBrake());
-        return run(context, (player, consistContext) -> {
-            final MtrTrackGraph graph = consistContext.graph();
-            final TrackLocation nearest = graph.nearest(player.getX(), player.getY(), player.getZ(), PLACE_RANGE);
-            if (nearest == null) {
-                tell(player, "commands.rte.consist.no_rail");
-                return;
-            }
-            final Vec3 look = player.getLookAngle();
-            final double[] heading = graph.heading(nearest.segment(), nearest.offset(), true);
-            final TrackLocation front = heading[0] * look.x + heading[1] * look.z >= 0 ? nearest : nearest.reversed();
-            final ConsistWorld.FreeConsist consist = consistContext.world().add(cars, front, 0, traits);
-            consist.setBrake(traits.serviceBrake());
-            tell(player, "commands.rte.consist.spawned", consist.id(), cars.size());
-        });
+        final ServerPlayer player = context.getServerPlayer().data;
+        return FreeConsistSpawner.spawn(player, level, siding, player.getX(), player.getY(), player.getZ()) ? 1 : 0;
     }
 
     private static int throwSwitch(CommandBuilder.ContextHandler context) {

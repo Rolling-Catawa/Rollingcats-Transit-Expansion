@@ -1,6 +1,9 @@
 package cn.jstxjf_.rte.mixin;
 
 import org.mtr.core.data.Siding;
+import org.mtr.mapping.holder.ClickableWidget;
+import org.mtr.mapping.mapper.ButtonWidgetExtension;
+import org.mtr.mapping.mapper.ScreenExtension;
 import org.mtr.mod.screen.SidingScreen;
 import org.mtr.mod.screen.WidgetShorterSlider;
 import org.spongepowered.asm.mixin.Final;
@@ -37,6 +40,14 @@ public abstract class SidingScreenMixin {
     @Inject(method = "init2", at = @At("TAIL"))
     private void rte$restoreManualSpeedFromKph(CallbackInfo ci) {
         sliderMaxManualSpeed.setValue(rte$metersPerMillisecondToKilometersPerHour(rte$getSavedRailBase().getMaxManualSpeed()));
+        final net.minecraft.client.gui.screens.Screen screen = (net.minecraft.client.gui.screens.Screen) (Object) this;
+        final long sidingId = rte$getSavedRailBase().getId();
+        final ButtonWidgetExtension spawnButton = new ButtonWidgetExtension(8, screen.height - 28, 140, 20,
+            net.minecraft.client.resources.language.I18n.get("gui.rte.consist.spawn_button"), button -> {
+            cn.jstxjf_.rte.bridge.network.RteClientNetwork.sendToServer(new cn.jstxjf_.rte.network.PacketConsistControl(cn.jstxjf_.rte.network.PacketConsistControl.SPAWN, sidingId, 0));
+            screen.onClose();
+        });
+        ((ScreenExtension) (Object) this).addChild(new ClickableWidget(spawnButton));
     }
 
     @Inject(

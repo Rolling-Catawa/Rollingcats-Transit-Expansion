@@ -23,6 +23,11 @@ public final class RTEFabricClient implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(KeyMappings.TRAIN_SCREEN);
         KeyBindingHelper.registerKeyBinding(KeyMappings.CONFIG_SCREEN);
         KeyBindingHelper.registerKeyBinding(KeyMappings.REVERSER);
+        KeyBindingHelper.registerKeyBinding(KeyMappings.NOTCH_UP);
+        KeyBindingHelper.registerKeyBinding(KeyMappings.NOTCH_DOWN);
+        KeyBindingHelper.registerKeyBinding(KeyMappings.BRANCH_LEFT);
+        KeyBindingHelper.registerKeyBinding(KeyMappings.BRANCH_RIGHT);
+        KeyBindingHelper.registerKeyBinding(KeyMappings.DRIVER_CONSOLE);
         ClientTickEvents.START_CLIENT_TICK.register(client -> cn.jstxjf_.rte.util.TrainCollisionManager.clientTick());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             cn.jstxjf_.rte.RTEClient.tick();

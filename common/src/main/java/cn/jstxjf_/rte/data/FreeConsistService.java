@@ -74,6 +74,7 @@ public final class FreeConsistService {
     }
 
     public static void tick(ServerLevel level) {
+        FreeConsistDrivers.keepAboard(level);
         final Dimension dimension = DIMENSIONS.get(key(level));
         if (dimension == null || dimension.world.consists().isEmpty()) {
             return;

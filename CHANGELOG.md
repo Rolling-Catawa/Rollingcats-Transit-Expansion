@@ -12,11 +12,12 @@ Release notes for Rollingcats Transit Expansion.
 - Manual driving follows train physics (`realisticManualDriving`, on by default): traction changes with notch and speed, and grades, curves and running resistance all affect speed. Every train parameter can be set per siding with `/rte trainphysics`.
 - ATP for manual driving: the permitted speed follows the line speed, lower limits ahead and the next point the train must stop at. A few km/h over only warns, more applies the service brake, far over applies the emergency brake.
 - A reverser handle (key N by default): forward, neutral and reverse, changed only at a standstill. Timetabled trains reverse at up to 10 km/h for up to 50 m per move, and not when another train is within 30 m behind.
-- A driver dashboard for manual driving: speed with a scale showing the permitted and target speeds, the notch ladder from P5 to EB, the reverser, the ATP lamp and the switch ahead.
-- Free consists: trains that leave the timetable and run anywhere on the track. Place one from a siding's cars with `/rte consist spawn`, drive it from the cab with `/rte consist drive`, or control it with commands. They are drawn with their own vehicle models, saved with the world and shown to every player.
+- A driver dashboard in two skeuomorphic styles you can switch between, a metro desk and a high-speed DMI: speed with the permitted and target speeds, notch, reverser, ATP state and the switch ahead.
+- A driver console (V by default): drag the master controller handle, click the reverser knob and the switch buttons with the mouse.
+- Free consists: trains that leave the timetable and run anywhere on the track. Spawn one from the MTR siding screen with one click, right-click a car with a driver key to take the cab, and sneak-right-click a car to uncouple or remove. You can walk around the cab while driving; walking out of it leaves the cab. Server operators can also use `/rte consist` commands. They are drawn with their own vehicle models, saved with the world and shown to every player.
 - Coupling and uncoupling: free consists couple when they meet at up to 5 km/h, head on or from behind, and bounce apart in faster collisions. `/rte consist uncouple` splits a consist between any two cars.
 - Unpowered rolling: free consists roll down grades, coast against running resistance and curve resistance, and stop at buffers.
-- Switches for free consists: at each junction a free consist takes the branch the switch is set to (straight on by default). Switches can be thrown with `/rte switch`, by sneak-clicking a junction node with the rail path editor (arrows show the setting while you hold it), by clicking a junction on the online map, or with A/D from the cab before reaching it. A switch with a train on it cannot be thrown.
+- Switches for free consists: at each junction a free consist takes the branch the switch is set to (straight on by default). Switches can be thrown with `/rte switch`, by sneak-clicking a junction node with the rail path editor (arrows show the setting while you hold it), by clicking a junction on the online map, or from the cab with the arrow keys or the driver console buttons before reaching it. A switch with a train on it cannot be thrown.
 - JavaScript API for car crowding: scripts can read how full each car is.
 
 ### 中文
@@ -24,11 +25,12 @@ Release notes for Rollingcats Transit Expansion.
 - 手动驾驶按列车物理计算（`realisticManualDriving`，默认打开）：牵引力随档位和速度变化，坡道、曲线和运行阻力都会影响速度。所有列车参数都可以用 `/rte trainphysics` 按存车线单独设置。
 - 手动驾驶加入 ATP：允许速度按线路限速、前方更低的限速和前方必须停车的位置计算；超速不多只报警，超得多施加常用制动，超得很多施加紧急制动。
 - 换向手柄（默认 N 键）：前进、中立、后退三挡，只能在停稳时扳动。时刻表列车倒车最快 10 km/h、单次最多 50 米，车尾后方 30 米内有别的列车时不能倒车。
-- 司机仪表：速度和带允许速度、目标速度刻度的速度条，P5 到 EB 的档位梯，换向手柄，ATP 指示灯和前方道岔。
-- 自由车组：脱离时刻表、可以在任意轨道上运行的车组。用 `/rte consist spawn` 按存车线的车厢放置，用 `/rte consist drive` 进驾驶室驾驶，也可以用命令控制。自由车组显示各自的车辆模型，随存档保存，所有玩家都能看到。
+- 司机仪表：拟物化的地铁司机台和高铁 DMI 两种风格，可以随时切换。显示速度、允许速度和目标速度、档位、换向手柄、ATP 状态和前方道岔。
+- 司机台：按 V 打开，用鼠标拖动司控器手柄、点换向旋钮和道岔按钮来操作。
+- 自由车组：脱离时刻表、可以在任意轨道上运行的车组。在 MTR 存车线设置界面一键生成，手持司机钥匙右键车厢上车驾驶，潜行右键车厢可以摘钩或移除；驾驶时可以在驾驶室里走动，走出驾驶室即下车。服主也可以用命令控制。自由车组显示各自的车辆模型，随存档保存，所有玩家都能看到。
 - 连挂与摘钩：自由车组以 5 km/h 以内相遇时自动连挂（追尾或迎面都可以），更快相撞时互相弹开；`/rte consist uncouple` 可以在任意两节车厢之间摘开。
 - 无动力溜行：自由车组会顺坡溜行，惰行时受运行阻力和曲线阻力减速，到车挡停下。
-- 自由车组的道岔：每个岔口按道岔开向通过，默认开直股。可以用 `/rte switch` 扳道，可以拿轨道路径编辑器潜行右键岔心节点（手持时显示开向箭头），可以在在线地图上点岔口，也可以在驾驶室里用 A/D 扳前方的道岔。道岔上有车时不能扳动。
+- 自由车组的道岔：每个岔口按道岔开向通过，默认开直股。可以用 `/rte switch` 扳道，可以拿轨道路径编辑器潜行右键岔心节点（手持时显示开向箭头），可以在在线地图上点岔口，也可以在驾驶室里用方向键或司机台按钮扳前方的道岔。道岔上有车时不能扳动。
 - 车厢拥挤度 JS API：脚本可以读取每节车厢的拥挤程度。
 
 ---

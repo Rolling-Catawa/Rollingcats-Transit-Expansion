@@ -5,14 +5,21 @@ import cn.jstxjf_.rte.bridge.network.RtePacketReader;
 import cn.jstxjf_.rte.bridge.network.RtePacketWriter;
 import cn.jstxjf_.rte.consist.ConsistWorld;
 import cn.jstxjf_.rte.consist.SwitchStates;
+import cn.jstxjf_.rte.consist.TrackLocation;
 import cn.jstxjf_.rte.data.FreeConsistDrivers;
 import cn.jstxjf_.rte.data.FreeConsistService;
+import cn.jstxjf_.rte.data.FreeConsistSpawner;
 import cn.jstxjf_.rte.physics.Reverser;
 import cn.jstxjf_.rte.physics.TrainDynamics;
 import cn.jstxjf_.rte.render.FreeConsistDriving;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import org.mtr.core.data.Position;
+import org.mtr.core.data.Siding;
+import org.mtr.core.tool.Vector;
+import org.mtr.mod.item.ItemDriverKey;
 
 import java.util.List;
 
@@ -23,6 +30,12 @@ public class PacketConsistControl extends RtePacket {
     public static final int REVERSER = 2;
     public static final int LEAVE = 3;
     public static final int DRIVING = 4;
+    public static final int REQUEST_DRIVE = 5;
+    public static final int UNCOUPLE = 6;
+    public static final int REMOVE = 7;
+    public static final int SPAWN = 8;
+
+    private static final double REACH = 12;
 
     private final int mode;
     private final long consistId;
@@ -53,40 +66,117 @@ public class PacketConsistControl extends RtePacket {
             return;
         }
         server.execute(() -> {
-            if (mode == LEAVE) {
-                FreeConsistDrivers.leave(player);
-                return;
+            switch (mode) {
+                case LEAVE -> FreeConsistDrivers.leave(player);
+                case SPAWN -> spawn(player);
+                case REQUEST_DRIVE, UNCOUPLE, REMOVE -> manage(server, player);
+                default -> control(server, player);
             }
-            if (FreeConsistDrivers.drivenBy(player) != consistId) {
-                return;
-            }
-            FreeConsistService.edit(cn.jstxjf_.rte.compat.McCompat.serverLevel(player), context -> {
-                final ConsistWorld.FreeConsist consist = context.world().find(consistId);
-                if (consist == null) {
-                    server.execute(() -> FreeConsistDrivers.leave(player));
-                    return;
-                }
-                switch (mode) {
-                    case NOTCH -> applyNotch(consist, value);
-                    case REVERSER -> {
-                        if (Reverser.canChange(consist.speed())) {
-                            consist.setDirection(consist.direction() > 0 ? 0 : consist.direction() == 0 ? -1 : 1);
-                        } else {
-                            tell(server, player, "gui.rte.reverser.moving");
-                        }
-                    }
-                    case BRANCH -> throwAhead(context, consist, value, server, player);
-                    default -> {
-                    }
-                }
-            });
         });
+    }
+
+    private void spawn(ServerPlayer player) {
+        final ServerLevel level = cn.jstxjf_.rte.compat.McCompat.serverLevel(player);
+        final Siding siding = FreeConsistSpawner.siding(level, consistId);
+        if (siding == null) {
+            return;
+        }
+        final Position middle = siding.getMidPosition();
+        FreeConsistSpawner.spawn(player, level, siding, middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5);
+    }
+
+    private void manage(MinecraftServer server, ServerPlayer player) {
+        if (!holdsDriverKey(player)) {
+            tell(server, player, "gui.rte.consist.need_key");
+            return;
+        }
+        FreeConsistService.edit(cn.jstxjf_.rte.compat.McCompat.serverLevel(player), context -> {
+            final ConsistWorld.FreeConsist consist = context.world().find(consistId);
+            if (consist == null || !within(context, consist, player)) {
+                return;
+            }
+            switch (mode) {
+                case REQUEST_DRIVE -> server.execute(() -> {
+                    if (FreeConsistDrivers.drivenBy(player) == consistId) {
+                        FreeConsistDrivers.leave(player);
+                    } else {
+                        FreeConsistDrivers.drive(player, consistId, value);
+                    }
+                });
+                case UNCOUPLE -> {
+                    final ConsistWorld.FreeConsist cut = context.world().uncouple(consistId, value);
+                    if (cut != null) {
+                        server.execute(() -> player.displayClientMessage(Component.translatable("commands.rte.consist.uncoupled", consistId, cut.id()), true));
+                    } else {
+                        tell(server, player, "gui.rte.consist.uncouple_failed");
+                    }
+                }
+                case REMOVE -> {
+                    context.world().remove(consistId);
+                    server.execute(() -> player.displayClientMessage(Component.translatable("commands.rte.consist.removed", consistId), true));
+                }
+                default -> {
+                }
+            }
+        });
+    }
+
+    private void control(MinecraftServer server, ServerPlayer player) {
+        if (FreeConsistDrivers.drivenBy(player) != consistId) {
+            return;
+        }
+        final int cabEnd = FreeConsistDrivers.cabEnd(player);
+        FreeConsistService.edit(cn.jstxjf_.rte.compat.McCompat.serverLevel(player), context -> {
+            final ConsistWorld.FreeConsist consist = context.world().find(consistId);
+            if (consist == null) {
+                server.execute(() -> FreeConsistDrivers.leave(player));
+                return;
+            }
+            switch (mode) {
+                case NOTCH -> applyNotch(consist, value);
+                case REVERSER -> {
+                    if (Reverser.canChange(consist.speed())) {
+                        final int cabReverser = consist.direction() * cabEnd;
+                        consist.setDirection(nextReverser(cabReverser) * cabEnd);
+                    } else {
+                        tell(server, player, "gui.rte.reverser.moving");
+                    }
+                }
+                case BRANCH -> throwAhead(context, consist, value, server, player);
+                default -> {
+                }
+            }
+        });
+    }
+
+    public static int nextReverser(int cabReverser) {
+        return cabReverser > 0 ? 0 : cabReverser == 0 ? -1 : 1;
+    }
+
+    private static boolean holdsDriverKey(ServerPlayer player) {
+        return isDriverKey(player.getMainHandItem().getItem()) || isDriverKey(player.getOffhandItem().getItem());
+    }
+
+    public static boolean isDriverKey(Object item) {
+        return item instanceof ItemDriverKey key && key.canDrive;
+    }
+
+    private static boolean within(FreeConsistService.Context context, ConsistWorld.FreeConsist consist, ServerPlayer player) {
+        final TrackLocation lead = FreeConsistService.lead(context.graph(), consist);
+        if (lead == null) {
+            return false;
+        }
+        final Vector point = context.graph().position(lead.segment(), lead.offset());
+        final double dx = point.x() - player.getX();
+        final double dy = point.y() - player.getY();
+        final double dz = point.z() - player.getZ();
+        return Math.sqrt(dx * dx + dy * dy + dz * dz) <= consist.length() + REACH;
     }
 
     @Override
     protected void handleClient() {
         if (mode == DRIVING) {
-            FreeConsistDriving.setDriving(consistId);
+            FreeConsistDriving.setDriving(consistId, value);
         }
     }
 

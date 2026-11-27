@@ -40,6 +40,41 @@ public class KeyMappings {
             "category.rte.keybinding"
     );
 
+    public static final KeyMapping NOTCH_UP = new KeyMapping(
+            "key.rte.notch_up",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_UP,
+            "category.rte.keybinding"
+    );
+
+    public static final KeyMapping NOTCH_DOWN = new KeyMapping(
+            "key.rte.notch_down",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_DOWN,
+            "category.rte.keybinding"
+    );
+
+    public static final KeyMapping BRANCH_LEFT = new KeyMapping(
+            "key.rte.branch_left",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_LEFT,
+            "category.rte.keybinding"
+    );
+
+    public static final KeyMapping BRANCH_RIGHT = new KeyMapping(
+            "key.rte.branch_right",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_RIGHT,
+            "category.rte.keybinding"
+    );
+
+    public static final KeyMapping DRIVER_CONSOLE = new KeyMapping(
+            "key.rte.driver_console",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_V,
+            "category.rte.keybinding"
+    );
+
     public static void register() {
     }
 }

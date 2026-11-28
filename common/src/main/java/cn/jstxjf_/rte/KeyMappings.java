@@ -54,6 +54,27 @@ public class KeyMappings {
             "category.rte.keybinding"
     );
 
+    public static final KeyMapping BRAKE_UP = new KeyMapping(
+            "key.rte.brake_up",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_APOSTROPHE,
+            "category.rte.keybinding"
+    );
+
+    public static final KeyMapping BRAKE_DOWN = new KeyMapping(
+            "key.rte.brake_down",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_SEMICOLON,
+            "category.rte.keybinding"
+    );
+
+    public static final KeyMapping HANDLE_MODE = new KeyMapping(
+            "key.rte.handle_mode",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_J,
+            "category.rte.keybinding"
+    );
+
     public static final KeyMapping BRANCH_LEFT = new KeyMapping(
             "key.rte.branch_left",
             InputConstants.Type.KEYSYM,

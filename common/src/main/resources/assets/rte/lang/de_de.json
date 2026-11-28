@@ -303,5 +303,8 @@
   "gui.rte.brush_edit_rail.collision_side_offset": "Seitlicher Versatz (m)",
   "gui.rte.brush_edit_rail.collision_columns": "Spaltenversätze (m, kommagetrennt)",
   "gui.rte.brush_edit_rail.collision_hint": "Die Boxen sind fest und begehbar. Sie folgen Kurve und Neigung. Mit -2,2 entstehen zwei Spalten mit freier Mitte. Kleinere Abstände sind glatter, benötigen aber mehr Kollisionsberechnungen. JS-Skripte können RailCollision verwenden.",
-  "gui.rte.consist.mode_moving": "Stop the train before switching the handle mode"
+  "gui.rte.consist.mode_moving": "Stop the train before switching the handle mode",
+  "key.rte.brake_up": "Brake handle: apply more (expert mode)",
+  "key.rte.brake_down": "Brake handle: release (expert mode)",
+  "key.rte.handle_mode": "Switch between simple and expert handles"
 }

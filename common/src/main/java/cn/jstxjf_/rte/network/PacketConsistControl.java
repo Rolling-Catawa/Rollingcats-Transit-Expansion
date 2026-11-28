@@ -189,7 +189,7 @@ public class PacketConsistControl extends RtePacket {
     @Override
     protected void handleClient() {
         if (mode == DRIVING) {
-            FreeConsistDriving.setDriving(consistId, HandleState.cabEnd(value), HandleState.decode(value).legacyNotch());
+            FreeConsistDriving.setDriving(consistId, HandleState.cabEnd(value), HandleState.decode(value));
         }
     }
 

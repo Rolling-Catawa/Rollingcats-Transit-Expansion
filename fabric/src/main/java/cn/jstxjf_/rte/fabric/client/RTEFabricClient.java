@@ -25,6 +25,9 @@ public final class RTEFabricClient implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(KeyMappings.REVERSER);
         KeyBindingHelper.registerKeyBinding(KeyMappings.NOTCH_UP);
         KeyBindingHelper.registerKeyBinding(KeyMappings.NOTCH_DOWN);
+        KeyBindingHelper.registerKeyBinding(KeyMappings.BRAKE_UP);
+        KeyBindingHelper.registerKeyBinding(KeyMappings.BRAKE_DOWN);
+        KeyBindingHelper.registerKeyBinding(KeyMappings.HANDLE_MODE);
         KeyBindingHelper.registerKeyBinding(KeyMappings.BRANCH_LEFT);
         KeyBindingHelper.registerKeyBinding(KeyMappings.BRANCH_RIGHT);
         KeyBindingHelper.registerKeyBinding(KeyMappings.DRIVER_CONSOLE);

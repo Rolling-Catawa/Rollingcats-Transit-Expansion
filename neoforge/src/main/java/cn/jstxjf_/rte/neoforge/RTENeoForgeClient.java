@@ -44,6 +44,9 @@ public final class RTENeoForgeClient {
         event.register(KeyMappings.REVERSER);
         event.register(KeyMappings.NOTCH_UP);
         event.register(KeyMappings.NOTCH_DOWN);
+        event.register(KeyMappings.BRAKE_UP);
+        event.register(KeyMappings.BRAKE_DOWN);
+        event.register(KeyMappings.HANDLE_MODE);
         event.register(KeyMappings.BRANCH_LEFT);
         event.register(KeyMappings.BRANCH_RIGHT);
         event.register(KeyMappings.DRIVER_CONSOLE);

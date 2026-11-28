@@ -303,5 +303,8 @@
   "gui.rte.brush_edit_rail.collision_side_offset": "가로 오프셋 (m)",
   "gui.rte.brush_edit_rail.collision_columns": "열 오프셋 (m, 쉼표로 구분)",
   "gui.rte.brush_edit_rail.collision_hint": "충돌 박스는 실제로 밟고 걸을 수 있으며 선로 곡선과 경사를 따릅니다. -2,2를 입력하면 가운데가 빈 두 열이 생성됩니다. 간격이 작을수록 부드럽지만 충돌 계산량이 늘어납니다. JS 스크립트는 RailCollision을 사용할 수 있습니다.",
-  "gui.rte.consist.mode_moving": "Stop the train before switching the handle mode"
+  "gui.rte.consist.mode_moving": "Stop the train before switching the handle mode",
+  "key.rte.brake_up": "Brake handle: apply more (expert mode)",
+  "key.rte.brake_down": "Brake handle: release (expert mode)",
+  "key.rte.handle_mode": "Switch between simple and expert handles"
 }

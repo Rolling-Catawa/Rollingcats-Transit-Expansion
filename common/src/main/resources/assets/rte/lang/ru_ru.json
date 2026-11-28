@@ -303,5 +303,8 @@
   "gui.rte.brush_edit_rail.collision_side_offset": "Боковое смещение (м)",
   "gui.rte.brush_edit_rail.collision_columns": "Смещения колонн (м, через запятую)",
   "gui.rte.brush_edit_rail.collision_hint": "Боксы твёрдые, по ним можно ходить; они следуют изгибу и уклону рельса. Значение -2,2 создаёт две колонны с пустым центром. Меньший шаг даёт более плавную поверхность, но увеличивает расчёты. JS-скрипты могут использовать RailCollision.",
-  "gui.rte.consist.mode_moving": "Stop the train before switching the handle mode"
+  "gui.rte.consist.mode_moving": "Stop the train before switching the handle mode",
+  "key.rte.brake_up": "Brake handle: apply more (expert mode)",
+  "key.rte.brake_down": "Brake handle: release (expert mode)",
+  "key.rte.handle_mode": "Switch between simple and expert handles"
 }

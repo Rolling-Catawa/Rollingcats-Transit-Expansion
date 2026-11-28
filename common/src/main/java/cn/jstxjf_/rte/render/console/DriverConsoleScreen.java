@@ -174,6 +174,16 @@ public class DriverConsoleScreen extends Screen {
         return DashboardModel.MAX_POWER - index;
     }
 
+    private static void applyNotch(int notch) {
+        if (notch <= cn.jstxjf_.rte.physics.TrainDynamics.EMERGENCY) {
+            FreeConsistDriving.setBrake(1, true);
+        } else if (notch < 0) {
+            FreeConsistDriving.setCombined(notch / (double) cn.jstxjf_.rte.physics.TrainDynamics.MAX_BRAKE_NOTCH);
+        } else {
+            FreeConsistDriving.setCombined(notch / (double) cn.jstxjf_.rte.physics.TrainDynamics.MAX_POWER_NOTCH);
+        }
+    }
+
     private static float distance(float x1, float y1, float x2, float y2) {
         return (float) Math.hypot(x1 - x2, y1 - y2);
     }
@@ -193,7 +203,7 @@ public class DriverConsoleScreen extends Screen {
         if (button == 0) {
             if (overLever(x, y)) {
                 draggingLever = true;
-                FreeConsistDriving.setNotch(nearestNotch(y));
+                applyNotch(nearestNotch(y));
                 return true;
             }
             if (distance(x, y, KNOB_X, KNOB_Y) <= KNOB_RADIUS + 4) {
@@ -228,7 +238,7 @@ public class DriverConsoleScreen extends Screen {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (draggingLever) {
-            FreeConsistDriving.setNotch(nearestNotch(virtualY(mouseY)));
+            applyNotch(nearestNotch(virtualY(mouseY)));
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
@@ -247,7 +257,7 @@ public class DriverConsoleScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
     //#endif
         if (amount != 0) {
-            FreeConsistDriving.setNotch(FreeConsistDriving.notch() + (amount > 0 ? 1 : -1));
+            FreeConsistDriving.tapPrimary(amount > 0 ? 1 : -1);
             return true;
         }
         return false;
@@ -256,11 +266,11 @@ public class DriverConsoleScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (KeyMappings.NOTCH_UP.matches(keyCode, scanCode)) {
-            FreeConsistDriving.setNotch(FreeConsistDriving.notch() + 1);
+            FreeConsistDriving.tapPrimary(1);
             return true;
         }
         if (KeyMappings.NOTCH_DOWN.matches(keyCode, scanCode)) {
-            FreeConsistDriving.setNotch(FreeConsistDriving.notch() - 1);
+            FreeConsistDriving.tapPrimary(-1);
             return true;
         }
         if (KeyMappings.BRANCH_LEFT.matches(keyCode, scanCode)) {

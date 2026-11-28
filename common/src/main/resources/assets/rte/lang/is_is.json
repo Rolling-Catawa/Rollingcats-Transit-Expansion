@@ -303,5 +303,8 @@
   "gui.rte.brush_edit_rail.collision_side_offset": "Hliðarhliðrun (m)",
   "gui.rte.brush_edit_rail.collision_columns": "Dálkahliðranir (m, aðskildar með kommu)",
   "gui.rte.brush_edit_rail.collision_hint": "Boxin eru föst og hægt er að ganga á þeim. Þau fylgja beygju og halla teinsins. -2,2 myndar tvo dálka með opnu bili í miðju. Minna bil er mýkra en kostar meiri árekstrarútreikninga. JS-skriftur geta notað RailCollision.",
-  "gui.rte.consist.mode_moving": "Stop the train before switching the handle mode"
+  "gui.rte.consist.mode_moving": "Stop the train before switching the handle mode",
+  "key.rte.brake_up": "Brake handle: apply more (expert mode)",
+  "key.rte.brake_down": "Brake handle: release (expert mode)",
+  "key.rte.handle_mode": "Switch between simple and expert handles"
 }

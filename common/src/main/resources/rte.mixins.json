@@ -64,6 +64,7 @@
     "VehicleResourceCarFilterMixin",
     "LegacyCabReverseMixin",
     "LegacyProcessModelReverseMixin",
+    "LegacyEndCarPriorityMixin",
     "PositionAndRotationLightMixin",
     "DynamicVehicleModelLampMixin",
     "VehicleResourceMixin",

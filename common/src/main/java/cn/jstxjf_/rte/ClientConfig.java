@@ -69,6 +69,7 @@ public class ClientConfig {
     public static String scriptEngine = "auto";
     public static boolean closeCouplingGap = false;
     public static boolean legacyBogiesAtCarEnds = true;
+    public static boolean legacyEndCarPriority = true;
     public static boolean overrideMtrScreens = false;
     public static boolean compatAsked = false;
     public static boolean rteBrushEditing = true;
@@ -164,6 +165,7 @@ public class ClientConfig {
             scriptEngine = normalizeScriptEngine(getOrDefault(configObject, "scriptEngine", JsonElement::getAsString, "auto"));
             closeCouplingGap = getOrDefault(configObject, "closeCouplingGap", JsonElement::getAsBoolean, false);
             legacyBogiesAtCarEnds = getOrDefault(configObject, "legacyBogiesAtCarEnds", JsonElement::getAsBoolean, true);
+            legacyEndCarPriority = getOrDefault(configObject, "legacyEndCarPriority", JsonElement::getAsBoolean, true);
             overrideMtrScreens = getOrDefault(configObject, "overrideMtrScreens", JsonElement::getAsBoolean, false);
             rteBrushEditing = getOrDefault(configObject, "rteBrushEditing", JsonElement::getAsBoolean, true);
             reportMissingResourcePacks = getOrDefault(configObject, "reportMissingResourcePacks", JsonElement::getAsBoolean, false);
@@ -195,6 +197,7 @@ public class ClientConfig {
                 legacyDoorways = false;
                 closeCouplingGap = false;
                 legacyBogiesAtCarEnds = false;
+                legacyEndCarPriority = false;
                 legacyVariationCarFilter = false;
                 legacyWalkways = false;
                 RTE.LOGGER.info("[Config] vanillaVehicleMode is on: builtinGangway / mirrorReversedDoorways / closeCouplingGap / legacyVariationCarFilter forced off");
@@ -316,6 +319,7 @@ public class ClientConfig {
             configObject.addProperty("scriptEngine", scriptEngine);
             configObject.addProperty("closeCouplingGap", closeCouplingGap);
             configObject.addProperty("legacyBogiesAtCarEnds", legacyBogiesAtCarEnds);
+            configObject.addProperty("legacyEndCarPriority", legacyEndCarPriority);
             configObject.addProperty("overrideMtrScreens", overrideMtrScreens);
             configObject.addProperty("rteBrushEditing", rteBrushEditing);
             configObject.addProperty("reportMissingResourcePacks", reportMissingResourcePacks);

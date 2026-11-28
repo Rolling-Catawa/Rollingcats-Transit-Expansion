@@ -13,6 +13,7 @@ SOURCES = [
     'cn/jstxjf_/rte/consist/TrackGraph.java',
     'cn/jstxjf_/rte/consist/TrackLocation.java',
     'cn/jstxjf_/rte/consist/TrackWalker.java',
+    'cn/jstxjf_/rte/consist/LookAhead.java',
 ]
 TESTS = [
     'LeverTest',
@@ -21,6 +22,7 @@ TESTS = [
     'ConsistHandleTest',
     'HandleControlTest',
     'SendThrottleTest',
+    'LookAheadTest',
 ]
 here = Path(__file__).parent
 with tempfile.TemporaryDirectory(prefix='rte-tsw-driving-') as tmp:

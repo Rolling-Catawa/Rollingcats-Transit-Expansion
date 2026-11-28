@@ -12,7 +12,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-public final class MtrTrackGraph implements TrackGraph {
+public final class MtrTrackGraph implements TrackGraph, LookAhead.Sources {
 
     private static final double SAMPLE = 1;
     private static final double GRADE_SPAN = 5;
@@ -21,16 +21,19 @@ public final class MtrTrackGraph implements TrackGraph {
     private final Map<String, Segment> segments = new HashMap<>();
     private final Map<Position, List<End>> nodes = new HashMap<>();
     private final Map<SwitchStates.Approach, List<SwitchStates.Branch>> branchCache = new HashMap<>();
+    private final Map<String, String> platformNames = new HashMap<>();
     private final SwitchStates switches;
     private final int railCount;
+    private final int platformCount;
 
-    private MtrTrackGraph(SwitchStates switches, int railCount) {
+    private MtrTrackGraph(SwitchStates switches, int railCount, int platformCount) {
         this.switches = switches;
         this.railCount = railCount;
+        this.platformCount = platformCount;
     }
 
     public static MtrTrackGraph build(Data data, SwitchStates switches) {
-        final MtrTrackGraph graph = new MtrTrackGraph(switches, data.rails.size());
+        final MtrTrackGraph graph = new MtrTrackGraph(switches, data.rails.size(), data.platforms.size());
         final Map<Rail, Boolean> seen = new IdentityHashMap<>();
         data.positionsToRail.forEach((from, targets) -> targets.forEach((to, rail) -> {
             if (rail == null || seen.put(rail, true) != null || !rail.isValid()) {
@@ -45,16 +48,38 @@ public final class MtrTrackGraph implements TrackGraph {
             graph.nodes.computeIfAbsent(start, ignored -> new ArrayList<>()).add(new End(id, true));
             graph.nodes.computeIfAbsent(end, ignored -> new ArrayList<>()).add(new End(id, false));
         }));
+        data.platforms.forEach(platform -> {
+            final Position one = platform.getRandomPosition();
+            final Position other = one == null ? null : platform.getOtherPosition(one);
+            final Map<Position, Rail> targets = one == null ? null : data.positionsToRail.get(one);
+            final Rail rail = targets == null || other == null ? null : targets.get(other);
+            if (rail == null) {
+                return;
+            }
+            final String station = platform.getStationName();
+            final String name = station == null || station.isEmpty() ? platform.getName() : station;
+            graph.platformNames.put(rail.getHexId(), name == null ? "" : name.replace('|', ' '));
+        });
         return graph;
     }
 
     public boolean isStale(Data data) {
-        return data.rails.size() != railCount;
+        return data.rails.size() != railCount || data.platforms.size() != platformCount;
     }
 
     public double speedLimitKph(String segment) {
         final Segment value = segments.get(segment);
         return value == null ? Double.NaN : Math.max(value.rail.getSpeedLimitKilometersPerHour(true), value.rail.getSpeedLimitKilometersPerHour(false));
+    }
+
+    @Override
+    public double limitKph(String segment) {
+        return speedLimitKph(segment);
+    }
+
+    @Override
+    public String platform(String segment) {
+        return platformNames.get(segment);
     }
 
     public int segmentCount() {

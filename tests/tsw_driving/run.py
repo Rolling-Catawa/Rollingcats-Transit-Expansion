@@ -4,9 +4,13 @@ repo = Path(__file__).resolve().parents[2]
 main = repo / 'common/src/main/java'
 SOURCES = [
     'cn/jstxjf_/rte/physics/Lever.java',
+    'cn/jstxjf_/rte/physics/HandleState.java',
+    'cn/jstxjf_/rte/physics/BrakeCylinder.java',
 ]
 TESTS = [
     'LeverTest',
+    'HandleStateTest',
+    'BrakeCylinderTest',
 ]
 here = Path(__file__).parent
 with tempfile.TemporaryDirectory(prefix='rte-tsw-driving-') as tmp:

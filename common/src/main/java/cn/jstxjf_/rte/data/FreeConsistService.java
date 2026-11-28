@@ -105,6 +105,10 @@ public final class FreeConsistService {
     }
 
     public static void edit(ServerLevel level, Consumer<Context> action) {
+        edit(level, action, true);
+    }
+
+    public static void edit(ServerLevel level, Consumer<Context> action, boolean persist) {
         final Simulator simulator = simulator(level);
         if (simulator == null) {
             return;
@@ -113,7 +117,9 @@ public final class FreeConsistService {
         simulator.run(() -> {
             if (ensureGraph(dimension, simulator)) {
                 action.accept(new Context(dimension.world, dimension.graph, dimension.switches));
-                save();
+                if (persist) {
+                    save();
+                }
             }
         });
     }

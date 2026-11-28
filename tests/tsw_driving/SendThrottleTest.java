@@ -14,6 +14,12 @@ public final class SendThrottleTest {
         checkTrue("nothing pending", throttle.flush(200) == null);
         checkTrue("later value sent", throttle.offer(15, 300));
         checkTrue("pending replaced by same as sent", !throttle.offer(16, 320) && !throttle.offer(15, 330) && throttle.flush(500) == null);
+        final SendThrottle forced = new SendThrottle();
+        forced.offer(5, 0);
+        forced.offer(10, 20);
+        checkTrue("force sends held back value", Integer.valueOf(10).equals(forced.force(10)));
+        checkTrue("force skips value already sent", forced.force(10) == null);
+        checkTrue("nothing pending after force", forced.flush(1000) == null);
         if (failures > 0) {
             System.out.println("SendThrottleTest " + failures + " FAILED");
             System.exit(1);

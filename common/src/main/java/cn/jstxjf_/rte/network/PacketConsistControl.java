@@ -39,6 +39,7 @@ public class PacketConsistControl extends RtePacket {
     public static final int POWER = cn.jstxjf_.rte.physics.HandleControl.POWER;
     public static final int BRAKE = cn.jstxjf_.rte.physics.HandleControl.BRAKE;
     public static final int HANDLE_MODE = cn.jstxjf_.rte.physics.HandleControl.HANDLE_MODE;
+    public static final int HANDLE_SYNC = 13;
 
     private static final double REACH = 12;
 
@@ -146,6 +147,11 @@ public class PacketConsistControl extends RtePacket {
                         tell(server, player, "gui.rte.consist.mode_moving");
                     }
                     consist.setHandle(next);
+                    if (mode == HANDLE_MODE) {
+                        final int encoded = HandleState.encode(cabEnd, next);
+                        server.execute(() -> cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player,
+                            new PacketConsistControl(HANDLE_SYNC, consistId, encoded)));
+                    }
                 }
                 case REVERSER -> {
                     if (Reverser.canChange(consist.speed())) {
@@ -159,7 +165,7 @@ public class PacketConsistControl extends RtePacket {
                 default -> {
                 }
             }
-        });
+        }, mode != POWER && mode != BRAKE && mode != HANDLE_MODE);
     }
 
     public static int nextReverser(int cabReverser) {
@@ -188,6 +194,9 @@ public class PacketConsistControl extends RtePacket {
 
     @Override
     protected void handleClient() {
+        if (mode == HANDLE_SYNC) {
+            FreeConsistDriving.syncHandle(consistId, HandleState.decode(value));
+        }
         if (mode == DRIVING) {
             FreeConsistDriving.setDriving(consistId, HandleState.cabEnd(value), HandleState.decode(value));
         }

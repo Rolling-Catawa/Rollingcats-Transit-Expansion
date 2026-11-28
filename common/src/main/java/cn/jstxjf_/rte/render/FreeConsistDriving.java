@@ -53,6 +53,12 @@ public final class FreeConsistDriving {
         }
     }
 
+    public static void syncHandle(long id, HandleState state) {
+        if (id != 0 && id == drivingId && state != null) {
+            applyHandle(state);
+        }
+    }
+
     public static long drivingId() {
         return drivingId;
     }
@@ -115,6 +121,14 @@ public final class FreeConsistDriving {
                 minecraft.player.displayClientMessage(Component.translatable("gui.rte.consist.mode_moving"), true);
             }
             return;
+        }
+        final Integer power = POWER_SENDER.force(powerValue(handle));
+        if (power != null) {
+            send(HandleControl.POWER, id, power);
+        }
+        final Integer brake = BRAKE_SENDER.force(brakeValue(handle));
+        if (brake != null) {
+            send(HandleControl.BRAKE, id, brake);
         }
         applyHandle(handle.withExpert(!expert));
         send(HandleControl.HANDLE_MODE, id, expert ? 1 : 0);

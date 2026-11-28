@@ -31,6 +31,15 @@ public final class SendThrottle {
         return value;
     }
 
+    public Integer force(int value) {
+        if (sentAny && value == lastSent) {
+            pending = null;
+            return null;
+        }
+        mark(value, lastTime);
+        return value;
+    }
+
     public void reset(int value) {
         sentAny = true;
         lastSent = value;

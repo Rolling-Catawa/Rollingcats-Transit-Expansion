@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.data;
 
+import cn.jstxjf_.rte.physics.HandleState;
 import cn.jstxjf_.rte.consist.ConsistWorld;
 import cn.jstxjf_.rte.consist.MtrTrackGraph;
 import cn.jstxjf_.rte.consist.SwitchStates;
@@ -53,13 +54,15 @@ public final class FreeConsistCommand {
                 idBuilder.then("share", DoubleArgumentType.doubleArg(0, 1), shareBuilder -> shareBuilder.executes(context -> {
                     final long id = context.getLong("id");
                     final double share = context.getDouble("share");
-                    return control(context, id, consist -> consist.setPower(share));
+                    return control(context, id, consist -> consist.setHandle(HandleState.fromLegacy(share, 0, consist.traits().serviceBrake(), consist.traits().emergencyBrake())
+                        .withExpert(consist.handle().expert())));
                 }))));
             consistBuilder.then("brake", brakeBuilder -> brakeBuilder.then("id", LongArgumentType.longArg(1), idBuilder ->
                 idBuilder.then("share", DoubleArgumentType.doubleArg(0, 1.4), shareBuilder -> shareBuilder.executes(context -> {
                     final long id = context.getLong("id");
                     final double share = context.getDouble("share");
-                    return control(context, id, consist -> consist.setBrake(share > 1 ? consist.traits().emergencyBrake() : consist.traits().serviceBrake() * share));
+                    return control(context, id, consist -> consist.setHandle(HandleState.fromLegacy(0, share > 1 ? consist.traits().emergencyBrake() : consist.traits().serviceBrake() * share,
+                        consist.traits().serviceBrake(), consist.traits().emergencyBrake()).withExpert(consist.handle().expert())));
                 }))));
             consistBuilder.then("direction", directionBuilder -> directionBuilder.then("id", LongArgumentType.longArg(1), idBuilder ->
                 idBuilder.then("value", StringArgumentType.word(), valueBuilder -> valueBuilder.executes(context -> {

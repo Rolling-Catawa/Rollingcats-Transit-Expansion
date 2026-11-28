@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.data;
 
+import cn.jstxjf_.rte.physics.HandleState;
 import cn.jstxjf_.rte.consist.ConsistWorld;
 import cn.jstxjf_.rte.consist.MtrTrackGraph;
 import cn.jstxjf_.rte.consist.TrackLocation;
@@ -71,7 +72,8 @@ public final class FreeConsistSpawner {
             final double[] heading = graph.heading(nearest.segment(), nearest.offset(), true);
             final TrackLocation front = heading[0] * lookX + heading[1] * lookZ >= 0 ? nearest : nearest.reversed();
             final ConsistWorld.FreeConsist consist = context.world().add(cars, front, 0, traits);
-            consist.setBrake(traits.serviceBrake());
+            consist.setHandle(new HandleState(false, 0, 1, false));
+            consist.setCylinder(1);
             tell(player, "commands.rte.consist.spawned", consist.id(), cars.size());
         });
         return true;

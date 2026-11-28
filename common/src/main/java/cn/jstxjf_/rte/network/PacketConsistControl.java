@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.network;
 
+import cn.jstxjf_.rte.physics.HandleState;
 import cn.jstxjf_.rte.bridge.network.RtePacket;
 import cn.jstxjf_.rte.bridge.network.RtePacketReader;
 import cn.jstxjf_.rte.bridge.network.RtePacketWriter;
@@ -211,9 +212,11 @@ public class PacketConsistControl extends RtePacket {
 
     public static void applyNotch(ConsistWorld.FreeConsist consist, int notch) {
         final int clamped = Math.max(TrainDynamics.EMERGENCY, Math.min(TrainDynamics.MAX_POWER_NOTCH, notch));
-        consist.setPower(clamped > 0 ? clamped / (double) TrainDynamics.MAX_POWER_NOTCH : 0);
-        consist.setBrake(clamped >= 0 ? 0 : clamped <= TrainDynamics.EMERGENCY ? consist.traits().emergencyBrake()
-            : consist.traits().serviceBrake() * -clamped / TrainDynamics.MAX_BRAKE_NOTCH);
+        final double power = clamped > 0 ? clamped / (double) TrainDynamics.MAX_POWER_NOTCH : 0;
+        final double brake = clamped >= 0 ? 0 : clamped <= TrainDynamics.EMERGENCY ? consist.traits().emergencyBrake()
+            : consist.traits().serviceBrake() * -clamped / TrainDynamics.MAX_BRAKE_NOTCH;
+        consist.setHandle(HandleState.fromLegacy(power, brake, consist.traits().serviceBrake(), consist.traits().emergencyBrake())
+            .withExpert(consist.handle().expert()));
     }
 
     private static void throwAhead(FreeConsistService.Context context, ConsistWorld.FreeConsist consist, int step, MinecraftServer server, ServerPlayer player) {

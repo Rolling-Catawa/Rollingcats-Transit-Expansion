@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.consist;
 
+import cn.jstxjf_.rte.physics.HandleState;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -37,6 +38,13 @@ public final class ConsistCodec {
             json.addProperty("power", consist.powerShare());
             json.addProperty("brake", consist.brake());
             json.addProperty("direction", consist.direction());
+            final JsonObject handle = new JsonObject();
+            handle.addProperty("expert", consist.handle().expert());
+            handle.addProperty("power", consist.handle().power());
+            handle.addProperty("brake", consist.handle().brake());
+            handle.addProperty("emergency", consist.handle().emergency());
+            json.add("handle", handle);
+            json.addProperty("cylinder", consist.cylinder());
             final ConsistWorld.Traits traits = consist.traits();
             json.addProperty("traction", traits.tractionPerPoweredCar());
             json.addProperty("powerPerCar", traits.powerPerPoweredCar());
@@ -70,8 +78,20 @@ public final class ConsistCodec {
                     new TrackLocation(json.get("segment").getAsString(), json.get("offset").getAsDouble(), json.get("forward").getAsBoolean()),
                     json.get("speed").getAsDouble(),
                     new ConsistWorld.Traits(json.get("traction").getAsDouble(), json.get("powerPerCar").getAsDouble(), json.get("serviceBrake").getAsDouble(), json.get("emergencyBrake").getAsDouble()));
-                consist.setPower(json.get("power").getAsDouble());
-                consist.setBrake(json.get("brake").getAsDouble());
+                final ConsistWorld.Traits traits = consist.traits();
+                if (json.has("handle")) {
+                    final JsonObject handle = json.getAsJsonObject("handle");
+                    consist.setHandle(new HandleState(handle.get("expert").getAsBoolean(), handle.get("power").getAsDouble(),
+                        handle.get("brake").getAsDouble(), handle.get("emergency").getAsBoolean()));
+                    consist.setAppliedPower(json.get("power").getAsDouble());
+                    consist.setCylinder(json.has("cylinder") ? json.get("cylinder").getAsDouble() : 0);
+                } else {
+                    final HandleState legacy = HandleState.fromLegacy(json.get("power").getAsDouble(), json.get("brake").getAsDouble(),
+                        traits.serviceBrake(), traits.emergencyBrake());
+                    consist.setHandle(legacy);
+                    consist.setAppliedPower(legacy.power());
+                    consist.setCylinder(legacy.emergency() ? 1 : legacy.brake());
+                }
                 consist.setDirection(json.has("direction") ? json.get("direction").getAsInt() : 1);
             } catch (RuntimeException ignored) {
             }

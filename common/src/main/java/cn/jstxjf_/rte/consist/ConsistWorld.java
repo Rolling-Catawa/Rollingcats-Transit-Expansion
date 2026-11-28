@@ -1,5 +1,7 @@
 package cn.jstxjf_.rte.consist;
 
+import cn.jstxjf_.rte.physics.BrakeCylinder;
+import cn.jstxjf_.rte.physics.HandleState;
 import cn.jstxjf_.rte.physics.TrainDynamics;
 
 import java.util.ArrayList;
@@ -85,6 +87,7 @@ public final class ConsistWorld {
     }
 
     private void stepOne(FreeConsist consist, double seconds) {
+        consist.updateEffort(seconds);
         final TrackLocation middle = TrackWalker.advance(graph, consist.front, -consist.length() / 2).location();
         final double grade = graph.grade(middle.segment(), middle.offset(), middle.forward());
         final double radius = graph.radius(middle.segment(), middle.offset());
@@ -218,6 +221,8 @@ public final class ConsistWorld {
         private double speed;
         private double powerShare;
         private double brake;
+        private double cylinder;
+        private HandleState handle = HandleState.NEUTRAL;
         private int direction = 1;
         private Traits traits;
 
@@ -257,8 +262,39 @@ public final class ConsistWorld {
             return traits;
         }
 
-        public void setPower(double share) {
+        public HandleState handle() {
+            return handle;
+        }
+
+        public void setHandle(HandleState value) {
+            handle = value == null ? HandleState.NEUTRAL : value;
+        }
+
+        public double cylinder() {
+            return cylinder;
+        }
+
+        public void setCylinder(double pressure) {
+            cylinder = Math.max(0, Math.min(1, pressure));
+            brake = BrakeCylinder.deceleration(cylinder, handle, traits.serviceBrake(), traits.emergencyBrake());
+        }
+
+        public double appliedPower() {
+            return powerShare;
+        }
+
+        public double appliedBrakeShare() {
+            return cylinder;
+        }
+
+        void setAppliedPower(double share) {
             powerShare = Math.max(0, Math.min(1, share));
+        }
+
+        void updateEffort(double seconds) {
+            cylinder = BrakeCylinder.pressure(cylinder, handle, seconds);
+            powerShare = BrakeCylinder.power(powerShare, handle, seconds);
+            brake = BrakeCylinder.deceleration(cylinder, handle, traits.serviceBrake(), traits.emergencyBrake());
         }
 
         public int direction() {
@@ -267,10 +303,6 @@ public final class ConsistWorld {
 
         public void setDirection(int value) {
             direction = Integer.signum(value);
-        }
-
-        public void setBrake(double deceleration) {
-            brake = Math.max(0, deceleration);
         }
 
         public double length() {

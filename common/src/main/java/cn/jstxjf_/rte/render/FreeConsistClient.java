@@ -49,7 +49,9 @@ public final class FreeConsistClient {
                 }
                 consistViews.put(id, new View(id, consist.get("speed").getAsDouble(), consist.has("dir") ? consist.get("dir").getAsInt() : 1, list.size(),
                     List.copyOf(branches), consist.has("js") ? consist.get("js").getAsInt() : -1, consist.has("jd") ? consist.get("jd").getAsDouble() : -1,
-                    consist.has("lim") ? consist.get("lim").getAsDouble() : Double.NaN));
+                    consist.has("lim") ? consist.get("lim").getAsDouble() : Double.NaN,
+                    number(consist, "nl"), number(consist, "nld"), consist.has("ps") ? consist.get("ps").getAsString() : null, number(consist, "psd"),
+                    number(consist, "gr"), number(consist, "ap"), number(consist, "ab")));
                 for (int i = 0; i < list.size(); i++) {
                     final JsonObject car = list.get(i).getAsJsonObject();
                     final JsonArray xyz = car.getAsJsonArray("xyz");
@@ -174,6 +176,12 @@ public final class FreeConsistClient {
     public record Car(double[] points, boolean powered, long consistId) {
     }
 
-    public record View(long id, double speed, int direction, int cars, List<String> branches, int selected, double junctionDistance, double limitKph) {
+    private static double number(JsonObject json, String key) {
+        return json.has(key) ? json.get(key).getAsDouble() : Double.NaN;
+    }
+
+    public record View(long id, double speed, int direction, int cars, List<String> branches, int selected, double junctionDistance, double limitKph,
+                       double nextLimitKph, double nextLimitDistance, String platform, double platformDistance, double gradePermille,
+                       double appliedPower, double appliedBrake) {
     }
 }

@@ -138,9 +138,24 @@ public final class FreeConsistService {
             json.addProperty("id", consist.id());
             json.addProperty("speed", consist.speed());
             json.addProperty("dir", consist.direction());
-            final double limit = dimension.graph.speedLimitKph(consist.front().segment());
+            final boolean driven = FreeConsistDrivers.isDriven(consist.id());
+            final cn.jstxjf_.rte.consist.LookAhead.Result look = driven ? lookAhead(dimension, consist) : null;
+            final double limit = look != null ? look.limitKph() : dimension.graph.speedLimitKph(consist.front().segment());
             if (Double.isFinite(limit) && limit > 0) {
                 json.addProperty("lim", limit);
+            }
+            if (look != null) {
+                if (Double.isFinite(look.nextLimitKph()) && look.nextLimitKph() > 0) {
+                    json.addProperty("nl", look.nextLimitKph());
+                    json.addProperty("nld", look.nextLimitDistance());
+                }
+                if (look.platform() != null) {
+                    json.addProperty("ps", look.platform());
+                    json.addProperty("psd", look.platformDistance());
+                }
+                json.addProperty("gr", gradePermille(dimension, consist));
+                json.addProperty("ap", consist.appliedPower());
+                json.addProperty("ab", consist.appliedBrakeShare());
             }
             final cn.jstxjf_.rte.consist.SwitchStates.Approach approach = junctionAhead(dimension, consist);
             if (approach != null) {
@@ -330,6 +345,18 @@ public final class FreeConsistService {
     public static cn.jstxjf_.rte.consist.SwitchStates.Approach junctionAhead(MtrTrackGraph graph, ConsistWorld.FreeConsist consist) {
         final TrackWalker.Junction junction = TrackWalker.nextJunction(graph, lead(graph, consist), JUNCTION_LOOKAHEAD);
         return junction == null ? null : new cn.jstxjf_.rte.consist.SwitchStates.Approach(junction.segment(), junction.atEnd());
+    }
+
+    private static cn.jstxjf_.rte.consist.LookAhead.Result lookAhead(Dimension dimension, ConsistWorld.FreeConsist consist) {
+        final TrackLocation lead = lead(dimension.graph, consist);
+        return lead == null ? null : cn.jstxjf_.rte.consist.LookAhead.scan(dimension.graph, dimension.graph, lead, cn.jstxjf_.rte.consist.LookAhead.MAX_DISTANCE);
+    }
+
+    private static double gradePermille(Dimension dimension, ConsistWorld.FreeConsist consist) {
+        final TrackLocation middle = TrackWalker.advance(dimension.graph, consist.front(), -consist.length() / 2).location();
+        final double grade = dimension.graph.grade(middle.segment(), middle.offset(), middle.forward());
+        final int heading = consist.direction() != 0 ? consist.direction() : consist.speed() < 0 ? -1 : 1;
+        return (heading >= 0 ? grade : -grade) * 1000;
     }
 
     private static double junctionDistance(Dimension dimension, ConsistWorld.FreeConsist consist) {

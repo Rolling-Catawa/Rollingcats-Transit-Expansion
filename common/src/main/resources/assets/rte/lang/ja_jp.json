@@ -311,5 +311,6 @@
   "gui.rte.brush_edit_rail.collision_y_offset": "垂直オフセット (m)",
   "gui.rte.brush_edit_rail.collision_side_offset": "横オフセット (m)",
   "gui.rte.brush_edit_rail.collision_columns": "列オフセット (m、カンマ区切り)",
-  "gui.rte.brush_edit_rail.collision_hint": "当たり判定は実体があり、その上を歩けます。曲線と勾配に追従します。-2,2 で中央を空けた2列になります。間隔を小さくすると滑らかになりますが、計算量が増えます。JS では RailCollision を使用できます。"
+  "gui.rte.brush_edit_rail.collision_hint": "当たり判定は実体があり、その上を歩けます。曲線と勾配に追従します。-2,2 で中央を空けた2列になります。間隔を小さくすると滑らかになりますが、計算量が増えます。JS では RailCollision を使用できます。",
+  "gui.rte.consist.mode_moving": "Stop the train before switching the handle mode"
 }

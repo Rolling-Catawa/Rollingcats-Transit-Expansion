@@ -36,6 +36,19 @@ public record HandleState(boolean expert, double power, double brake, boolean em
         return power - brake;
     }
 
+    public int legacyNotch() {
+        if (emergency) {
+            return TrainDynamics.EMERGENCY;
+        }
+        if (brake > 0) {
+            return -Math.max(1, Math.min(TrainDynamics.MAX_BRAKE_NOTCH, (int) Math.round(brake * TrainDynamics.MAX_BRAKE_NOTCH)));
+        }
+        if (power > 0) {
+            return Math.max(1, Math.min(TrainDynamics.MAX_POWER_NOTCH, (int) Math.round(power * TrainDynamics.MAX_POWER_NOTCH)));
+        }
+        return 0;
+    }
+
     public static int encode(int cabEnd, HandleState state) {
         return (cabEnd < 0 ? 1 : 0)
             | (state.expert ? 2 : 0)

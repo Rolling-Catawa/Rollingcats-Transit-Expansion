@@ -83,8 +83,8 @@ public final class FreeConsistCommand {
                         tell(player, "commands.rte.consist.not_found", id);
                         return;
                     }
-                    final int notch = cn.jstxjf_.rte.network.PacketConsistControl.notchOf(consist);
-                    player.getServer().execute(() -> FreeConsistDrivers.drive(player, id, 1, notch));
+                    final HandleState handle = consist.handle();
+                    player.getServer().execute(() -> FreeConsistDrivers.drive(player, id, 1, handle));
                     tell(player, "commands.rte.consist.driving", id);
                 });
             })));

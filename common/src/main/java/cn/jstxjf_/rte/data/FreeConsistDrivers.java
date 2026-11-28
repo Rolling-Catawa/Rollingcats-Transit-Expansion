@@ -1,6 +1,7 @@
 package cn.jstxjf_.rte.data;
 
 import cn.jstxjf_.rte.network.PacketConsistControl;
+import cn.jstxjf_.rte.physics.HandleState;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Map;
@@ -15,12 +16,12 @@ public final class FreeConsistDrivers {
     private FreeConsistDrivers() {
     }
 
-    public static void drive(ServerPlayer player, long consistId, int cabEnd, int notch) {
+    public static void drive(ServerPlayer player, long consistId, int cabEnd, HandleState handle) {
         DRIVERS.values().removeIf(session -> session.consistId == consistId);
         final int end = cabEnd < 0 ? -1 : 1;
         DRIVERS.put(player.getUUID(), new Session(consistId, end));
         cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, new PacketConsistControl(PacketConsistControl.DRIVING, consistId,
-            PacketConsistControl.encodeDriving(end, notch)));
+            HandleState.encode(end, handle)));
     }
 
     public static void leave(ServerPlayer player) {
@@ -53,6 +54,15 @@ public final class FreeConsistDrivers {
     public static long drivenBy(ServerPlayer player) {
         final Session session = DRIVERS.get(player.getUUID());
         return session == null ? 0 : session.consistId;
+    }
+
+    public static boolean isDriven(long consistId) {
+        for (final Session session : DRIVERS.values()) {
+            if (session.consistId == consistId) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static int cabEnd(ServerPlayer player) {

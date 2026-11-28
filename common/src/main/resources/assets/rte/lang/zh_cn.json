@@ -606,6 +606,7 @@
   "gui.rte.reverser.neutral": "换向手柄：中立",
   "gui.rte.reverser.reverse": "换向手柄：后退（最快 10 km/h，单次最多 50 米）",
   "gui.rte.reverser.moving": "列车停稳后才能扳换向手柄",
+  "gui.rte.consist.mode_moving": "列车停稳后才能切换操纵模式",
   "gui.rte.reverser.hud": "换向 %s",
   "gui.rte.reverser.short.forward": "前",
   "gui.rte.reverser.short.neutral": "中",

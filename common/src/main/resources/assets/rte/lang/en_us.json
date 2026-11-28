@@ -606,6 +606,7 @@
   "gui.rte.reverser.neutral": "Reverser: neutral",
   "gui.rte.reverser.reverse": "Reverser: reverse (up to 10 km/h, 50 m per move)",
   "gui.rte.reverser.moving": "Stop the train before moving the reverser",
+  "gui.rte.consist.mode_moving": "Stop the train before switching the handle mode",
   "gui.rte.reverser.hud": "Reverser %s",
   "gui.rte.reverser.short.forward": "F",
   "gui.rte.reverser.short.neutral": "N",

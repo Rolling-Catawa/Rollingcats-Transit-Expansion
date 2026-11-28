@@ -539,5 +539,6 @@
   "gui.rte.console.hud_size.0": "大",
   "gui.rte.console.hud_size.1": "中",
   "gui.rte.console.hud_size.2": "小",
-  "gui.rte.console.hud_size.3": "隱藏"
+  "gui.rte.console.hud_size.3": "隱藏",
+  "gui.rte.consist.mode_moving": "列車停穩後才能切換操縱模式"
 }

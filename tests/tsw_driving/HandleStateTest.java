@@ -9,6 +9,7 @@ public final class HandleStateTest {
         fromLegacyDetectsEmergency();
         modeSwitchPreservesIntent();
         drivingPacketRoundTrip();
+        legacyNotchApproximatesHandle();
         if (failures > 0) {
             System.out.println("HandleStateTest " + failures + " FAILED");
             System.exit(1);
@@ -38,6 +39,16 @@ public final class HandleStateTest {
         check("decoded", handle, HandleState.decode(encoded), 0.005);
         checkNumber("neutral cab end", 1, HandleState.cabEnd(HandleState.encode(1, HandleState.NEUTRAL)));
         check("emergency round trip", new HandleState(false, 0, 1, true), HandleState.decode(HandleState.encode(1, new HandleState(false, 0, 1, true))), 0.005);
+    }
+
+    private static void legacyNotchApproximatesHandle() {
+        checkNumber("neutral notch", 0, HandleState.NEUTRAL.legacyNotch());
+        checkNumber("full power notch", 5, new HandleState(true, 1, 0, false).legacyNotch());
+        checkNumber("low power notch", 1, new HandleState(false, 0.05, 0, false).legacyNotch());
+        checkNumber("half brake notch", -4, new HandleState(false, 0, 0.5, false).legacyNotch());
+        checkNumber("light brake notch", -1, new HandleState(false, 0, 0.01, false).legacyNotch());
+        checkNumber("emergency notch", -8, new HandleState(false, 0, 1, true).legacyNotch());
+        checkNumber("expert brake wins", -7, new HandleState(true, 0.5, 1, false).legacyNotch());
     }
 
     private static void check(String name, HandleState expected, HandleState actual, double tolerance) {

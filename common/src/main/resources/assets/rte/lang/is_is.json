@@ -302,5 +302,6 @@
   "gui.rte.brush_edit_rail.collision_y_offset": "Lóðrétt hliðrun (m)",
   "gui.rte.brush_edit_rail.collision_side_offset": "Hliðarhliðrun (m)",
   "gui.rte.brush_edit_rail.collision_columns": "Dálkahliðranir (m, aðskildar með kommu)",
-  "gui.rte.brush_edit_rail.collision_hint": "Boxin eru föst og hægt er að ganga á þeim. Þau fylgja beygju og halla teinsins. -2,2 myndar tvo dálka með opnu bili í miðju. Minna bil er mýkra en kostar meiri árekstrarútreikninga. JS-skriftur geta notað RailCollision."
+  "gui.rte.brush_edit_rail.collision_hint": "Boxin eru föst og hægt er að ganga á þeim. Þau fylgja beygju og halla teinsins. -2,2 myndar tvo dálka með opnu bili í miðju. Minna bil er mýkra en kostar meiri árekstrarútreikninga. JS-skriftur geta notað RailCollision.",
+  "gui.rte.consist.mode_moving": "Stop the train before switching the handle mode"
 }

@@ -291,6 +291,11 @@ public abstract class RailMixin implements RailExtraSupplier {
         return length;
     }
 
+    @Override
+    public double getBaseLength() {
+        return rte$getBaseLength();
+    }
+
     @Unique private transient Object rte$orientCheckedMath;
     @Unique private transient boolean rte$mathFromP1 = true;
 

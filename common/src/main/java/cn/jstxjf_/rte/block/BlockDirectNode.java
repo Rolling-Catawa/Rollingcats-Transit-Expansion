@@ -72,6 +72,7 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
         private boolean fittingNode = false;
         private boolean isRebuilding = false;
         private int rebuildRetryCount = 0;
+        private Position rebuildExpectedOther = null;
         private static final int MAX_REBUILD_RETRIES = 20;
         private static final java.util.concurrent.ScheduledExecutorService RETRY_EXECUTOR =
             java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
@@ -314,6 +315,16 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
         }
 
         public void scheduleUpdateRailwayData() {
+            rebuildExpectedOther = null;
+            scheduleUpdateRailwayDataInternal();
+        }
+
+        public void scheduleUpdateRailwayData(Position expectedOther) {
+            rebuildExpectedOther = expectedOther;
+            scheduleUpdateRailwayDataInternal();
+        }
+
+        private void scheduleUpdateRailwayDataInternal() {
             final net.minecraft.world.level.block.entity.BlockEntity nativeBlockEntity = (net.minecraft.world.level.block.entity.BlockEntity) (Object) this;
             if (nativeBlockEntity.getLevel() instanceof net.minecraft.server.level.ServerLevel nativeServerLevel) {
                 final net.minecraft.server.MinecraftServer server = nativeServerLevel.getServer();
@@ -377,19 +388,22 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
                         matchedTargets.add(p1);
                     }
                 }
-                if (matchedRails.isEmpty()) {
-                    logDebug("no matched rail pos={} retry={}/{} simulatorRails={}", getPos2(), rebuildRetryCount, MAX_REBUILD_RETRIES, simulator.rails.size());
+                final Position expectedOther = rebuildExpectedOther;
+                if (matchedRails.isEmpty() || expectedOther != null && !matchedTargets.contains(expectedOther)) {
+                    logDebug("no matched rail pos={} expected={} retry={}/{} simulatorRails={}", getPos2(), expectedOther, rebuildRetryCount, MAX_REBUILD_RETRIES, simulator.rails.size());
                     if (rebuildRetryCount < MAX_REBUILD_RETRIES) {
                         rebuildRetryCount++;
                         final net.minecraft.server.MinecraftServer srv = nativeServerLevel.getServer();
                         RETRY_EXECUTOR.schedule(() -> srv.execute(this::updateRailwayData), 300, java.util.concurrent.TimeUnit.MILLISECONDS);
                     } else {
                         rebuildRetryCount = 0;
+                        rebuildExpectedOther = null;
                         RTE.LOGGER.warn("[DirectNode] Rail not found at {} after max retries", getPos2());
                     }
                     return;
                 }
                 rebuildRetryCount = 0;
+                rebuildExpectedOther = null;
                 logDebug("matched rails pos={} count={} angleDeg={}", getPos2(), matchedRails.size(), angle);
 
                 final double angleFromRadians = getAngleRadians();

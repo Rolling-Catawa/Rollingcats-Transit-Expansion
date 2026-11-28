@@ -543,5 +543,19 @@
   "gui.rte.console.hud_size.1": "中",
   "gui.rte.console.hud_size.2": "小",
   "gui.rte.console.hud_size.3": "隱藏",
-  "gui.rte.consist.mode_moving": "列車停穩後才能切換操縱模式"
+  "gui.rte.consist.mode_moving": "列車停穩後才能切換操縱模式",
+  "gui.rte.tsw.ahead": "前方 %s",
+  "gui.rte.tsw.limit": "限速 %s",
+  "gui.rte.tsw.grade": "坡度 %s",
+  "gui.rte.tsw.power": "牽引",
+  "gui.rte.tsw.brake": "制動",
+  "gui.rte.tsw.handle": "手柄",
+  "gui.rte.tsw.actual": "(實 %s)",
+  "gui.rte.tsw.simple": "簡單",
+  "gui.rte.tsw.expert": "專家",
+  "gui.rte.tsw.direction": "方向 %s",
+  "gui.rte.tsw.forward": "前",
+  "gui.rte.tsw.neutral": "中",
+  "gui.rte.tsw.backward": "後",
+  "gui.rte.tsw.emergency": "緊急"
 }

@@ -6,14 +6,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import cn.jstxjf_.rte.KeyMappings;
-import cn.jstxjf_.rte.physics.DashboardModel;
+import cn.jstxjf_.rte.physics.HandleState;
 import cn.jstxjf_.rte.render.DriverDashboard;
 import cn.jstxjf_.rte.render.FreeConsistDriving;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
-import java.util.List;
 
 import static cn.jstxjf_.rte.render.console.ConsolePainter.*;
 
@@ -26,7 +25,9 @@ public class DriverConsoleScreen extends Screen {
     private static final int STAND_HEIGHT = 112;
     private static final int SLOT_X = 250;
     private static final int SLOT_TOP = 12;
-    private static final int SLOT_BOTTOM = 100;
+    private static final int SLOT_BOTTOM = 92;
+    private static final int SLOT_GAP = 30;
+    private static final int EMERGENCY_DROP = 8;
     private static final float KNOB_X = 326;
     private static final float KNOB_Y = 32;
     private static final float KNOB_RADIUS = 13;
@@ -39,7 +40,7 @@ public class DriverConsoleScreen extends Screen {
     private float scale = 1;
     private float originX;
     private float originY;
-    private boolean draggingLever;
+    private int draggingSlot = -1;
 
     public DriverConsoleScreen() {
         super(Component.translatable("gui.rte.console.title"));
@@ -88,23 +89,17 @@ public class DriverConsoleScreen extends Screen {
         screw(graphics, STAND_X + 5, STAND_HEIGHT - 5);
         screw(graphics, STAND_X + STAND_WIDTH - 5, STAND_HEIGHT - 5);
 
-        final List<String> ladder = DashboardModel.notchLadder();
-        final int current = DashboardModel.ladderIndex(state.notch());
-        graphics.fill(SLOT_X - 1, SLOT_TOP - 4, SLOT_X + 9, SLOT_BOTTOM + 4, 0xFF0A0B0D);
-        graphics.fillGradient(SLOT_X, SLOT_TOP - 3, SLOT_X + 8, SLOT_BOTTOM + 3, 0xFF050506, 0xFF1A1C20);
-        for (int i = 0; i < ladder.size(); i++) {
-            final float notchY = notchY(i, ladder.size());
-            final String label = ladder.get(i);
-            graphics.fill(SLOT_X + 10, Math.round(notchY), SLOT_X + 14, Math.round(notchY) + 1, 0xFF9AA1AA);
-            text(graphics, label, SLOT_X + 16, notchY - 2, 0.55F, i == current ? notchColor(label) : 0xFF8C939C, false);
+        final HandleState handle = FreeConsistDriving.handle();
+        if (handle.expert()) {
+            slot(graphics, 0, 1 - handle.power(), false, new String[]{"P", "0"}, 0xFF5BC77A, mouseX, mouseY);
+            slot(graphics, 1, handle.brake(), handle.emergency(), new String[]{"0", "B"}, 0xFFF0A040, mouseX, mouseY);
+            text(graphics, I18n.get("gui.rte.tsw.power"), slotX(0) + 4, STAND_HEIGHT - 9, 0.55F, 0xFFB5BCC5, true);
+            text(graphics, I18n.get("gui.rte.tsw.brake"), slotX(1) + 4, STAND_HEIGHT - 9, 0.55F, 0xFFB5BCC5, true);
+        } else {
+            slot(graphics, 0, (1 - handle.combined()) / 2, handle.emergency(), new String[]{"P", "0", "B"}, handle.combined() >= 0 ? 0xFF5BC77A : 0xFFF0A040,
+                mouseX, mouseY);
+            text(graphics, I18n.get("gui.rte.console.master_controller"), SLOT_X + 4, STAND_HEIGHT - 9, 0.55F, 0xFFB5BCC5, true);
         }
-        final float handleY = notchY(current, ladder.size());
-        final boolean hot = draggingLever || overLever(mouseX, mouseY);
-        graphics.fill(SLOT_X + 2, Math.round(handleY) - 1, SLOT_X + 6, Math.round(handleY) + 2, 0xFF6B727B);
-        graphics.fill(SLOT_X - 11, Math.round(handleY) - 5, SLOT_X + 2, Math.round(handleY) + 5, 0xFF050607);
-        graphics.fillGradient(SLOT_X - 10, Math.round(handleY) - 4, SLOT_X + 1, Math.round(handleY) + 4, hot ? 0xFF5B636D : 0xFF41474F, 0xFF15181B);
-        graphics.fill(SLOT_X - 10, Math.round(handleY) - 4, SLOT_X + 1, Math.round(handleY) - 3, 0x55FFFFFF);
-        text(graphics, I18n.get("gui.rte.console.master_controller"), SLOT_X + 4, STAND_HEIGHT - 9, 0.55F, 0xFFB5BCC5, true);
 
         text(graphics, I18n.get("gui.rte.dashboard.reverser"), KNOB_X, 6, 0.6F, 0xFFB5BCC5, true);
         final String[] names = {"F", "N", "R"};
@@ -159,29 +154,56 @@ public class DriverConsoleScreen extends Screen {
         return mouseX >= x && mouseX <= x + buttonWidth(index) && mouseY >= BAR_Y && mouseY <= BAR_Y + 13;
     }
 
-    private static boolean overLever(float mouseX, float mouseY) {
-        return mouseX >= SLOT_X - 14 && mouseX <= SLOT_X + 34 && mouseY >= SLOT_TOP - 8 && mouseY <= SLOT_BOTTOM + 8;
+    private static int slotX(int index) {
+        return index == 0 ? SLOT_X : SLOT_X + SLOT_GAP;
     }
 
-    private static float notchY(int index, int count) {
-        return SLOT_TOP + (SLOT_BOTTOM - SLOT_TOP) * index / (float) Math.max(1, count - 1);
+    private static int slotCount() {
+        return FreeConsistDriving.handle().expert() ? 2 : 1;
     }
 
-    private static int nearestNotch(float mouseY) {
-        final int count = DashboardModel.notchLadder().size();
-        final float fraction = (mouseY - SLOT_TOP) / (SLOT_BOTTOM - SLOT_TOP);
-        final int index = Math.max(0, Math.min(count - 1, Math.round(fraction * (count - 1))));
-        return DashboardModel.MAX_POWER - index;
+    private static boolean overSlot(int index, float mouseX, float mouseY) {
+        final int x = slotX(index);
+        return mouseX >= x - 12 && mouseX <= x + 20 && mouseY >= SLOT_TOP - 8 && mouseY <= SLOT_BOTTOM + EMERGENCY_DROP + 6;
     }
 
-    private static void applyNotch(int notch) {
-        if (notch <= cn.jstxjf_.rte.physics.TrainDynamics.EMERGENCY) {
-            FreeConsistDriving.setBrake(1, true);
-        } else if (notch < 0) {
-            FreeConsistDriving.setCombined(notch / (double) cn.jstxjf_.rte.physics.TrainDynamics.MAX_BRAKE_NOTCH);
+    private static float slotY(double fraction) {
+        return SLOT_TOP + (float) ((SLOT_BOTTOM - SLOT_TOP) * Math.max(0, Math.min(1, fraction)));
+    }
+
+    private static void applySlot(int index, float mouseY) {
+        final boolean emergency = mouseY > SLOT_BOTTOM + EMERGENCY_DROP / 2F;
+        final double fraction = Math.max(0, Math.min(1, (mouseY - SLOT_TOP) / (double) (SLOT_BOTTOM - SLOT_TOP)));
+        if (!FreeConsistDriving.handle().expert()) {
+            if (emergency) {
+                FreeConsistDriving.setBrake(1, true);
+            } else {
+                FreeConsistDriving.setCombined(1 - 2 * fraction);
+            }
+        } else if (index == 0) {
+            FreeConsistDriving.setPower(1 - fraction);
         } else {
-            FreeConsistDriving.setCombined(notch / (double) cn.jstxjf_.rte.physics.TrainDynamics.MAX_POWER_NOTCH);
+            FreeConsistDriving.setBrake(emergency ? 1 : fraction, emergency);
         }
+    }
+
+    private void slot(GuiGraphics graphics, int index, double fraction, boolean emergency, String[] labels, int color, float mouseX, float mouseY) {
+        final int x = slotX(index);
+        graphics.fill(x - 1, SLOT_TOP - 4, x + 9, SLOT_BOTTOM + EMERGENCY_DROP + 4, 0xFF0A0B0D);
+        graphics.fillGradient(x, SLOT_TOP - 3, x + 8, SLOT_BOTTOM + 3, 0xFF050506, 0xFF1A1C20);
+        graphics.fill(x, SLOT_BOTTOM + EMERGENCY_DROP - 3, x + 8, SLOT_BOTTOM + EMERGENCY_DROP + 3, 0xFF3A1212);
+        for (int i = 0; i < labels.length; i++) {
+            final float y = slotY(i / (double) Math.max(1, labels.length - 1));
+            graphics.fill(x + 10, Math.round(y), x + 14, Math.round(y) + 1, 0xFF9AA1AA);
+            text(graphics, labels[i], x + 16, y - 2, 0.55F, 0xFF8C939C, false);
+        }
+        text(graphics, "EB", x + 16, SLOT_BOTTOM + EMERGENCY_DROP - 2, 0.55F, emergency ? 0xFFE04848 : 0xFF8C939C, false);
+        final float handleY = emergency ? SLOT_BOTTOM + EMERGENCY_DROP : slotY(fraction);
+        final boolean hot = draggingSlot == index || overSlot(index, mouseX, mouseY);
+        graphics.fill(x + 2, Math.round(handleY) - 1, x + 6, Math.round(handleY) + 2, emergency ? 0xFFE04848 : color);
+        graphics.fill(x - 11, Math.round(handleY) - 5, x + 2, Math.round(handleY) + 5, 0xFF050607);
+        graphics.fillGradient(x - 10, Math.round(handleY) - 4, x + 1, Math.round(handleY) + 4, hot ? 0xFF5B636D : 0xFF41474F, 0xFF15181B);
+        graphics.fill(x - 10, Math.round(handleY) - 4, x + 1, Math.round(handleY) - 3, 0x55FFFFFF);
     }
 
     private static float distance(float x1, float y1, float x2, float y2) {
@@ -201,10 +223,12 @@ public class DriverConsoleScreen extends Screen {
         final float x = virtualX(mouseX);
         final float y = virtualY(mouseY);
         if (button == 0) {
-            if (overLever(x, y)) {
-                draggingLever = true;
-                applyNotch(nearestNotch(y));
-                return true;
+            for (int i = 0; i < slotCount(); i++) {
+                if (overSlot(i, x, y)) {
+                    draggingSlot = i;
+                    applySlot(i, y);
+                    return true;
+                }
             }
             if (distance(x, y, KNOB_X, KNOB_Y) <= KNOB_RADIUS + 4) {
                 FreeConsistDriving.toggleReverser();
@@ -237,8 +261,8 @@ public class DriverConsoleScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (draggingLever) {
-            applyNotch(nearestNotch(virtualY(mouseY)));
+        if (draggingSlot >= 0) {
+            applySlot(draggingSlot, virtualY(mouseY));
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
@@ -246,7 +270,7 @@ public class DriverConsoleScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        draggingLever = false;
+        draggingSlot = -1;
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
@@ -271,6 +295,18 @@ public class DriverConsoleScreen extends Screen {
         }
         if (KeyMappings.NOTCH_DOWN.matches(keyCode, scanCode)) {
             FreeConsistDriving.tapPrimary(-1);
+            return true;
+        }
+        if (KeyMappings.BRAKE_UP.matches(keyCode, scanCode)) {
+            FreeConsistDriving.tapBrake(1);
+            return true;
+        }
+        if (KeyMappings.BRAKE_DOWN.matches(keyCode, scanCode)) {
+            FreeConsistDriving.tapBrake(-1);
+            return true;
+        }
+        if (KeyMappings.HANDLE_MODE.matches(keyCode, scanCode)) {
+            FreeConsistDriving.toggleHandleMode();
             return true;
         }
         if (KeyMappings.BRANCH_LEFT.matches(keyCode, scanCode)) {

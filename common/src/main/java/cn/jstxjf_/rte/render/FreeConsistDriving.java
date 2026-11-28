@@ -195,7 +195,12 @@ public final class FreeConsistDriving {
         if (drivingId == 0 || Minecraft.getInstance().screen instanceof DriverConsoleScreen) {
             return;
         }
-        DriverDashboard.render(graphics, state(I18n.get("gui.rte.consist.hud.keys")));
+        final FreeConsistClient.View view = FreeConsistClient.view(drivingId);
+        if (view == null) {
+            DriverDashboard.render(graphics, state(I18n.get("gui.rte.consist.hud.keys")));
+            return;
+        }
+        cn.jstxjf_.rte.render.console.TswHud.render(graphics, view, handle, view.direction() * cabEnd);
     }
 
     private static void readHandles(boolean active) {

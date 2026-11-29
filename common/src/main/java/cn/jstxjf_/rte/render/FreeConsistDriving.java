@@ -202,8 +202,30 @@ public final class FreeConsistDriving {
             return new DriverDashboard.State(I18n.get("gui.rte.consist.hud.lost", id), 0, Double.NaN, Double.NaN, Double.NaN, -1, 0,
                 displayNotch(), 0, List.of(), -1, -1, hints);
         }
-        return new DriverDashboard.State(I18n.get("gui.rte.dashboard.consist", id), view.speed() * 3.6, view.limitKph(), Double.NaN, Double.NaN, -1, view.limitKph(),
-            displayNotch(), view.direction() * cabEnd, view.branches(), view.selected(), view.junctionDistance(), hints);
+        final boolean lowerAhead = Double.isFinite(view.nextLimitKph()) && (!Double.isFinite(view.limitKph()) || view.nextLimitKph() < view.limitKph());
+        return new DriverDashboard.State(I18n.get("gui.rte.dashboard.consist", id), view.speed() * 3.6, view.limitKph(),
+            lowerAhead ? view.nextLimitKph() : Double.NaN, lowerAhead ? view.nextLimitDistance() : Double.NaN, -1, view.limitKph(),
+            displayNotch(), view.direction() * cabEnd, view.branches(), view.selected(), view.junctionDistance(), hints, extras(view));
+    }
+
+    private static DriverDashboard.Extras extras(FreeConsistClient.View view) {
+        final int cars = view.cars();
+        final boolean[] powered = new boolean[cars];
+        final boolean[] left = new boolean[cars];
+        final boolean[] right = new boolean[cars];
+        final boolean[] pantograph = new boolean[cars];
+        for (int i = 0; i < cars; i++) {
+            final int source = cabEnd < 0 ? cars - 1 - i : i;
+            final java.util.Map<String, Double> parts = FreeConsistClient.parts(view.id(), source);
+            final boolean leftOpen = PartRules.value(parts, PartRules.DOOR_LEFT) >= 0.5;
+            final boolean rightOpen = PartRules.value(parts, PartRules.DOOR_RIGHT) >= 0.5;
+            powered[i] = FreeConsistClient.powered(view.id(), source);
+            left[i] = cabEnd < 0 ? rightOpen : leftOpen;
+            right[i] = cabEnd < 0 ? leftOpen : rightOpen;
+            pantograph[i] = powered[i] && PartRules.value(parts, PartRules.PANTOGRAPH) >= 0.5;
+        }
+        return new DriverDashboard.Extras(cars, powered, left, right, pantograph, view.massKg(), view.tractionN(), view.brakeN(), view.appliedBrake(),
+            view.gradePermille(), view.platform(), view.platformDistance(), view.nextLimitKph(), view.nextLimitDistance(), true);
     }
 
     public static void renderHud(GuiGraphics graphics) {

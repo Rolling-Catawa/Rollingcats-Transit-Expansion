@@ -76,7 +76,7 @@ public class DriverConsoleScreen extends Screen {
         graphics.pose().pushPose();
         graphics.pose().translate(originX, originY, 0);
         graphics.pose().scale(scale, scale, 1);
-        DriverDashboard.draw(graphics, state, 0, 0);
+        DriverDashboard.draw(graphics, state, 0, 0, 224, 112, scale);
         stand(graphics, state, virtualX(mouseX), virtualY(mouseY));
         bar(graphics, virtualX(mouseX), virtualY(mouseY));
         graphics.pose().popPose();

@@ -56,7 +56,18 @@ public final class MtrDriverHud {
         final String title = route == null || route.isEmpty() ? I18n.get("gui.rte.dashboard.train") : route.split("\\|")[0];
         DriverDashboard.render(graphics, new DriverDashboard.State(title, speed * 3.6, atp.permitted() * 3.6,
             Double.isFinite(atp.targetDistance()) ? atp.targetSpeed() * 3.6 : Double.NaN, atp.targetDistance(), atp.level().ordinal(),
-            vehicle.vehicleExtraData.getMaxManualSpeed() * 3600, notch, reverser, List.of(), -1, -1, I18n.get("gui.rte.dashboard.train_keys")));
+            vehicle.vehicleExtraData.getMaxManualSpeed() * 3600, notch, reverser, List.of(), -1, -1, I18n.get("gui.rte.dashboard.train_keys"), extras(vehicle)));
+    }
+
+    private static DriverDashboard.Extras extras(VehicleExtension vehicle) {
+        final int cars = vehicle.vehicleExtraData.immutableVehicleCars.size();
+        final boolean open = vehicle.persistentVehicleData.getDoorValue() > 0;
+        final boolean[] doors = new boolean[cars];
+        final boolean[] pantograph = new boolean[cars];
+        java.util.Arrays.fill(doors, open);
+        java.util.Arrays.fill(pantograph, true);
+        return new DriverDashboard.Extras(cars, new boolean[cars], doors, doors, pantograph, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN,
+            null, Double.NaN, Double.NaN, Double.NaN, true);
     }
 
     private static boolean isDriver(VehicleExtension vehicle, Minecraft minecraft) {

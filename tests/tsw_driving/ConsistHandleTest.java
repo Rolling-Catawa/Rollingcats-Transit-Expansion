@@ -34,8 +34,11 @@ public final class ConsistHandleTest {
     };
 
     private static List<ConsistWorld.Car> cars(int count) {
-        final ConsistWorld.Car car = new ConsistWorld.Car("test", 20, 30000, true);
-        return java.util.Collections.nCopies(count, car);
+        final java.util.List<ConsistWorld.Car> list = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            list.add(new ConsistWorld.Car("test", 20, 30000, true));
+        }
+        return list;
     }
 
     private static void expertBrakeBuildsUpOverTime() {
@@ -70,7 +73,9 @@ public final class ConsistHandleTest {
         final ConsistWorld world = new ConsistWorld(LINE);
         final ConsistWorld.FreeConsist consist = world.add(cars(2), new TrackLocation("a", 500, true), 0);
         consist.setHandle(new HandleState(true, 0.5, 0, false));
+        consist.cars().get(1).parts().put("door_left", 1.0);
         final ConsistWorld.FreeConsist cut = world.uncouple(consist.id(), 1);
+        checkTrue("parts travel with the cut car", cut.cars().get(0).parts().get("door_left") == 1.0 && consist.cars().get(0).parts().isEmpty());
         checkTrue("cut neutral " + cut.handle(), cut.handle().equals(HandleState.NEUTRAL));
         check("cut cylinder", 0, cut.cylinder());
     }

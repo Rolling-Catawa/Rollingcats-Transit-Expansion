@@ -28,6 +28,11 @@ public final class ConsistCodec {
                 carJson.addProperty("powered", car.powered());
                 carJson.addProperty("siding", car.sidingId());
                 carJson.addProperty("index", car.carIndex());
+                if (!car.parts().isEmpty()) {
+                    final JsonObject parts = new JsonObject();
+                    car.parts().forEach(parts::addProperty);
+                    carJson.add("parts", parts);
+                }
                 cars.add(carJson);
             }
             json.add("cars", cars);
@@ -68,8 +73,16 @@ public final class ConsistCodec {
                 final List<ConsistWorld.Car> cars = new ArrayList<>();
                 for (final JsonElement carElement : json.getAsJsonArray("cars")) {
                     final JsonObject car = carElement.getAsJsonObject();
+                    final java.util.Map<String, Double> parts = new java.util.LinkedHashMap<>();
+                    if (car.has("parts") && car.get("parts").isJsonObject()) {
+                        for (final java.util.Map.Entry<String, JsonElement> part : car.getAsJsonObject("parts").entrySet()) {
+                            if (part.getValue().isJsonPrimitive() && part.getValue().getAsJsonPrimitive().isNumber()) {
+                                PartRules.apply(parts, part.getKey(), part.getValue().getAsDouble());
+                            }
+                        }
+                    }
                     cars.add(new ConsistWorld.Car(car.get("type").getAsString(), car.get("length").getAsDouble(), car.get("mass").getAsDouble(), car.get("powered").getAsBoolean(),
-                        car.has("siding") ? car.get("siding").getAsLong() : 0, car.has("index") ? car.get("index").getAsInt() : -1));
+                        car.has("siding") ? car.get("siding").getAsLong() : 0, car.has("index") ? car.get("index").getAsInt() : -1, parts));
                 }
                 if (cars.isEmpty()) {
                     continue;

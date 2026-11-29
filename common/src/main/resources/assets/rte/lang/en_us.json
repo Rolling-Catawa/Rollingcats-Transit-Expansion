@@ -813,5 +813,9 @@
   "gui.rte.console.hud_size.0": "Large",
   "gui.rte.console.hud_size.1": "Medium",
   "gui.rte.console.hud_size.2": "Small",
-  "gui.rte.console.hud_size.3": "Hidden"
+  "gui.rte.console.hud_size.3": "Hidden",
+  "key.rte.door_left": "Free consist: open or close the left doors",
+  "key.rte.door_right": "Free consist: open or close the right doors",
+  "key.rte.headlight": "Free consist: headlights on or off",
+  "key.rte.pantograph": "Free consist: raise or lower the pantographs"
 }

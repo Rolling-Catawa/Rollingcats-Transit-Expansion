@@ -25,6 +25,7 @@ public final class FreeConsistClient {
     private static volatile Map<String, double[]> currentBogies = Map.of();
     private static volatile Map<String, long[]> sources = Map.of();
     private static volatile Map<String, Definition> definitions = Map.of();
+    private static volatile Map<String, Map<String, Double>> parts = Map.of();
 
     private FreeConsistClient() {
     }
@@ -36,6 +37,7 @@ public final class FreeConsistClient {
         final Map<String, double[]> bogies = new HashMap<>();
         final Map<String, long[]> carSources = new HashMap<>();
         final Map<String, Definition> carDefinitions = new HashMap<>();
+        final Map<String, Map<String, Double>> carParts = new HashMap<>();
         try {
             for (final JsonElement element : JsonParser.parseString(json).getAsJsonArray()) {
                 final JsonObject consist = element.getAsJsonObject();
@@ -51,7 +53,8 @@ public final class FreeConsistClient {
                     List.copyOf(branches), consist.has("js") ? consist.get("js").getAsInt() : -1, consist.has("jd") ? consist.get("jd").getAsDouble() : -1,
                     consist.has("lim") ? consist.get("lim").getAsDouble() : Double.NaN,
                     number(consist, "nl"), number(consist, "nld"), consist.has("ps") ? consist.get("ps").getAsString() : null, number(consist, "psd"),
-                    number(consist, "gr"), number(consist, "ap"), number(consist, "ab")));
+                    number(consist, "gr"), number(consist, "ap"), number(consist, "ab"),
+                    consist.has("dv") && consist.get("dv").getAsBoolean(), number(consist, "ms"), number(consist, "tf"), number(consist, "bf")));
                 for (int i = 0; i < list.size(); i++) {
                     final JsonObject car = list.get(i).getAsJsonObject();
                     final JsonArray xyz = car.getAsJsonArray("xyz");
@@ -78,6 +81,13 @@ public final class FreeConsistClient {
                     }
                     cars.put(key, points);
                     poweredCars.put(key, car.get("p").getAsBoolean());
+                    if (car.has("pt") && car.get("pt").isJsonObject()) {
+                        final Map<String, Double> partValues = new HashMap<>();
+                        for (final Map.Entry<String, JsonElement> part : car.getAsJsonObject("pt").entrySet()) {
+                            partValues.put(part.getKey(), part.getValue().getAsDouble());
+                        }
+                        carParts.put(key, partValues);
+                    }
                 }
             }
         } catch (RuntimeException e) {
@@ -90,6 +100,7 @@ public final class FreeConsistClient {
         currentBogies = bogies;
         sources = carSources;
         definitions = carDefinitions;
+        parts = carParts;
         current = cars;
         powered = poweredCars;
         views = consistViews;
@@ -130,6 +141,14 @@ public final class FreeConsistClient {
             cars.add(new Car(points, Boolean.TRUE.equals(powered.get(key)), Long.parseLong(key.substring(0, key.indexOf(':')))));
         });
         return cars;
+    }
+
+    public static Map<String, Double> parts(long id, int car) {
+        return parts.getOrDefault(id + ":" + car, Map.of());
+    }
+
+    public static boolean powered(long id, int car) {
+        return Boolean.TRUE.equals(powered.get(id + ":" + car));
     }
 
     public static View view(long id) {
@@ -182,6 +201,6 @@ public final class FreeConsistClient {
 
     public record View(long id, double speed, int direction, int cars, List<String> branches, int selected, double junctionDistance, double limitKph,
                        double nextLimitKph, double nextLimitDistance, String platform, double platformDistance, double gradePermille,
-                       double appliedPower, double appliedBrake) {
+                       double appliedPower, double appliedBrake, boolean driven, double massKg, double tractionN, double brakeN) {
     }
 }

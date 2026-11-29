@@ -191,7 +191,15 @@ public final class ConsistWorld {
         return length;
     }
 
-    public record Car(String type, double length, double mass, boolean powered, long sidingId, int carIndex) {
+    public record Car(String type, double length, double mass, boolean powered, long sidingId, int carIndex, Map<String, Double> parts) {
+
+        public Car {
+            parts = parts == null ? new java.util.LinkedHashMap<>() : parts;
+        }
+
+        public Car(String type, double length, double mass, boolean powered, long sidingId, int carIndex) {
+            this(type, length, mass, powered, sidingId, carIndex, null);
+        }
 
         public Car(String type, double length, double mass, boolean powered) {
             this(type, length, mass, powered, 0, -1);
@@ -281,6 +289,14 @@ public final class ConsistWorld {
 
         public double appliedPower() {
             return powerShare;
+        }
+
+        public double tractionForce() {
+            return TrainDynamics.traction(dynamics(), Math.abs(speed), direction == 0 ? 0 : powerShare);
+        }
+
+        public double brakeForce() {
+            return brake * mass();
         }
 
         public double appliedBrakeShare() {

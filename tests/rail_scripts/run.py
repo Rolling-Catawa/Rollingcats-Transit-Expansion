@@ -24,6 +24,7 @@ SOURCES = [
     'consist/ConsistWorld',
     'consist/SwitchStates',
     'consist/ConsistCodec',
+    'consist/PartRules',
     'mechanism/RailPose',
     'mechanism/MechanismTransform',
     'mechanism/RailScriptStore',

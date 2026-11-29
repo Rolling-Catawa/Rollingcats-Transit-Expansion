@@ -813,5 +813,9 @@
   "gui.rte.console.hud_size.0": "大",
   "gui.rte.console.hud_size.1": "中",
   "gui.rte.console.hud_size.2": "小",
-  "gui.rte.console.hud_size.3": "隐藏"
+  "gui.rte.console.hud_size.3": "隐藏",
+  "key.rte.door_left": "自由车组：开关左侧车门",
+  "key.rte.door_right": "自由车组：开关右侧车门",
+  "key.rte.headlight": "自由车组：开关头灯",
+  "key.rte.pantograph": "自由车组：升降受电弓"
 }

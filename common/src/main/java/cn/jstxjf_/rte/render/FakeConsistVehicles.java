@@ -68,6 +68,18 @@ public final class FakeConsistVehicles {
         }
     }
 
+    public static long consistOf(VehicleExtension vehicle) {
+        if (vehicle == null) {
+            return 0;
+        }
+        for (final Map.Entry<Long, Fake> entry : FAKES.entrySet()) {
+            if (entry.getValue().vehicle == vehicle) {
+                return entry.getKey();
+            }
+        }
+        return 0;
+    }
+
     public static boolean hasModel(long consistId) {
         return !disabled && FAKES.containsKey(consistId);
     }

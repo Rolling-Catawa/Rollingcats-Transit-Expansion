@@ -7,6 +7,7 @@ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import cn.jstxjf_.rte.KeyMappings;
 import cn.jstxjf_.rte.network.PacketConsistControl;
+import cn.jstxjf_.rte.consist.PartRules;
 import cn.jstxjf_.rte.physics.HandleControl;
 import cn.jstxjf_.rte.physics.HandleState;
 import cn.jstxjf_.rte.physics.Lever;
@@ -229,6 +230,18 @@ public final class FreeConsistDriving {
         while (KeyMappings.HANDLE_MODE.consumeClick()) {
             toggleHandleMode();
         }
+        while (KeyMappings.DOOR_LEFT.consumeClick()) {
+            togglePart(cabEnd < 0 ? PartRules.DOOR_RIGHT : PartRules.DOOR_LEFT);
+        }
+        while (KeyMappings.DOOR_RIGHT.consumeClick()) {
+            togglePart(cabEnd < 0 ? PartRules.DOOR_LEFT : PartRules.DOOR_RIGHT);
+        }
+        while (KeyMappings.HEADLIGHT.consumeClick()) {
+            togglePart(PartRules.HEADLIGHT);
+        }
+        while (KeyMappings.PANTOGRAPH.consumeClick()) {
+            togglePart(PartRules.PANTOGRAPH);
+        }
         final Lever primary = expert ? POWER : COMBINED;
         while (KeyMappings.NOTCH_UP.consumeClick()) {
             primary.press(1);
@@ -259,6 +272,15 @@ public final class FreeConsistDriving {
             holdBrakeLever(-1, brakeDownHeld);
         }
         sync();
+    }
+
+    public static void togglePart(String name) {
+        final long id = drivingId;
+        if (id == 0) {
+            return;
+        }
+        final double next = PartRules.value(FreeConsistClient.parts(id, 0), name) >= 0.5 ? 0 : 1;
+        cn.jstxjf_.rte.bridge.network.RteClientNetwork.sendToServer(new cn.jstxjf_.rte.network.PacketConsistPart(id, cn.jstxjf_.rte.network.PacketConsistPart.ALL_CARS, name, next));
     }
 
     private static void tapBrakeLever(int direction) {

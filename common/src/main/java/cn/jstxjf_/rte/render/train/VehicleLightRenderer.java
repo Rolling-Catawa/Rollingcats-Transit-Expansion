@@ -116,6 +116,9 @@ public final class VehicleLightRenderer {
         final boolean doorsOpen = vehicle.persistentVehicleData.getDoorValue() > 0;
         final long now = System.currentTimeMillis();
         final int carNumber = state.carNumber;
+        final long consistId = cn.jstxjf_.rte.render.FakeConsistVehicles.consistOf(vehicle);
+        final boolean headlightSwitch = consistId == 0 || cn.jstxjf_.rte.consist.PartRules.value(
+            cn.jstxjf_.rte.render.FreeConsistClient.parts(consistId, carNumber), cn.jstxjf_.rte.consist.PartRules.HEADLIGHT) >= 0.5;
         final boolean frontLeads = !reversed && carNumber == 0;
         final boolean rearLeads = reversed && carNumber == carCount - 1;
         final boolean frontTrails = reversed && carNumber == 0;
@@ -127,7 +130,7 @@ public final class VehicleLightRenderer {
             final boolean leading = front ? frontLeads : rearLeads;
             final boolean trailing = front ? frontTrails : rearTrails;
             final boolean on = switch (light.type()) {
-                case HEADLIGHT -> onRoute && leading;
+                case HEADLIGHT -> onRoute && leading && headlightSwitch;
                 case TAILLIGHT -> onRoute && trailing;
                 case BRAKE -> onRoute && trailing && braking;
                 case DOOR -> doorsOpen;

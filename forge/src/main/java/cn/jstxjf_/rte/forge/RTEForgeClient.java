@@ -56,6 +56,10 @@ public final class RTEForgeClient {
         event.register(KeyMappings.BRAKE_UP);
         event.register(KeyMappings.BRAKE_DOWN);
         event.register(KeyMappings.HANDLE_MODE);
+        event.register(KeyMappings.DOOR_LEFT);
+        event.register(KeyMappings.DOOR_RIGHT);
+        event.register(KeyMappings.HEADLIGHT);
+        event.register(KeyMappings.PANTOGRAPH);
         event.register(KeyMappings.BRANCH_LEFT);
         event.register(KeyMappings.BRANCH_RIGHT);
         event.register(KeyMappings.DRIVER_CONSOLE);

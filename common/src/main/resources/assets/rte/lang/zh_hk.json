@@ -557,5 +557,9 @@
   "gui.rte.tsw.forward": "前",
   "gui.rte.tsw.neutral": "中",
   "gui.rte.tsw.backward": "後",
-  "gui.rte.tsw.emergency": "緊急"
+  "gui.rte.tsw.emergency": "緊急",
+  "key.rte.door_left": "自由車組：開關左側車門",
+  "key.rte.door_right": "自由車組：開關右側車門",
+  "key.rte.headlight": "自由車組：開關頭燈",
+  "key.rte.pantograph": "自由車組：升降受電弓"
 }

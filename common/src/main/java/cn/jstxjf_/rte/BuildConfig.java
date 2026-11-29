@@ -4,5 +4,5 @@ public interface BuildConfig {
 
     String MOD_VERSION = BuildStamp.version();
 
-    int MOD_PROTOCOL_VERSION = 3;
+    int MOD_PROTOCOL_VERSION = 4;
 }

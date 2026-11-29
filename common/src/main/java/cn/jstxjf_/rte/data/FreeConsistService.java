@@ -162,6 +162,10 @@ public final class FreeConsistService {
                 json.addProperty("gr", gradePermille(dimension, consist));
                 json.addProperty("ap", consist.appliedPower());
                 json.addProperty("ab", consist.appliedBrakeShare());
+                json.addProperty("dv", true);
+                json.addProperty("ms", consist.mass());
+                json.addProperty("tf", consist.tractionForce());
+                json.addProperty("bf", consist.brakeForce());
             }
             final cn.jstxjf_.rte.consist.SwitchStates.Approach approach = junctionAhead(dimension, consist);
             if (approach != null) {
@@ -194,6 +198,11 @@ public final class FreeConsistService {
                 carJson.add("xyz", points);
                 carJson.addProperty("s", car.sidingId());
                 carJson.addProperty("i", car.carIndex());
+                if (!car.parts().isEmpty()) {
+                    final JsonObject parts = new JsonObject();
+                    car.parts().forEach(parts::addProperty);
+                    carJson.add("pt", parts);
+                }
                 final org.mtr.core.data.VehicleCar definition = definition(simulator, car);
                 if (definition != null) {
                     final cn.jstxjf_.rte.mixin.VehicleCarAccessor paddings = (cn.jstxjf_.rte.mixin.VehicleCarAccessor) (Object) definition;

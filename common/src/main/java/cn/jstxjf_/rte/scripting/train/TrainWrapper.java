@@ -685,6 +685,15 @@ public class TrainWrapper {
         }
     }
 
+    public double part(String name) {
+        return part(name, 0);
+    }
+
+    public double part(String name, int car) {
+        final long consistId = cn.jstxjf_.rte.render.FakeConsistVehicles.consistOf(train);
+        return cn.jstxjf_.rte.consist.PartRules.value(consistId == 0 ? null : cn.jstxjf_.rte.render.FreeConsistClient.parts(consistId, car), name);
+    }
+
     public double width() {
         final List<VehicleCar> cars = rte$unitCars();
         return cars.isEmpty() ? 0 : cars.get(0).getWidth();

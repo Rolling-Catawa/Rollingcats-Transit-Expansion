@@ -329,5 +329,9 @@
   "gui.rte.tsw.emergency": "Emergency",
   "key.rte.brake_up": "Brake handle: apply more (expert mode)",
   "key.rte.brake_down": "Brake handle: release (expert mode)",
-  "key.rte.handle_mode": "Switch between simple and expert handles"
+  "key.rte.handle_mode": "Switch between simple and expert handles",
+  "key.rte.door_left": "Free consist: open or close the left doors",
+  "key.rte.door_right": "Free consist: open or close the right doors",
+  "key.rte.headlight": "Free consist: headlights on or off",
+  "key.rte.pantograph": "Free consist: raise or lower the pantographs"
 }

@@ -110,7 +110,7 @@ public final class TrainCollisionManager {
         final double centerX = (query.minX + query.maxX) / 2;
         final double centerZ = (query.minZ + query.maxZ) / 2;
         for (final FreeConsistClient.View view : FreeConsistClient.views()) {
-            final boolean open = Math.abs(view.speed()) < FREE_CONSIST_OPEN_SPEED;
+            final boolean stopped = Math.abs(view.speed()) < FREE_CONSIST_OPEN_SPEED;
             for (int index = 0; index < view.cars(); index++) {
                 final double[] points = FreeConsistClient.carPoints(view.id(), index);
                 if (points == null) {
@@ -126,14 +126,17 @@ public final class TrainCollisionManager {
                 final FreeConsistClient.Definition definition = FreeConsistClient.definition(view.id(), index);
                 final double width = definition == null || !(definition.width() > 0) ? FREE_CONSIST_DEFAULT_WIDTH : definition.width();
                 final OrientedBox frame = OrientedBox.along(midX, midY, midZ, points[3] - points[0], points[4] - points[1], points[5] - points[2], 0, 0, 0);
-                for (final LocalBox box : carShell(width, length, height, !open, index == 0, index == view.cars() - 1)) {
+                final java.util.Map<String, Double> carParts = FreeConsistClient.parts(view.id(), index);
+                final boolean leftOpen = stopped && (!view.driven() || cn.jstxjf_.rte.consist.PartRules.value(carParts, cn.jstxjf_.rte.consist.PartRules.DOOR_LEFT) >= 0.5);
+                final boolean rightOpen = stopped && (!view.driven() || cn.jstxjf_.rte.consist.PartRules.value(carParts, cn.jstxjf_.rte.consist.PartRules.DOOR_RIGHT) >= 0.5);
+                for (final LocalBox box : carShell(width, length, height, !leftOpen, !rightOpen, index == 0, index == view.cars() - 1)) {
                     addIfNear(result, place(frame, box), query);
                 }
             }
         }
     }
 
-    private static List<LocalBox> carShell(double width, double length, double height, boolean sides, boolean frontEnd, boolean rearEnd) {
+    private static List<LocalBox> carShell(double width, double length, double height, boolean leftWall, boolean rightWall, boolean frontEnd, boolean rearEnd) {
         final double wallHeight = Math.max(0.05, height - ROOF);
         final List<LocalBox> boxes = new ArrayList<>(6);
         boxes.add(new LocalBox(0, -FREE_CONSIST_FLOOR, 0, width, FREE_CONSIST_FLOOR, length));
@@ -144,8 +147,10 @@ public final class TrainCollisionManager {
         if (frontEnd) {
             boxes.add(new LocalBox(0, 0, -length / 2 + WALL / 2, width, wallHeight, WALL));
         }
-        if (sides) {
+        if (rightWall) {
             boxes.add(new LocalBox(width / 2 - WALL / 2, 0, 0, WALL, wallHeight, length));
+        }
+        if (leftWall) {
             boxes.add(new LocalBox(-width / 2 + WALL / 2, 0, 0, WALL, wallHeight, length));
         }
         return boxes;

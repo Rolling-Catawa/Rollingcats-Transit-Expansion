@@ -75,6 +75,34 @@ public class KeyMappings {
             "category.rte.keybinding"
     );
 
+    public static final KeyMapping DOOR_LEFT = new KeyMapping(
+            "key.rte.door_left",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_LEFT_BRACKET,
+            "category.rte.keybinding"
+    );
+
+    public static final KeyMapping DOOR_RIGHT = new KeyMapping(
+            "key.rte.door_right",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_RIGHT_BRACKET,
+            "category.rte.keybinding"
+    );
+
+    public static final KeyMapping HEADLIGHT = new KeyMapping(
+            "key.rte.headlight",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_G,
+            "category.rte.keybinding"
+    );
+
+    public static final KeyMapping PANTOGRAPH = new KeyMapping(
+            "key.rte.pantograph",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_P,
+            "category.rte.keybinding"
+    );
+
     public static final KeyMapping BRANCH_LEFT = new KeyMapping(
             "key.rte.branch_left",
             InputConstants.Type.KEYSYM,

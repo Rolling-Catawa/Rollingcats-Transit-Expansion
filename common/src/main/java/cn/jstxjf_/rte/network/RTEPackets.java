@@ -22,6 +22,7 @@ public class RTEPackets {
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketReverser.class, PacketReverser::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketFreeConsists.class, PacketFreeConsists::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketConsistControl.class, PacketConsistControl::new);
+        cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketConsistPart.class, PacketConsistPart::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketSwitchView.class, PacketSwitchView::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketSwitchThrow.class, PacketSwitchThrow::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketScreen.class, PacketScreen::new);

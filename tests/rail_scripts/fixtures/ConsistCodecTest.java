@@ -18,6 +18,8 @@ public class ConsistCodecTest {
         first.setHandle(new HandleState(true, 0.4, 0.7, false));
         first.setCylinder(0.35);
         first.setDirection(-1);
+        first.cars().get(1).parts().put("pantograph", 0.0);
+        first.cars().get(1).parts().put("wiper", 2.0);
         world.add(9, List.of(new ConsistWorld.Car("wagon", 15, 20000, false)), new TrackLocation("def", 3, true), 0, new ConsistWorld.Traits(60000, 700000, 0.9, 1.3));
 
         final ConsistWorld restored = new ConsistWorld(new Line());
@@ -27,6 +29,7 @@ public class ConsistCodecTest {
         check(copy != null && copy.cars().equals(first.cars()), "cars are restored in order");
         check(copy.cars().get(1).sidingId() == 777 && copy.cars().get(1).carIndex() == 3, "each car remembers which depot car it came from");
         check(copy.front().equals(first.front()), "the position and facing are restored");
+        check(copy.cars().get(1).parts().equals(java.util.Map.of("pantograph", 0.0, "wiper", 2.0)) && copy.cars().get(0).parts().isEmpty(), "each car keeps its own part states");
         check(copy.speed() == -1.25 && copy.direction() == -1, "speed and direction are restored");
         check(copy.handle().equals(first.handle()), "the handle positions and mode are restored");
         check(copy.cylinder() == 0.35 && copy.brake() == first.brake(), "the brake cylinder is restored");

@@ -6,7 +6,7 @@
 
 **技术栈：** Java 17、Mixin、Architectury 事件、MTR 内嵌 Jetty（`org.mtr.libraries.javax.servlet` 与 `org.mtr.libraries.org.eclipse.jetty`）、原生 ES 模块 + WebGL1、Node 内置测试运行器。
 
-**依据：** `docs/online-map-plan.md`
+**依据：** `docs/dev/online-map-plan.md`
 
 ## 全局约束
 

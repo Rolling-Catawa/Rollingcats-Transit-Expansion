@@ -21,6 +21,7 @@ Release notes for Rollingcats Transit Expansion.
 - Unpowered rolling: free consists roll down grades, coast against running resistance and curve resistance, and stop at buffers.
 - Switches for free consists: at each junction a free consist takes the branch the switch is set to (straight on by default). Switches can be thrown with `/rte switch`, by sneak-clicking a junction node with the rail path editor (arrows show the setting while you hold it), by clicking a junction on the online map, or from the cab with the arrow keys or the driver console buttons before reaching it. A switch with a train on it cannot be thrown.
 - JavaScript API for car crowding: scripts can read how full each car is.
+- Fixed MTR 3 resource pack trains being run by both JCM 2.3 and RTE, which drew parts twice (flickering air conditioners and floors) and stretched the gangways between cars. RTE now takes MTR 3 train scripts back from JCM 2.3 as it already did from JCM 2.2, and logs a warning if a future JCM version cannot be hooked.
 
 ### 中文
 
@@ -36,6 +37,7 @@ Release notes for Rollingcats Transit Expansion.
 - 无动力溜行：自由车组会顺坡溜行，惰行时受运行阻力和曲线阻力减速，到车挡停下。
 - 自由车组的道岔：每个岔口按道岔开向通过，默认开直股。可以用 `/rte switch` 扳道，可以拿轨道路径编辑器潜行右键岔心节点（手持时显示开向箭头），可以在在线地图上点岔口，也可以在驾驶室里用方向键或司机台按钮扳前方的道岔。道岔上有车时不能扳动。
 - 车厢拥挤度 JS API：脚本可以读取每节车厢的拥挤程度。
+- 修复 MTR3 资源包列车同时被 JCM 2.3 和 RTE 执行脚本，导致部件画两遍（空调、地板闪烁）以及车厢连接处被拉长的问题。RTE 现在会像对 JCM 2.2 一样，从 JCM 2.3 手里接管 MTR3 列车脚本；以后的 JCM 版本如果无法接管，会在日志里给出警告。
 
 ---
 

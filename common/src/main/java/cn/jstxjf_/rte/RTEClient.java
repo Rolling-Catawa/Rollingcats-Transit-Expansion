@@ -107,6 +107,7 @@ public class RTEClient {
             if (client != null && client.player != null && client.screen == null) {
                 jcmPromptChecked = true;
                 cn.jstxjf_.rte.util.CompatArbiter.adoptLegacyVehicleChoice();
+                cn.jstxjf_.rte.util.JcmCompat.verifyHandoffTargets();
                 if (cn.jstxjf_.rte.util.CompatArbiter.shouldPrompt()
                         && cn.jstxjf_.rte.gui.imgui.RteImGuiHost.isAvailable()) {
                     client.setScreen(new cn.jstxjf_.rte.gui.imgui.ImGuiCompatPromptScreen());

@@ -26,6 +26,7 @@
     "GuiMixin",
     "KeyboardHandlerMixin",
     "JcmMtrContentResourceManagerMixin",
+    "JcmVehicleResourceProviderMixin",
     "JcmMatricesLegacyMixin",
     "MtrRawMeshDedupeMixin",
     "LegacyPlugDoorFixMixin",

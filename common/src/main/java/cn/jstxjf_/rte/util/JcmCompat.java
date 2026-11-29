@@ -151,6 +151,33 @@ public final class JcmCompat {
     private static final Set<Class<?>> FAILED_HEALTH_PROBES = new HashSet<>();
     private static final Set<String> REPORTED_UNHEALTHY = new HashSet<>();
 
+    private static final String[] HANDOFF_TARGETS = {
+        "com.lx862.mtrscripting.mod.resource.VehicleResourceProvider",
+        "com.lx862.mtrscripting.mod.resource.MTRContentResourceManager"
+    };
+    private static boolean handoffTargetsChecked;
+
+    public static void recordHandoff(int handedOff) {
+        if (handedOff > 0) {
+            RTE.LOGGER.info("[JcmCompat] Handed {} MTR 3 train scripts from JCM to RTE", handedOff);
+        }
+    }
+
+    public static void verifyHandoffTargets() {
+        if (handoffTargetsChecked || !isJcmLoaded() || shouldDisableRteJs()) {
+            return;
+        }
+        handoffTargetsChecked = true;
+        for (final String target : HANDOFF_TARGETS) {
+            try {
+                Class.forName(target, false, JcmCompat.class.getClassLoader());
+                return;
+            } catch (ClassNotFoundException | LinkageError ignored) {
+            }
+        }
+        RTE.LOGGER.warn("[JcmCompat] This JCM version has none of the script resource classes RTE hooks, so JCM and RTE may both run MTR 3 train scripts and draw cars twice. Choose to let JCM handle train scripts in the RTE compatibility prompt, or update RTE.");
+    }
+
     public static void reset() {
         bridgeResolved = false;
         bridgeUsable = false;

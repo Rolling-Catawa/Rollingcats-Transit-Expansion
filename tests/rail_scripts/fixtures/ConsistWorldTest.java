@@ -1,4 +1,5 @@
 import cn.jstxjf_.rte.consist.ConsistWorld;
+import cn.jstxjf_.rte.physics.HandleState;
 import cn.jstxjf_.rte.consist.ConsistWorld.Car;
 import cn.jstxjf_.rte.consist.ConsistWorld.FreeConsist;
 import cn.jstxjf_.rte.consist.TrackGraph;
@@ -49,7 +50,7 @@ public class ConsistWorldTest {
 
         final ConsistWorld shunt = new ConsistWorld(new Line(1000, 0.005));
         final FreeConsist train = shunt.add(List.of(LOCO, WAGON, WAGON), new TrackLocation("line", 500, true), 0);
-        train.setBrake(1.0);
+        train.setHandle(new HandleState(false, 0, 1, false));
         final FreeConsist cut = shunt.uncouple(train.id(), 1);
         check(train.cars().equals(List.of(LOCO)) && cut.cars().equals(List.of(WAGON, WAGON)), "uncoupling splits the cars at the chosen place");
         check(Math.abs(cut.front().offset() - (500 - 20)) < 1e-9, "the cut cars start right behind the front part");
@@ -59,16 +60,14 @@ public class ConsistWorldTest {
         final ConsistWorld yard = new ConsistWorld(flat);
         final FreeConsist shunter = yard.add(List.of(LOCO), new TrackLocation("line", 500, true), 0);
         shunter.setDirection(-1);
-        shunter.setPower(0.5);
+        shunter.setHandle(new HandleState(false, 0.5, 0, false));
         run(yard, 5);
         check(shunter.speed() < -0.5 && shunter.front().offset() < 500, "with the reverser in reverse the loco drives backwards from rest");
-        shunter.setPower(0);
-        shunter.setBrake(1.0);
+        shunter.setHandle(new HandleState(false, 0, 1, false));
         run(yard, 10);
         check(shunter.speed() == 0, "braking stops a reversing loco");
         shunter.setDirection(0);
-        shunter.setBrake(0);
-        shunter.setPower(1);
+        shunter.setHandle(new HandleState(false, 1, 0, false));
         run(yard, 5);
         check(shunter.speed() == 0, "in neutral the motors do not drive");
         System.out.println("ConsistWorldTest passed");

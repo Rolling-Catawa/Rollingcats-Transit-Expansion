@@ -11,6 +11,8 @@ SOURCES = [
     'util/OrientedBox',
     'util/OrientedCollider',
     'physics/TrainDynamics',
+    'physics/HandleState',
+    'physics/BrakeCylinder',
     'physics/TrackGeometry',
     'physics/TrainPhysicsProfile',
     'physics/AtpSupervisor',

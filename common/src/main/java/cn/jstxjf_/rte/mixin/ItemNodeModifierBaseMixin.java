@@ -183,8 +183,7 @@ public abstract class ItemNodeModifierBaseMixin {
                 final double finalRadEnd = bestEnd;
                 RailAngleExtra.withAngles(finalRadStart, finalRadEnd, (preciseStart, preciseEnd) -> {
                     connect(world, context.getStack(), blockNodeStart.transportMode,
-                        stateStart, stateEnd, posStart, posEnd, preciseStart, preciseEnd, serverPlayer,
-                        beStart instanceof BlockFreeNode.BlockEntityFreeNode || beEnd instanceof BlockFreeNode.BlockEntityFreeNode);
+                        stateStart, stateEnd, posStart, posEnd, preciseStart, preciseEnd, serverPlayer);
                 });
                 boolean connected = isConnected(world.getBlockState(posStart)) && isConnected(world.getBlockState(posEnd));
                 if (!connected) {
@@ -192,18 +191,17 @@ public abstract class ItemNodeModifierBaseMixin {
                         final Angle quantizedStart = Angle.fromAngle((float) Math.toDegrees(candidate[0]));
                         final Angle quantizedEnd = Angle.fromAngle((float) Math.toDegrees(candidate[1]));
                         connect(world, context.getStack(), blockNodeStart.transportMode,
-                            stateStart, stateEnd, posStart, posEnd, quantizedStart, quantizedEnd, serverPlayer,
-                            beStart instanceof BlockFreeNode.BlockEntityFreeNode || beEnd instanceof BlockFreeNode.BlockEntityFreeNode);
+                            stateStart, stateEnd, posStart, posEnd, quantizedStart, quantizedEnd, serverPlayer);
                         if (isConnected(world.getBlockState(posStart)) && isConnected(world.getBlockState(posEnd))) {
                             break;
                         }
                     }
                 }
                 if (beStart != null) {
-                    beStart.scheduleUpdateRailwayData();
+                    beStart.scheduleUpdateRailwayData(org.mtr.mod.Init.blockPosToPosition(posEnd));
                 }
                 if (beEnd != null) {
-                    beEnd.scheduleUpdateRailwayData();
+                    beEnd.scheduleUpdateRailwayData(org.mtr.mod.Init.blockPosToPosition(posStart));
                 }
             } else {
                 serverPlayer.sendMessage(new Text(TextHelper.translatable("gui.rte.direct_node.unbound").data), true);
@@ -226,7 +224,7 @@ public abstract class ItemNodeModifierBaseMixin {
 
     private void connect(World world, ItemStack stack, TransportMode transportMode, BlockState stateStart, BlockState stateEnd,
                          BlockPos posStart, BlockPos posEnd, Angle facingStart, Angle facingEnd,
-                         ServerPlayerEntity player, boolean spatial) {
+                         ServerPlayerEntity player) {
         final BlockEntityDirectNode startNode = getBlockEntity(world, posStart);
         final BlockEntityDirectNode endNode = getBlockEntity(world, posEnd);
         final double startX = posStart.getX() + (startNode == null ? 0 : startNode.getXOffset());
@@ -238,18 +236,22 @@ public abstract class ItemNodeModifierBaseMixin {
         final double endAngle = faceToward(endX, endZ, startX, startZ, endNode != null && endNode.isBound()
                 ? endNode.getAngleRadians() : normalizeRadians(facingEnd.angleRadians + Math.PI));
         final org.mtr.core.data.Position startPosition = org.mtr.mod.Init.blockPosToPosition(posStart);
-        cn.jstxjf_.rte.data.RailSpatialContext.run(spatial ? rail -> {
+        final boolean writeNodeTransforms = startNode != null || endNode != null;
+        final boolean autoBezier = requiresSpatialBezier(startNode) || requiresSpatialBezier(endNode);
+        cn.jstxjf_.rte.data.RailSpatialContext.run(writeNodeTransforms ? rail -> {
             final boolean firstIsStart = startPosition.equals(rail.getExtraPosition1());
-            setSpatialEndpoint(rail, firstIsStart, startNode, startAngle);
-            setSpatialEndpoint(rail, !firstIsStart, endNode, endAngle);
-            rail.setPathModeRaw(cn.jstxjf_.rte.data.RailExtraSupplier.PATH_MODE_AUTO_BEZIER);
-            rail.regenerateAutoBezier();
+            setSpatialEndpoint(rail, firstIsStart, startNode, startAngle, autoBezier);
+            setSpatialEndpoint(rail, !firstIsStart, endNode, endAngle, autoBezier);
+            if (autoBezier) {
+                rail.setPathModeRaw(cn.jstxjf_.rte.data.RailExtraSupplier.PATH_MODE_AUTO_BEZIER);
+                rail.regenerateAutoBezier();
+            }
         } : null, () ->
                 onConnect(world, stack, transportMode, stateStart, stateEnd, posStart, posEnd, facingStart, facingEnd, player));
     }
 
     private static void setSpatialEndpoint(cn.jstxjf_.rte.data.RailExtraSupplier rail, boolean first,
-                                           BlockEntityDirectNode node, double angle) {
+                                           BlockEntityDirectNode node, double angle, boolean writeAngle) {
         final double x = node == null ? 0 : node.getXOffset();
         final double y = node == null ? 0 : node.getYOffset();
         final double z = node == null ? 0 : node.getZOffset();
@@ -260,14 +262,25 @@ public abstract class ItemNodeModifierBaseMixin {
             rail.setNodeYOffset1(y);
             rail.setNodeZOffset1(z);
             rail.setNodePitch1(pitch);
-            rail.setExtraAngle1Rad(angle);
+            if (writeAngle) {
+                rail.setExtraAngle1Rad(angle);
+            }
         } else {
             rail.setNodeXOffset2(x);
             rail.setNodeYOffset2(y);
             rail.setNodeZOffset2(z);
             rail.setNodePitch2(pitch);
-            rail.setExtraAngle2Rad(angle);
+            if (writeAngle) {
+                rail.setExtraAngle2Rad(angle);
+            }
         }
+    }
+
+    private static boolean requiresSpatialBezier(BlockEntityDirectNode node) {
+        return node != null && (node instanceof BlockFreeNode.BlockEntityFreeNode
+                || Math.abs(node.getXOffset()) > 1E-6
+                || Math.abs(node.getZOffset()) > 1E-6
+                || Math.abs(node.getPitchDegrees()) > 1E-6);
     }
 
     private boolean isConnected(BlockState state) {

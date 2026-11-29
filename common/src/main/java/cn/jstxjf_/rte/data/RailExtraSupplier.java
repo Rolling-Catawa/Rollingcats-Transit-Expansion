@@ -229,6 +229,10 @@ public interface RailExtraSupplier {
 
     double getLength();
 
+    default double getBaseLength() {
+        return getLength();
+    }
+
     Vec3 getPosition(double value);
 
     java.util.concurrent.atomic.AtomicReference<java.util.function.BiFunction<Object, Position, Object>> ROLL_NEIGHBOR_RESOLVER = new java.util.concurrent.atomic.AtomicReference<>();
@@ -367,7 +371,7 @@ public interface RailExtraSupplier {
             return 0;
         RailExtraSupplier supplier = (RailExtraSupplier) rail;
         double H = Math.abs(supplier.getHeight());
-        double L = supplier.getLength();
+        double L = supplier.getBaseLength();
         double R = verticalCurveRadius;
         if (R == 0 || L == 0)
             return 0;

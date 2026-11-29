@@ -121,7 +121,6 @@ public class CustomResourceLoaderMixin {
         return root;
     }
 
-    private static final double RTE_LEGACY_CAR_SPACING_EXTRA = 1;
     private static final String RTE_SCRIPT_BODY_PREFIX = "legacy_script_body/";
     private static final String RTE_SCRIPT_BODY_MODEL = "rte:models/legacy_script_empty.obj";
     private static final java.util.regex.Pattern RTE_GENERIC_BASE = java.util.regex.Pattern.compile("(?:train|base)_(\\d+(?:\\.\\d+)?)_(\\d+(?:\\.\\d+)?)(?:_.*)?");
@@ -147,14 +146,10 @@ public class CustomResourceLoaderMixin {
 
     private static String rte$readLegacyResource(Identifier identifier) {
         if ("rte".equals(identifier.getNamespace()) && identifier.getPath().startsWith(RTE_SCRIPT_BODY_PREFIX)) {
-            final String[] size = identifier.getPath().substring(RTE_SCRIPT_BODY_PREFIX.length()).replace(".json", "").split("_");
-            if (size.length == 2) {
-                final JsonObject body = new JsonObject();
-                body.addProperty("transport_mode", "TRAIN");
-                body.addProperty("length", Double.parseDouble(size[0]) + RTE_LEGACY_CAR_SPACING_EXTRA);
-                body.addProperty("width", Double.parseDouble(size[1]));
-                body.addProperty("door_max", 0);
-                return body.toString();
+            final String body = cn.jstxjf_.rte.util.LegacyScriptBody.bodyJson(
+                identifier.getPath().substring(RTE_SCRIPT_BODY_PREFIX.length()).replace(".json", ""));
+            if (body != null) {
+                return body;
             }
         }
         //#if MC>=12101

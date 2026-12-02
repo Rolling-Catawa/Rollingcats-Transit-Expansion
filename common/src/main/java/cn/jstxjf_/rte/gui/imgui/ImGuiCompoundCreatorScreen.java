@@ -94,7 +94,7 @@ public class ImGuiCompoundCreatorScreen extends ImGuiScreenBase {
     }
 
     private void buildListWindow() {
-        ImGui.setNextWindowSize(760, 520, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(760), RteImGuiHost.scaled(520), ImGuiCond.FirstUseEver);
         ImGui.begin(t("gui.rte.compound_creator.title") + "###rte_compound_creator");
 
         ImGui.textDisabled(t("gui.rte.compound_creator.hint"));
@@ -245,7 +245,7 @@ public class ImGuiCompoundCreatorScreen extends ImGuiScreenBase {
     }
 
     private void buildRailEditorWindow() {
-        ImGui.setNextWindowSize(560, 0, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(560), 0, ImGuiCond.FirstUseEver);
         ImGui.begin(t("gui.rte.compound_creator.task.rail_modifier.title") + "###rte_cc_rail_editor");
 
         final RailExtraSupplier extra = extraOf(railEdited.rail);

@@ -92,7 +92,7 @@ public class ImGuiSelectScreen extends ImGuiScreenBase {
 
     @Override
     protected void buildWindow() {
-        ImGui.setNextWindowSize(520, 560, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(520), RteImGuiHost.scaled(560), ImGuiCond.FirstUseEver);
         ImGui.begin(headerText + "###rte_select_" + screenKey);
 
         ImGui.inputTextWithHint("###select_search", t("gui.rte.imgui.search_hint"), search);

@@ -84,7 +84,7 @@ public class ImGuiCatenaryPlannerScreen extends net.minecraft.client.gui.screens
 
     @Override
     public void drawPanel() {
-        ImGui.setNextWindowSize(760, 560, imgui.flag.ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(760), RteImGuiHost.scaled(560), imgui.flag.ImGuiCond.FirstUseEver);
         ImGui.begin(t("gui.rte.catenary_planner") + "###rte_catenary_planner");
 
         if (!MsdBridge.isLoaded()) {

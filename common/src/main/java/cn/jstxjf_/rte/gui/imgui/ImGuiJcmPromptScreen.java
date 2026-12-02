@@ -16,7 +16,7 @@ public class ImGuiJcmPromptScreen extends ImGuiScreenBase {
     @Override
     protected void buildWindow() {
         ImGui.setNextWindowPos(imgui.ImGui.getIO().getDisplaySizeX() / 2f - 260, imgui.ImGui.getIO().getDisplaySizeY() / 2f - 120, ImGuiCond.FirstUseEver);
-        ImGui.setNextWindowSize(520, 0, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(520), 0, ImGuiCond.FirstUseEver);
         ImGui.begin(t("gui.rte.jcm_prompt.title") + "###rte_jcm_prompt");
 
         ImGui.textWrapped(t("gui.rte.jcm_prompt.body"));

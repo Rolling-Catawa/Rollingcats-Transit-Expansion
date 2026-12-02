@@ -45,7 +45,9 @@ public final class RteImGuiHost {
                 io.setIniFilename(resolveLayoutFile());
                 io.addConfigFlags(ImGuiConfigFlags.NavEnableKeyboard | ImGuiConfigFlags.DockingEnable);
                 io.setConfigDragClickToInputText(true);
+                fontScale = (float) UiScale.resolve(cn.jstxjf_.rte.ClientConfig.imguiScale, net.minecraft.client.Minecraft.getInstance().getWindow().getHeight());
                 loadCjkFont(io);
+                ImGui.getStyle().scaleAllSizes(fontScale);
                 implGlfw = new ImGuiImplGlfw();
                 implGlfw.init(windowHandle, true);
                 resetPixelStoreState();
@@ -104,17 +106,23 @@ public final class RteImGuiHost {
         io.getFonts().addFontDefault();
     }
 
+    private static float fontScale = 1;
+
+    public static float scaled(float value) {
+        return value * fontScale;
+    }
+
     private static void addFont(ImGuiIO io, byte[] data) {
         final ImFontConfig base = new ImFontConfig();
         base.setOversampleH(1);
         base.setOversampleV(1);
-        io.getFonts().addFontFromMemoryTTF(data, 20, base, io.getFonts().getGlyphRangesChineseFull());
+        io.getFonts().addFontFromMemoryTTF(data, 20 * fontScale, base, io.getFonts().getGlyphRangesChineseFull());
         base.destroy();
         final ImFontConfig symbols = new ImFontConfig();
         symbols.setOversampleH(1);
         symbols.setOversampleV(1);
         symbols.setMergeMode(true);
-        io.getFonts().addFontFromMemoryTTF(data, 20, symbols, SYMBOL_RANGES);
+        io.getFonts().addFontFromMemoryTTF(data, 20 * fontScale, symbols, SYMBOL_RANGES);
         symbols.destroy();
     }
 

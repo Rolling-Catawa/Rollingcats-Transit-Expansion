@@ -47,7 +47,7 @@ public class ImGuiEyeCandyScreen extends net.minecraft.client.gui.screens.Screen
 
     @Override
     public void drawPanel() {
-        ImGui.setNextWindowSize(520, 0, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(520), 0, ImGuiCond.FirstUseEver);
         ImGui.begin(t("gui.rte.eye_candy.title") + "###rte_eyecandy");
 
         final EyeCandyProperties properties = blockEntity.getProperties();

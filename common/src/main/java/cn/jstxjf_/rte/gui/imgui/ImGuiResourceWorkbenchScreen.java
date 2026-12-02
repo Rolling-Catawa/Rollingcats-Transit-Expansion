@@ -58,7 +58,7 @@ public class ImGuiResourceWorkbenchScreen extends ImGuiScreenBase {
 
     @Override
     protected void buildWindow() {
-        ImGui.setNextWindowSize(860, 560, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(860), RteImGuiHost.scaled(560), ImGuiCond.FirstUseEver);
         ImGui.begin(t("gui.rte.workbench.title") + "###rte_workbench");
 
         ImGui.textDisabled(t("gui.rte.workbench.hint"));

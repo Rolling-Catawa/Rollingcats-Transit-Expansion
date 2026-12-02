@@ -27,7 +27,7 @@ public class ImGuiCompatPromptScreen extends ImGuiScreenBase {
         ImGui.setNextWindowPos(
             ImGui.getIO().getDisplaySizeX() / 2f - 320,
             ImGui.getIO().getDisplaySizeY() / 2f - 200, ImGuiCond.FirstUseEver);
-        ImGui.setNextWindowSize(640, 0, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(640), 0, ImGuiCond.FirstUseEver);
         ImGui.begin(t("gui.rte.compat.title") + "###rte_compat_prompt");
 
         ImGui.textWrapped(t("gui.rte.compat.body"));

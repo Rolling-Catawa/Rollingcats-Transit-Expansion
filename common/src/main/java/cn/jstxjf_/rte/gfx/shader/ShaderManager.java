@@ -174,10 +174,10 @@ public class ShaderManager {
         }
     }
 
-    private static final float LIGHT_STAGE_OFFSET_FACTOR = -1.0F;
-    private static final float LIGHT_STAGE_OFFSET_UNITS = -8.0F;
+    private static final float LIGHT_STAGE_OFFSET_FACTOR = 0.0F;
+    private static final float LIGHT_STAGE_OFFSET_UNITS = -1.0F;
 
-    private static boolean isLightStage(MaterialProp materialProp) {
+    public static boolean isLightStage(MaterialProp materialProp) {
         return "rendertype_beacon_beam".equals(materialProp.shaderName);
     }
 

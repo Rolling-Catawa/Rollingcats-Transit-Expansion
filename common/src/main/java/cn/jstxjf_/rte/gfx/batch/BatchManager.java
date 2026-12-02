@@ -93,8 +93,13 @@ public class BatchManager {
     }
 
     private void drawBatches(ShaderManager shaderManager, HashMap<BatchTuple, List<RenderCall>> batches, DrawContext drawContext) {
+        drawBatches(shaderManager, batches, drawContext, false);
+        drawBatches(shaderManager, batches, drawContext, true);
+    }
+
+    private void drawBatches(ShaderManager shaderManager, HashMap<BatchTuple, List<RenderCall>> batches, DrawContext drawContext, boolean lightStage) {
         for (Map.Entry<BatchTuple, List<RenderCall>> entry : batches.entrySet()) {
-            if (entry.getValue().isEmpty()) continue;
+            if (entry.getValue().isEmpty() || ShaderManager.isLightStage(entry.getKey().materialProp) != lightStage) continue;
             shaderManager.setupShaderBatchState(entry.getKey().materialProp, entry.getKey().shaderProp, entry.getKey().instanced);
             try {
                 for (RenderCall renderCall : entry.getValue()) {

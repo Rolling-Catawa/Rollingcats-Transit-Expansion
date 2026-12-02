@@ -224,6 +224,12 @@ def gangwayPolicyTests = tasks.register('gangwayPolicyTests', Exec) {
     commandLine rtePython, rootProject.file('tests/gangway_policy/run.py')
 }
 
+def mixinLambdaTargetTests = tasks.register('mixinLambdaTargetTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/mixin_lambda_targets/check.py')
+}
+
 def mtr3EquivalenceTests = tasks.register('mtr3EquivalenceTests', Exec) {
     group = 'verification'
     dependsOn bootstrapDependencies
@@ -301,7 +307,7 @@ tasks.register('collectJars', Copy) {
 
 tasks.register('verifyDistribution') {
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, mixinLambdaTargetTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

@@ -87,21 +87,6 @@ public abstract class ScriptHolderBase {
 
     private final boolean[] loading = new boolean[] { true };
 
-    private static final Set<String> ALLOWED_PACKAGES = Set.of(
-        "java.awt", "java.util", "java.text", "java.time", "java.math", "mtr",
-        "cn.jstxjf_.rte.scripting.compat"
-    );
-
-    private static final Set<String> ALLOWED_CLASSES = Set.of(
-        "java.lang.Boolean", "java.lang.Byte", "java.lang.Short", "java.lang.Integer",
-        "java.lang.Long", "java.lang.Float", "java.lang.Double", "java.lang.Character",
-        "java.lang.String", "java.lang.CharSequence", "java.lang.Number", "java.lang.Object",
-        "java.lang.Math", "java.lang.StrictMath", "java.lang.StringBuilder",
-        "java.lang.Iterable", "java.lang.Comparable", "java.lang.Enum",
-        "java.lang.Exception", "java.lang.RuntimeException",
-        "java.lang.IllegalArgumentException", "java.lang.IllegalStateException"
-    );
-
     public ScriptHolderBase(String side) {
         this(side, ScriptEngineType.AUTO);
     }
@@ -129,13 +114,7 @@ public abstract class ScriptHolderBase {
 
     private boolean allowClass(String className) {
         if (loading[0]) return true;
-        if (ALLOWED_CLASSES.contains(className)) return true;
-        for (String allowedPackage : ALLOWED_PACKAGES) {
-            if (className.startsWith(allowedPackage)) {
-                return true;
-            }
-        }
-        return false;
+        return ScriptClassPolicy.allowed(className);
     }
 
     public void load(

@@ -123,14 +123,6 @@ public final class GangwayPolicy {
 
     private static boolean declaresOwnGangway(JsonObject vehicle) {
         try {
-            if (vehicle.has("script_files") && vehicle.get("script_files").isJsonArray()) {
-                for (final com.google.gson.JsonElement element : vehicle.getAsJsonArray("script_files")) {
-                    final String name = element.getAsString().toLowerCase(Locale.ROOT);
-                    if (name.contains("gangway") || name.contains("connection") || name.contains("conn_")) {
-                        return true;
-                    }
-                }
-            }
             if (vehicle.has("script_texts") && vehicle.get("script_texts").isJsonArray()) {
                 for (final com.google.gson.JsonElement element : vehicle.getAsJsonArray("script_texts")) {
                     final String source = element.getAsString();

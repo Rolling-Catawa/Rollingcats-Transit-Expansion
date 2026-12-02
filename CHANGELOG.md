@@ -5,19 +5,33 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
-## 1.0.1（计划中）
+## 1.0.0-hotfix.1
 
 ### English
 
-- Coupling and uncoupling physics: cars couple when they meet at low speed and can be uncoupled anywhere along the train, with buffer and coupler forces.
-- Unpowered car physics: cars without traction roll, coast and brake according to grade, curves and resistance, so they can be pushed, pulled or left to run free.
-- A major overhaul of manual driving.
+- Fixed RTE failing to load on NeoForge 21.1 for Minecraft 1.21.1 ("Cannot register payload rte:packet"). Server to client packets now use their own channel. (#6)
+- Fixed LCD scripts losing route and interchange information because the script sandbox refused the proxy objects that MTR returns. (#8, #11)
+- Fixed script light layers covering the screen layers right behind them, which left Dalian door screens showing only red dots and made side screens flicker. Light layers are now drawn after the other layers with a much smaller depth offset. (#10)
+- Fixed MTR 3 resource pack trains being run by both JCM 2.3 and RTE, which drew parts twice, made air conditioners and floors flicker and stretched gangways. (#2)
+- Fixed MTR 3 script-only trains standing one block too far apart, which stretched or squashed the gangways between cars. (#2)
+- Fixed the built-in gangway disappearing on trains whose script file names merely contain "conn_"; RTE now looks at what the scripts draw. (#7)
+- Fixed switching a node to a direct node dropping its offsets, pitch and attachment face. (#5)
+- Fixed the vertical curve recursion crash in the rail brush editor and new rails on direct nodes snapping to the block centre. (#3)
+- ImGui screens scale with the window height on high resolution displays; `imguiScale` in `rte.json` sets the scale by hand. (#12)
+- The network protocol changed: clients and servers both need 1.0.0-hotfix.1.
 
 ### 中文
 
-- 车厢连挂与脱钩物理：低速相遇时自动连挂，可以在列车任意位置摘钩，带缓冲器和车钩受力。
-- 无牵引车辆物理：没有动力的车厢按坡度、曲线和阻力溜行、惰行和制动，可以被推、被拉，也可以放任溜车。
-- 手动驾驶系统全面加强。
+- 修复 Minecraft 1.21.1 的 NeoForge 21.1 上 RTE 无法加载（“Cannot register payload rte:packet”）。服务端发往客户端的包改用独立的通道。（#6）
+- 修复脚本沙箱拒绝 MTR 返回的代理对象，导致 LCD 脚本拿不到线路和换乘信息。（#8、#11）
+- 修复脚本灯光层盖住紧贴在后面的屏幕层，导致大连门屏只剩红点、侧屏时隐时现。灯光层改为在其他层之后绘制，深度偏移也大幅减小。（#10）
+- 修复 MTR3 资源包列车同时被 JCM 2.3 和 RTE 执行脚本，导致部件画两遍、空调和地板闪烁、风挡被拉长。（#2）
+- 修复 MTR3 纯脚本列车车厢之间多隔了一格，导致连接处被拉长或压扁。（#2）
+- 修复脚本文件名里只是带有“conn_”的列车被误判为自带风挡，内置风挡消失；现在按脚本实际绘制的内容判断。（#7）
+- 修复把节点切换为直线节点时丢失偏移、俯仰和贴附面。（#5）
+- 修复轨道刷子编辑器中竖曲线递归导致的崩溃，以及在直线节点上新建的轨道吸附到方块中心。（#3）
+- 高分辨率屏幕上 ImGui 界面会随窗口高度放大；也可以在 `rte.json` 里用 `imguiScale` 手动指定倍数。（#12）
+- 网络协议有变化，客户端和服务端都需要更新到 1.0.0-hotfix.1。
 
 ---
 

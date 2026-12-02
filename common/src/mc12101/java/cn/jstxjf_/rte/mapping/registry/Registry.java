@@ -50,6 +50,7 @@ import java.util.function.Supplier;
 public final class Registry {
 
 	public static final ResourceLocation PACKET_CHANNEL = ResourceLocation.fromNamespaceAndPath("rte", "packet");
+	public static final ResourceLocation CLIENT_PACKET_CHANNEL = ResourceLocation.fromNamespaceAndPath("rte", "client_packet");
 
 	private final DeferredRegister<net.minecraft.world.level.block.Block> blocks = DeferredRegister.create("rte", Registries.BLOCK);
 	private final DeferredRegister<net.minecraft.world.item.Item> items = DeferredRegister.create("rte", Registries.ITEM);
@@ -144,9 +145,9 @@ public final class Registry {
 		packetsRegistered = true;
 		NetworkManager.registerReceiver(NetworkManager.Side.C2S, PACKET_CHANNEL, (buffer, context) -> receive(buffer, context, false));
 		if (Platform.getEnvironment() == Env.CLIENT) {
-			NetworkManager.registerReceiver(NetworkManager.Side.S2C, PACKET_CHANNEL, (buffer, context) -> receive(buffer, context, true));
+			NetworkManager.registerReceiver(NetworkManager.Side.S2C, CLIENT_PACKET_CHANNEL, (buffer, context) -> receive(buffer, context, true));
 		} else {
-			NetworkManager.registerS2CPayloadType(PACKET_CHANNEL);
+			NetworkManager.registerS2CPayloadType(CLIENT_PACKET_CHANNEL);
 		}
 	}
 
@@ -174,6 +175,6 @@ public final class Registry {
 		packetBufferSender.writeString(data.getClass().getName());
 		data.write(packetBufferSender);
 		final ServerPlayer player = serverPlayerEntity.data;
-		packetBufferSender.send(byteBuf -> NetworkManager.sendToPlayer(player, PACKET_CHANNEL, new RegistryFriendlyByteBuf(byteBuf, player.registryAccess())), player.server::execute);
+		packetBufferSender.send(byteBuf -> NetworkManager.sendToPlayer(player, CLIENT_PACKET_CHANNEL, new RegistryFriendlyByteBuf(byteBuf, player.registryAccess())), player.server::execute);
 	}
 }

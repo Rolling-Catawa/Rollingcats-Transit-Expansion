@@ -212,6 +212,12 @@ def uiScaleTests = tasks.register('uiScaleTests', Exec) {
     commandLine rtePython, rootProject.file('tests/ui_scale/run.py')
 }
 
+def lightStageDepthTests = tasks.register('lightStageDepthTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/light_stage_depth/simulate.py')
+}
+
 def mtr3EquivalenceTests = tasks.register('mtr3EquivalenceTests', Exec) {
     group = 'verification'
     dependsOn bootstrapDependencies
@@ -289,7 +295,7 @@ tasks.register('collectJars', Copy) {
 
 tasks.register('verifyDistribution') {
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

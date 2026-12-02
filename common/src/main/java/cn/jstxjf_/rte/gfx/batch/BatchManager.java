@@ -93,8 +93,8 @@ public class BatchManager {
     }
 
     private void drawBatches(ShaderManager shaderManager, HashMap<BatchTuple, List<RenderCall>> batches, DrawContext drawContext) {
-        drawBatches(shaderManager, batches, drawContext, false);
         drawBatches(shaderManager, batches, drawContext, true);
+        drawBatches(shaderManager, batches, drawContext, false);
     }
 
     private void drawBatches(ShaderManager shaderManager, HashMap<BatchTuple, List<RenderCall>> batches, DrawContext drawContext, boolean lightStage) {

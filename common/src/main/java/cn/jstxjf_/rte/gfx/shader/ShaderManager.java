@@ -103,10 +103,6 @@ public class ShaderManager {
             renderType.setupRenderState();
             shaderInstance = RenderSystem.getShader();
         }
-        if (isLightStage(materialProp)) {
-            RenderSystem.enablePolygonOffset();
-            RenderSystem.polygonOffset(LIGHT_STAGE_OFFSET_FACTOR, LIGHT_STAGE_OFFSET_UNITS);
-        }
 
         currentBatchShaderInstance = shaderInstance;
 
@@ -174,18 +170,11 @@ public class ShaderManager {
         }
     }
 
-    private static final float LIGHT_STAGE_OFFSET_FACTOR = 0.0F;
-    private static final float LIGHT_STAGE_OFFSET_UNITS = -1.0F;
-
     public static boolean isLightStage(MaterialProp materialProp) {
         return "rendertype_beacon_beam".equals(materialProp.shaderName);
     }
 
     public void cleanupShaderBatchState(MaterialProp materialProp, ShaderProp shaderProp) {
-        if (isLightStage(materialProp)) {
-            RenderSystem.polygonOffset(0.0F, 0.0F);
-            RenderSystem.disablePolygonOffset();
-        }
         final boolean useCustomShader = ShadersModHandler.canUseCustomShader();
         if (!useCustomShader) {
             ShaderInstance shaderInstance = currentBatchShaderInstance != null ? currentBatchShaderInstance : RenderSystem.getShader();

@@ -83,6 +83,10 @@ public class PacketConsistControl extends RtePacket {
     }
 
     private void spawn(ServerPlayer player) {
+        if (!player.hasPermissions(2) && !player.mayBuild()) {
+            cn.jstxjf_.rte.util.RailEditPermission.logRejected("PacketConsistControl spawn", player);
+            return;
+        }
         final ServerLevel level = cn.jstxjf_.rte.compat.McCompat.serverLevel(player);
         final Siding siding = FreeConsistSpawner.siding(level, consistId);
         if (siding == null) {

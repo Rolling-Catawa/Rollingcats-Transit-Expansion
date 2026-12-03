@@ -40,14 +40,7 @@ public class RTEMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
-        final List<String> mixins = new ArrayList<>();
-        if (isClassPresent("com.oracle.truffle.api.TruffleLanguage")) {
-            mixins.add("FQTruffleLanguage");
-        }
-        if (isClassPresent("com.oracle.truffle.runtime.hotspot.HotSpotTruffleRuntimeAccess")) {
-            mixins.add("FQHotSpotTruffleRuntimeAccess");
-        }
-        return mixins;
+        return new ArrayList<>();
     }
 
     @Override
@@ -56,9 +49,5 @@ public class RTEMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-    }
-
-    private static boolean isClassPresent(String name) {
-        return RTEMixinPlugin.class.getClassLoader().getResource(name.replace('.', '/') + ".class") != null;
     }
 }

@@ -51,36 +51,39 @@ mappings. Licensed under the MIT License.
 Copyright (c) 2023 Jonathan Ho.
 Source: https://github.com/Minecraft-Transit-Railway/Minecraft-Mappings
 
+## Obj (de.javagl.obj)
+
+A modified copy of version 0.3.0 lives in `cn.jstxjf_.rte.gfxext.obj`. The changes, first made
+in Nemo's Transit Expansion, read `o` object groups, trim each line, default material colours
+to white and keep material names when splitting by group. Licensed under the MIT License.
+Copyright (c) 2008-2015 Marco Hutter.
+Source: https://github.com/javagl/Obj
+
 ## Mozilla Rhino
 
-Bundled and relocated to `cn.jstxjf_.rte.libs.rhino`. Licensed under the
+Included as a nested jar (jar-in-jar). Licensed under the
 Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/).
 Source: https://github.com/mozilla/rhino
 
-## GraalVM JavaScript
-
-Bundled. Licensed under the Universal Permissive License v1.0.
-Source: https://github.com/oracle/graaljs
-
 ## imgui-java
 
-Bundled. Licensed under the MIT License.
+Included as a nested jar (jar-in-jar). Licensed under the MIT License.
 Copyright (c) 2020 Aleksandr Popov.
 Source: https://github.com/SpaiR/imgui-java
 
 ## JPinyin
 
-Bundled. Licensed under the GNU General Public License v3.0.
+Included as a nested jar (jar-in-jar). Licensed under the GNU General Public License v3.0.
 Source: https://github.com/stuxuhai/jpinyin
 
 ## MessagePack for Java (msgpack-core)
 
-Bundled. Licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Included as a nested jar (jar-in-jar). Licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Source: https://github.com/msgpack/msgpack-java
 
 ## JOML
 
-Bundled and relocated to `cn.jstxjf_.rte.libs.joml` in Minecraft 1.19.2 builds only.
+Included as a nested jar (jar-in-jar) in Minecraft 1.19.2 builds only.
 Licensed under the MIT License. Copyright (c) 2015-2024 JOML.
 Source: https://github.com/JOML-CI/JOML
 

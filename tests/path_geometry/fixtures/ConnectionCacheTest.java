@@ -1,7 +1,6 @@
 import cn.jstxjf_.rte.scripting.compat.*;
 import cn.jstxjf_.rte.scripting.engine.*;
 import java.util.*;
-import java.nio.file.Path;
 public class ConnectionCacheTest {
     public static class Train {
         public List<PathDataCompat> values=new ArrayList<>();
@@ -12,7 +11,7 @@ public class ConnectionCacheTest {
         backend.invoke(List.of(backend.getFunction(fn)),new Object[]{null,state,train});
     }
     public static void main(String[] args)throws Exception {
-        for(ScriptBackend backend:List.of(new RhinoScriptBackend(s->true),new GraalScriptBackend(s->true,Path.of(".").toAbsolutePath()))) {
+        for(ScriptBackend backend:List.of(new RhinoScriptBackend(s->true))) {
             try(backend){
                 backend.eval(LegacyConnectionCache.SOURCE,"test:hook");
                 backend.eval("""

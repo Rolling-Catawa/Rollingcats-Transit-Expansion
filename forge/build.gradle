@@ -45,34 +45,28 @@ dependencies {
     shadowBundle project(path: ':common', configuration: 'transformProductionForge')
 
     forgeRuntimeLibrary "org.mozilla:rhino:1.7.15"
-    forgeRuntimeLibrary "org.graalvm.sdk:graal-sdk:23.0.1"
-    forgeRuntimeLibrary "org.graalvm.js:js:23.0.1"
     forgeRuntimeLibrary("io.github.spair:imgui-java-binding:1.86.12") { exclude group: 'org.lwjgl' }
     forgeRuntimeLibrary("io.github.spair:imgui-java-lwjgl3:1.86.12") { exclude group: 'org.lwjgl' }
     forgeRuntimeLibrary("io.github.spair:imgui-java-natives-windows:1.86.12") { exclude group: 'org.lwjgl' }
     forgeRuntimeLibrary("io.github.spair:imgui-java-natives-linux:1.86.12") { exclude group: 'org.lwjgl' }
     forgeRuntimeLibrary("io.github.spair:imgui-java-natives-macos:1.86.12") { exclude group: 'org.lwjgl' }
-    implementation "org.graalvm.sdk:graal-sdk:23.0.1"
-    implementation "org.graalvm.js:js:23.0.1"
-    shadowBundle "org.graalvm.sdk:graal-sdk:23.0.1"
-    shadowBundle "org.graalvm.js:js:23.0.1"
     implementation "org.mozilla:rhino:1.7.15"
-    shadowBundle "org.mozilla:rhino:1.7.15"
+    include "org.mozilla:rhino:1.7.15"
     implementation("io.github.spair:imgui-java-binding:1.86.12") { exclude group: 'org.lwjgl' }
     implementation("io.github.spair:imgui-java-lwjgl3:1.86.12") { exclude group: 'org.lwjgl' }
-    shadowBundle("io.github.spair:imgui-java-binding:1.86.12") { exclude group: 'org.lwjgl' }
-    shadowBundle("io.github.spair:imgui-java-lwjgl3:1.86.12") { exclude group: 'org.lwjgl' }
-    shadowBundle("io.github.spair:imgui-java-natives-windows:1.86.12") { exclude group: 'org.lwjgl' }
-    shadowBundle("io.github.spair:imgui-java-natives-linux:1.86.12") { exclude group: 'org.lwjgl' }
-    shadowBundle("io.github.spair:imgui-java-natives-macos:1.86.12") { exclude group: 'org.lwjgl' }
+    include("io.github.spair:imgui-java-binding:1.86.12") { exclude group: 'org.lwjgl' }
+    include("io.github.spair:imgui-java-lwjgl3:1.86.12") { exclude group: 'org.lwjgl' }
+    include("io.github.spair:imgui-java-natives-windows:1.86.12") { exclude group: 'org.lwjgl' }
+    include("io.github.spair:imgui-java-natives-linux:1.86.12") { exclude group: 'org.lwjgl' }
+    include("io.github.spair:imgui-java-natives-macos:1.86.12") { exclude group: 'org.lwjgl' }
     implementation 'com.github.stuxuhai:jpinyin:1.1.8'
-    shadowBundle 'com.github.stuxuhai:jpinyin:1.1.8'
+    include 'com.github.stuxuhai:jpinyin:1.1.8'
     implementation 'org.msgpack:msgpack-core:0.9.3'
-    shadowBundle 'org.msgpack:msgpack-core:0.9.3'
+    include 'org.msgpack:msgpack-core:0.9.3'
     if (rootProject.rteMc == '1.19.2') {
         forgeRuntimeLibrary 'org.joml:joml:1.10.5'
         implementation 'org.joml:joml:1.10.5'
-        shadowBundle 'org.joml:joml:1.10.5'
+        include 'org.joml:joml:1.10.5'
     }
 }
 
@@ -113,15 +107,6 @@ shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
     mergeServiceFiles()
-    relocate 'org.mozilla.javascript', 'cn.jstxjf_.rte.libs.rhino'
-    relocate 'com.ibm.icu', 'cn.jstxjf_.rte.libs.icu'
-    relocate 'org.mozilla.classfile', 'cn.jstxjf_.rte.libs.rhino_classfile'
-    relocate 'de.javagl.obj', 'cn.jstxjf_.rte.libs.obj'
-    relocate 'org.graalvm', 'cn.jstxjf_.rte.libs.graalvm'
-    relocate 'com.oracle', 'cn.jstxjf_.rte.libs.oracle'
-    if (rootProject.rteMc == '1.19.2') {
-        relocate 'org.joml', 'cn.jstxjf_.rte.libs.joml'
-    }
     exclude 'module-info.class'
     exclude 'META-INF/*.SF'
     exclude 'META-INF/*.DSA'

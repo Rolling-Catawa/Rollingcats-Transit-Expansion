@@ -343,9 +343,9 @@ tasks.register('verifyDistribution') {
                 }
                 def metadataText = zip.getInputStream(metadataEntry).withCloseable { it.getText('UTF-8') }
                 def expectedMinecraft = expectedPlatform == 'fabric'
-                    ? "\"minecraft\": \"~${mcVersion}\""
-                    : "versionRange = \"[${mcVersion}]\""
-                if (!metadataText.contains(expectedMinecraft)) {
+                    ? ~/"minecraft"\s*:\s*"~${java.util.regex.Pattern.quote(mcVersion)}"/
+                    : ~/versionRange\s*=\s*"\[${java.util.regex.Pattern.quote(mcVersion)}\]"/
+                if (!(metadataText =~ expectedMinecraft).find()) {
                     throw new GradleException("Minecraft ${mcVersion} metadata mismatch in ${jarFile.name}")
                 }
                 if (!checksumText.contains(jarFile.name)) {

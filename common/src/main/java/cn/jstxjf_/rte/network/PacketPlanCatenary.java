@@ -82,6 +82,10 @@ public class PacketPlanCatenary extends RtePacket {
             if (player == null || !MsdBridge.isLoaded()) {
                 return;
             }
+            if (!cn.jstxjf_.rte.util.RailEditPermission.allowedAll(player, placements)) {
+                cn.jstxjf_.rte.util.RailEditPermission.logRejected("PacketPlanCatenary", player);
+                return;
+            }
             final net.minecraft.server.level.ServerLevel level = cn.jstxjf_.rte.compat.McCompat.serverLevel(player);
             MsdBridge.serverPlacePlanned(level, placements, offsets, blockIds, facings, rotations, links, typeName);
         });

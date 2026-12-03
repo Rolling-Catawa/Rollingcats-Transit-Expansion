@@ -14,6 +14,20 @@ public final class RailEditPermission {
         return RailEditRules.allowed(player.hasPermissions(OP_LEVEL), player.mayBuild(), player.distanceToSqr(x, y, z));
     }
 
+    public static boolean allowedAt(net.minecraft.server.level.ServerPlayer player, long packedPos) {
+        final net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.of(packedPos);
+        return allowed(player, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+    }
+
+    public static boolean allowedAll(net.minecraft.server.level.ServerPlayer player, java.util.List<long[]> packedPositions) {
+        for (final long[] entry : packedPositions) {
+            if (entry == null || entry.length == 0 || !allowedAt(player, entry[0])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static boolean allowedRail(net.minecraft.server.level.ServerPlayer player, org.mtr.core.data.Rail rail) {
         if (player == null) {
             return true;

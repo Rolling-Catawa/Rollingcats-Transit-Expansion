@@ -49,6 +49,10 @@ public class PacketPlaceTrackside extends RtePacket {
                 return;
             }
             final net.minecraft.server.level.ServerLevel level = cn.jstxjf_.rte.compat.McCompat.serverLevel(player);
+            if (!cn.jstxjf_.rte.util.RailEditPermission.allowedAt(player, anchorPos)) {
+                cn.jstxjf_.rte.util.RailEditPermission.logRejected("PacketPlaceTrackside", player);
+                return;
+            }
             final net.minecraft.core.BlockPos nativeAnchor = net.minecraft.core.BlockPos.of(anchorPos);
             final net.minecraft.world.level.block.state.BlockState anchorState = level.getBlockState(nativeAnchor);
             if (!(anchorState.getBlock() instanceof BlockEyeCandy)) {
@@ -56,6 +60,9 @@ public class PacketPlaceTrackside extends RtePacket {
             }
 
             for (final Object[] entry : placements) {
+                if (!cn.jstxjf_.rte.util.RailEditPermission.allowedAt(player, (Long) entry[0])) {
+                    continue;
+                }
                 final net.minecraft.core.BlockPos nativeTarget = net.minecraft.core.BlockPos.of((Long) entry[0]);
                 final net.minecraft.world.level.block.state.BlockState existing = level.getBlockState(nativeTarget);
                 if (!existing.isAir() && !cn.jstxjf_.rte.compat.McCompat.canBeReplaced(existing) && !(existing.getBlock() instanceof BlockEyeCandy)) {

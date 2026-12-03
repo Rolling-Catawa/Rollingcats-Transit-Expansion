@@ -5,6 +5,22 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
+## 1.0.0-hotfix.2
+
+### English
+
+- Fixed players being unable to walk between cars of trains whose resource pack leaves out every gangway field. Only `has_gangway_connection: false` now stops "Force gangways on all cars". (#11)
+- Server security: several client requests could change blocks anywhere without any permission check. A player could write data into any block entity, place trackside objects, parallel nodes and catenary anywhere, and change depot rules and train settings. Each of them now needs operator rights, or build permission within 128 blocks, and block data can only be written into RTE eye candy and direct nodes.
+- The network protocol is unchanged, so 1.0.0-hotfix.1 clients can join 1.0.0-hotfix.2 servers. Server owners should update as soon as possible.
+
+### 中文
+
+- 修复资源包没有写任何贯通道字段的列车无法在车厢之间走动。现在只有明确写了 `has_gangway_connection: false` 才会让“强制所有车厢带贯通道”不生效。（#11）
+- 服务端安全：多个客户端请求原本没有任何权限检查，玩家可以向任意方块实体写入数据，在任意位置放置轨旁物件、平行节点和接触网，还能修改车厂规则和列车设置。现在这些请求都需要管理员权限，或在 128 格内且有建造权限；方块数据也只能写入 RTE 的装饰物和直线节点。
+- 网络协议没有变化，1.0.0-hotfix.1 的客户端可以直接进入 1.0.0-hotfix.2 的服务器。服主请尽快更新服务端。
+
+---
+
 ## 1.0.0-hotfix.1
 
 ### English

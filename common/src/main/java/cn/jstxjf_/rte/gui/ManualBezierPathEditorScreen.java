@@ -182,7 +182,9 @@ public class ManualBezierPathEditorScreen extends net.minecraft.client.gui.scree
         updateHover(mouseX, mouseY);
         renderHandles(graphics);
         rte$mouseRouter.poll(this);
-        buildImGuiPanel();
+        if (cn.jstxjf_.rte.gui.imgui.RteImGuiHost.isAvailable()) {
+            buildImGuiPanel();
+        }
         cn.jstxjf_.rte.gui.imgui.RteImGuiHost.endFrame();
     }
 

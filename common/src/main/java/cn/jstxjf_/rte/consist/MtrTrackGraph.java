@@ -25,6 +25,7 @@ public final class MtrTrackGraph implements TrackGraph, LookAhead.Sources {
     private final SwitchStates switches;
     private final int railCount;
     private final int platformCount;
+    private long platformNameFingerprint;
 
     private MtrTrackGraph(SwitchStates switches, int railCount, int platformCount) {
         this.switches = switches;
@@ -60,11 +61,23 @@ public final class MtrTrackGraph implements TrackGraph, LookAhead.Sources {
             final String name = station == null || station.isEmpty() ? platform.getName() : station;
             graph.platformNames.put(rail.getHexId(), name == null ? "" : name.replace('|', ' '));
         });
+        graph.platformNameFingerprint = platformNameFingerprint(data);
         return graph;
     }
 
     public boolean isStale(Data data) {
-        return data.rails.size() != railCount || data.platforms.size() != platformCount;
+        return data.rails.size() != railCount || data.platforms.size() != platformCount
+            || platformNameFingerprint(data) != platformNameFingerprint;
+    }
+
+    private static long platformNameFingerprint(Data data) {
+        long fingerprint = 0;
+        for (final org.mtr.core.data.Platform platform : data.platforms) {
+            final String station = platform.getStationName();
+            final String name = platform.getName();
+            fingerprint += platform.getId() * 31 + (station == null ? 0 : station.hashCode()) * 17L + (name == null ? 0 : name.hashCode());
+        }
+        return fingerprint;
     }
 
     public double speedLimitKph(String segment) {

@@ -64,7 +64,7 @@ public class ImGuiVehicleLightEditorScreen extends ImGuiScreenBase {
         if (VehicleLightEditor.isActive()) {
             drawViewport();
         }
-        ImGui.setNextWindowSize(460, 0, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(460), 0, ImGuiCond.FirstUseEver);
         ImGui.setNextWindowPos(20, 20, ImGuiCond.FirstUseEver);
         ImGui.begin(title.getString() + "###rte_light_editor");
         if (!VehicleLightEditor.isActive()) {

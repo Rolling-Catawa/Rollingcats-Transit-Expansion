@@ -92,7 +92,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
 
     @Override
     protected void buildWindow() {
-        ImGui.setNextWindowSize(600, 640, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(600), RteImGuiHost.scaled(640), ImGuiCond.FirstUseEver);
         ImGui.begin(title.getString() + "###rte_brush_edit");
 
         drawNodeSection();

@@ -37,7 +37,7 @@ public class ImGuiConfigScreen extends ImGuiScreenBase {
 
     @Override
     protected void buildWindow() {
-        ImGui.setNextWindowSize(620, 640, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(620), RteImGuiHost.scaled(640), ImGuiCond.FirstUseEver);
         ImGui.begin(title.getString() + "###rte_config_screen");
 
         if (ImGui.checkbox(t("gui.rte.config.client.hideridingtrain") + "###cfg_hideriding", ClientConfig.hideRidingTrain)) {

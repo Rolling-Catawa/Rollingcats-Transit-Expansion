@@ -19,7 +19,7 @@ public class ImGuiErrorScreen extends ImGuiScreenBase {
 
     @Override
     protected void buildWindow() {
-        ImGui.setNextWindowSize(640, 400, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(640), RteImGuiHost.scaled(400), ImGuiCond.FirstUseEver);
         ImGui.begin(title.getString() + "###rte_error_screen");
         ImGui.textWrapped(t("gui.rte.error.explain"));
         ImGui.separator();

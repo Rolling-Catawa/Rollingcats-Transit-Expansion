@@ -117,7 +117,7 @@ public final class RailScriptEditorPanel {
             return;
         }
         editors();
-        ImGui.setNextWindowSize(900, 640, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(900), RteImGuiHost.scaled(640), ImGuiCond.FirstUseEver);
         if (!ImGui.begin(t("gui.rte.rail_script.editor_title") + " - " + loadedId + "###rte_rail_script_editor", OPEN)) {
             ImGui.end();
             return;

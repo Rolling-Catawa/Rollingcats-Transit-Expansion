@@ -16,9 +16,16 @@ import java.util.Locale;
 public class LegacyPlugDoorFixMixin {
 
     @Unique
+    private static final String PART_LAMBDA_DESCRIPTOR = "(Ljava/lang/String;Ljava/lang/String;IILorg/mtr/libraries/com/google/gson/JsonArray;Ljava/lang/String;DZZLorg/mtr/libraries/com/google/gson/JsonArray;Lorg/mtr/libraries/com/google/gson/JsonElement;)V";
+    @Unique
+    private static final String PART_LAMBDA_0 = "lambda$processModel$0" + PART_LAMBDA_DESCRIPTOR;
+    @Unique
+    private static final String PART_LAMBDA_4 = "lambda$processModel$4" + PART_LAMBDA_DESCRIPTOR;
+
+    @Unique
     private static final ThreadLocal<Object[]> RTE_PART_STATE = new ThreadLocal<>();
 
-    @Inject(method = "lambda$processModel$0", at = @At("HEAD"), require = 0)
+    @Inject(method = {PART_LAMBDA_0, PART_LAMBDA_4}, at = @At("HEAD"), require = 0)
     private void rte$normaliseDoorCondition(String whitelistedCars, String blacklistedCars, int unused3, int unused4,
                                             JsonArray outputParts, String unused6, double unused7, boolean unused8, boolean unused9,
                                             JsonArray unused10, JsonElement sourceElement, CallbackInfo ci) {
@@ -61,7 +68,7 @@ public class LegacyPlugDoorFixMixin {
         }
     }
 
-    @Inject(method = "lambda$processModel$0", at = @At("RETURN"), require = 0)
+    @Inject(method = {PART_LAMBDA_0, PART_LAMBDA_4}, at = @At("RETURN"), require = 0)
     private void rte$retainLegacyDoorMetadata(String whitelistedCars, String blacklistedCars, int unused3, int unused4,
                                               JsonArray outputParts, String unused6, double unused7, boolean unused8, boolean unused9,
                                               JsonArray unused10, JsonElement sourceElement, CallbackInfo ci) {

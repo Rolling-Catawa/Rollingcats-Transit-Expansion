@@ -18,6 +18,7 @@ import org.mtr.render.RenderVehicles;
 import org.mtr.render.StoredMatrixTransformations;
 import org.mtr.resource.VehicleResource;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -33,7 +34,14 @@ public class RenderVehiclesMixin {
         VehicleLightRenderer.beginFrame();
     }
 
-    @Inject(method = "lambda$render$11", at = @At("HEAD"), require = 0)
+    @Unique
+    private static final String CAR_LAMBDA_DESCRIPTOR = "(Lorg/mtr/render/StoredMatrixTransformations;Lorg/mtr/data/VehicleExtension;IZ[ILorg/mtr/render/PositionAndRotation;Lorg/mtr/libraries/it/unimi/dsi/fastutil/objects/ObjectArrayList;ZLorg/mtr/libraries/it/unimi/dsi/fastutil/objects/ObjectArrayList;Lorg/mtr/libraries/it/unimi/dsi/fastutil/objects/ObjectArrayList;Lorg/mtr/resource/VehicleResource;Lorg/mtr/render/PositionAndRotation;Lnet/minecraft/world/phys/Vec3;Lorg/mtr/libraries/it/unimi/dsi/fastutil/objects/ObjectObjectImmutablePair;DILorg/mtr/model/BuiltVehicleModelHolder;)V";
+    @Unique
+    private static final String CAR_LAMBDA_8 = "lambda$render$8" + CAR_LAMBDA_DESCRIPTOR;
+    @Unique
+    private static final String CAR_LAMBDA_11 = "lambda$render$11" + CAR_LAMBDA_DESCRIPTOR;
+
+    @Inject(method = {CAR_LAMBDA_8, CAR_LAMBDA_11}, at = @At("HEAD"), require = 0)
     private static void rte$captureCarPose(StoredMatrixTransformations storedMatrixTransformations, VehicleExtension vehicle, int carNumber,
                                            boolean flag, int[] tracker, PositionAndRotation absolute,
                                            ObjectArrayList<?> a, boolean b, ObjectArrayList<?> c, ObjectArrayList<?> d,
@@ -43,7 +51,7 @@ public class RenderVehiclesMixin {
         MtrRenderCapture.begin(storedMatrixTransformations, vehicle, carNumber, absolute, render);
     }
 
-    @Inject(method = "lambda$render$11", at = @At("RETURN"), require = 0)
+    @Inject(method = {CAR_LAMBDA_8, CAR_LAMBDA_11}, at = @At("RETURN"), require = 0)
     private static void rte$releaseCarPose(StoredMatrixTransformations storedMatrixTransformations, VehicleExtension vehicle, int carNumber,
                                            boolean flag, int[] tracker, PositionAndRotation absolute,
                                            ObjectArrayList<?> a, boolean b, ObjectArrayList<?> c, ObjectArrayList<?> d,

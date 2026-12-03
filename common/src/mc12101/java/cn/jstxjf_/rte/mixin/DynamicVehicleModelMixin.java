@@ -63,7 +63,14 @@ public class DynamicVehicleModelMixin {
         RTE_DOOR_CONTEXT.remove();
     }
 
-    @Inject(method = "lambda$render$1", at = @At("HEAD"), cancellable = true, require = 0)
+    @Unique
+    private static final String DOOR_LAMBDA_DESCRIPTOR = "(Lorg/mtr/render/StoredMatrixTransformations;Lorg/mtr/libraries/it/unimi/dsi/fastutil/objects/ObjectArrayList;Lorg/mtr/data/VehicleExtension;ZILorg/mtr/model/BuiltVehicleModelHolder$BuiltDoorModelDetails;)V";
+    @Unique
+    private static final String DOOR_LAMBDA_1 = "lambda$render$1" + DOOR_LAMBDA_DESCRIPTOR;
+    @Unique
+    private static final String DOOR_LAMBDA_2 = "lambda$render$2" + DOOR_LAMBDA_DESCRIPTOR;
+
+    @Inject(method = {DOOR_LAMBDA_1, DOOR_LAMBDA_2}, at = @At("HEAD"), cancellable = true, require = 0)
     private static void rte$filterSideConditionPart(StoredMatrixTransformations storedMatrixTransformations, ObjectArrayList<?> openDoorways, VehicleExtension vehicle,
                                                     boolean noOpenDoorways, int light, BuiltVehicleModelHolder.BuiltDoorModelDetails detail, CallbackInfo ci) {
         if (vehicle == null || !((Object) detail.modelPropertiesPart() instanceof LegacyDoorMetadata metadata)) {
@@ -82,7 +89,7 @@ public class DynamicVehicleModelMixin {
     }
 
     @Redirect(
-        method = "lambda$render$1",
+        method = {DOOR_LAMBDA_1, DOOR_LAMBDA_2},
         at = @At(value = "INVOKE", target = "Lorg/mtr/resource/ModelPropertiesPart;getDoorOffset(Lorg/mtr/render/StoredMatrixTransformations;Lorg/mtr/data/VehicleExtension;Z)Lorg/mtr/render/StoredMatrixTransformations;"),
         require = 0
     )

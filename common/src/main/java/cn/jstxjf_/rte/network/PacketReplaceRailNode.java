@@ -116,6 +116,11 @@ public class PacketReplaceRailNode extends RtePacket {
     }
 
     private static void replaceNode(Level level, BlockPos pos, float angle, BlockState sourceState, boolean triggerRebuild, boolean fittingNode) {
+        final CompoundTag previous = new CompoundTag();
+        final boolean hadNode = (Object) level.getBlockEntity(pos) instanceof BlockDirectNode.BlockEntityDirectNode;
+        if (hadNode) {
+            ((BlockDirectNode.BlockEntityDirectNode) (Object) level.getBlockEntity(pos)).writeCompoundTag(previous);
+        }
         final BlockState directState = withConnectedState(RTEBlocks.directNode().defaultBlockState(), sourceState);
         level.setBlockAndUpdate(pos, directState);
 
@@ -125,6 +130,17 @@ public class PacketReplaceRailNode extends RtePacket {
 
         final CompoundTag tag = new CompoundTag();
         tag.putDouble(BlockDirectNode.BlockEntityDirectNode.KEY_ANGLE, angle);
+        if (hadNode) {
+            for (final String key : new String[]{BlockDirectNode.BlockEntityDirectNode.KEY_X_OFFSET, BlockDirectNode.BlockEntityDirectNode.KEY_Y_OFFSET,
+                BlockDirectNode.BlockEntityDirectNode.KEY_Z_OFFSET, BlockDirectNode.BlockEntityDirectNode.KEY_PITCH}) {
+                if (previous.contains(key)) {
+                    tag.putDouble(key, previous.getDouble(key));
+                }
+            }
+            if (previous.contains(BlockDirectNode.BlockEntityDirectNode.KEY_ATTACHMENT_FACE)) {
+                tag.putInt(BlockDirectNode.BlockEntityDirectNode.KEY_ATTACHMENT_FACE, previous.getInt(BlockDirectNode.BlockEntityDirectNode.KEY_ATTACHMENT_FACE));
+            }
+        }
         if (fittingNode) {
             tag.putBoolean(BlockDirectNode.BlockEntityDirectNode.KEY_FITTING_NODE, true);
         }

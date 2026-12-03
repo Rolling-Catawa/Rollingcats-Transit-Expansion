@@ -1,0 +1,68 @@
+import cn.jstxjf_.rte.data.GangwayPolicy;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.util.List;
+
+public final class GangwayPolicyTest {
+
+    private static int failures;
+
+    public static void main(String[] args) {
+        lcdScriptNamedConnKeepsBuiltinGangway();
+        scriptDrawingConnectionSuppressesBuiltinGangway();
+        inlineScriptDrawingConnectionSuppressesBuiltinGangway();
+        airConnectionIdIsRecorded();
+        vehicleWithoutBaseTypeDeclaresNoGangway();
+        if (failures > 0) {
+            System.out.println("GangwayPolicyTest " + failures + " FAILED");
+            System.exit(1);
+        }
+        System.out.println("GangwayPolicyTest OK");
+    }
+
+    private static JsonObject vehicle(String json) {
+        return JsonParser.parseString(json).getAsJsonObject();
+    }
+
+    private static void lcdScriptNamedConnKeepsBuiltinGangway() {
+        GangwayPolicy.reset();
+        GangwayPolicy.record("gzmtr_a8_lcd", vehicle("{\"base_train_type\":\"train_19_2\",\"script_files\":[\"mtr:a9lcd/a9lcd/conn_lcd_a9/conn_lcd_main_a8.js\"]}"));
+        GangwayPolicy.recordScriptSources("gzmtr_a8_lcd", List.of("function render(ctx, state, train) { ctx.drawCarModel(lcd, 0, null); }"));
+        checkTrue("gzmtr_a8_lcd keeps the builtin gangway", !GangwayPolicy.isSelfHandled("gzmtr_a8_lcd"));
+    }
+
+    private static void scriptDrawingConnectionSuppressesBuiltinGangway() {
+        GangwayPolicy.reset();
+        GangwayPolicy.record("pack_conn", vehicle("{\"base_train_type\":\"train_19_2\",\"script_files\":[\"mtr:pack/gangway.js\"]}"));
+        GangwayPolicy.recordScriptSources("pack_conn", List.of("function render(ctx) { ctx.drawConnModel(model, 1, m); }"));
+        checkTrue("script with drawConnModel is self handled", GangwayPolicy.isSelfHandled("pack_conn"));
+        checkTrue("variation suffix resolves to the base id", GangwayPolicy.isSelfHandled("mtr_custom_train_pack_conn_trailer") || GangwayPolicy.isSelfHandled("pack_conn_trailer"));
+    }
+
+    private static void inlineScriptDrawingConnectionSuppressesBuiltinGangway() {
+        GangwayPolicy.reset();
+        GangwayPolicy.record("inline", vehicle("{\"base_train_type\":\"train_19_2\",\"script_texts\":[\"ctx.drawConnStretchTexture(t, 1);\"]}"));
+        checkTrue("inline script with drawConnStretchTexture is self handled", GangwayPolicy.isSelfHandled("inline"));
+    }
+
+    private static void airConnectionIdIsRecorded() {
+        GangwayPolicy.reset();
+        GangwayPolicy.record("dldt1_0104_4m_js", vehicle("{\"base_train_type\":\"train_19_2\",\"gangway_connection_id\":\"mtr:entity/air\",\"script_files\":[\"mtr:dldt1/conn/conn_dldt1.js\"]}"));
+        checkTrue("air connection id recorded", "mtr:entity/air".equals(GangwayPolicy.connectionIdOf("dldt1_0104_4m_js")));
+        checkTrue("air connection does not count as no gangway", !GangwayPolicy.declaresNoGangway("dldt1_0104_4m_js"));
+    }
+
+    private static void vehicleWithoutBaseTypeDeclaresNoGangway() {
+        GangwayPolicy.reset();
+        GangwayPolicy.record("bare", vehicle("{\"script_files\":[\"mtr:pack/main.js\"]}"));
+        checkTrue("vehicle without base type declares no gangway", GangwayPolicy.declaresNoGangway("bare"));
+    }
+
+    private static void checkTrue(String name, boolean value) {
+        System.out.println((value ? "PASS " : "FAIL ") + name);
+        if (!value) {
+            failures++;
+        }
+    }
+}

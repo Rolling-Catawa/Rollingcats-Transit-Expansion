@@ -5,16 +5,24 @@ import org.mtr.libraries.com.google.gson.JsonArray;
 import org.mtr.libraries.com.google.gson.JsonElement;
 import org.mtr.libraries.com.google.gson.JsonObject;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(value = LegacyVehicleResource.class, remap = false)
 public class LegacyDoorwayMixin {
 
+    @Unique
+    private static final String MODEL_LAMBDA_DESCRIPTOR = "(Lorg/mtr/libraries/com/google/gson/JsonObject;Lorg/mtr/libraries/com/google/gson/JsonObject;Lorg/mtr/resource/ResourceProvider;Lorg/mtr/libraries/com/google/gson/JsonObject;)Lorg/mtr/resource/VehicleModel;";
+    @Unique
+    private static final String MODEL_LAMBDA_1 = "lambda$convert$1" + MODEL_LAMBDA_DESCRIPTOR;
+    @Unique
+    private static final String MODEL_LAMBDA_2 = "lambda$convert$2" + MODEL_LAMBDA_DESCRIPTOR;
+
     private static int rte$synthesisedModels = 0;
 
     @ModifyArg(
-        method = "lambda$convert$3",
+        method = {"lambda$convert$3", MODEL_LAMBDA_1, MODEL_LAMBDA_2},
         at = @At(
             value = "INVOKE",
             target = "Lorg/mtr/core/serializer/JsonReader;<init>(Lorg/mtr/libraries/com/google/gson/JsonElement;)V",
@@ -106,7 +114,7 @@ public class LegacyDoorwayMixin {
     private static int rte$otherArgReports = 0;
 
     @ModifyArg(
-        method = "lambda$convert$3",
+        method = {"lambda$convert$3", MODEL_LAMBDA_1, MODEL_LAMBDA_2},
         at = @At(value = "INVOKE",
             target = "Lorg/mtr/core/serializer/JsonReader;<init>(Lorg/mtr/libraries/com/google/gson/JsonElement;)V",
             ordinal = 0),
@@ -119,7 +127,7 @@ public class LegacyDoorwayMixin {
     }
 
     @ModifyArg(
-        method = "lambda$convert$3",
+        method = {"lambda$convert$3", MODEL_LAMBDA_1, MODEL_LAMBDA_2},
         at = @At(value = "INVOKE",
             target = "Lorg/mtr/core/serializer/JsonReader;<init>(Lorg/mtr/libraries/com/google/gson/JsonElement;)V",
             ordinal = 2),

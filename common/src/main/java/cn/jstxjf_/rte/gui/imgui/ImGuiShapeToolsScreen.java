@@ -78,7 +78,7 @@ public class ImGuiShapeToolsScreen extends net.minecraft.client.gui.screens.Scre
 
     @Override
     public void drawPanel() {
-        ImGui.setNextWindowSize(560, 0, imgui.flag.ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(560), 0, imgui.flag.ImGuiCond.FirstUseEver);
         ImGui.begin(title.getString() + "###rte_shape_tools");
 
         if (analysis != null) {

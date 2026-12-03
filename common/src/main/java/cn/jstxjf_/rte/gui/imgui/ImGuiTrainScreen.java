@@ -31,7 +31,7 @@ public class ImGuiTrainScreen extends ImGuiScreenBase {
 
     @Override
     protected void buildWindow() {
-        ImGui.setNextWindowSize(520, 0, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(520), 0, ImGuiCond.FirstUseEver);
         ImGui.begin(title.getString() + "###rte_train_screen");
 
         if (customConfigs.isEmpty()) {

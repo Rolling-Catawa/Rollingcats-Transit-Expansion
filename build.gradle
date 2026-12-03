@@ -200,6 +200,12 @@ def tswDrivingTests = tasks.register('tswDrivingTests', Exec) {
     commandLine rtePython, rootProject.file('tests/tsw_driving/run.py')
 }
 
+def scriptSandboxTests = tasks.register('scriptSandboxTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/script_sandbox/run.py')
+}
+
 def jcmHandoffTests = tasks.register('jcmHandoffTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
@@ -212,10 +218,28 @@ def legacyScriptBodyTests = tasks.register('legacyScriptBodyTests', Exec) {
     commandLine rtePython, rootProject.file('tests/legacy_script_body/run.py')
 }
 
-def scriptSandboxTests = tasks.register('scriptSandboxTests', Exec) {
+def uiScaleTests = tasks.register('uiScaleTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
-    commandLine rtePython, rootProject.file('tests/script_sandbox/run.py')
+    commandLine rtePython, rootProject.file('tests/ui_scale/run.py')
+}
+
+def lightStageDepthTests = tasks.register('lightStageDepthTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/light_stage_depth/simulate.py')
+}
+
+def gangwayPolicyTests = tasks.register('gangwayPolicyTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/gangway_policy/run.py')
+}
+
+def mixinLambdaTargetTests = tasks.register('mixinLambdaTargetTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/mixin_lambda_targets/check.py')
 }
 
 def mtr3EquivalenceTests = tasks.register('mtr3EquivalenceTests', Exec) {
@@ -295,7 +319,7 @@ tasks.register('collectJars', Copy) {
 
 tasks.register('verifyDistribution') {
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, endCarPriorityTests, tswDrivingTests, jcmHandoffTests, legacyScriptBodyTests, scriptSandboxTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, mixinLambdaTargetTests, endCarPriorityTests, tswDrivingTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

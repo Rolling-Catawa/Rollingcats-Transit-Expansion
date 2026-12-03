@@ -75,6 +75,7 @@ public class ClientConfig {
     public static boolean rteBrushEditing = true;
     public static boolean reportMissingResourcePacks = false;
     public static double legacyCouplingGap = 0.0;
+    public static double imguiScale = 0.0;
     public static boolean builtinGangway = true;
     public static boolean forceGangwayOnAllCars = true;
     public static boolean mirrorReversedDoorways = false;
@@ -170,6 +171,7 @@ public class ClientConfig {
             rteBrushEditing = getOrDefault(configObject, "rteBrushEditing", JsonElement::getAsBoolean, true);
             reportMissingResourcePacks = getOrDefault(configObject, "reportMissingResourcePacks", JsonElement::getAsBoolean, false);
             legacyCouplingGap = clamp(getOrDefault(configObject, "legacyCouplingGap", JsonElement::getAsDouble, 0.0), 0.0, 4.0);
+            imguiScale = clamp(getOrDefault(configObject, "imguiScale", JsonElement::getAsDouble, 0.0), 0.0, 3.0);
             builtinGangway = getOrDefault(configObject, "builtinGangway", JsonElement::getAsBoolean, true);
             forceGangwayOnAllCars = getOrDefault(configObject, "forceGangwayOnAllCars", JsonElement::getAsBoolean, true);
             mirrorReversedDoorways = getOrDefault(configObject, "mirrorReversedDoorways", JsonElement::getAsBoolean, false);
@@ -335,6 +337,7 @@ public class ClientConfig {
             }
             configObject.add("scriptEngineOverrides", engineOverrideObject);
             configObject.addProperty("legacyCouplingGap", legacyCouplingGap);
+            configObject.addProperty("imguiScale", imguiScale);
             configObject.addProperty("builtinGangway", builtinGangway);
             configObject.addProperty("forceGangwayOnAllCars", forceGangwayOnAllCars);
             configObject.addProperty("mirrorReversedDoorways", mirrorReversedDoorways);

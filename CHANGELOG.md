@@ -23,8 +23,6 @@ Release notes for Rollingcats Transit Expansion.
 - Unpowered rolling: free consists roll down grades, coast against running resistance and curve resistance, and stop at buffers.
 - Switches for free consists: at each junction a free consist takes the branch the switch is set to (straight on by default). Switches can be thrown with `/rte switch`, by sneak-clicking a junction node with the rail path editor (arrows show the setting while you hold it), by clicking a junction on the online map, or from the cab with the arrow keys or the driver console buttons before reaching it. A switch with a train on it cannot be thrown.
 - JavaScript API for car crowding: scripts can read how full each car is.
-- Fixed MTR 3 resource pack trains being run by both JCM 2.3 and RTE, which drew parts twice (flickering air conditioners and floors) and stretched the gangways between cars. RTE now takes MTR 3 train scripts back from JCM 2.3 as it already did from JCM 2.2, and logs a warning if a future JCM version cannot be hooked.
-- Fixed MTR 3 script-only trains (such as LCD trains that draw their whole body with scripts) standing one block too far apart, which stretched or squashed the gangways between cars. RTE added the car gap that MTR already adds.
 
 ### 中文
 
@@ -42,8 +40,38 @@ Release notes for Rollingcats Transit Expansion.
 - 无动力溜行：自由车组会顺坡溜行，惰行时受运行阻力和曲线阻力减速，到车挡停下。
 - 自由车组的道岔：每个岔口按道岔开向通过，默认开直股。可以用 `/rte switch` 扳道，可以拿轨道路径编辑器潜行右键岔心节点（手持时显示开向箭头），可以在在线地图上点岔口，也可以在驾驶室里用方向键或司机台按钮扳前方的道岔。道岔上有车时不能扳动。
 - 车厢拥挤度 JS API：脚本可以读取每节车厢的拥挤程度。
-- 修复 MTR3 资源包列车同时被 JCM 2.3 和 RTE 执行脚本，导致部件画两遍（空调、地板闪烁）以及车厢连接处被拉长的问题。RTE 现在会像对 JCM 2.2 一样，从 JCM 2.3 手里接管 MTR3 列车脚本；以后的 JCM 版本如果无法接管，会在日志里给出警告。
-- 修复 MTR3 纯脚本列车（例如整个车身都由脚本绘制的 LCD 车）车厢之间多隔了一格，导致连接处被拉长或压扁的问题。原因是 RTE 重复加了一次 MTR 本来就会加的车间距。
+
+---
+
+## 1.0.0-hotfix.1
+
+### English
+
+- Fixed RTE failing to load on NeoForge 21.1 for Minecraft 1.21.1 ("Cannot register payload rte:packet"). Server to client packets now use their own channel. (#6)
+- Fixed LCD scripts losing route and interchange information because the script sandbox refused the proxy objects that MTR returns. (#8)
+- Fixed script light layers covering the screen layers right behind them, which left Dalian door screens showing only red dots. Light layers are now drawn before the other layers without a depth offset, the same way MTR does. (#10)
+- Fixed NeoForge 1.21.1 failing to load MTR vehicles with a mixin error, and several legacy train fixes being skipped silently on 1.21.1. MTR builds for Fabric and NeoForge number their internal lambdas differently, so RTE now matches them by signature.
+- Fixed MTR 3 resource pack trains being run by both JCM 2.3 and RTE, which drew parts twice, made air conditioners and floors flicker and stretched gangways. (#2)
+- Fixed MTR 3 script-only trains standing one block too far apart, which stretched or squashed the gangways between cars. (#2)
+- Fixed the built-in gangway disappearing on trains whose script file names merely contain "conn_"; RTE now looks at what the scripts draw. (#7)
+- Fixed switching a node to a direct node dropping its offsets, pitch and attachment face. (#5)
+- Fixed the vertical curve recursion crash in the rail brush editor and new rails on direct nodes snapping to the block centre. (#3)
+- ImGui screens scale with the window height on high resolution displays; `imguiScale` in `rte.json` sets the scale by hand. (#12)
+- The network protocol changed: clients and servers both need 1.0.0-hotfix.1.
+
+### 中文
+
+- 修复 Minecraft 1.21.1 的 NeoForge 21.1 上 RTE 无法加载（“Cannot register payload rte:packet”）。服务端发往客户端的包改用独立的通道。（#6）
+- 修复脚本沙箱拒绝 MTR 返回的代理对象，导致 LCD 脚本拿不到线路和换乘信息。（#8）
+- 修复脚本灯光层盖住紧贴在后面的屏幕层，导致大连门屏只剩红点。灯光层改为与 MTR 一致，先于其他层绘制，且不再做深度偏移。（#10）
+- 修复 NeoForge 1.21.1 加载 MTR 车辆时因 mixin 错误失败，以及 1.21.1 上多项老车修复被静默跳过。Fabric 与 NeoForge 版 MTR 内部 lambda 编号不同，RTE 改为按签名匹配。
+- 修复 MTR3 资源包列车同时被 JCM 2.3 和 RTE 执行脚本，导致部件画两遍、空调和地板闪烁、风挡被拉长。（#2）
+- 修复 MTR3 纯脚本列车车厢之间多隔了一格，导致连接处被拉长或压扁。（#2）
+- 修复脚本文件名里只是带有“conn_”的列车被误判为自带风挡，内置风挡消失；现在按脚本实际绘制的内容判断。（#7）
+- 修复把节点切换为直线节点时丢失偏移、俯仰和贴附面。（#5）
+- 修复轨道刷子编辑器中竖曲线递归导致的崩溃，以及在直线节点上新建的轨道吸附到方块中心。（#3）
+- 高分辨率屏幕上 ImGui 界面会随窗口高度放大；也可以在 `rte.json` 里用 `imguiScale` 手动指定倍数。（#12）
+- 网络协议有变化，客户端和服务端都需要更新到 1.0.0-hotfix.1。
 
 ---
 

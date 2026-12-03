@@ -47,7 +47,7 @@ public class ImGuiDirectNodeScreen extends net.minecraft.client.gui.screens.Scre
 
     @Override
     public void drawPanel() {
-        ImGui.setNextWindowSize(460, 0, ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSize(RteImGuiHost.scaled(460), 0, ImGuiCond.FirstUseEver);
         final boolean freeNode = entity instanceof cn.jstxjf_.rte.block.BlockFreeNode.BlockEntityFreeNode;
         ImGui.begin(t(freeNode ? "gui.rte.free_node.title" : "gui.rte.direct_node.title") + "###rte_direct_node_" + entity.getBlockPos().asLong());
 

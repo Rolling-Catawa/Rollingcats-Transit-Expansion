@@ -88,6 +88,11 @@ public class PacketUpdateTrainCustomConfigs extends RtePacket {
         if (siding == null) {
             return null;
         }
+        final org.mtr.core.data.Position mid = siding.getMidPosition();
+        if (mid == null || !cn.jstxjf_.rte.util.RailEditPermission.allowed(player, mid.getX() + 0.5, mid.getY(), mid.getZ() + 0.5)) {
+            cn.jstxjf_.rte.util.RailEditPermission.logRejected("PacketUpdateTrainCustomConfigs", player);
+            return null;
+        }
 
         final Set<Vehicle> vehicles = (Set<Vehicle>) sidingVehiclesField.get(siding);
         for (final Vehicle vehicle : vehicles) {

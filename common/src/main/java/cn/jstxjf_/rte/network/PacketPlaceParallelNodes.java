@@ -44,6 +44,9 @@ public class PacketPlaceParallelNodes extends RtePacket {
             }
             final net.minecraft.server.level.ServerLevel level = cn.jstxjf_.rte.compat.McCompat.serverLevel(player);
             for (final long[] entry : nodes) {
+                if (!cn.jstxjf_.rte.util.RailEditPermission.allowedAt(player, entry[0]) || !cn.jstxjf_.rte.util.RailEditPermission.allowedAt(player, entry[1])) {
+                    continue;
+                }
                 final net.minecraft.core.BlockPos nativeTarget = net.minecraft.core.BlockPos.of(entry[0]);
                 final net.minecraft.core.BlockPos nativeSource = net.minecraft.core.BlockPos.of(entry[1]);
                 final net.minecraft.world.level.block.state.BlockState sourceState = level.getBlockState(nativeSource);

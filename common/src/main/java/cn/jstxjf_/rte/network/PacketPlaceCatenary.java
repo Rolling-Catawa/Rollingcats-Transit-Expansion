@@ -66,6 +66,10 @@ public class PacketPlaceCatenary extends RtePacket {
             if (player == null || !MsdBridge.isLoaded()) {
                 return;
             }
+            if (!cn.jstxjf_.rte.util.RailEditPermission.allowedAt(player, sourceStatePos) || !cn.jstxjf_.rte.util.RailEditPermission.allowedAll(player, nodePlacements)) {
+                cn.jstxjf_.rte.util.RailEditPermission.logRejected("PacketPlaceCatenary", player);
+                return;
+            }
             final net.minecraft.server.level.ServerLevel level = cn.jstxjf_.rte.compat.McCompat.serverLevel(player);
             MsdBridge.serverPlaceAndLink(level, nodePlacements, nodeTags, sourceStatePos, links, typeName);
         });

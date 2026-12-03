@@ -13,7 +13,8 @@ public final class GangwayPolicyTest {
         scriptDrawingConnectionSuppressesBuiltinGangway();
         inlineScriptDrawingConnectionSuppressesBuiltinGangway();
         airConnectionIdIsRecorded();
-        vehicleWithoutBaseTypeDeclaresNoGangway();
+        vehicleWithoutGangwayFieldsKeepsForcedGangway();
+        explicitFalseDeclaresNoGangway();
         if (failures > 0) {
             System.out.println("GangwayPolicyTest " + failures + " FAILED");
             System.exit(1);
@@ -53,10 +54,16 @@ public final class GangwayPolicyTest {
         checkTrue("air connection does not count as no gangway", !GangwayPolicy.declaresNoGangway("dldt1_0104_4m_js"));
     }
 
-    private static void vehicleWithoutBaseTypeDeclaresNoGangway() {
+    private static void vehicleWithoutGangwayFieldsKeepsForcedGangway() {
         GangwayPolicy.reset();
-        GangwayPolicy.record("bare", vehicle("{\"script_files\":[\"mtr:pack/main.js\"]}"));
-        checkTrue("vehicle without base type declares no gangway", GangwayPolicy.declaresNoGangway("bare"));
+        GangwayPolicy.record("ds_1", vehicle("{\"name\":\"DS 1\",\"length\":19,\"width\":3}"));
+        checkTrue("vehicle that leaves every gangway field out does not declare no gangway", !GangwayPolicy.declaresNoGangway("ds_1"));
+    }
+
+    private static void explicitFalseDeclaresNoGangway() {
+        GangwayPolicy.reset();
+        GangwayPolicy.record("bus", vehicle("{\"base_train_type\":\"train_19_2\",\"has_gangway_connection\":false}"));
+        checkTrue("has_gangway_connection false declares no gangway", GangwayPolicy.declaresNoGangway("bus"));
     }
 
     private static void checkTrue(String name, boolean value) {

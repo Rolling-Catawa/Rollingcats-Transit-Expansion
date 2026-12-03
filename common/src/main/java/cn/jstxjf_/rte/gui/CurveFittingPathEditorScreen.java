@@ -147,7 +147,9 @@ public class CurveFittingPathEditorScreen extends net.minecraft.client.gui.scree
         }
         renderCursorCoords(graphics, mouseX, mouseY);
         rte$mouseRouter.poll(this);
-        buildImGuiPanel();
+        if (cn.jstxjf_.rte.gui.imgui.RteImGuiHost.isAvailable()) {
+            buildImGuiPanel();
+        }
         cn.jstxjf_.rte.gui.imgui.RteImGuiHost.endFrame();
     }
 

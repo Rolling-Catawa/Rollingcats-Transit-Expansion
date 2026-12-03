@@ -39,6 +39,10 @@ public class PacketSetDepotRailRule extends RtePacket {
             if (player == null || railId.isEmpty()) {
                 return;
             }
+            if (!cn.jstxjf_.rte.util.RailEditPermission.allowedRailId(player, railId)) {
+                cn.jstxjf_.rte.util.RailEditPermission.logRejected("PacketSetDepotRailRule", player);
+                return;
+            }
             final DepotRailRules.Rule[] values = DepotRailRules.Rule.values();
             DepotRailRules.set(depotId, railId, values[Math.max(0, Math.min(values.length - 1, rule))]);
             DepotRailRules.save();

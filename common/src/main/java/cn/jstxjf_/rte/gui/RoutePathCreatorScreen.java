@@ -100,7 +100,9 @@ public class RoutePathCreatorScreen extends Screen {
         super.render(cn.jstxjf_.rte.compat.GuiArgs.of(graphics), mouseX, mouseY, partialTick);
 
         cn.jstxjf_.rte.gui.imgui.RteImGuiHost.beginFrame();
-        buildImGuiPanel();
+        if (cn.jstxjf_.rte.gui.imgui.RteImGuiHost.isAvailable()) {
+            buildImGuiPanel();
+        }
         cn.jstxjf_.rte.gui.imgui.RteImGuiHost.endFrame();
     }
 

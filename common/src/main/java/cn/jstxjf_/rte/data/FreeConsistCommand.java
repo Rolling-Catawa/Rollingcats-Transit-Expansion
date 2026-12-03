@@ -176,6 +176,8 @@ public final class FreeConsistCommand {
                 return;
             }
             action.accept(consist);
+            final HandleState handle = consist.handle();
+            player.getServer().execute(() -> FreeConsistDrivers.syncHandle(player.getServer(), id, handle));
             tell(player, "commands.rte.consist.state", id, Math.round(consist.powerShare() * 100), Math.round(consist.brake() * 100) / 100.0, direction(consist.direction()));
         });
     }

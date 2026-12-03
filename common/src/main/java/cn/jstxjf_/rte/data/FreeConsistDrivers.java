@@ -65,6 +65,28 @@ public final class FreeConsistDrivers {
         return false;
     }
 
+    public static void syncHandle(net.minecraft.server.MinecraftServer server, long consistId, HandleState handle) {
+        for (final Map.Entry<UUID, Session> entry : DRIVERS.entrySet()) {
+            if (entry.getValue().consistId != consistId) {
+                continue;
+            }
+            final ServerPlayer driver = server.getPlayerList().getPlayer(entry.getKey());
+            if (driver != null) {
+                cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(driver, new PacketConsistControl(PacketConsistControl.HANDLE_SYNC, consistId,
+                    HandleState.encode(entry.getValue().cabEnd, handle)));
+            }
+        }
+    }
+
+    public static int cabEndOf(long consistId) {
+        for (final Session session : DRIVERS.values()) {
+            if (session.consistId == consistId) {
+                return session.cabEnd;
+            }
+        }
+        return 1;
+    }
+
     public static int cabEnd(ServerPlayer player) {
         final Session session = DRIVERS.get(player.getUUID());
         return session == null ? 1 : session.cabEnd;

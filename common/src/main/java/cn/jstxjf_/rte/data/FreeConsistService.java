@@ -348,8 +348,18 @@ public final class FreeConsistService {
     }
 
 
+    public static int heading(ConsistWorld.FreeConsist consist) {
+        if (consist.direction() != 0) {
+            return consist.direction();
+        }
+        if (Math.abs(consist.speed()) > STANDSTILL_SPEED) {
+            return consist.speed() < 0 ? -1 : 1;
+        }
+        return FreeConsistDrivers.cabEndOf(consist.id()) < 0 ? -1 : 1;
+    }
+
     public static TrackLocation lead(MtrTrackGraph graph, ConsistWorld.FreeConsist consist) {
-        final int heading = consist.direction() != 0 ? consist.direction() : consist.speed() < 0 ? -1 : 1;
+        final int heading = heading(consist);
         return heading >= 0 ? consist.front() : consist.rear(graph).reversed();
     }
 
@@ -370,7 +380,7 @@ public final class FreeConsistService {
     private static double gradePermille(Dimension dimension, ConsistWorld.FreeConsist consist) {
         final TrackLocation middle = TrackWalker.advance(dimension.graph, consist.front(), -consist.length() / 2).location();
         final double grade = dimension.graph.grade(middle.segment(), middle.offset(), middle.forward());
-        final int heading = consist.direction() != 0 ? consist.direction() : consist.speed() < 0 ? -1 : 1;
+        final int heading = heading(consist);
         return (heading >= 0 ? grade : -grade) * 1000;
     }
 
@@ -380,6 +390,7 @@ public final class FreeConsistService {
     }
 
     private static final double BOGIE_SPAN = 1;
+    private static final double STANDSTILL_SPEED = 0.05;
 
     private static org.mtr.core.data.VehicleCar definition(Simulator simulator, ConsistWorld.Car car) {
         final org.mtr.core.data.Siding siding = car.sidingId() == 0 ? null : simulator.sidingIdMap.get(car.sidingId());

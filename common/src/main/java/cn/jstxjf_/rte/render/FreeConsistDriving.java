@@ -183,7 +183,7 @@ public final class FreeConsistDriving {
                 return;
             }
         }
-        readHandles(minecraft.screen == null);
+        readHandles(minecraft.screen == null, minecraft.screen instanceof DriverConsoleScreen);
         while (KeyMappings.BRANCH_LEFT.consumeClick()) {
             branch(-1);
         }
@@ -240,7 +240,11 @@ public final class FreeConsistDriving {
         cn.jstxjf_.rte.render.console.TswHud.render(graphics, view, handle, view.direction() * cabEnd);
     }
 
-    private static void readHandles(boolean active) {
+    private static void readHandles(boolean active, boolean console) {
+        if (console) {
+            readConsoleHandles();
+            return;
+        }
         if (!active) {
             upHeld = 0;
             downHeld = 0;
@@ -323,6 +327,54 @@ public final class FreeConsistDriving {
 
     private static double held(KeyMapping key, double previous) {
         return key.isDown() ? previous + TICK_SECONDS : 0;
+    }
+
+    private static void readConsoleHandles() {
+        final long window = Minecraft.getInstance().getWindow().getWindow();
+        final Lever primary = expert ? POWER : COMBINED;
+        final double up = physicallyHeld(window, KeyMappings.NOTCH_UP, upHeld);
+        final double down = physicallyHeld(window, KeyMappings.NOTCH_DOWN, downHeld);
+        final double brakeUp = physicallyHeld(window, KeyMappings.BRAKE_UP, brakeUpHeld);
+        final double brakeDown = physicallyHeld(window, KeyMappings.BRAKE_DOWN, brakeDownHeld);
+        if (up > 0 && upHeld == 0) {
+            primary.press(1);
+        }
+        if (down > 0 && downHeld == 0) {
+            primary.press(-1);
+        }
+        if (brakeUp > 0 && brakeUpHeld == 0) {
+            tapBrakeLever(1);
+        }
+        if (brakeDown > 0 && brakeDownHeld == 0) {
+            tapBrakeLever(-1);
+        }
+        upHeld = up;
+        downHeld = down;
+        brakeUpHeld = brakeUp;
+        brakeDownHeld = brakeDown;
+        if (upHeld > 0) {
+            primary.hold(1, upHeld, TICK_SECONDS);
+        }
+        if (downHeld > 0) {
+            primary.hold(-1, downHeld, TICK_SECONDS);
+        }
+        if (brakeUpHeld > 0) {
+            holdBrakeLever(1, brakeUpHeld);
+        }
+        if (brakeDownHeld > 0) {
+            holdBrakeLever(-1, brakeDownHeld);
+        }
+        sync();
+    }
+
+    private static double physicallyHeld(long window, KeyMapping key, double previous) {
+        if (key == null) {
+            return 0;
+        }
+        final com.mojang.blaze3d.platform.InputConstants.Key bound = ((cn.jstxjf_.rte.mixin.KeyMappingAccessor) key).rte$getKey();
+        final boolean down = bound != null && bound.getType() == com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM
+            && bound.getValue() > 0 && com.mojang.blaze3d.platform.InputConstants.isKeyDown(window, bound.getValue());
+        return down ? previous + TICK_SECONDS : 0;
     }
 
     private static void applyHandle(HandleState state) {

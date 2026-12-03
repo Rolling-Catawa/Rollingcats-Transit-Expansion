@@ -42,6 +42,7 @@
     "ItemRendererMixin",
     "ItemBrushMixin",
     "LevelRendererAccessor",
+    "KeyMappingAccessor",
     "LevelRendererMixin",
     "MainRendererMixin",
     "MinecraftModelResourceAccessor",

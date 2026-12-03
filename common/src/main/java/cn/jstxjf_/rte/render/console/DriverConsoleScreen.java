@@ -164,7 +164,7 @@ public class DriverConsoleScreen extends Screen {
 
     private static boolean overSlot(int index, float mouseX, float mouseY) {
         final int x = slotX(index);
-        return mouseX >= x - 12 && mouseX <= x + 20 && mouseY >= SLOT_TOP - 8 && mouseY <= SLOT_BOTTOM + EMERGENCY_DROP + 6;
+        return mouseX >= x - 12 && mouseX < x + SLOT_GAP - 12 && mouseY >= SLOT_TOP - 8 && mouseY <= SLOT_BOTTOM + EMERGENCY_DROP + 6;
     }
 
     private static float slotY(double fraction) {
@@ -289,20 +289,8 @@ public class DriverConsoleScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (KeyMappings.NOTCH_UP.matches(keyCode, scanCode)) {
-            FreeConsistDriving.tapPrimary(1);
-            return true;
-        }
-        if (KeyMappings.NOTCH_DOWN.matches(keyCode, scanCode)) {
-            FreeConsistDriving.tapPrimary(-1);
-            return true;
-        }
-        if (KeyMappings.BRAKE_UP.matches(keyCode, scanCode)) {
-            FreeConsistDriving.tapBrake(1);
-            return true;
-        }
-        if (KeyMappings.BRAKE_DOWN.matches(keyCode, scanCode)) {
-            FreeConsistDriving.tapBrake(-1);
+        if (KeyMappings.NOTCH_UP.matches(keyCode, scanCode) || KeyMappings.NOTCH_DOWN.matches(keyCode, scanCode)
+                || KeyMappings.BRAKE_UP.matches(keyCode, scanCode) || KeyMappings.BRAKE_DOWN.matches(keyCode, scanCode)) {
             return true;
         }
         if (KeyMappings.HANDLE_MODE.matches(keyCode, scanCode)) {

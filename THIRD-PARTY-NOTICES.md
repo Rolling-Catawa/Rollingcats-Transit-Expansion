@@ -65,6 +65,12 @@ Included as a nested jar (jar-in-jar). Licensed under the
 Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/).
 Source: https://github.com/mozilla/rhino
 
+## GraalVM JavaScript
+
+GraalJS, Truffle, the Graal SDK and TRegex are included as nested jars (jar-in-jar).
+Licensed under the Universal Permissive License v1.0.
+Source: https://github.com/oracle/graaljs
+
 ## imgui-java
 
 Included as a nested jar (jar-in-jar). Licensed under the MIT License.

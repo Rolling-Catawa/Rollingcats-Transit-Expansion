@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import com.google.gson.JsonObject;
 import cn.jstxjf_.rte.RTE;
 import cn.jstxjf_.rte.scripting.engine.GraalAvailability;
+import cn.jstxjf_.rte.scripting.engine.GraalScriptBackend;
 import cn.jstxjf_.rte.scripting.engine.RhinoScriptBackend;
 import cn.jstxjf_.rte.scripting.engine.ScriptBackend;
 import cn.jstxjf_.rte.scripting.engine.ScriptEngineType;
@@ -142,7 +143,7 @@ public abstract class ScriptHolderBase {
 
         final ScriptEngineType resolved;
         if (engineType == ScriptEngineType.AUTO) {
-            if (key != null && RHINO_UNSUPPORTED.contains(key) && GraalAvailability.isUsable()) {
+            if (key != null && RHINO_UNSUPPORTED.contains(key)) {
                 resolved = ScriptEngineType.GRAAL;
             } else if (key != null && RHINO_FORCED.contains(key)) {
                 resolved = ScriptEngineType.RHINO;
@@ -181,10 +182,9 @@ public abstract class ScriptHolderBase {
     private void createBackendAndRun(ScriptEngineType engine, Path scriptDataFolder, java.util.List<Map.Entry<ResourceLocation, String>> materialized) throws Exception {
         loading[0] = true;
         try {
-            if (engine != ScriptEngineType.RHINO) {
-                RTE.LOGGER.info("[Script] {} requested {}, using Rhino because {}", name, engine, GraalAvailability.reason());
-            }
-            backend = new RhinoScriptBackend(this::allowClass);
+            backend = engine == ScriptEngineType.RHINO
+                ? new RhinoScriptBackend(this::allowClass)
+                : new GraalScriptBackend(this::allowClass, scriptDataFolder);
         } catch (Exception | Error e) {
             RTE.LOGGER.error("Failed to create " + engine + " script backend for " + name, e);
             failException = e instanceof Exception exception ? exception : new RuntimeException(e);

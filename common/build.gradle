@@ -19,6 +19,8 @@ dependencies {
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     
     
+    modImplementation "org.graalvm.sdk:graal-sdk:23.0.1"
+    modImplementation "org.graalvm.js:js:23.0.1"
     modImplementation "org.mozilla:rhino:1.7.15"
     if (rootProject.rteDeps.msd) {
         compileOnly files("../libs/${rootProject.rteDeps.msd}")

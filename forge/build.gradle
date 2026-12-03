@@ -52,6 +52,18 @@ dependencies {
     forgeRuntimeLibrary("io.github.spair:imgui-java-natives-macos:1.86.12") { exclude group: 'org.lwjgl' }
     implementation "org.mozilla:rhino:1.7.15"
     include "org.mozilla:rhino:1.7.15"
+    forgeRuntimeLibrary "org.graalvm.sdk:graal-sdk:23.0.1"
+    forgeRuntimeLibrary "org.graalvm.js:js:23.0.1"
+    forgeRuntimeLibrary "org.graalvm.regex:regex:23.0.1"
+    forgeRuntimeLibrary "org.graalvm.truffle:truffle-api:23.0.1"
+    implementation "org.graalvm.sdk:graal-sdk:23.0.1"
+    include "org.graalvm.sdk:graal-sdk:23.0.1"
+    implementation "org.graalvm.js:js:23.0.1"
+    include "org.graalvm.js:js:23.0.1"
+    implementation "org.graalvm.regex:regex:23.0.1"
+    include "org.graalvm.regex:regex:23.0.1"
+    implementation "org.graalvm.truffle:truffle-api:23.0.1"
+    include "org.graalvm.truffle:truffle-api:23.0.1"
     implementation("io.github.spair:imgui-java-binding:1.86.12") { exclude group: 'org.lwjgl' }
     implementation("io.github.spair:imgui-java-lwjgl3:1.86.12") { exclude group: 'org.lwjgl' }
     include("io.github.spair:imgui-java-binding:1.86.12") { exclude group: 'org.lwjgl' }

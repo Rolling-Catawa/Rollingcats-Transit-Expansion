@@ -24,17 +24,70 @@
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
  * OTHER DEALINGS IN THE SOFTWARE.
  */
-package de.javagl.obj;
+
+package cn.jstxjf_.rte.gfxext.obj;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * An in-memory representation of an OBJ file. This interface is only
- * a combination of a {@link ReadableObj} and a {@link WritableObj}.<br>
- * <br>
- * An {@link Obj} may be created with the {@link Objs#create()} method.
- * The {@link ObjReader#read(java.io.InputStream)} method may be used to 
- * create an {@link Obj} from an OBJ file. 
+ * Default implementation of an ObjGroup
  */
-public interface Obj extends ReadableObj, WritableObj
+final class DefaultObjGroup implements ObjGroup
 {
-    // No additional methods
+    /**
+     * The name of this group.
+     */
+    private String name;
+    
+    /**
+     * The faces in this group
+     */
+    private List<ObjFace> faces;
+
+    /**
+     * Creates a new ObjGroup with the given name
+     * 
+     * @param name The name of this ObjGroup
+     */
+    DefaultObjGroup(String name)
+    {
+        this.name = name;
+        faces = new ArrayList<ObjFace>();
+    }
+
+    @Override
+    public String getName()
+    {
+        return name;
+    }
+
+    /**
+     * Add the given face to this group
+     * 
+     * @param face The face to add
+     */
+    void addFace(ObjFace face)
+    {
+        faces.add(face);
+    }
+
+    @Override
+    public int getNumFaces()
+    {
+        return faces.size();
+    }
+
+    @Override
+    public ObjFace getFace(int index)
+    {
+        return faces.get(index);
+    }
+
+    @Override
+    public String toString()
+    {
+        return "ObjGroup[name=" + name + ",#faces=" + faces.size() + "]";
+    }
+
 }

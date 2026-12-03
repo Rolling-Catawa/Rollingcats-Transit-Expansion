@@ -24,7 +24,7 @@
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
  * OTHER DEALINGS IN THE SOFTWARE.
  */
-package de.javagl.obj;
+package cn.jstxjf_.rte.gfxext.obj;
 
 import java.nio.BufferOverflowException;
 import java.nio.ByteBuffer;

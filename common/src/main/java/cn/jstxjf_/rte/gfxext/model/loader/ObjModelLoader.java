@@ -8,7 +8,7 @@ import cn.jstxjf_.rte.gfxext.model.Vertex;
 import cn.jstxjf_.rte.gfxext.reuse.AtlasManager;
 import cn.jstxjf_.rte.gfxext.util.ResourceUtil;
 import cn.jstxjf_.rte.gfx.math.Vector3f;
-import de.javagl.obj.*;
+import cn.jstxjf_.rte.gfxext.obj.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.apache.commons.io.FilenameUtils;

@@ -24,7 +24,7 @@
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
  * OTHER DEALINGS IN THE SOFTWARE.
  */
-package de.javagl.obj;
+package cn.jstxjf_.rte.gfxext.obj;
 
 import java.util.LinkedHashMap;
 import java.util.List;

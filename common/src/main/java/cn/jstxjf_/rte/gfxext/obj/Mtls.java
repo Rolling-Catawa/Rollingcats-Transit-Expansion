@@ -24,70 +24,30 @@
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
  * OTHER DEALINGS IN THE SOFTWARE.
  */
-
-package de.javagl.obj;
-
-import java.util.ArrayList;
-import java.util.List;
+package cn.jstxjf_.rte.gfxext.obj;
 
 /**
- * Default implementation of an ObjGroup
+ * Methods to create {@link Mtl} instances
  */
-final class DefaultObjGroup implements ObjGroup
+public class Mtls
 {
     /**
-     * The name of this group.
+     * Creates a new default {@link Mtl}
+     * 
+     * @param name The name of the material
+     * @return The {@link Mtl}
      */
-    private String name;
+    public static Mtl create(String name)
+    {
+        return new DefaultMtl(name);
+    }
     
     /**
-     * The faces in this group
+     * Private constructor to prevent instantiation
      */
-    private List<ObjFace> faces;
-
-    /**
-     * Creates a new ObjGroup with the given name
-     * 
-     * @param name The name of this ObjGroup
-     */
-    DefaultObjGroup(String name)
+    private Mtls()
     {
-        this.name = name;
-        faces = new ArrayList<ObjFace>();
-    }
-
-    @Override
-    public String getName()
-    {
-        return name;
-    }
-
-    /**
-     * Add the given face to this group
-     * 
-     * @param face The face to add
-     */
-    void addFace(ObjFace face)
-    {
-        faces.add(face);
-    }
-
-    @Override
-    public int getNumFaces()
-    {
-        return faces.size();
-    }
-
-    @Override
-    public ObjFace getFace(int index)
-    {
-        return faces.get(index);
-    }
-
-    @Override
-    public String toString()
-    {
-        return "ObjGroup[name=" + name + ",#faces=" + faces.size() + "]";
+        // Private constructor to prevent instantiation
     }
 
 }

@@ -25,7 +25,7 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package de.javagl.obj;
+package cn.jstxjf_.rte.gfxext.obj;
 
 import java.util.ArrayList;
 import java.util.Arrays;

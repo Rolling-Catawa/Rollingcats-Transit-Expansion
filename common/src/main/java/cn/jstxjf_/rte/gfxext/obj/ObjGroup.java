@@ -24,30 +24,39 @@
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
  * OTHER DEALINGS IN THE SOFTWARE.
  */
-package de.javagl.obj;
+
+package cn.jstxjf_.rte.gfxext.obj;
 
 /**
- * Methods to create {@link Mtl} instances
+ * Interface describing a single group of an OBJ file. This may either
+ * be a geometry group that is identified by the <code>'g'</code> token, 
+ * or a group that is implied by a common material, identified by the 
+ * <code>'usemtl'</code> token.
  */
-public class Mtls
+public interface ObjGroup
 {
     /**
-     * Creates a new default {@link Mtl}
+     * Returns the name of this group.
      * 
-     * @param name The name of the material
-     * @return The {@link Mtl}
+     * @return The name of this group.
      */
-    public static Mtl create(String name)
-    {
-        return new DefaultMtl(name);
-    }
-    
+    String getName();
+
     /**
-     * Private constructor to prevent instantiation
+     * Returns the number of faces in this group.
+     * 
+     * @return The number of faces in this group.
      */
-    private Mtls()
-    {
-        // Private constructor to prevent instantiation
-    }
+    int getNumFaces();
+
+    /**
+     * Returns the face with the given index.
+     * 
+     * @param index The index of the face
+     * @return The face with the given index.
+     * @throws IndexOutOfBoundsException If the index is negative or not
+     * smaller than {@link #getNumFaces()}
+     */
+    ObjFace getFace(int index);
 
 }

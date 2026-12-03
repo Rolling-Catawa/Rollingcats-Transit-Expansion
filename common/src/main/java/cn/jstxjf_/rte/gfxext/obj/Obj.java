@@ -24,39 +24,17 @@
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
  * OTHER DEALINGS IN THE SOFTWARE.
  */
-
-package de.javagl.obj;
+package cn.jstxjf_.rte.gfxext.obj;
 
 /**
- * Interface describing a single group of an OBJ file. This may either
- * be a geometry group that is identified by the <code>'g'</code> token, 
- * or a group that is implied by a common material, identified by the 
- * <code>'usemtl'</code> token.
+ * An in-memory representation of an OBJ file. This interface is only
+ * a combination of a {@link ReadableObj} and a {@link WritableObj}.<br>
+ * <br>
+ * An {@link Obj} may be created with the {@link Objs#create()} method.
+ * The {@link ObjReader#read(java.io.InputStream)} method may be used to 
+ * create an {@link Obj} from an OBJ file. 
  */
-public interface ObjGroup
+public interface Obj extends ReadableObj, WritableObj
 {
-    /**
-     * Returns the name of this group.
-     * 
-     * @return The name of this group.
-     */
-    String getName();
-
-    /**
-     * Returns the number of faces in this group.
-     * 
-     * @return The number of faces in this group.
-     */
-    int getNumFaces();
-
-    /**
-     * Returns the face with the given index.
-     * 
-     * @param index The index of the face
-     * @return The face with the given index.
-     * @throws IndexOutOfBoundsException If the index is negative or not
-     * smaller than {@link #getNumFaces()}
-     */
-    ObjFace getFace(int index);
-
+    // No additional methods
 }

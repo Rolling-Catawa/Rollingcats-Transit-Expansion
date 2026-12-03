@@ -1,6 +1,6 @@
 package cn.jstxjf_.rte.mapping.render.obj;
 
-import de.javagl.obj.*;
+import cn.jstxjf_.rte.gfxext.obj.*;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import cn.jstxjf_.rte.mapping.holder.Identifier;

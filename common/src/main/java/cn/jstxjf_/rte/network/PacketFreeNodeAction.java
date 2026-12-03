@@ -82,7 +82,8 @@ public class PacketFreeNodeAction extends RtePacket {
             if (action == PASTE) {
                 final net.minecraft.world.phys.Vec3 point = new net.minecraft.world.phys.Vec3(x, y, z);
                 if (Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z)
-                        && nativePlayer.distanceToSqr(point) <= 4096) {
+                        && nativePlayer.distanceToSqr(point) <= 4096
+                        && cn.jstxjf_.rte.util.RailEditPermission.allowed(nativePlayer, x, y, z)) {
                     final net.minecraft.core.BlockPos created = FreeNodeManager.paste(
                             cn.jstxjf_.rte.compat.McCompat.serverLevel(nativePlayer), nativePlayer, point, angle, pitch, face, fitting);
                     if (created != null) {
@@ -98,7 +99,8 @@ public class PacketFreeNodeAction extends RtePacket {
                 return;
             }
             final net.minecraft.world.phys.Vec3 point = FreeNodeManager.getPoint(anchor, node);
-            if (nativePlayer.distanceToSqr(point) > 4096) {
+            if (nativePlayer.distanceToSqr(point) > 4096
+                    || !cn.jstxjf_.rte.util.RailEditPermission.allowed(nativePlayer, point.x, point.y, point.z)) {
                 if (action == DELETE) {
                     sendDeleteResult(player, anchor, false);
                 }

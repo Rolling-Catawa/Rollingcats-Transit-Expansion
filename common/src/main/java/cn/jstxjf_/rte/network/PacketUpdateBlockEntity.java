@@ -49,8 +49,12 @@ public class PacketUpdateBlockEntity extends RtePacket {
     protected void handleServer(MinecraftServer server, ServerPlayer player) {
         server.execute(() -> {
             final net.minecraft.server.level.ServerPlayer nativePlayer = player;
+            if (nativePlayer == null || !cn.jstxjf_.rte.util.RailEditPermission.allowed(nativePlayer, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5)) {
+                cn.jstxjf_.rte.util.RailEditPermission.logRejected("PacketUpdateBlockEntity", nativePlayer);
+                return;
+            }
             final BlockEntity blockEntity = cn.jstxjf_.rte.compat.McCompat.serverLevel(nativePlayer).getBlockEntity(new net.minecraft.core.BlockPos(pos.getX(), pos.getY(), pos.getZ()));
-            if (blockEntity == null) {
+            if (!(blockEntity instanceof BlockEyeCandy.BlockEntityEyeCandy) && !(blockEntity instanceof BlockDirectNode.BlockEntityDirectNode)) {
                 return;
             }
 
@@ -73,8 +77,6 @@ public class PacketUpdateBlockEntity extends RtePacket {
                 }
             } else if (blockEntity instanceof BlockDirectNode.BlockEntityDirectNode directNode) {
                 directNode.readCompoundTag(new CompoundTag(nativeTag));
-            } else {
-                cn.jstxjf_.rte.compat.McCompat.loadBlockEntity(blockEntity, nativeTag);
             }
 
             blockEntity.setChanged();

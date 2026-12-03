@@ -79,10 +79,7 @@ public final class GangwayPolicy {
             if (vehicle.has("gangway_connection_id") && !vehicle.get("gangway_connection_id").getAsString().trim().isEmpty()) {
                 return false;
             }
-            if (vehicle.has("has_gangway_connection") && vehicle.get("has_gangway_connection").getAsBoolean()) {
-                return false;
-            }
-            return !vehicle.has("base_train_type") || vehicle.get("base_train_type").getAsString().trim().isEmpty();
+            return vehicle.has("has_gangway_connection") && !vehicle.get("has_gangway_connection").getAsBoolean();
         } catch (Exception e) {
             return false;
         }

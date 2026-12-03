@@ -5,6 +5,18 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
+## 1.0.0-hotfix.2（开发中）
+
+### English
+
+- Fixed players being unable to walk between cars of trains whose resource pack leaves out every gangway field. Only `has_gangway_connection: false` now stops "Force gangways on all cars". (#11)
+
+### 中文
+
+- 修复资源包没有写任何贯通道字段的列车无法在车厢之间走动。现在只有明确写了 `has_gangway_connection: false` 才会让“强制所有车厢带贯通道”不生效。（#11）
+
+---
+
 ## 1.0.0-hotfix.1
 
 ### English

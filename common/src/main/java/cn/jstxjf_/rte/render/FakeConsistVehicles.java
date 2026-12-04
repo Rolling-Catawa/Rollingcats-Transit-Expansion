@@ -33,6 +33,9 @@ public final class FakeConsistVehicles {
     private static final Map<Long, Fake> FAKES = new HashMap<>();
     private static java.lang.reflect.Field oldSpeedField;
     private static boolean oldSpeedMissing;
+    private static java.lang.reflect.Field doorValueField;
+    private static java.lang.reflect.Field oldDoorValueField;
+    private static boolean doorFieldsMissing;
     private static boolean failureLogged;
     private static boolean disabled;
 
@@ -112,6 +115,7 @@ public final class FakeConsistVehicles {
             }
             FakeVehiclePositions.put(fake.vehicle.getId(), positions);
             fake.updateSpeed(Math.abs(view.speed()) / MILLIS_PER_SECOND);
+            fake.updateDoors(anyDoorOpen(view));
             alive.add(view.id());
         }
         FAKES.entrySet().removeIf(entry -> {
@@ -190,6 +194,36 @@ public final class FakeConsistVehicles {
         return list;
     }
 
+    private static boolean anyDoorOpen(FreeConsistClient.View view) {
+        for (int i = 0; i < view.cars(); i++) {
+            final Map<String, Double> parts = FreeConsistClient.parts(view.id(), i);
+            if (cn.jstxjf_.rte.consist.PartRules.value(parts, cn.jstxjf_.rte.consist.PartRules.DOOR_LEFT) >= 0.5
+                    || cn.jstxjf_.rte.consist.PartRules.value(parts, cn.jstxjf_.rte.consist.PartRules.DOOR_RIGHT) >= 0.5) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void setDoorValue(VehicleExtension vehicle, double previous, double value) {
+        if (doorFieldsMissing) {
+            return;
+        }
+        try {
+            final Object data = vehicle.persistentVehicleData;
+            if (doorValueField == null) {
+                doorValueField = data.getClass().getDeclaredField("doorValue");
+                doorValueField.setAccessible(true);
+                oldDoorValueField = data.getClass().getDeclaredField("oldDoorValue");
+                oldDoorValueField.setAccessible(true);
+            }
+            oldDoorValueField.setDouble(data, previous);
+            doorValueField.setDouble(data, value);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            doorFieldsMissing = true;
+        }
+    }
+
     private static void setOldSpeed(VehicleExtension vehicle, double value) {
         if (oldSpeedMissing) {
             return;
@@ -211,6 +245,8 @@ public final class FakeConsistVehicles {
         private final String signature;
         private final List<VehicleCar> cars;
         private double lastSpeed;
+        private double doorValue;
+        private long doorMillis;
         private double changePerTick;
         private long changedAt;
 
@@ -231,6 +267,14 @@ public final class FakeConsistVehicles {
             }
             ((VehicleAccessor) (Object) vehicle).rte$setSpeed(speed);
             setOldSpeed(vehicle, speed - changePerTick);
+        }
+
+        private void updateDoors(boolean open) {
+            final long now = System.currentTimeMillis();
+            final double previous = doorValue;
+            doorValue = cn.jstxjf_.rte.consist.DoorMotion.step(doorValue, open, doorMillis == 0 ? 0 : now - doorMillis);
+            doorMillis = now;
+            setDoorValue(vehicle, previous, doorValue);
         }
     }
 }

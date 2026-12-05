@@ -158,7 +158,10 @@ public final class FreeNodeEditor {
                 return beginDrag();
             }
             if (hovered != null) {
-                selectNextAtCursor();
+                if (deletePending == null) {
+                    deletePending = hovered;
+                    PacketFreeNodeAction.send(PacketFreeNodeAction.DELETE, hovered);
+                }
                 return true;
             }
             if (selected != null) {
@@ -175,9 +178,11 @@ public final class FreeNodeEditor {
                 && (selected == null || hoveredHandle == Handle.NONE)) {
             final BlockFreeNode.BlockEntityFreeNode hoveredNode = resolve(hovered);
             if (hoveredNode != null) {
-                selected = hovered;
-                activeHandle = Handle.NONE;
-                minecraft.setScreen(DirectNodeScreen.createScreen(hoveredNode, () -> null));
+                if (hovered.equals(selected)) {
+                    minecraft.setScreen(DirectNodeScreen.createScreen(hoveredNode, () -> null));
+                } else {
+                    selectNextAtCursor();
+                }
                 return true;
             }
         }

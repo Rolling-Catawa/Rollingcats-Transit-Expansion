@@ -71,6 +71,29 @@ def preprocessSources = tasks.register('preprocessSources') {
     }
 }
 
+tasks.register('activateSources') {
+    group = 'rte'
+    description = 'Rewrites //#if blocks in the source tree in place so the branches for minecraft_version are live code and the others are //$$ comments.'
+    doLast {
+        int mc = project.ext.MC
+        int changed = 0
+        [originalJavaDir, modernJavaDir, devJavaDir, devModernJavaDir].findAll { it.isDirectory() }.each { root ->
+            root.eachFileRecurse(groovy.io.FileType.FILES) { src ->
+                if (!src.name.endsWith('.java')) {
+                    return
+                }
+                def text = src.getText('UTF-8')
+                def activated = project.ext.activateText(text, mc)
+                if (activated != text) {
+                    src.setText(activated, 'UTF-8')
+                    changed++
+                }
+            }
+        }
+        logger.lifecycle("[activate] ${project.name} MC=${mc}, 切换了 ${changed} 个文件")
+    }
+}
+
 def ideaSyncActive = Boolean.getBoolean('idea.sync.active')
 if (ideaSyncActive && project.ext.MC < 12101) {
     sourceSets.main.java.srcDirs = [originalJavaDir, devJavaDir].findAll { it.isDirectory() }

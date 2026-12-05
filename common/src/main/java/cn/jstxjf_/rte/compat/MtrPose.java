@@ -17,7 +17,7 @@ public final class MtrPose {
 
     public static Vector forwards(PositionAndRotation positionAndRotation, Vector vector) {
         //#if MC>=12101
-        return positionAndRotation.transformForwards(vector, Vector::rotateX, Vector::rotateY, Vector::rotateZ, Vector::add);
+        //$$ return positionAndRotation.transformForwards(vector, Vector::rotateX, Vector::rotateY, Vector::rotateZ, Vector::add);
         //#else
         return positionAndRotation.transformForwards(vector, Vector::rotateX, Vector::rotateY, Vector::add);
         //#endif
@@ -29,12 +29,12 @@ public final class MtrPose {
             final boolean hasPitch = vehicle.getTransportMode().hasPitchAscending || vehicle.getTransportMode().hasPitchDescending;
             final ObjectArrayList<PositionAndRotation> bogiePositions = new ObjectArrayList<>();
             //#if MC>=12101
-            final var pair = vehicle.getVehicleCarsAndPositions().get(carIndex);
-            final int tiltMultiplier = vehicle.getReversed() ? -1 : 1;
-            pair.right().forEach(bogie -> bogiePositions.add(new PositionAndRotation(
-                bogie.positionAndTiltAngle1().position(), bogie.positionAndTiltAngle2().position(),
-                bogie.positionAndTiltAngle1().tiltAngle() * tiltMultiplier, bogie.positionAndTiltAngle2().tiltAngle() * tiltMultiplier, true)));
-            final VehicleCar vehicleCar = pair.left();
+            //$$ final var pair = vehicle.getVehicleCarsAndPositions().get(carIndex);
+            //$$ final int tiltMultiplier = vehicle.getReversed() ? -1 : 1;
+            //$$ pair.right().forEach(bogie -> bogiePositions.add(new PositionAndRotation(
+                //$$ bogie.positionAndTiltAngle1().position(), bogie.positionAndTiltAngle2().position(),
+                //$$ bogie.positionAndTiltAngle1().tiltAngle() * tiltMultiplier, bogie.positionAndTiltAngle2().tiltAngle() * tiltMultiplier, true)));
+            //$$ final VehicleCar vehicleCar = pair.left();
             //#else
             final var pair = vehicle.getVehicleCarsAndPositions().get(carIndex);
             pair.right().forEach(bogie -> bogiePositions.add(new PositionAndRotation(bogie.left(), bogie.right(), true)));
@@ -48,7 +48,7 @@ public final class MtrPose {
 
     public static PositionAndRotation renderPositionAndRotation(@Nullable Vector3d offsetVector, @Nullable Double offsetRotation, @Nullable PositionAndRotation ridingCarPositionAndRotation, PositionAndRotation absolutePositionAndRotation, Vector3d cameraShakeOffset) {
         //#if MC>=12101
-        return RenderVehicles.getRenderPositionAndRotation(offsetVector == null ? null : offsetVector.data, offsetRotation, ridingCarPositionAndRotation, absolutePositionAndRotation, cameraShakeOffset.data);
+        //$$ return RenderVehicles.getRenderPositionAndRotation(offsetVector == null ? null : offsetVector.data, offsetRotation, ridingCarPositionAndRotation, absolutePositionAndRotation, cameraShakeOffset.data);
         //#else
         return RenderVehicles.getRenderPositionAndRotation(offsetVector, offsetRotation, ridingCarPositionAndRotation, absolutePositionAndRotation, cameraShakeOffset);
         //#endif

@@ -51,7 +51,7 @@ public abstract class RailMixin implements RailExtraSupplier {
 
     @Inject(
             //#if MC>=12101
-            method = "copy(Lorg/mtr/core/data/Rail;Lorg/mtr/core/data/Rail$Shape;DJDDDDDDDDDDD)Lorg/mtr/core/data/Rail;",
+            //$$ method = "copy(Lorg/mtr/core/data/Rail;Lorg/mtr/core/data/Rail$Shape;DJDDDDDDDDDDD)Lorg/mtr/core/data/Rail;",
             //#else
             method = "copy(Lorg/mtr/core/data/Rail;Lorg/mtr/core/data/Rail$Shape;D)Lorg/mtr/core/data/Rail;",
             //#endif
@@ -59,7 +59,7 @@ public abstract class RailMixin implements RailExtraSupplier {
             remap = false
     )
     //#if MC>=12101
-    private static void rte$copyShapeExtras(Rail source, Rail.Shape shape, double verticalRadius, long extra0, double extra1, double extra2, double extra3, double extra4, double extra5, double extra6, double extra7, double extra8, double extra9, double extra10, double extra11, CallbackInfoReturnable<Rail> cir) {
+    //$$ private static void rte$copyShapeExtras(Rail source, Rail.Shape shape, double verticalRadius, long extra0, double extra1, double extra2, double extra3, double extra4, double extra5, double extra6, double extra7, double extra8, double extra9, double extra10, double extra11, CallbackInfoReturnable<Rail> cir) {
     //#else
     private static void rte$copyShapeExtras(Rail source, Rail.Shape shape, double verticalRadius, CallbackInfoReturnable<Rail> cir) {
     //#endif

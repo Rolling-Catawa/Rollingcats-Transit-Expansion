@@ -11,7 +11,7 @@ public final class WidgetCompat {
         //#if MC>=11903
         return net.minecraft.client.gui.components.Button.builder(message, onPress).bounds(x, y, width, height).build();
         //#else
-        return new net.minecraft.client.gui.components.Button(x, y, width, height, message, onPress);
+        //$$ return new net.minecraft.client.gui.components.Button(x, y, width, height, message, onPress);
         //#endif
     }
 
@@ -19,7 +19,7 @@ public final class WidgetCompat {
         //#if MC>=11903
         return widget.getX();
         //#else
-        return widget.x;
+        //$$ return widget.x;
         //#endif
     }
 
@@ -27,7 +27,7 @@ public final class WidgetCompat {
         //#if MC>=11903
         return widget.getY();
         //#else
-        return widget.y;
+        //$$ return widget.y;
         //#endif
     }
 
@@ -35,7 +35,7 @@ public final class WidgetCompat {
         //#if MC>=11903
         widget.setX(x);
         //#else
-        widget.x = x;
+        //$$ widget.x = x;
         //#endif
     }
 
@@ -43,7 +43,7 @@ public final class WidgetCompat {
         //#if MC>=11903
         widget.setY(y);
         //#else
-        widget.y = y;
+        //$$ widget.y = y;
         //#endif
     }
 }

@@ -13,7 +13,7 @@ public final class VehicleLightRenderType extends RenderType {
     private static final Function<ResourceLocation, RenderType> GLOW = Util.memoize(texture -> create(
         "rte_vehicle_light_glow",
         //#if MC>=12101
-        DefaultVertexFormat.POSITION_TEX_COLOR,
+        //$$ DefaultVertexFormat.POSITION_TEX_COLOR,
         //#else
         DefaultVertexFormat.POSITION_COLOR_TEX,
         //#endif
@@ -23,7 +23,7 @@ public final class VehicleLightRenderType extends RenderType {
         false,
         CompositeState.builder()
             //#if MC>=12101
-            .setShaderState(new ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader))
+            //$$ .setShaderState(new ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader))
             //#else
             .setShaderState(POSITION_COLOR_TEX_SHADER)
             //#endif

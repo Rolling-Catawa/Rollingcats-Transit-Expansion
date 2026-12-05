@@ -35,7 +35,7 @@ public abstract class EntityMixin {
         //#if MC>=11904
         if (entity == null || entity.noPhysics || entity.isSpectator() || entity instanceof Interaction) {
         //#else
-        if (entity == null || entity.noPhysics || entity.isSpectator()) {
+        //$$ if (entity == null || entity.noPhysics || entity.isSpectator()) {
         //#endif
             return;
         }

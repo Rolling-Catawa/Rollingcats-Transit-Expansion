@@ -43,7 +43,7 @@ public abstract class ItemRendererMixin {
         //#if MC>=11904
         ItemDisplayContext transformType,
         //#else
-        net.minecraft.client.renderer.block.model.ItemTransforms.TransformType transformType,
+        //$$ net.minecraft.client.renderer.block.model.ItemTransforms.TransformType transformType,
         //#endif
         boolean leftHand,
         PoseStack poseStack,

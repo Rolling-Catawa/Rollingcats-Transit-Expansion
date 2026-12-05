@@ -3,12 +3,12 @@ package cn.jstxjf_.rte.render.console;
 //#if MC>=11903
 import com.mojang.math.Axis;
 //#else
-import cn.jstxjf_.rte.compat.Axis;
+//$$ import cn.jstxjf_.rte.compat.Axis;
 //#endif
 //#if MC>=12000
 import net.minecraft.client.gui.GuiGraphics;
 //#else
-import cn.jstxjf_.rte.compat.GuiGraphics;
+//$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;

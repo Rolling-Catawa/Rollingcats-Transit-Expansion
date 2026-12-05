@@ -142,7 +142,7 @@ public final class FakeConsistVehicles {
                 return null;
             }
             //#if MC>=12101
-            cars.add(new VehicleCar(definition.type(), definition.length(), definition.width(), 0, definition.bogie1(), definition.bogie2(), definition.padding1(), definition.padding2()));
+            //$$ cars.add(new VehicleCar(definition.type(), definition.length(), definition.width(), 0, definition.bogie1(), definition.bogie2(), definition.padding1(), definition.padding2()));
             //#else
             cars.add(new VehicleCar(definition.type(), definition.length(), definition.width(), definition.bogie1(), definition.bogie2(), definition.padding1(), definition.padding2()));
             //#endif
@@ -184,7 +184,7 @@ public final class FakeConsistVehicles {
                 final Vector ahead = new Vector(points[b], points[b + 1], points[b + 2]);
                 final Vector behind = new Vector(points[b + 3], points[b + 4], points[b + 5]);
                 //#if MC>=12101
-                bogies.add(new Vehicle.BogiePosition(new Vehicle.PositionAndTiltAngle(ahead, 0), new Vehicle.PositionAndTiltAngle(behind, 0)));
+                //$$ bogies.add(new Vehicle.BogiePosition(new Vehicle.PositionAndTiltAngle(ahead, 0), new Vehicle.PositionAndTiltAngle(behind, 0)));
                 //#else
                 bogies.add(new ObjectObjectImmutablePair<>(ahead, behind));
                 //#endif

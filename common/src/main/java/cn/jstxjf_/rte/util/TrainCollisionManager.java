@@ -426,7 +426,7 @@ public final class TrainCollisionManager {
 
     private static Vector toLocal(PositionAndRotation pose, double x, double y, double z) {
         //#if MC>=12101
-        return pose.transformBackwards(new Vector(x, y, z), Vector::rotateX, Vector::rotateY, Vector::rotateZ, Vector::add);
+        //$$ return pose.transformBackwards(new Vector(x, y, z), Vector::rotateX, Vector::rotateY, Vector::rotateZ, Vector::add);
         //#else
         return pose.transformBackwards(new Vector(x, y, z), Vector::rotateX, Vector::rotateY, Vector::add);
         //#endif
@@ -434,7 +434,7 @@ public final class TrainCollisionManager {
 
     private static Vector toWorld(PositionAndRotation pose, Vector local) {
         //#if MC>=12101
-        return pose.transformForwards(local, Vector::rotateX, Vector::rotateY, Vector::rotateZ, Vector::add);
+        //$$ return pose.transformForwards(local, Vector::rotateX, Vector::rotateY, Vector::rotateZ, Vector::add);
         //#else
         return pose.transformForwards(local, Vector::rotateX, Vector::rotateY, Vector::add);
         //#endif

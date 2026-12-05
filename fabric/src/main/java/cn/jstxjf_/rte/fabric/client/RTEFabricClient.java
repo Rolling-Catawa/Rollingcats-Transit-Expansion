@@ -63,7 +63,7 @@ public final class RTEFabricClient implements ClientModInitializer {
         );
 
         //#if MC>=12101
-        java.util.Optional.of(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB, cn.jstxjf_.rte.RTECreativeModeTabs.EYE_CANDY.identifier))
+        //$$ java.util.Optional.of(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB, cn.jstxjf_.rte.RTECreativeModeTabs.EYE_CANDY.identifier))
         //#else
         net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB
             .getResourceKey(cn.jstxjf_.rte.RTECreativeModeTabs.EYE_CANDY.creativeModeTab)

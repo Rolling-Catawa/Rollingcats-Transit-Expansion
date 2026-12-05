@@ -16,12 +16,12 @@ public abstract class VehicleFakePositionsMixin {
     @SuppressWarnings("unchecked")
     @Inject(method = "getVehicleCarsAndPositions", at = @At("HEAD"), cancellable = true, require = 0)
     //#if MC>=12101
-    private void rte$fakePositions(CallbackInfoReturnable<ObjectArrayList<ObjectObjectImmutablePair<VehicleCar, ObjectArrayList<Vehicle.BogiePosition>>>> cir) {
-        final Object positions = FakeVehiclePositions.get(((Vehicle) (Object) this).getId());
-        if (positions instanceof ObjectArrayList<?>) {
-            cir.setReturnValue((ObjectArrayList<ObjectObjectImmutablePair<VehicleCar, ObjectArrayList<Vehicle.BogiePosition>>>) positions);
-        }
-    }
+    //$$ private void rte$fakePositions(CallbackInfoReturnable<ObjectArrayList<ObjectObjectImmutablePair<VehicleCar, ObjectArrayList<Vehicle.BogiePosition>>>> cir) {
+        //$$ final Object positions = FakeVehiclePositions.get(((Vehicle) (Object) this).getId());
+        //$$ if (positions instanceof ObjectArrayList<?>) {
+            //$$ cir.setReturnValue((ObjectArrayList<ObjectObjectImmutablePair<VehicleCar, ObjectArrayList<Vehicle.BogiePosition>>>) positions);
+        //$$ }
+    //$$ }
     //#else
     private void rte$fakePositions(CallbackInfoReturnable<ObjectArrayList<ObjectObjectImmutablePair<VehicleCar, ObjectArrayList<ObjectObjectImmutablePair<org.mtr.core.tool.Vector, org.mtr.core.tool.Vector>>>>> cir) {
         final Object positions = FakeVehiclePositions.get(((Vehicle) (Object) this).getId());

@@ -24,7 +24,7 @@ public abstract class ScreenConsistSpawnMixin {
     //#if MC>=11904
     protected abstract <T extends GuiEventListener & net.minecraft.client.gui.components.Renderable & NarratableEntry> T addRenderableWidget(T widget);
     //#else
-    protected abstract <T extends GuiEventListener & net.minecraft.client.gui.components.Widget & NarratableEntry> T addRenderableWidget(T widget);
+    //$$ protected abstract <T extends GuiEventListener & net.minecraft.client.gui.components.Widget & NarratableEntry> T addRenderableWidget(T widget);
     //#endif
 
     @Inject(method = "init(Lnet/minecraft/client/Minecraft;II)V", at = @At("TAIL"))
@@ -42,7 +42,7 @@ public abstract class ScreenConsistSpawnMixin {
         //#if MC>=11903
         addRenderableWidget(Button.builder(label, onPress).bounds(8, this.height - 28, 140, 20).build());
         //#else
-        addRenderableWidget(new Button(8, this.height - 28, 140, 20, label, onPress));
+        //$$ addRenderableWidget(new Button(8, this.height - 28, 140, 20, label, onPress));
         //#endif
     }
 

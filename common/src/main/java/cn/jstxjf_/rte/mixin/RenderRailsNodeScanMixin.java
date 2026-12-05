@@ -41,7 +41,7 @@ public abstract class RenderRailsNodeScanMixin {
         final LocalPlayer player = minecraft.player;
         final ClientLevel level = minecraft.level;
         //#if MC>=12101
-        if (player == null || level == null || !RenderRails.isHoldingRailRelated(player)) {
+        //$$ if (player == null || level == null || !RenderRails.isHoldingRailRelated(player)) {
         //#else
         if (player == null || level == null || !RenderRails.isHoldingRailRelated(new ClientPlayerEntity(player))) {
         //#endif
@@ -91,7 +91,7 @@ public abstract class RenderRailsNodeScanMixin {
                     final org.mtr.mapping.holder.BlockState blockState = new org.mtr.mapping.holder.BlockState(state);
                     final org.mtr.mapping.holder.BlockPos blockPos = new org.mtr.mapping.holder.BlockPos(x, y, z);
                     //#if MC>=12101
-                    RenderRailsNodeInvoker.rte$invokeRenderNode(blockState.data, blockPos.data, () -> rte$isOrphanConnectedNode(blockState, blockPos), light);
+                    //$$ RenderRailsNodeInvoker.rte$invokeRenderNode(blockState.data, blockPos.data, () -> rte$isOrphanConnectedNode(blockState, blockPos), light);
                     //#else
                     RenderRailsNodeInvoker.rte$invokeRenderNode(blockState, blockPos, () -> rte$isOrphanConnectedNode(blockState, blockPos), light);
                     //#endif

@@ -128,7 +128,7 @@ public final class ManualDrivingPhysics {
         final PathData pathData = path.get(index);
         try {
             //#if MC>=12101
-            return pathData.getPositionAndTiltAngle(data, clamped - pathData.getStartDistance()).position();
+            //$$ return pathData.getPositionAndTiltAngle(data, clamped - pathData.getStartDistance()).position();
             //#else
             return pathData.getPosition(clamped - pathData.getStartDistance());
             //#endif

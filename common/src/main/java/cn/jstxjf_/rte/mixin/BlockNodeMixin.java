@@ -28,12 +28,12 @@ import java.util.Optional;
 public abstract class BlockNodeMixin {
 
     //#if MC>=12101
-    @Inject(method = "getShape", at = @At("HEAD"), cancellable = true, require = 0)
-    private void rte$getOutlineShape2(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter world, net.minecraft.core.BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context, CallbackInfoReturnable<net.minecraft.world.phys.shapes.VoxelShape> cir) {
-        if ((Object) this instanceof BlockFreeNode) {
-            cir.setReturnValue(net.minecraft.world.phys.shapes.Shapes.empty());
-        }
-    }
+    //$$ @Inject(method = "getShape", at = @At("HEAD"), cancellable = true, require = 0)
+    //$$ private void rte$getOutlineShape2(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter world, net.minecraft.core.BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context, CallbackInfoReturnable<net.minecraft.world.phys.shapes.VoxelShape> cir) {
+        //$$ if ((Object) this instanceof BlockFreeNode) {
+            //$$ cir.setReturnValue(net.minecraft.world.phys.shapes.Shapes.empty());
+        //$$ }
+    //$$ }
     //#else
     @Inject(method = "getOutlineShape2", at = @At("HEAD"), cancellable = true)
     private void rte$getOutlineShape2(BlockState state, BlockView world, BlockPos pos, ShapeContext context, CallbackInfoReturnable<VoxelShape> cir) {
@@ -44,13 +44,13 @@ public abstract class BlockNodeMixin {
     //#endif
 
     //#if MC>=12101
-    @Inject(method = "useWithoutItem", at = @At("HEAD"), cancellable = true, require = 0)
-    private void rte$onUse2(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level world, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit, CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
-        final ActionResult result = rte$onUse2Handle(new BlockState(state), new World(world), new BlockPos(pos), new PlayerEntity(player));
-        if (result != null) {
-            cir.setReturnValue(result.data);
-        }
-    }
+    //$$ @Inject(method = "useWithoutItem", at = @At("HEAD"), cancellable = true, require = 0)
+    //$$ private void rte$onUse2(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level world, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit, CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
+        //$$ final ActionResult result = rte$onUse2Handle(new BlockState(state), new World(world), new BlockPos(pos), new PlayerEntity(player));
+        //$$ if (result != null) {
+            //$$ cir.setReturnValue(result.data);
+        //$$ }
+    //$$ }
     //#else
     @Inject(method = "onUse2", at = @At("HEAD"), cancellable = true)
     private void rte$onUse2(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit, CallbackInfoReturnable<ActionResult> cir) {

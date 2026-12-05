@@ -3,7 +3,7 @@ package cn.jstxjf_.rte.mixin;
 //#if MC>=12000
 import net.minecraft.client.gui.GuiGraphics;
 //#else
-import cn.jstxjf_.rte.compat.GuiGraphics;
+//$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import cn.jstxjf_.rte.render.FreeNodeEditor;
 import cn.jstxjf_.rte.scripting.ScriptDebugOverlay;
@@ -18,12 +18,12 @@ public class GuiMixin {
 
     @Inject(method = "render", at = @At("TAIL"))
     //#if MC>=12101
-    private void rte$renderFreeNodeHints(GuiGraphics graphics, net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci) {
+    //$$ private void rte$renderFreeNodeHints(GuiGraphics graphics, net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci) {
     //#elseif MC>=12000
     private void rte$renderFreeNodeHints(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
     //#else
-    private void rte$renderFreeNodeHints(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, float partialTick, CallbackInfo ci) {
-        final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
+    //$$ private void rte$renderFreeNodeHints(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, float partialTick, CallbackInfo ci) {
+        //$$ final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
     //#endif
         FreeNodeEditor.renderHud(graphics);
         ScriptDebugOverlay.render(graphics);

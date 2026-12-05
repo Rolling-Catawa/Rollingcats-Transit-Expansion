@@ -31,7 +31,7 @@ public class PackRepositoryMixin {
             //#if MC>=11903
             RawPackAliases.rebuild(minecraft.getResourcePackDirectory());
             //#else
-            RawPackAliases.rebuild(minecraft.getResourcePackDirectory().toPath());
+            //$$ RawPackAliases.rebuild(minecraft.getResourcePackDirectory().toPath());
             //#endif
             if (RawPackAliases.isEmpty()) {
                 return;

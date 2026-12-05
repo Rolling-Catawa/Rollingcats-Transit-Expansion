@@ -18,7 +18,7 @@ public final class MtrRender {
 
     public static void scheduleRender(Identifier identifier, boolean priority, QueuedRenderLayer queuedRenderLayer, BiConsumer<GraphicsHolder, Vector3d> callback) {
         //#if MC>=12101
-        MainRenderer.scheduleRender(identifier.data, priority, queuedRenderLayer, (matrixStack, vertexConsumer, offset) -> callback.accept(GraphicsHolder.of(matrixStack, vertexConsumer), new Vector3d(offset)));
+        //$$ MainRenderer.scheduleRender(identifier.data, priority, queuedRenderLayer, (matrixStack, vertexConsumer, offset) -> callback.accept(GraphicsHolder.of(matrixStack, vertexConsumer), new Vector3d(offset)));
         //#else
         MainRenderer.scheduleRender(identifier, priority, queuedRenderLayer, callback);
         //#endif
@@ -29,7 +29,7 @@ public final class MtrRender {
                                    double x3, double y3, double z3, double x4, double y4, double z4,
                                    Vector3d offset, float u1, float v1, float u2, float v2, Direction facing, int color, int light) {
         //#if MC>=12101
-        IDrawing.drawTexture(graphicsHolder.matrixStack(), graphicsHolder.vertexConsumer(), x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4, offset.data, u1, v1, u2, v2, facing.data, color, light);
+        //$$ IDrawing.drawTexture(graphicsHolder.matrixStack(), graphicsHolder.vertexConsumer(), x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4, offset.data, u1, v1, u2, v2, facing.data, color, light);
         //#else
         IDrawing.drawTexture(graphicsHolder, x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4, offset, u1, v1, u2, v2, facing, color, light);
         //#endif
@@ -37,7 +37,7 @@ public final class MtrRender {
 
     public static net.minecraft.client.renderer.RenderType exterior(Identifier texture) {
         //#if MC>=12101
-        return MoreRenderLayers.getExterior(texture.data);
+        //$$ return MoreRenderLayers.getExterior(texture.data);
         //#else
         return MoreRenderLayers.getExterior(texture).data;
         //#endif
@@ -45,7 +45,7 @@ public final class MtrRender {
 
     public static net.minecraft.client.renderer.RenderType interior(Identifier texture) {
         //#if MC>=12101
-        return MoreRenderLayers.getInterior(texture.data);
+        //$$ return MoreRenderLayers.getInterior(texture.data);
         //#else
         return MoreRenderLayers.getInterior(texture).data;
         //#endif

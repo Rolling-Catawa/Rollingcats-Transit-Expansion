@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface SidingAccessor {
 
     //#if MC>=12101
-    @Accessor("vehicleIdMap")
-    org.mtr.libraries.it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<Vehicle> rte$getVehicleIdMap();
+    //$$ @Accessor("vehicleIdMap")
+    //$$ org.mtr.libraries.it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<Vehicle> rte$getVehicleIdMap();
     //#else
     @Accessor("vehicles")
     ObjectArraySet<Vehicle> rte$getVehicles();

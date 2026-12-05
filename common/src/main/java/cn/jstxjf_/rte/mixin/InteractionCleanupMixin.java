@@ -19,11 +19,11 @@ public abstract class InteractionCleanupMixin {
     }
 }
 //#else
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
+//$$ import org.spongepowered.asm.mixin.Mixin;
+//$$ import org.spongepowered.asm.mixin.Pseudo;
 
-@Pseudo
-@Mixin(targets = "net.minecraft.world.entity.Interaction")
-public abstract class InteractionCleanupMixin {
-}
+//$$ @Pseudo
+//$$ @Mixin(targets = "net.minecraft.world.entity.Interaction")
+//$$ public abstract class InteractionCleanupMixin {
+//$$ }
 //#endif

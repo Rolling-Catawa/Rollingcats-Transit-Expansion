@@ -3,7 +3,7 @@ package cn.jstxjf_.rte.gui;
 //#if MC>=12000
 import net.minecraft.client.gui.GuiGraphics;
 //#else
-import cn.jstxjf_.rte.compat.GuiGraphics;
+//$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import cn.jstxjf_.rte.data.BezierCurve;
 import cn.jstxjf_.rte.data.RailExtraSupplier;
@@ -42,7 +42,7 @@ public class RailPathEditorScreen extends net.minecraft.client.gui.screens.Scree
 
     @Override
     //#if MC>=12002
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double amount) {
+    //$$ public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double amount) {
     //#else
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
     //#endif
@@ -123,12 +123,12 @@ public class RailPathEditorScreen extends net.minecraft.client.gui.screens.Scree
 
     @Override
     //#if MC>=12002
-    public void renderBackground(GuiGraphics graphics, int rteMouseX, int rteMouseY, float rteDelta) {
+    //$$ public void renderBackground(GuiGraphics graphics, int rteMouseX, int rteMouseY, float rteDelta) {
     //#elseif MC>=12000
     public void renderBackground(GuiGraphics graphics) {
     //#else
-    public void renderBackground(com.mojang.blaze3d.vertex.PoseStack rtePoseStack) {
-        final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
+    //$$ public void renderBackground(com.mojang.blaze3d.vertex.PoseStack rtePoseStack) {
+        //$$ final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
     //#endif
     }
 
@@ -136,8 +136,8 @@ public class RailPathEditorScreen extends net.minecraft.client.gui.screens.Scree
     //#if MC>=12000
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     //#else
-    public void render(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
-        final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
+    //$$ public void render(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
+        //$$ final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
     //#endif
         super.render(cn.jstxjf_.rte.compat.GuiArgs.of(graphics), mouseX, mouseY, partialTick);
         cn.jstxjf_.rte.gui.imgui.RteImGuiHost.beginFrame();

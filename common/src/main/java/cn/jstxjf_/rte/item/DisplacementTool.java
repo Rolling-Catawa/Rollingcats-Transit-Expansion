@@ -23,7 +23,7 @@ import java.util.Map;
 public class DisplacementTool extends ItemExtension {
 
     //#if MC>=12101
-    private static final Class<?> MTR_ENTRY_CLASS = org.mtr.MTR.class;
+    //$$ private static final Class<?> MTR_ENTRY_CLASS = org.mtr.MTR.class;
     //#else
     private static final Class<?> MTR_ENTRY_CLASS = Init.class;
     //#endif

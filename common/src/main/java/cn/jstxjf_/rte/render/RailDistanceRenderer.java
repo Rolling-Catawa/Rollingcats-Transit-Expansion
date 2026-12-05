@@ -155,7 +155,7 @@ public class RailDistanceRenderer {
         //#if MC>=11904
         font.drawInBatch(text, x, y, ARGB_WHITE, false, matrices.last().pose(), vertexConsumers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
         //#else
-        font.drawInBatch(text, x, y, ARGB_WHITE, false, matrices.last().pose(), vertexConsumers, false, 0, LightTexture.FULL_BRIGHT);
+        //$$ font.drawInBatch(text, x, y, ARGB_WHITE, false, matrices.last().pose(), vertexConsumers, false, 0, LightTexture.FULL_BRIGHT);
         //#endif
     }
 

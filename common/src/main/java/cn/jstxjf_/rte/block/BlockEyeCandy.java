@@ -34,7 +34,7 @@ public class BlockEyeCandy extends BlockExtension implements BlockWithEntity, Di
 
     public static final org.mtr.mapping.holder.DirectionProperty FACING = DirectionHelper.FACING;
     //#if MC>=12101
-    public static final EnumProperty<TicketSystem.EnumTicketBarrierOpen> OPEN = new EnumProperty<>(org.mtr.block.BlockTicketBarrier.OPEN);
+    //$$ public static final EnumProperty<TicketSystem.EnumTicketBarrierOpen> OPEN = new EnumProperty<>(org.mtr.block.BlockTicketBarrier.OPEN);
     //#else
     public static final EnumProperty<TicketSystem.EnumTicketBarrierOpen> OPEN = org.mtr.mod.block.BlockTicketBarrier.OPEN;
     //#endif
@@ -130,15 +130,15 @@ public class BlockEyeCandy extends BlockExtension implements BlockWithEntity, Di
                 world.setBlockState(blockPosCopy, state.with(new Property<>(OPEN.data), TicketSystem.EnumTicketBarrierOpen.PENDING));
                 TicketSystem.passThrough(
                     //#if MC>=12101
-                    world.data,
-                    blockPosCopy.data,
-                    (net.minecraft.world.entity.player.Player) entity.data,
-                    eyeCandy.isEntrance,
-                    !eyeCandy.isEntrance,
-                    org.mtr.registry.SoundEvents.TICKET_BARRIER.get(),
-                    org.mtr.registry.SoundEvents.TICKET_BARRIER_CONCESSIONARY.get(),
-                    org.mtr.registry.SoundEvents.TICKET_BARRIER.get(),
-                    org.mtr.registry.SoundEvents.TICKET_BARRIER_CONCESSIONARY.get(),
+                    //$$ world.data,
+                    //$$ blockPosCopy.data,
+                    //$$ (net.minecraft.world.entity.player.Player) entity.data,
+                    //$$ eyeCandy.isEntrance,
+                    //$$ !eyeCandy.isEntrance,
+                    //$$ org.mtr.registry.SoundEvents.TICKET_BARRIER.get(),
+                    //$$ org.mtr.registry.SoundEvents.TICKET_BARRIER_CONCESSIONARY.get(),
+                    //$$ org.mtr.registry.SoundEvents.TICKET_BARRIER.get(),
+                    //$$ org.mtr.registry.SoundEvents.TICKET_BARRIER_CONCESSIONARY.get(),
                     //#else
                     world,
                     blockPosCopy,

@@ -27,7 +27,7 @@ public class ParticleHelper {
     public static <T extends ParticleType> T getParticleType(String particleName) throws Exception {
         return (T) switch (particleName.toUpperCase()) {
             //#if MC>=12101
-            case "AMBIENT_ENTITY_EFFECT" -> ParticleTypes.EFFECT;
+            //$$ case "AMBIENT_ENTITY_EFFECT" -> ParticleTypes.EFFECT;
             //#else
             case "AMBIENT_ENTITY_EFFECT" -> ParticleTypes.AMBIENT_ENTITY_EFFECT;
             //#endif

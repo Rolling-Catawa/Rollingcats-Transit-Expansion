@@ -3,7 +3,7 @@ package cn.jstxjf_.rte.render.console;
 //#if MC>=12000
 import net.minecraft.client.gui.GuiGraphics;
 //#else
-import cn.jstxjf_.rte.compat.GuiGraphics;
+//$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import cn.jstxjf_.rte.KeyMappings;
 import cn.jstxjf_.rte.physics.HandleState;
@@ -69,8 +69,8 @@ public class DriverConsoleScreen extends Screen {
     //#if MC>=12000
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     //#else
-    public void render(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
-        final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
+    //$$ public void render(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
+        //$$ final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
     //#endif
         final DriverDashboard.State state = FreeConsistDriving.state(I18n.get("gui.rte.console.hints"));
         graphics.pose().pushPose();
@@ -276,7 +276,7 @@ public class DriverConsoleScreen extends Screen {
 
     @Override
     //#if MC>=12002
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double amount) {
+    //$$ public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double amount) {
     //#else
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
     //#endif

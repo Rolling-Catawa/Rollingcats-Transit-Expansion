@@ -9,9 +9,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 //#else
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.components.Widget;
+//$$ import com.mojang.blaze3d.systems.RenderSystem;
+//$$ import com.mojang.blaze3d.vertex.PoseStack;
+//$$ import net.minecraft.client.gui.components.Widget;
 //#endif
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -52,7 +52,7 @@ public interface IScreen {
         //#if MC>=12000
         return Button.builder(text, button -> onPress.onPress(button)).pos(x, y).size(width, height).build();
         //#else
-        return new Button(x, y, width, height, text, button -> onPress.onPress(button));
+        //$$ return new Button(x, y, width, height, text, button -> onPress.onPress(button));
         //#endif
     }
 
@@ -121,7 +121,7 @@ public interface IScreen {
         //#if MC>=12000
         public <T extends GuiEventListener & Renderable & NarratableEntry> T _addRenderableWidget(T widget) {
         //#else
-        public <T extends GuiEventListener & Widget & NarratableEntry> T _addRenderableWidget(T widget) {
+        //$$ public <T extends GuiEventListener & Widget & NarratableEntry> T _addRenderableWidget(T widget) {
         //#endif
             return super.addRenderableWidget(widget);
         }
@@ -129,7 +129,7 @@ public interface IScreen {
         //#if MC>=12000
         public <T extends Renderable> T _addRenderableOnly(T widget) {
         //#else
-        public <T extends Widget> T _addRenderableOnly(T widget) {
+        //$$ public <T extends Widget> T _addRenderableOnly(T widget) {
         //#endif
             return super.addRenderableOnly(widget);
         }
@@ -199,17 +199,17 @@ public interface IScreen {
                 report("blit", e);
             }
         //#else
-        public void render(PoseStack poseStack, int mouseX, int mouseY, float delta) {
-            super.render(poseStack, mouseX, mouseY, delta);
-            try {
-                if (texture != null) {
-                    RenderSystem.setShaderTexture(0, texture.identifier);
-                    RenderSystem.setShaderColor(1, 1, 1, 1);
-                    blit(poseStack, 0, 0, 0F, 0F, width, height, width, height);
-                }
-            } catch (Exception e) {
-                report("blit", e);
-            }
+        //$$ public void render(PoseStack poseStack, int mouseX, int mouseY, float delta) {
+            //$$ super.render(poseStack, mouseX, mouseY, delta);
+            //$$ try {
+                //$$ if (texture != null) {
+                    //$$ RenderSystem.setShaderTexture(0, texture.identifier);
+                    //$$ RenderSystem.setShaderColor(1, 1, 1, 1);
+                    //$$ blit(poseStack, 0, 0, 0F, 0F, width, height, width, height);
+                //$$ }
+            //$$ } catch (Exception e) {
+                //$$ report("blit", e);
+            //$$ }
         //#endif
             try {
                 renderFunction.render(this, mouseX, mouseY, delta);
@@ -300,7 +300,7 @@ public interface IScreen {
 
         @Override
         //#if MC>=12002
-        public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double amount) {
+        //$$ public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double amount) {
         //#else
         public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
         //#endif
@@ -311,7 +311,7 @@ public interface IScreen {
                 report("mouseScrolledFunction", e);
             }
             //#if MC>=12002
-            return handled || super.mouseScrolled(mouseX, mouseY, scrollX, amount);
+            //$$ return handled || super.mouseScrolled(mouseX, mouseY, scrollX, amount);
             //#else
             return handled || super.mouseScrolled(mouseX, mouseY, amount);
             //#endif

@@ -28,16 +28,16 @@ public class ShaderManager {
     public static ShaderInstance currentBatchShaderInstance;
 
     //#if MC>=12101
-    public static final VertexFormatElement MC_ELEMENT_MATRIX =
-            VertexFormatElement.register(21, 0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.GENERIC, 16);
+    //$$ public static final VertexFormatElement MC_ELEMENT_MATRIX =
+            //$$ VertexFormatElement.register(21, 0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.GENERIC, 16);
 
-    public static final VertexFormat MC_FORMAT_ENTITY_MAT = VertexFormat.builder()
-            .add("Position", VertexFormatElement.POSITION).add("Color", VertexFormatElement.COLOR)
-            .add("UV0", VertexFormatElement.UV0).add("UV1", VertexFormatElement.UV1).add("UV2", VertexFormatElement.UV2)
-            .add("Normal", VertexFormatElement.NORMAL)
-            .add("ModelMat", MC_ELEMENT_MATRIX)
-            .padding(1)
-            .build();
+    //$$ public static final VertexFormat MC_FORMAT_ENTITY_MAT = VertexFormat.builder()
+            //$$ .add("Position", VertexFormatElement.POSITION).add("Color", VertexFormatElement.COLOR)
+            //$$ .add("UV0", VertexFormatElement.UV0).add("UV1", VertexFormatElement.UV1).add("UV2", VertexFormatElement.UV2)
+            //$$ .add("Normal", VertexFormatElement.NORMAL)
+            //$$ .add("ModelMat", MC_ELEMENT_MATRIX)
+            //$$ .padding(1)
+            //$$ .build();
     //#else
     public static final VertexFormatElement MC_ELEMENT_MATRIX =
             new VertexFormatElement(0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.GENERIC, 16);

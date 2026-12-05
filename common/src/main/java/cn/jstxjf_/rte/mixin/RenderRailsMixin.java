@@ -47,12 +47,12 @@ public class RenderRailsMixin {
 
     @Inject(method = "renderNode", at = @At("HEAD"), cancellable = true, remap = false)
     //#if MC>=12101
-    private static void rte$skipDirectNodeBar(net.minecraft.world.level.block.state.BlockState blockState, net.minecraft.core.BlockPos blockPos, java.util.function.BooleanSupplier shouldRender, int light, CallbackInfo ci) {
+    //$$ private static void rte$skipDirectNodeBar(net.minecraft.world.level.block.state.BlockState blockState, net.minecraft.core.BlockPos blockPos, java.util.function.BooleanSupplier shouldRender, int light, CallbackInfo ci) {
     //#else
     private static void rte$skipDirectNodeBar(BlockState blockState, BlockPos blockPos, java.util.function.BooleanSupplier shouldRender, int light, CallbackInfo ci) {
     //#endif
         //#if MC>=12101
-        if (blockState.getBlock() instanceof BlockDirectNode) {
+        //$$ if (blockState.getBlock() instanceof BlockDirectNode) {
         //#else
         if (blockState.getBlock().data instanceof BlockDirectNode) {
         //#endif
@@ -200,12 +200,12 @@ public class RenderRailsMixin {
     }
 
     //#if MC>=12101
-    @Inject(method = "renderRailStandard(Lnet/minecraft/client/multiplayer/ClientLevel;Lorg/mtr/core/data/Rail;FLorg/mtr/render/RenderRails$RenderState;FLnet/minecraft/resources/ResourceLocation;FFFF)V", at = @At("HEAD"), cancellable = true, remap = false)
+    //$$ @Inject(method = "renderRailStandard(Lnet/minecraft/client/multiplayer/ClientLevel;Lorg/mtr/core/data/Rail;FLorg/mtr/render/RenderRails$RenderState;FLnet/minecraft/resources/ResourceLocation;FFFF)V", at = @At("HEAD"), cancellable = true, remap = false)
     //#else
     @Inject(method = "renderRailStandard(Lorg/mtr/mapping/holder/ClientWorld;Lorg/mtr/core/data/Rail;FLorg/mtr/mod/render/RenderRails$RenderState;FLorg/mtr/mapping/holder/Identifier;FFFF)V", at = @At("HEAD"), cancellable = true, remap = false)
     //#endif
     //#if MC>=12101
-    private static void renderRailStandard(net.minecraft.client.multiplayer.ClientLevel world, Rail rail, float yOffset, @Coerce Object renderState, float railWidth, net.minecraft.resources.ResourceLocation texture, float u1, float v1, float u2, float v2, CallbackInfo ci) {
+    //$$ private static void renderRailStandard(net.minecraft.client.multiplayer.ClientLevel world, Rail rail, float yOffset, @Coerce Object renderState, float railWidth, net.minecraft.resources.ResourceLocation texture, float u1, float v1, float u2, float v2, CallbackInfo ci) {
     //#else
     private static void renderRailStandard(ClientWorld world, Rail rail, float yOffset, @Coerce Object renderState, float railWidth, Identifier texture, float u1, float v1, float u2, float v2, CallbackInfo ci) {
     //#endif
@@ -258,7 +258,7 @@ public class RenderRailsMixin {
     }
 
     //#if MC>=12101
-    @Inject(method = "renderRailStandard(Lnet/minecraft/client/multiplayer/ClientLevel;Lorg/mtr/core/data/Rail;FLorg/mtr/render/RenderRails$RenderState;FLnet/minecraft/resources/ResourceLocation;FFFF)V", at = @At("RETURN"), remap = false)
+    //$$ @Inject(method = "renderRailStandard(Lnet/minecraft/client/multiplayer/ClientLevel;Lorg/mtr/core/data/Rail;FLorg/mtr/render/RenderRails$RenderState;FLnet/minecraft/resources/ResourceLocation;FFFF)V", at = @At("RETURN"), remap = false)
     //#else
     @Inject(method = "renderRailStandard(Lorg/mtr/mapping/holder/ClientWorld;Lorg/mtr/core/data/Rail;FLorg/mtr/mod/render/RenderRails$RenderState;FLorg/mtr/mapping/holder/Identifier;FFFF)V", at = @At("RETURN"), remap = false)
     //#endif
@@ -268,7 +268,7 @@ public class RenderRailsMixin {
 
     @Redirect(
         //#if MC>=12101
-        method = "renderRailStandard(Lnet/minecraft/client/multiplayer/ClientLevel;Lorg/mtr/core/data/Rail;FLorg/mtr/render/RenderRails$RenderState;FLnet/minecraft/resources/ResourceLocation;FFFF)V",
+        //$$ method = "renderRailStandard(Lnet/minecraft/client/multiplayer/ClientLevel;Lorg/mtr/core/data/Rail;FLorg/mtr/render/RenderRails$RenderState;FLnet/minecraft/resources/ResourceLocation;FFFF)V",
         //#else
         method = "renderRailStandard(Lorg/mtr/mapping/holder/ClientWorld;Lorg/mtr/core/data/Rail;FLorg/mtr/mod/render/RenderRails$RenderState;FLorg/mtr/mapping/holder/Identifier;FFFF)V",
         //#endif
@@ -385,20 +385,20 @@ public class RenderRailsMixin {
                 final double ay2 = cy + yOffset + 0.125;
 
                 //#if MC>=12101
-                MainRenderer.scheduleRender(ARROW_TEXTURE.data, false, QueuedRenderLayer.EXTERIOR, (matrixStack, vertexConsumer, offset) -> {
-                    IDrawing.drawTexture(matrixStack, vertexConsumer,
-                            ax1, ay1, az1,
-                            ax2, ay1 + 0.003125, az2,
-                            ax4, ay2 + 0.003125, az4,
-                            ax3, ay2, az3,
-                            offset, 0, v1Arrow, 1, v2Arrow, Direction.UP.data, -1, light);
-                    IDrawing.drawTexture(matrixStack, vertexConsumer,
-                            ax2, ay1 + 0.003125, az2,
-                            ax1, ay1, az1,
-                            ax3, ay2, az3,
-                            ax4, ay2 + 0.003125, az4,
-                            offset, 0, v1Arrow, 1, v2Arrow, Direction.UP.data, -1, light);
-                });
+                //$$ MainRenderer.scheduleRender(ARROW_TEXTURE.data, false, QueuedRenderLayer.EXTERIOR, (matrixStack, vertexConsumer, offset) -> {
+                    //$$ IDrawing.drawTexture(matrixStack, vertexConsumer,
+                            //$$ ax1, ay1, az1,
+                            //$$ ax2, ay1 + 0.003125, az2,
+                            //$$ ax4, ay2 + 0.003125, az4,
+                            //$$ ax3, ay2, az3,
+                            //$$ offset, 0, v1Arrow, 1, v2Arrow, Direction.UP.data, -1, light);
+                    //$$ IDrawing.drawTexture(matrixStack, vertexConsumer,
+                            //$$ ax2, ay1 + 0.003125, az2,
+                            //$$ ax1, ay1, az1,
+                            //$$ ax3, ay2, az3,
+                            //$$ ax4, ay2 + 0.003125, az4,
+                            //$$ offset, 0, v1Arrow, 1, v2Arrow, Direction.UP.data, -1, light);
+                //$$ });
                 //#else
                 MainRenderer.scheduleRender(ARROW_TEXTURE, false, QueuedRenderLayer.EXTERIOR, (gh, offset) -> {
                     IDrawing.drawTexture(gh,

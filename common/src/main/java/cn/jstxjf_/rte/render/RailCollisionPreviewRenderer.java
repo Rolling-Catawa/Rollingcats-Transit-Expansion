@@ -77,7 +77,7 @@ public final class RailCollisionPreviewRenderer {
 
     private static void vertex(VertexConsumer lines, PoseStack.Pose pose, double[] point, float nx, float ny, float nz) {
         //#if MC>=12101
-        lines.addVertex(pose, (float) point[0], (float) point[1], (float) point[2]).setColor(0.2F, 0.95F, 1F, 0.85F).setNormal(pose, nx, ny, nz);
+        //$$ lines.addVertex(pose, (float) point[0], (float) point[1], (float) point[2]).setColor(0.2F, 0.95F, 1F, 0.85F).setNormal(pose, nx, ny, nz);
         //#else
         lines.vertex(pose.pose(), (float) point[0], (float) point[1], (float) point[2]).color(0.2F, 0.95F, 1F, 0.85F).normal(pose.normal(), nx, ny, nz).endVertex();
         //#endif

@@ -3,7 +3,7 @@ package cn.jstxjf_.rte.gui;
 //#if MC>=12000
 import net.minecraft.client.gui.GuiGraphics;
 //#else
-import cn.jstxjf_.rte.compat.GuiGraphics;
+//$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
@@ -37,8 +37,8 @@ public class WidgetLabel extends AbstractWidget {
     //#if MC>=12000
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
     //#else
-    public void renderButton(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float delta) {
-        final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
+    //$$ public void renderButton(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float delta) {
+        //$$ final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
     //#endif
         if (!visible) {
             return;
@@ -89,17 +89,17 @@ public class WidgetLabel extends AbstractWidget {
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
     }
     //#else
-    @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
-    }
+    //$$ @Override
+    //$$ public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    //$$ }
 
-    public int getX() {
-        return x;
-    }
+    //$$ public int getX() {
+        //$$ return x;
+    //$$ }
 
-    public int getY() {
-        return y;
-    }
+    //$$ public int getY() {
+        //$$ return y;
+    //$$ }
     //#endif
 
     public void setHeight(int height) {

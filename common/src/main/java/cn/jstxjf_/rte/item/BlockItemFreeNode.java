@@ -20,7 +20,7 @@ public class BlockItemFreeNode extends BlockItemDirectNode {
 
     @Override
     //#if MC>=12101
-    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> list, TooltipFlag flag) {
+    //$$ public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> list, TooltipFlag flag) {
     //#else
     public void appendHoverText(ItemStack stack, Level level, List<Component> list, TooltipFlag flag) {
     //#endif

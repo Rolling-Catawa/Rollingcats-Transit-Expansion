@@ -13,7 +13,7 @@ public final class SidingCompat {
 
     public static Collection<Vehicle> vehicles(Siding siding) {
         //#if MC>=12101
-        return ((SidingAccessor) (Object) siding).rte$getVehicleIdMap().values();
+        //$$ return ((SidingAccessor) (Object) siding).rte$getVehicleIdMap().values();
         //#else
         return ((SidingAccessor) (Object) siding).rte$getVehicles();
         //#endif
@@ -24,7 +24,7 @@ public final class SidingCompat {
             return false;
         }
         //#if MC>=12101
-        return ((SidingAccessor) (Object) siding).rte$getVehicleIdMap().remove(vehicle.getId()) != null;
+        //$$ return ((SidingAccessor) (Object) siding).rte$getVehicleIdMap().remove(vehicle.getId()) != null;
         //#else
         return ((SidingAccessor) (Object) siding).rte$getVehicles().remove(vehicle);
         //#endif
@@ -32,7 +32,7 @@ public final class SidingCompat {
 
     public static void add(Siding siding, Vehicle vehicle) {
         //#if MC>=12101
-        ((SidingAccessor) (Object) siding).rte$getVehicleIdMap().put(vehicle.getId(), vehicle);
+        //$$ ((SidingAccessor) (Object) siding).rte$getVehicleIdMap().put(vehicle.getId(), vehicle);
         //#else
         ((SidingAccessor) (Object) siding).rte$getVehicles().add(vehicle);
         //#endif

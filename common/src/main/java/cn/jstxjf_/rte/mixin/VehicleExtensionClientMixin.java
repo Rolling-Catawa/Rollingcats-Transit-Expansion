@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class VehicleExtensionClientMixin {
 
     //#if MC>=12101
-    @Inject(method = "playVehicleSound", at = @At("HEAD"), cancellable = true)
+    //$$ @Inject(method = "playVehicleSound", at = @At("HEAD"), cancellable = true)
     //#else
     @Inject(method = "playMotorSound", at = @At("HEAD"), cancellable = true)
     //#endif

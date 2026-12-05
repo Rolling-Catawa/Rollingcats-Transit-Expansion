@@ -17,9 +17,9 @@ import org.mtr.libraries.com.google.gson.JsonElement;
 import org.mtr.libraries.com.google.gson.JsonObject;
 import org.mtr.libraries.com.google.gson.JsonParser;
 //#if MC>=12101
-import org.mtr.libraries.jakarta.servlet.http.Cookie;
-import org.mtr.libraries.jakarta.servlet.http.HttpServletRequest;
-import org.mtr.libraries.jakarta.servlet.http.HttpServletResponse;
+//$$ import org.mtr.libraries.jakarta.servlet.http.Cookie;
+//$$ import org.mtr.libraries.jakarta.servlet.http.HttpServletRequest;
+//$$ import org.mtr.libraries.jakarta.servlet.http.HttpServletResponse;
 //#else
 import org.mtr.libraries.javax.servlet.http.Cookie;
 import org.mtr.libraries.javax.servlet.http.HttpServletRequest;

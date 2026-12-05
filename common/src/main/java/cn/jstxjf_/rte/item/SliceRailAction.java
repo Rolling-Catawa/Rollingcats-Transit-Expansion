@@ -48,7 +48,7 @@ public class SliceRailAction extends RailAction {
 
     public SliceRailAction(ServerWorld serverWorld, ServerPlayerEntity player, Rail rail, CompoundCreatorLogic.SliceTask task) {
         //#if MC>=12101
-        super(serverWorld.data, player.data, RailActionType.BRIDGE, rail, 0, 0, null);
+        //$$ super(serverWorld.data, player.data, RailActionType.BRIDGE, rail, 0, 0, null);
         //#else
         super(serverWorld, player, RailActionType.BRIDGE, rail, 0, 0, null);
         //#endif

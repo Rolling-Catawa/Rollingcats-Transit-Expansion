@@ -3,7 +3,7 @@ package cn.jstxjf_.rte.render.block;
 //#if MC>=11903
 import com.mojang.math.Axis;
 //#else
-import cn.jstxjf_.rte.compat.Axis;
+//$$ import cn.jstxjf_.rte.compat.Axis;
 //#endif
 import cn.jstxjf_.rte.RTEClient;
 import cn.jstxjf_.rte.block.BlockEyeCandy;
@@ -87,9 +87,9 @@ public class BlockEntityEyeCandyRenderer extends BlockEntityRenderer<BlockEyeCan
                     iconStack, ItemDisplayContext.GROUND,
                     lightToUse, 0, matrices, vertexConsumers, world, 0);
                 //#else
-                Minecraft.getInstance().getItemRenderer().renderStatic(
-                    iconStack, net.minecraft.client.renderer.block.model.ItemTransforms.TransformType.GROUND,
-                    lightToUse, 0, matrices, vertexConsumers, 0);
+                //$$ Minecraft.getInstance().getItemRenderer().renderStatic(
+                    //$$ iconStack, net.minecraft.client.renderer.block.model.ItemTransforms.TransformType.GROUND,
+                    //$$ lightToUse, 0, matrices, vertexConsumers, 0);
                 //#endif
                 matrices.popPose();
             }

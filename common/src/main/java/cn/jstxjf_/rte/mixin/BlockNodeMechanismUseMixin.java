@@ -19,13 +19,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BlockNodeMechanismUseMixin {
 
     //#if MC>=12101
-    @Inject(method = "useWithoutItem", at = @At("HEAD"), cancellable = true, require = 0)
-    private void rte$mechanismUse(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level world, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit, CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
-        final ActionResult result = rte$mechanismUseHandle(new BlockState(state), new World(world), new BlockPos(pos), new PlayerEntity(player));
-        if (result != null) {
-            cir.setReturnValue(result.data);
-        }
-    }
+    //$$ @Inject(method = "useWithoutItem", at = @At("HEAD"), cancellable = true, require = 0)
+    //$$ private void rte$mechanismUse(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level world, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit, CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
+        //$$ final ActionResult result = rte$mechanismUseHandle(new BlockState(state), new World(world), new BlockPos(pos), new PlayerEntity(player));
+        //$$ if (result != null) {
+            //$$ cir.setReturnValue(result.data);
+        //$$ }
+    //$$ }
     //#else
     @Inject(method = "onUse2", at = @At("HEAD"), cancellable = true, require = 0)
     private void rte$mechanismUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit, CallbackInfoReturnable<ActionResult> cir) {

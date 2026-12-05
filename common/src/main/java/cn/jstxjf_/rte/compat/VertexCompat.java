@@ -19,7 +19,7 @@ public final class VertexCompat {
 
     public VertexCompat vertex(Matrix4f matrix, float x, float y, float z) {
         //#if MC>=12101
-        consumer.addVertex(matrix, x, y, z);
+        //$$ consumer.addVertex(matrix, x, y, z);
         //#else
         MatrixCompat.vertex(consumer, matrix, x, y, z);
         //#endif
@@ -27,20 +27,20 @@ public final class VertexCompat {
     }
 
     //#if MC<11903
-    public VertexCompat vertex(com.mojang.math.Matrix4f matrix, float x, float y, float z) {
-        consumer.vertex(matrix, x, y, z);
-        return this;
-    }
+    //$$ public VertexCompat vertex(com.mojang.math.Matrix4f matrix, float x, float y, float z) {
+        //$$ consumer.vertex(matrix, x, y, z);
+        //$$ return this;
+    //$$ }
 
-    public VertexCompat normal(com.mojang.math.Matrix3f matrix, float x, float y, float z) {
-        consumer.normal(matrix, x, y, z);
-        return this;
-    }
+    //$$ public VertexCompat normal(com.mojang.math.Matrix3f matrix, float x, float y, float z) {
+        //$$ consumer.normal(matrix, x, y, z);
+        //$$ return this;
+    //$$ }
     //#endif
 
     public VertexCompat vertex(double x, double y, double z) {
         //#if MC>=12101
-        consumer.addVertex((float) x, (float) y, (float) z);
+        //$$ consumer.addVertex((float) x, (float) y, (float) z);
         //#else
         consumer.vertex(x, y, z);
         //#endif
@@ -49,7 +49,7 @@ public final class VertexCompat {
 
     public VertexCompat color(int red, int green, int blue, int alpha) {
         //#if MC>=12101
-        consumer.setColor(red, green, blue, alpha);
+        //$$ consumer.setColor(red, green, blue, alpha);
         //#else
         consumer.color(red, green, blue, alpha);
         //#endif
@@ -58,7 +58,7 @@ public final class VertexCompat {
 
     public VertexCompat color(float red, float green, float blue, float alpha) {
         //#if MC>=12101
-        consumer.setColor(red, green, blue, alpha);
+        //$$ consumer.setColor(red, green, blue, alpha);
         //#else
         consumer.color(red, green, blue, alpha);
         //#endif
@@ -67,7 +67,7 @@ public final class VertexCompat {
 
     public VertexCompat uv(float u, float v) {
         //#if MC>=12101
-        consumer.setUv(u, v);
+        //$$ consumer.setUv(u, v);
         //#else
         consumer.uv(u, v);
         //#endif
@@ -76,7 +76,7 @@ public final class VertexCompat {
 
     public VertexCompat overlayCoords(int overlay) {
         //#if MC>=12101
-        consumer.setOverlay(overlay);
+        //$$ consumer.setOverlay(overlay);
         //#else
         consumer.overlayCoords(overlay);
         //#endif
@@ -85,7 +85,7 @@ public final class VertexCompat {
 
     public VertexCompat uv2(int light) {
         //#if MC>=12101
-        consumer.setLight(light);
+        //$$ consumer.setLight(light);
         //#else
         consumer.uv2(light);
         //#endif
@@ -94,20 +94,20 @@ public final class VertexCompat {
 
     public VertexCompat normal(Matrix3f matrix, float x, float y, float z) {
         //#if MC>=12101
-        final Vector3f normal = matrix.transform(new Vector3f(x, y, z));
-        consumer.setNormal(normal.x(), normal.y(), normal.z());
+        //$$ final Vector3f normal = matrix.transform(new Vector3f(x, y, z));
+        //$$ consumer.setNormal(normal.x(), normal.y(), normal.z());
         //#elseif MC>=11903
         consumer.normal(matrix, x, y, z);
         //#else
-        final Vector3f normal = matrix.transform(new Vector3f(x, y, z));
-        consumer.normal(normal.x(), normal.y(), normal.z());
+        //$$ final Vector3f normal = matrix.transform(new Vector3f(x, y, z));
+        //$$ consumer.normal(normal.x(), normal.y(), normal.z());
         //#endif
         return this;
     }
 
     public VertexCompat normal(float x, float y, float z) {
         //#if MC>=12101
-        consumer.setNormal(x, y, z);
+        //$$ consumer.setNormal(x, y, z);
         //#else
         consumer.normal(x, y, z);
         //#endif

@@ -3,7 +3,7 @@ package cn.jstxjf_.rte.gui;
 //#if MC>=12000
 import net.minecraft.client.gui.GuiGraphics;
 //#else
-import cn.jstxjf_.rte.compat.GuiGraphics;
+//$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -65,7 +65,7 @@ public abstract class AbstractScrollWidget extends AbstractWidget {
 
     @Override
     //#if MC>=12002
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double delta) {
+    //$$ public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double delta) {
     //#else
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
     //#endif
@@ -78,8 +78,8 @@ public abstract class AbstractScrollWidget extends AbstractWidget {
     //#if MC>=12000
     public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
     //#else
-    public void renderButton(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
-        final GuiGraphics guiGraphics = new GuiGraphics(rtePoseStack);
+    //$$ public void renderButton(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
+        //$$ final GuiGraphics guiGraphics = new GuiGraphics(rtePoseStack);
     //#endif
         if (!this.visible) return;
         PoseStack poseStack = guiGraphics.pose();
@@ -136,7 +136,7 @@ public abstract class AbstractScrollWidget extends AbstractWidget {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         Tesselator tesselator = Tesselator.getInstance();
         //#if MC>=12101
-        BufferBuilder bufferBuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        //$$ BufferBuilder bufferBuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         //#else
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
@@ -150,7 +150,7 @@ public abstract class AbstractScrollWidget extends AbstractWidget {
         cn.jstxjf_.rte.compat.VertexCompat.of(bufferBuilder).vertex(k - 1, l, 0.0).color(192, 192, 192, 255).endVertex();
         cn.jstxjf_.rte.compat.VertexCompat.of(bufferBuilder).vertex(j, l, 0.0).color(192, 192, 192, 255).endVertex();
         //#if MC>=12101
-        com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
+        //$$ com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
         //#else
         tesselator.end();
         //#endif
@@ -169,15 +169,15 @@ public abstract class AbstractScrollWidget extends AbstractWidget {
     @Override
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) { }
     //#else
-    @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) { }
+    //$$ @Override
+    //$$ public void updateNarration(NarrationElementOutput narrationElementOutput) { }
 
-    public int getX() {
-        return x;
-    }
+    //$$ public int getX() {
+        //$$ return x;
+    //$$ }
 
-    public int getY() {
-        return y;
-    }
+    //$$ public int getY() {
+        //$$ return y;
+    //$$ }
     //#endif
 }

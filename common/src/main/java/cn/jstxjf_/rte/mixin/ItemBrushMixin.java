@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ItemBrushMixin {
 
     //#if MC>=12101
-    @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
-    private void rte$useOnBlock2(net.minecraft.world.item.context.UseOnContext useOnContext, CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
-        if (rte$handleUseOnBlock(new ItemUsageContext(useOnContext))) {
-            cir.setReturnValue(net.minecraft.world.InteractionResult.SUCCESS);
-        }
-    }
+    //$$ @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
+    //$$ private void rte$useOnBlock2(net.minecraft.world.item.context.UseOnContext useOnContext, CallbackInfoReturnable<net.minecraft.world.InteractionResult> cir) {
+        //$$ if (rte$handleUseOnBlock(new ItemUsageContext(useOnContext))) {
+            //$$ cir.setReturnValue(net.minecraft.world.InteractionResult.SUCCESS);
+        //$$ }
+    //$$ }
     //#else
     @Inject(method = "useOnBlock2", at = @At("HEAD"), cancellable = true)
     private void rte$useOnBlock2(ItemUsageContext context, CallbackInfoReturnable<ActionResult> cir) {

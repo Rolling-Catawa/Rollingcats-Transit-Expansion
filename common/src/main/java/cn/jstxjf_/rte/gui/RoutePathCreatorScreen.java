@@ -5,7 +5,7 @@ import cn.jstxjf_.rte.compat.ItemData;
 //#if MC>=12000
 import net.minecraft.client.gui.GuiGraphics;
 //#else
-import cn.jstxjf_.rte.compat.GuiGraphics;
+//$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import cn.jstxjf_.rte.data.IRoute;
 import cn.jstxjf_.rte.data.RailExtraSupplier;
@@ -91,8 +91,8 @@ public class RoutePathCreatorScreen extends Screen {
     //#if MC>=12000
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     //#else
-    public void render(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
-        final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
+    //$$ public void render(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
+        //$$ final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
     //#endif
         updatePageWidgets();
         layoutPathLabels();
@@ -346,7 +346,7 @@ public class RoutePathCreatorScreen extends Screen {
 
     @Override
     //#if MC>=12002
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double amount) {
+    //$$ public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double amount) {
     //#else
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
     //#endif
@@ -354,7 +354,7 @@ public class RoutePathCreatorScreen extends Screen {
             return true;
         }
         //#if MC>=12002
-        return super.mouseScrolled(mouseX, mouseY, scrollX, amount);
+        //$$ return super.mouseScrolled(mouseX, mouseY, scrollX, amount);
         //#else
         return super.mouseScrolled(mouseX, mouseY, amount);
         //#endif
@@ -632,7 +632,7 @@ public class RoutePathCreatorScreen extends Screen {
         route.setColor(RoutePathCreator.getRouteColor(new org.mtr.mapping.holder.CompoundTag(tag)));
         ((IRoute) (Object) route).setPathData(pathData);
         //#if MC>=12101
-        new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addRoute(route)).sendToServer();
+        //$$ new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addRoute(route)).sendToServer();
         //#else
         InitClient.REGISTRY_CLIENT.sendPacketToServer(new PacketUpdateData(new UpdateDataRequest(MinecraftClientData.getDashboardInstance()).addRoute(route)));
         //#endif

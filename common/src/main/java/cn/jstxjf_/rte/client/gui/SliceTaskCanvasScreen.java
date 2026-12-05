@@ -3,17 +3,17 @@ package cn.jstxjf_.rte.client.gui;
 //#if MC>=11903
 import com.mojang.math.Axis;
 //#else
-import cn.jstxjf_.rte.compat.Axis;
+//$$ import cn.jstxjf_.rte.compat.Axis;
 //#endif
 //#if MC>=12000
 import net.minecraft.client.gui.GuiGraphics;
 //#else
-import cn.jstxjf_.rte.compat.GuiGraphics;
+//$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 //#if MC>=11903
 import net.minecraft.core.registries.BuiltInRegistries;
 //#else
-import cn.jstxjf_.rte.compat.BuiltInRegistries;
+//$$ import cn.jstxjf_.rte.compat.BuiltInRegistries;
 //#endif
 import cn.jstxjf_.rte.item.CompoundCreatorLogic;
 import cn.jstxjf_.rte.util.PinyinUtils;
@@ -106,8 +106,8 @@ public class SliceTaskCanvasScreen extends Screen {
     //#if MC>=12000
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     //#else
-    public void render(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
-        final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
+    //$$ public void render(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
+        //$$ final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
     //#endif
         super.render(cn.jstxjf_.rte.compat.GuiArgs.of(graphics), mouseX, mouseY, partialTick);
 
@@ -670,7 +670,7 @@ public class SliceTaskCanvasScreen extends Screen {
 
     @Override
     //#if MC>=12002
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double amount) {
+    //$$ public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double amount) {
     //#else
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
     //#endif
@@ -691,7 +691,7 @@ public class SliceTaskCanvasScreen extends Screen {
             return true;
         }
         //#if MC>=12002
-        return super.mouseScrolled(mouseX, mouseY, scrollX, amount);
+        //$$ return super.mouseScrolled(mouseX, mouseY, scrollX, amount);
         //#else
         return super.mouseScrolled(mouseX, mouseY, amount);
         //#endif

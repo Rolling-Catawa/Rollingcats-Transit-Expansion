@@ -3,7 +3,7 @@ package cn.jstxjf_.rte.scripting;
 //#if MC>=12000
 import net.minecraft.client.gui.GuiGraphics;
 //#else
-import cn.jstxjf_.rte.compat.GuiGraphics;
+//$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import cn.jstxjf_.rte.ClientConfig;
 import net.minecraft.client.Minecraft;

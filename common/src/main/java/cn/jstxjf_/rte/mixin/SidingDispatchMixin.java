@@ -71,7 +71,7 @@ public abstract class SidingDispatchMixin {
     @Unique
     private boolean rte$isVehicleSet(Object set) {
         //#if MC>=12101
-        return false;
+        //$$ return false;
         //#else
         return set == ((SidingAccessor) (Object) this).rte$getVehicles();
         //#endif

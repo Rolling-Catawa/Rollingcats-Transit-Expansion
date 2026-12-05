@@ -140,10 +140,10 @@ public class DynamicResource {
         }
 
         //#if MC>=12101
-        @Override
-        public net.minecraft.server.packs.PackLocationInfo location() {
-            return new net.minecraft.server.packs.PackLocationInfo(name, net.minecraft.network.chat.Component.literal(name), net.minecraft.server.packs.repository.PackSource.BUILT_IN, java.util.Optional.empty());
-        }
+        //$$ @Override
+        //$$ public net.minecraft.server.packs.PackLocationInfo location() {
+            //$$ return new net.minecraft.server.packs.PackLocationInfo(name, net.minecraft.network.chat.Component.literal(name), net.minecraft.server.packs.repository.PackSource.BUILT_IN, java.util.Optional.empty());
+        //$$ }
         //#endif
 
         @Override
@@ -159,42 +159,42 @@ public class DynamicResource {
             }
         }
         //#else
-        @Override
-        public InputStream getRootResource(String fileName) throws IOException {
-            throw new java.io.FileNotFoundException(fileName);
-        }
+        //$$ @Override
+        //$$ public InputStream getRootResource(String fileName) throws IOException {
+            //$$ throw new java.io.FileNotFoundException(fileName);
+        //$$ }
 
-        @Override
-        public InputStream getResource(PackType packType, ResourceLocation loc) throws IOException {
-            final StreamSupplier supplier = lookup(packType, loc);
-            if (supplier == null) {
-                throw new java.io.FileNotFoundException(loc.toString());
-            }
-            return supplier.get();
-        }
+        //$$ @Override
+        //$$ public InputStream getResource(PackType packType, ResourceLocation loc) throws IOException {
+            //$$ final StreamSupplier supplier = lookup(packType, loc);
+            //$$ if (supplier == null) {
+                //$$ throw new java.io.FileNotFoundException(loc.toString());
+            //$$ }
+            //$$ return supplier.get();
+        //$$ }
 
-        @Override
-        public boolean hasResource(PackType packType, ResourceLocation loc) {
-            return lookup(packType, loc) != null;
-        }
+        //$$ @Override
+        //$$ public boolean hasResource(PackType packType, ResourceLocation loc) {
+            //$$ return lookup(packType, loc) != null;
+        //$$ }
 
-        @Override
-        public String getName() {
-            return name;
-        }
+        //$$ @Override
+        //$$ public String getName() {
+            //$$ return name;
+        //$$ }
 
-        @Override
-        public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, java.util.function.Predicate<ResourceLocation> filter) {
-            final List<ResourceLocation> found = new ArrayList<>();
-            Map<ResourceLocation, StreamSupplier> map = resources.get(type);
-            if (map == null) return found;
-            for (ResourceLocation rl : map.keySet()) {
-                if (!rl.getNamespace().equals(namespace)) continue;
-                if (!rl.getPath().startsWith(path)) continue;
-                if (filter.test(rl)) found.add(rl);
-            }
-            return found;
-        }
+        //$$ @Override
+        //$$ public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, java.util.function.Predicate<ResourceLocation> filter) {
+            //$$ final List<ResourceLocation> found = new ArrayList<>();
+            //$$ Map<ResourceLocation, StreamSupplier> map = resources.get(type);
+            //$$ if (map == null) return found;
+            //$$ for (ResourceLocation rl : map.keySet()) {
+                //$$ if (!rl.getNamespace().equals(namespace)) continue;
+                //$$ if (!rl.getPath().startsWith(path)) continue;
+                //$$ if (filter.test(rl)) found.add(rl);
+            //$$ }
+            //$$ return found;
+        //$$ }
         //#endif
 
         private StreamSupplier lookup(PackType packType, ResourceLocation loc) {

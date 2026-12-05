@@ -3,7 +3,7 @@ package cn.jstxjf_.rte;
 //#if MC>=11903
 import net.minecraft.core.registries.BuiltInRegistries;
 //#else
-import cn.jstxjf_.rte.compat.BuiltInRegistries;
+//$$ import cn.jstxjf_.rte.compat.BuiltInRegistries;
 //#endif
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;

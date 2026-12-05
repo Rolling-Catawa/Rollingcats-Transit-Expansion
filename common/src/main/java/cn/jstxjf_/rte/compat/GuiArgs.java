@@ -10,8 +10,8 @@ public final class GuiArgs {
         return graphics;
     }
     //#else
-    public static com.mojang.blaze3d.vertex.PoseStack of(GuiGraphics graphics) {
-        return graphics.pose();
-    }
+    //$$ public static com.mojang.blaze3d.vertex.PoseStack of(GuiGraphics graphics) {
+        //$$ return graphics.pose();
+    //$$ }
     //#endif
 }

@@ -71,7 +71,12 @@ def preprocessSources = tasks.register('preprocessSources') {
     }
 }
 
-sourceSets.main.java.srcDirs = [preprocessedJava]
+def ideaSyncActive = Boolean.getBoolean('idea.sync.active')
+if (ideaSyncActive && project.ext.MC < 12101) {
+    sourceSets.main.java.srcDirs = [originalJavaDir, devJavaDir].findAll { it.isDirectory() }
+} else {
+    sourceSets.main.java.srcDirs = [preprocessedJava]
+}
 tasks.named('compileJava').configure { dependsOn preprocessSources }
 
 if (!rteDev) {

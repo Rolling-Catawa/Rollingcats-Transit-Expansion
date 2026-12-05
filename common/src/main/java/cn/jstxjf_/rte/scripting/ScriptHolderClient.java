@@ -43,6 +43,7 @@ public class ScriptHolderClient extends ScriptHolderBase {
         inject(ConfigResponder.class, "ConfigResponder");
         inject(ClientConfig.class, "ClientConfig");
         inject(MinecraftClientUtil.class, "MinecraftClient");
+        inject(cn.jstxjf_.rte.scripting.util.client.IScreen.class, "IScreen");
 
         inject(AbstractDrawCalls.DrawCall.class, "DrawCall");
         inject(AbstractDrawCalls.ClusterDrawCall.class, "ClusterDrawCall");

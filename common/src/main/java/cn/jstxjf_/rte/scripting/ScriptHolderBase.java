@@ -45,6 +45,7 @@ public abstract class ScriptHolderBase {
     private static final long RTE_STALL_NANOS = 10_000_000_000L;
     private static final ThreadLocal<String> RTE_CURRENT_SCRIPT = new ThreadLocal<>();
     private static final ThreadLocal<AbstractScriptContext> RTE_CURRENT_CONTEXT = new ThreadLocal<>();
+    private static final ThreadLocal<ScriptBackend> RTE_CURRENT_BACKEND = new ThreadLocal<>();
 
     public static void resetFunctionBudget() {
         final AbstractScriptContext context = RTE_CURRENT_CONTEXT.get();
@@ -55,6 +56,10 @@ public abstract class ScriptHolderBase {
 
     public static AbstractScriptContext currentContext() {
         return RTE_CURRENT_CONTEXT.get();
+    }
+
+    public static ScriptBackend currentBackend() {
+        return RTE_CURRENT_BACKEND.get();
     }
 
     public static String currentScriptName() {
@@ -479,6 +484,7 @@ public abstract class ScriptHolderBase {
         long start = System.nanoTime();
         RTE_CURRENT_SCRIPT.set(name);
         RTE_CURRENT_CONTEXT.set(scriptCtx);
+        RTE_CURRENT_BACKEND.set(backend);
         try {
             if ("client".equals(side)) {
                 ClientDataCompat.ensureFresh();
@@ -512,6 +518,7 @@ public abstract class ScriptHolderBase {
             rte$runningThread = null;
             RTE_CURRENT_SCRIPT.remove();
             RTE_CURRENT_CONTEXT.remove();
+            RTE_CURRENT_BACKEND.remove();
             completion.complete(null);
             rte$drainNext();
         }
@@ -608,6 +615,9 @@ public abstract class ScriptHolderBase {
     }
 
     public void tryCallFunctionAsync(String function, AbstractScriptContext scriptCtx, Runnable callback, Object... args) {
+        if ("use".equals(function) && "client".equals(side)) {
+            cn.jstxjf_.rte.scripting.util.ScriptScreenGate.CLIENT.noteInteraction(System.currentTimeMillis());
+        }
         if (cn.jstxjf_.rte.ClientConfig.enableRenderDiagnostics) {
             RTE_ACTIVE_CONTEXTS.add(scriptCtx);
             rte$reportThroughput();

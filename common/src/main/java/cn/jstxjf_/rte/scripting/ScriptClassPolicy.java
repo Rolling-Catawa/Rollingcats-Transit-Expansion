@@ -6,7 +6,7 @@ public final class ScriptClassPolicy {
 
     private static final Set<String> ALLOWED_PACKAGES = Set.of(
         "java.awt", "java.util", "java.text", "java.time", "java.math", "mtr",
-        "cn.jstxjf_.rte.scripting.compat"
+        "cn.jstxjf_.rte.scripting.compat", "me.shedaniel.clothconfig2."
     );
 
     private static final Set<String> ALLOWED_CLASSES = Set.of(

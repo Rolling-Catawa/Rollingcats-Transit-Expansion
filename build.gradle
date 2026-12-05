@@ -266,6 +266,12 @@ def scriptScreenGateTests = tasks.register('scriptScreenGateTests', Exec) {
     commandLine rtePython, rootProject.file('tests/script_screen_gate/run.py')
 }
 
+def sliceDirectionTests = tasks.register('sliceDirectionTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/slice_direction/run.py')
+}
+
 def mtr3EquivalenceTests = tasks.register('mtr3EquivalenceTests', Exec) {
     group = 'verification'
     dependsOn bootstrapDependencies
@@ -343,7 +349,7 @@ tasks.register('collectJars', Copy) {
 
 tasks.register('verifyDistribution') {
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

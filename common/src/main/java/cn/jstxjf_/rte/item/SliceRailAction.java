@@ -39,6 +39,7 @@ public class SliceRailAction extends RailAction {
     private final int height;
     private final double[] starts;
     private final RailExtraSupplier railExtra;
+    private final boolean reversed;
     private final Set<Long> blacklistedPositions = new HashSet<>();
 
     private int startIndex;
@@ -63,9 +64,10 @@ public class SliceRailAction extends RailAction {
         this.width = Math.max(1, task.width);
         this.height = Math.max(1, task.height);
         this.starts = buildStarts(task, railLength);
+        this.reversed = walksAgainstRail((net.minecraft.world.entity.player.Player) (Object) player.data);
         this.startIndex = 0;
         this.distance = starts.length == 0 ? railLength : starts[0];
-        this.last = starts.length == 0 ? railExtra.getPosition(0) : railExtra.getPosition(distance);
+        this.last = starts.length == 0 ? positionAt(0) : positionAt(distance);
     }
 
     @Override
@@ -101,7 +103,7 @@ public class SliceRailAction extends RailAction {
                     return true;
                 }
                 distance = starts[startIndex];
-                last = railExtra.getPosition(distance);
+                last = positionAt(distance);
                 continue;
             }
 
@@ -111,7 +113,7 @@ public class SliceRailAction extends RailAction {
                 return true;
             }
 
-            final Vec3 next = railExtra.getPosition(distance);
+            final Vec3 next = positionAt(distance);
             final Matrix4f matrix = createTransform(last, next, distance - increment / 2);
             last = next;
 
@@ -184,6 +186,24 @@ public class SliceRailAction extends RailAction {
         return null;
     }
 
+    private Vec3 positionAt(double walked) {
+        return railExtra.getPosition(SliceDirection.railDistance(reversed, walked, railLength));
+    }
+
+    private boolean walksAgainstRail(net.minecraft.world.entity.player.Player player) {
+        if (player == null || railLength <= 0) {
+            return false;
+        }
+        final double step = Math.min(1, railLength);
+        final Vec3 start = railExtra.getPosition(0);
+        final Vec3 end = railExtra.getPosition(railLength);
+        final boolean nearStart = player.position().distanceToSqr(start) <= player.position().distanceToSqr(end);
+        final Vec3 from = nearStart ? start : railExtra.getPosition(railLength - step);
+        final Vec3 to = nearStart ? railExtra.getPosition(step) : end;
+        final Vec3 look = player.getLookAngle();
+        return SliceDirection.reversed(look.x, look.z, to.x - from.x, to.z - from.z);
+    }
+
     private Matrix4f createTransform(Vec3 start, Vec3 end, double rollDistance) {
         final Matrix4f matrix = new Matrix4f();
         matrix.translate((float) start.x, (float) start.y, (float) start.z);
@@ -202,7 +222,9 @@ public class SliceRailAction extends RailAction {
         }
 
         if (task.useRoll) {
-            final float roll = ((Object) rail) instanceof RailExtraSupplier ? RailExtraSupplier.getRollAngle(rail, rollDistance) : 0;
+            final float railRoll = ((Object) rail) instanceof RailExtraSupplier
+                ? RailExtraSupplier.getRollAngle(rail, SliceDirection.railDistance(reversed, rollDistance, railLength)) : 0;
+            final float roll = reversed ? -railRoll : railRoll;
             matrix.rotateZ(roll);
         }
 

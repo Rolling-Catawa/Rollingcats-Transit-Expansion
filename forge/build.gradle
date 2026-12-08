@@ -112,7 +112,11 @@ processResources {
 shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
     mergeServiceFiles()
+    filesNotMatching('META-INF/services/**') {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
     relocate 'org.mozilla.javascript', 'cn.jstxjf_.rte.libs.rhino'
     relocate 'com.ibm.icu', 'cn.jstxjf_.rte.libs.icu'
     relocate 'org.mozilla.classfile', 'cn.jstxjf_.rte.libs.rhino_classfile'

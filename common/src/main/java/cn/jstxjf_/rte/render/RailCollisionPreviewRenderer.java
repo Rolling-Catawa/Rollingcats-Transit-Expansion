@@ -1,10 +1,10 @@
 package cn.jstxjf_.rte.render;
 
 import cn.jstxjf_.rte.data.RailExtraSupplier;
+import cn.jstxjf_.rte.util.OrientedBox;
 import cn.jstxjf_.rte.util.RailCollisionManager;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.AABB;
@@ -19,7 +19,7 @@ public final class RailCollisionPreviewRenderer {
 
     private static Rail cachedRail;
     private static long cachedFingerprint;
-    private static List<AABB> cachedBoxes = Collections.emptyList();
+    private static List<OrientedBox> cachedBoxes = Collections.emptyList();
 
     private RailCollisionPreviewRenderer() {
     }
@@ -38,8 +38,8 @@ public final class RailCollisionPreviewRenderer {
             cachedBoxes = RailCollisionManager.createBoxes(extra);
         }
         final VertexConsumer lines = buffers.getBuffer(RenderType.lines());
-        for (final AABB box : cachedBoxes) {
-            LevelRenderer.renderLineBox(poseStack, lines, box, 0.2F, 0.95F, 1F, 0.85F);
+        for (final OrientedBox box : cachedBoxes) {
+            drawOriented(poseStack, lines, box);
         }
     }
 
@@ -50,11 +50,37 @@ public final class RailCollisionPreviewRenderer {
             cameraPos.x + radius, cameraPos.y + radius, cameraPos.z + radius
         );
         final VertexConsumer lines = buffers.getBuffer(RenderType.lines());
-        for (final net.minecraft.world.phys.shapes.VoxelShape shape : RailCollisionManager.getShapes(level, query)) {
-            if (!shape.isEmpty()) {
-                LevelRenderer.renderLineBox(poseStack, lines, shape.bounds(), 0.2F, 0.95F, 1F, 0.85F);
-            }
+        for (final OrientedBox box : RailCollisionManager.getBoxes(level, query)) {
+            drawOriented(poseStack, lines, box);
         }
+    }
+
+    private static final int[][] EDGES = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3}, {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+
+    private static void drawOriented(PoseStack poseStack, VertexConsumer lines, OrientedBox box) {
+        final double[][] corners = box.corners();
+        final PoseStack.Pose pose = poseStack.last();
+        for (final int[] edge : EDGES) {
+            final double[] a = corners[edge[0]];
+            final double[] b = corners[edge[1]];
+            float nx = (float) (b[0] - a[0]);
+            float ny = (float) (b[1] - a[1]);
+            float nz = (float) (b[2] - a[2]);
+            final float length = Math.max(1e-6F, (float) Math.sqrt(nx * nx + ny * ny + nz * nz));
+            nx /= length;
+            ny /= length;
+            nz /= length;
+            vertex(lines, pose, a, nx, ny, nz);
+            vertex(lines, pose, b, nx, ny, nz);
+        }
+    }
+
+    private static void vertex(VertexConsumer lines, PoseStack.Pose pose, double[] point, float nx, float ny, float nz) {
+        //#if MC>=12101
+        //$$ lines.addVertex(pose, (float) point[0], (float) point[1], (float) point[2]).setColor(0.2F, 0.95F, 1F, 0.85F).setNormal(pose, nx, ny, nz);
+        //#else
+        lines.vertex(pose.pose(), (float) point[0], (float) point[1], (float) point[2]).color(0.2F, 0.95F, 1F, 0.85F).normal(pose.normal(), nx, ny, nz).endVertex();
+        //#endif
     }
 
     private static long fingerprint(RailExtraSupplier extra) {

@@ -5,6 +5,44 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
+## 1.1.0（开发中）
+
+### English
+
+- Rotated collision boxes, like Create: rail and train collision boxes now follow the actual direction and slope of curved, diagonal and sloped track instead of being enlarged into axis-aligned blocks. You can walk right next to a diagonal train or rail without bumping into invisible corners, slide along diagonal walls, and stand on slopes without creeping downhill. Free consists get the same rotated body boxes: you can stand on the roof and the body blocks you, and the sides open while the consist is stopped so you can step in.
+- Manual driving follows train physics (`realisticManualDriving`, on by default): traction changes with notch and speed, and grades, curves and running resistance all affect speed. Every train parameter can be set per siding with `/rte trainphysics`.
+- ATP for manual driving: the permitted speed follows the line speed, lower limits ahead and the next point the train must stop at. A few km/h over only warns, more applies the service brake, far over applies the emergency brake.
+- A reverser handle (key N by default): forward, neutral and reverse, changed only at a standstill. Timetabled trains reverse at up to 10 km/h for up to 50 m per move, and not when another train is within 30 m behind.
+- A driver dashboard in two skeuomorphic styles you can switch between, a metro desk and a high-speed DMI: speed with the permitted and target speeds, notch, reverser, ATP state and the switch ahead.
+- A driver console (V by default): drag the master controller handle, click the reverser knob and the switch buttons with the mouse.
+- Free consists: trains that leave the timetable and run anywhere on the track. Spawn one from the MTR siding screen with one click, right-click a car with a driver key to take the cab, and sneak-right-click a car to uncouple or remove. Standing on a car floor or roof carries you along, the sides open at a standstill so you can step on and off, and walking out of the cab stops driving. Server operators can also use `/rte consist` commands. They are drawn with their own vehicle models and play their motor and running sounds, saved with the world and shown to every player.
+- Train Sim World style driving for free consists: holding a key moves the handle smoothly instead of stepping notches, with a short pause at the zero and brake positions. Simple mode uses one combined power and brake handle that brakes at once; expert mode (J at a standstill) splits the power handle from the brake handle (' and ; by default), and the brake builds up and releases over a few seconds like an air brake. A second press at full brake gives the emergency brake. A new HUD in the corner shows speed, the line limit, the next lower limit and how far away it is, the next platform, the grade and both handles with the effort actually applied, and the driver console has continuous sliders.
+- Free consist parts: every car keeps its own door, headlight and pantograph state, saved with the world and following the car through coupling and uncoupling. Drivers open and close the left and right doors with [ and ], switch the headlights with G and raise or lower the pantographs with P; passengers can only step on or off on the side whose doors are open. Train scripts read the states with `train.part(name)` and `train.part(name, car)`.
+- Redrawn driver dashboards: the metro desk and the DMI are drawn in high resolution with Noto Sans and full anti-aliasing. The DMI lays out the speedometer, a planning area with the limits and grade ahead, door and pantograph states for every car and live train data (traction and brake force, brake cylinder, brake pipe, line current, mass, consist and grade) on one screen.
+- Coupling and uncoupling: free consists couple when they meet at up to 5 km/h, head on or from behind, and bounce apart in faster collisions. `/rte consist uncouple` splits a consist between any two cars.
+- Unpowered rolling: free consists roll down grades, coast against running resistance and curve resistance, and stop at buffers.
+- Switches for free consists: at each junction a free consist takes the branch the switch is set to (straight on by default). Switches can be thrown with `/rte switch`, by sneak-clicking a junction node with the rail path editor (arrows show the setting while you hold it), by clicking a junction on the online map, or from the cab with the arrow keys or the driver console buttons before reaching it. A switch with a train on it cannot be thrown.
+- JavaScript API for car crowding: scripts can read how full each car is.
+
+### 中文
+
+- 斜向碰撞箱（类似 Create）：轨道和列车的碰撞箱现在会跟着弯道、斜线和坡道的实际走向与坡度旋转，不再被放大成横平竖直的方块。斜着的列车或轨道旁边可以贴着走，不会被看不见的角挡住；撞到斜墙会顺着墙滑开；站在坡上不会慢慢往下溜。碰撞箱预览也画成旋转后的形状。自由车组也有同样的斜向车身碰撞箱：车顶能站人、车身挡人，停稳时两侧打开可以走进车厢。
+- 手动驾驶按列车物理计算（`realisticManualDriving`，默认打开）：牵引力随档位和速度变化，坡道、曲线和运行阻力都会影响速度。所有列车参数都可以用 `/rte trainphysics` 按存车线单独设置。
+- 手动驾驶加入 ATP：允许速度按线路限速、前方更低的限速和前方必须停车的位置计算；超速不多只报警，超得多施加常用制动，超得很多施加紧急制动。
+- 换向手柄（默认 N 键）：前进、中立、后退三挡，只能在停稳时扳动。时刻表列车倒车最快 10 km/h、单次最多 50 米，车尾后方 30 米内有别的列车时不能倒车。
+- 司机仪表：拟物化的地铁司机台和高铁 DMI 两种风格，可以随时切换。显示速度、允许速度和目标速度、档位、换向手柄、ATP 状态和前方道岔。
+- 司机台：按 V 打开，用鼠标拖动司控器手柄、点换向旋钮和道岔按钮来操作。
+- 自由车组：脱离时刻表、可以在任意轨道上运行的车组。在 MTR 存车线设置界面一键生成，手持司机钥匙右键车厢上车驾驶，潜行右键车厢可以摘钩或移除；站在车厢地板或车顶上会随车移动，停稳时两侧打开可以上下车；驾驶时走出驾驶室即停止驾驶。服主也可以用命令控制。自由车组显示各自的车辆模型并播放电机和运行声音，随存档保存，所有玩家都能看到。
+- 自由车组的 TSW 式驾驶：按住按键时手柄连续平滑移动，不再一格一格跳，经过零位和制动起始位时稍作停顿。简单模式是牵引制动合一的单手柄，制动立即生效；专家模式（停车时按 J 切换）牵引手柄和制动手柄分开（制动默认 ' 和 ; 键），制动像空气制动一样在几秒内逐渐建立和缓解。制动满位再按一次进入紧急制动。屏幕角落的新 HUD 显示速度、线路限速、前方更低的限速及距离、前方站台、坡度，以及两根手柄的位置和实际出力；司机台也改成了连续滑杆。
+- 自由车组部件：每节车各自记录车门、头灯和受电弓的状态，随存档保存，连挂和解编时跟着车走。司机用 [ 和 ] 开关左右车门，G 开关头灯，P 升降受电弓；乘客只能从开着门的一侧上下车。列车脚本可以用 `train.part(name)` 和 `train.part(name, car)` 读取这些状态。
+- 重新绘制的司机仪表：地铁司机台和 DMI 改为用 Noto Sans 高分辨率绘制，全部抗锯齿。DMI 在一屏内同时显示速度表、带前方限速和坡度的规划区、每节车的车门和受电弓状态，以及实时列车数据（牵引力、制动力、制动缸、列车管、网流、总质量、编组和坡度）。
+- 连挂与摘钩：自由车组以 5 km/h 以内相遇时自动连挂（追尾或迎面都可以），更快相撞时互相弹开；`/rte consist uncouple` 可以在任意两节车厢之间摘开。
+- 无动力溜行：自由车组会顺坡溜行，惰行时受运行阻力和曲线阻力减速，到车挡停下。
+- 自由车组的道岔：每个岔口按道岔开向通过，默认开直股。可以用 `/rte switch` 扳道，可以拿轨道路径编辑器潜行右键岔心节点（手持时显示开向箭头），可以在在线地图上点岔口，也可以在驾驶室里用方向键或司机台按钮扳前方的道岔。道岔上有车时不能扳动。
+- 车厢拥挤度 JS API：脚本可以读取每节车厢的拥挤程度。
+
+---
+
 ## 1.0.0-hotfix.3
 
 ### English

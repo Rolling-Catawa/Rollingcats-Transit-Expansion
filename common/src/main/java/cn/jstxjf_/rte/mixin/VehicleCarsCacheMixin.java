@@ -30,7 +30,7 @@ public abstract class VehicleCarsCacheMixin {
 
     @Inject(method = "getVehicleCarsAndPositions", at = @At("HEAD"), cancellable = true, require = 0)
     private void rte$returnCachedCars(CallbackInfoReturnable<ObjectArrayList<?>> cir) {
-        if (!isClientside) {
+        if (!isClientside || cn.jstxjf_.rte.consist.FakeVehiclePositions.isFake(((Vehicle) (Object) this).getId())) {
             return;
         }
         final Object[] cache = rte$carsCache;
@@ -41,7 +41,7 @@ public abstract class VehicleCarsCacheMixin {
 
     @Inject(method = "getVehicleCarsAndPositions", at = @At("RETURN"), require = 0)
     private void rte$storeCachedCars(CallbackInfoReturnable<ObjectArrayList<?>> cir) {
-        if (!isClientside) {
+        if (!isClientside || cn.jstxjf_.rte.consist.FakeVehiclePositions.isFake(((Vehicle) (Object) this).getId())) {
             return;
         }
         final VehicleAccessor accessor = (VehicleAccessor) (Object) this;

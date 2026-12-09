@@ -80,6 +80,7 @@ public final class RteWebServlet extends HttpServlet {
                 case SEARCH -> WebEndpoints.search(route.dimension(), request, response);
                 case HISTORY -> WebEndpoints.history(route.dimension(), request, response);
                 case PLAYERS -> WebEndpoints.players(route.dimension(), response);
+                case SWITCHES -> WebEndpoints.switches(route.dimension(), response);
                 default -> response.sendError(HttpServletResponse.SC_NOT_FOUND);
             }
         } catch (IOException e) {

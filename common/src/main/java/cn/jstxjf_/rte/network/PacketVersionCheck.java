@@ -68,6 +68,9 @@ public class PacketVersionCheck extends RtePacket {
 
     public static void sendVersionCheckS2C(ServerPlayer player) {
         cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, new PacketVersionCheck());
+        cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, new PacketTrainPhysics());
+        cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, PacketReverser.sync());
+        cn.jstxjf_.rte.data.FreeConsistService.syncSwitches(cn.jstxjf_.rte.compat.McCompat.serverLevel(player), java.util.List.of(player));
     }
 
     private static final class ClientHandler {

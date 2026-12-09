@@ -22,6 +22,7 @@ import org.mtr.mod.client.MinecraftClientData;
 import org.mtr.mod.data.VehicleExtension;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -684,6 +685,64 @@ public class TrainWrapper {
         }
     }
 
+    public double part(String name) {
+        return part(name, 0);
+    }
+
+    public double part(String name, int car) {
+        if (name == null) {
+            return 0;
+        }
+        final long consistId = cn.jstxjf_.rte.render.FakeConsistVehicles.consistOf(train);
+        switch (name) {
+            case "speed" -> {
+                return speed();
+            }
+            case "reverser" -> {
+                final cn.jstxjf_.rte.render.FreeConsistClient.View v = consistId == 0 ? null : cn.jstxjf_.rte.render.FreeConsistClient.view(consistId);
+                return v != null ? v.direction() : (isReversed() ? -1 : 1);
+            }
+            case "handle.power" -> {
+                final cn.jstxjf_.rte.render.FreeConsistClient.View v = consistId == 0 ? null : cn.jstxjf_.rte.render.FreeConsistClient.view(consistId);
+                return v != null ? v.appliedPower() : 0;
+            }
+            case "handle.brake" -> {
+                final cn.jstxjf_.rte.render.FreeConsistClient.View v = consistId == 0 ? null : cn.jstxjf_.rte.render.FreeConsistClient.view(consistId);
+                return v != null ? v.appliedBrake() : 0;
+            }
+            case "handle.emergency" -> {
+                return consistId != 0 && consistId == cn.jstxjf_.rte.render.FreeConsistDriving.drivingId() && cn.jstxjf_.rte.render.FreeConsistDriving.handle().emergency() ? 1 : 0;
+            }
+            case "handle.expert" -> {
+                return consistId != 0 && consistId == cn.jstxjf_.rte.render.FreeConsistDriving.drivingId() && cn.jstxjf_.rte.render.FreeConsistDriving.handle().expert() ? 1 : 0;
+            }
+            default -> {
+            }
+        }
+        final List<VehicleCar> cars = rte$unitCars();
+        final String vehicleId = car >= 0 && car < cars.size() ? cars.get(car).getVehicleId() : (cars.isEmpty() ? "" : cars.get(0).getVehicleId());
+        final int globalCar = unitStart + Math.max(0, car);
+        return cn.jstxjf_.rte.consist.VehicleParts.valueOf(vehicleId, consistId == 0 ? null : cn.jstxjf_.rte.render.FreeConsistClient.parts(consistId, globalCar), name);
+    }
+
+    public String[] partNames() {
+        final long consistId = cn.jstxjf_.rte.render.FakeConsistVehicles.consistOf(train);
+        final List<String> types = new ArrayList<>();
+        for (final VehicleCar car : rte$unitCars()) {
+            types.add(car.getVehicleId());
+        }
+        final java.util.Set<String> runtime = new java.util.LinkedHashSet<>();
+        if (consistId != 0) {
+            final int count = rte$unitCars().size();
+            for (int i = 0; i < count; i++) {
+                runtime.addAll(cn.jstxjf_.rte.render.FreeConsistClient.parts(consistId, unitStart + i).keySet());
+            }
+        }
+        return cn.jstxjf_.rte.consist.VehicleParts.controlsFor(types, runtime).stream()
+            .map(cn.jstxjf_.rte.consist.VehicleParts.Spec::name)
+            .toArray(String[]::new);
+    }
+
     public double width() {
         final List<VehicleCar> cars = rte$unitCars();
         return cars.isEmpty() ? 0 : cars.get(0).getWidth();
@@ -691,6 +750,55 @@ public class TrainWrapper {
 
     public int trainCars() {
         return rte$unitCars().size();
+    }
+
+    public double crowding(int car) {
+        final List<VehicleCar> unit = rte$unitCars();
+        if (car < 0 || car >= unit.size()) {
+            return 0;
+        }
+        final List<VehicleCar> all = train.vehicleExtraData.immutableVehicleCars;
+        final int index = unitStart + car;
+        final Level level = Minecraft.getInstance().level;
+        return cn.jstxjf_.rte.util.CrowdingModel.load(train.getId(), rte$passedStops(), index, all.size(),
+            level == null ? 0 : level.getDayTime(), ridingPlayers(car), unit.get(car).getLength());
+    }
+
+    public double[] crowdings() {
+        final double[] values = new double[trainCars()];
+        for (int i = 0; i < values.length; i++) {
+            values[i] = crowding(i);
+        }
+        return values;
+    }
+
+    public int crowdingLevel(int car) {
+        return cn.jstxjf_.rte.util.CrowdingModel.level(crowding(car));
+    }
+
+    public int ridingPlayers(int car) {
+        if (car < 0 || car >= trainCars()) {
+            return 0;
+        }
+        final long index = unitStart + car;
+        final int[] count = {0};
+        train.vehicleExtraData.iterateRidingEntities(entity -> {
+            if (entity.getRidingCar() == index) {
+                count[0]++;
+            }
+        });
+        return count[0];
+    }
+
+    private int rte$passedStops() {
+        final double progress = railProgress();
+        int passed = 0;
+        for (final PathData pathData : train.vehicleExtraData.immutablePath) {
+            if (pathData.getDwellTime() > 0 && pathData.getEndDistance() <= progress + 0.01) {
+                passed++;
+            }
+        }
+        return passed;
     }
 
     public float accelerationConstant() {

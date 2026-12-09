@@ -13,6 +13,10 @@ EXEMPT = {
     'PacketRequestRoutePathColors': 'read only',
     'PacketRequestVehicleMarkers': 'read only',
     'PacketRequestVehiclePath': 'read only',
+    'PacketConsistPart': 'only the player driving the consist can change its parts',
+    'PacketReverser': 'only the driver of the vehicle can move the reverser',
+    'PacketTrainPhysics': 'server to client only, the server handler is empty',
+    'PacketSwitchThrow': 'limited to switches within 8 blocks of the player',
 }
 CHECK = re.compile(r'RailEditPermission\.(allowed|allowedAt|allowedAll|allowedRail|allowedRailId)\(|hasPermissions\(')
 failures, checked = [], 0

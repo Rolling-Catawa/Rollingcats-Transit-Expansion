@@ -41,6 +41,7 @@ public class WebRouterTest {
         check(WebRouter.match("/api/minecraft:overworld/search").kind() == WebRoute.Kind.SEARCH, "search route");
         check(WebRouter.match("/api/minecraft:overworld/history").kind() == WebRoute.Kind.HISTORY, "history route");
         check(WebRouter.match("/api/minecraft:overworld/players").kind() == WebRoute.Kind.PLAYERS, "players route");
+        check(WebRouter.match("/api/minecraft:overworld/switches").kind() == WebRoute.Kind.SWITCHES, "switches route");
         check(WebRouter.match("/api//dispatch").kind() == WebRoute.Kind.NOT_FOUND, "empty dimension");
         System.out.println("WebRouterTest passed");
     }

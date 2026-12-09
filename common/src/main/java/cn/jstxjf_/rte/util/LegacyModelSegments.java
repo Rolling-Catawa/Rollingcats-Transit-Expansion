@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.util;
 
+import cn.jstxjf_.rte.ClientConfig;
 import org.mtr.libraries.com.google.gson.JsonArray;
 import org.mtr.libraries.com.google.gson.JsonElement;
 import org.mtr.libraries.com.google.gson.JsonObject;
@@ -10,13 +11,15 @@ public final class LegacyModelSegments {
 
     private static final ThreadLocal<State> STATE = new ThreadLocal<>();
     private static final ThreadLocal<Boolean> OBJ_CAR = new ThreadLocal<>();
+    private static final ThreadLocal<EndClaims> END_CLAIMS = new ThreadLocal<>();
 
     private LegacyModelSegments() {
     }
 
-    public static void begin(String model, int currentCar, int totalCars) {
+    public static void begin(String model, JsonObject propertiesObject, int currentCar, int totalCars) {
         STATE.remove();
         OBJ_CAR.set(model != null && model.toLowerCase(java.util.Locale.ROOT).contains(".obj"));
+        END_CLAIMS.set(ClientConfig.legacyEndCarPriority ? EndClaims.of(model, propertiesObject) : EndClaims.NONE);
         if (model == null || model.indexOf('|') < 0) {
             return;
         }
@@ -26,7 +29,7 @@ public final class LegacyModelSegments {
         for (int i = 0; i < segments.length; i += 2) {
             final String[] conditions = i + 1 < segments.length ? segments[i + 1].split(";", -1) : new String[0];
             if (conditions.length < 2
-                    || matchesFilter(conditions[1].split(","), currentCar, totalCars) <= matchesFilter(conditions[0].split(","), currentCar, totalCars)) {
+                    || blacklistStrength(conditions[1].split(","), currentCar, totalCars) <= whitelistStrength(conditions[0].split(","), currentCar, totalCars)) {
                 final boolean reversed = conditions.length >= 3 && conditions[2].equals("reversed");
                 flags.add(reversed);
                 anyReversed |= reversed;
@@ -40,6 +43,18 @@ public final class LegacyModelSegments {
     public static void end() {
         STATE.remove();
         OBJ_CAR.remove();
+        END_CLAIMS.remove();
+    }
+
+    public static int whitelistStrength(String[] filters, int currentCar, int totalCars) {
+        final EndClaims claims = END_CLAIMS.get();
+        return claims == null
+                ? EndCarFilter.strength(filters, currentCar, totalCars, false, false)
+                : EndCarFilter.strength(filters, currentCar, totalCars, claims.head, claims.tail);
+    }
+
+    public static int blacklistStrength(String[] filters, int currentCar, int totalCars) {
+        return EndCarFilter.strength(filters, currentCar, totalCars, false, false);
     }
 
     public static boolean isObjCar() {
@@ -166,35 +181,50 @@ public final class LegacyModelSegments {
         return result;
     }
 
-    private static int matchesFilter(String[] filters, int currentCar, int totalCars) {
-        int strength = filters.length == 0 ? 1 : 0;
-        for (final String filter : filters) {
-            if (filter.isEmpty()) {
-                continue;
-            }
-            if (filter.contains("%")) {
-                try {
-                    final String[] filterSplit = filter.split("\\+");
-                    final int multiple = Integer.parseInt(filterSplit[0].replace("%", ""));
-                    final int additional = filterSplit.length == 1 ? 0 : Integer.parseInt(filterSplit[1]);
-                    if ((currentCar + 1 + additional) % multiple == 0) {
-                        strength = 2;
-                    }
-                } catch (Exception ignored) {
-                }
-            } else {
-                try {
-                    final int car = Integer.parseInt(filter);
-                    if (car == currentCar + 1 || car == currentCar - totalCars) {
-                        return 3;
-                    }
-                } catch (Exception ignored) {
-                }
-            }
-        }
-        return strength;
+    private record State(ArrayDeque<Boolean> flags, boolean carReversed) {
     }
 
-    private record State(ArrayDeque<Boolean> flags, boolean carReversed) {
+    private record EndClaims(boolean head, boolean tail) {
+
+        private static final EndClaims NONE = new EndClaims(false, false);
+
+        private static EndClaims of(String model, JsonObject propertiesObject) {
+            boolean head = false;
+            boolean tail = false;
+            if (model != null) {
+                final String[] segments = model.split("\\|", -1);
+                for (int i = 1; i < segments.length; i += 2) {
+                    final String whitelist = segments[i].split(";", -1)[0];
+                    head |= EndCarFilter.claims(whitelist, 1);
+                    tail |= EndCarFilter.claims(whitelist, -1);
+                }
+            }
+            if (propertiesObject != null) {
+                for (final java.util.Map.Entry<String, JsonElement> entry : propertiesObject.entrySet()) {
+                    final String key = entry.getKey();
+                    if (!key.startsWith("parts") || !entry.getValue().isJsonArray()) {
+                        continue;
+                    }
+                    final JsonArray parts = entry.getValue().getAsJsonArray();
+                    if (parts.size() > 0 && key.startsWith("parts_head_1")) {
+                        head = true;
+                    }
+                    if (parts.size() > 0 && key.startsWith("parts_head_2")) {
+                        tail = true;
+                    }
+                    for (final JsonElement element : parts) {
+                        if (!element.isJsonObject()) {
+                            continue;
+                        }
+                        final JsonElement whitelist = element.getAsJsonObject().get("whitelisted_cars");
+                        if (whitelist != null && whitelist.isJsonPrimitive()) {
+                            head |= EndCarFilter.claims(whitelist.getAsString(), 1);
+                            tail |= EndCarFilter.claims(whitelist.getAsString(), -1);
+                        }
+                    }
+                }
+            }
+            return new EndClaims(head, tail);
+        }
     }
 }

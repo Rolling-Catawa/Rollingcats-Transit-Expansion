@@ -6,7 +6,7 @@
 
 **技术栈：** 同 M0/M1；Jetty 异步 Servlet（`request.startAsync()`）。
 
-**依据：** `docs/online-map-plan.md` 第 4.6 节与 M2 验收标准；`docs/plans/2026-11-20-online-map-m0-m1.md` 的全局约束全部沿用。
+**依据：** `docs/dev/online-map-plan.md` 第 4.6 节与 M2 验收标准；`docs/dev/plans/2026-11-20-online-map-m0-m1.md` 的全局约束全部沿用。
 
 ## 全局约束
 

@@ -58,6 +58,7 @@ public final class WebSnapshotService {
         if (level.getGameTime() % INTERVAL_TICKS != 0) {
             return;
         }
+        cn.jstxjf_.rte.data.FreeConsistService.warmSwitches(level);
         if (cn.jstxjf_.rte.RTEConfig.webMapShowPlayers) {
             final org.mtr.libraries.com.google.gson.JsonArray players = new org.mtr.libraries.com.google.gson.JsonArray();
             for (final net.minecraft.server.level.ServerPlayer player : level.players()) {

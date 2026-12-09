@@ -223,5 +223,8 @@
   "view3d": "3D",
   "view2d": "2D",
   "colorRoute": "按线路",
-  "view3dUnavailable": "无法打开 3D 视图"
+  "view3dUnavailable": "无法打开 3D 视图",
+  "action.throw_switch": "扳道岔",
+  "result.switch_not_found": "这里没有道岔",
+  "result.switch_occupied": "道岔上有车"
 }

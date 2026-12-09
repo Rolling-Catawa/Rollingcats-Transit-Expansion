@@ -178,6 +178,22 @@ public class LevelRendererMixin {
             poseStack.popPose();
         }
 
+        if (cn.jstxjf_.rte.render.SwitchArrowClient.isActive()) {
+            final net.minecraft.world.phys.Vec3 switchCam = camera.getPosition();
+            poseStack.pushPose();
+            poseStack.translate(-switchCam.x, -switchCam.y, -switchCam.z);
+            cn.jstxjf_.rte.render.SwitchArrowClient.render(poseStack, bufferSource);
+            poseStack.popPose();
+        }
+
+        if (cn.jstxjf_.rte.render.FreeConsistRenderer.isActive()) {
+            final net.minecraft.world.phys.Vec3 consistCam = camera.getPosition();
+            poseStack.pushPose();
+            poseStack.translate(-consistCam.x, -consistCam.y, -consistCam.z);
+            cn.jstxjf_.rte.render.FreeConsistRenderer.render(poseStack, bufferSource);
+            poseStack.popPose();
+        }
+
         if (cn.jstxjf_.rte.render.DepotRailMarking.isActive()) {
             cn.jstxjf_.rte.render.DepotRailMarking.updateHover();
             final net.minecraft.world.phys.Vec3 markCam = camera.getPosition();

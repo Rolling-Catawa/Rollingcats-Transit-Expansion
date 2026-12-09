@@ -257,16 +257,19 @@ public final class FreeConsistDriving {
             toggleHandleMode();
         }
         while (KeyMappings.DOOR_LEFT.consumeClick()) {
-            togglePart(cabEnd < 0 ? PartRules.DOOR_RIGHT : PartRules.DOOR_LEFT);
+            actuateNamedPart(-1, PartRules.DOOR_LEFT, 1);
         }
         while (KeyMappings.DOOR_RIGHT.consumeClick()) {
-            togglePart(cabEnd < 0 ? PartRules.DOOR_LEFT : PartRules.DOOR_RIGHT);
+            actuateNamedPart(-1, PartRules.DOOR_RIGHT, 1);
         }
         while (KeyMappings.HEADLIGHT.consumeClick()) {
-            togglePart(PartRules.HEADLIGHT);
+            actuateNamedPart(-1, PartRules.HEADLIGHT, 1);
         }
         while (KeyMappings.PANTOGRAPH.consumeClick()) {
-            togglePart(PartRules.PANTOGRAPH);
+            actuateNamedPart(-1, PartRules.PANTOGRAPH, 1);
+        }
+        while (KeyMappings.HORN.consumeClick()) {
+            actuateNamedPart(-1, PartRules.HORN, 1);
         }
         final Lever primary = expert ? POWER : COMBINED;
         while (KeyMappings.NOTCH_UP.consumeClick()) {
@@ -300,13 +303,140 @@ public final class FreeConsistDriving {
         sync();
     }
 
-    public static void togglePart(String name) {
+    public static int cabEnd() {
+        return cabEnd;
+    }
+
+    public static int carCount() {
+        final FreeConsistClient.View view = FreeConsistClient.view(drivingId);
+        return view == null ? 0 : view.cars();
+    }
+
+    public static int sourceCar(int displayCar, int cars) {
+        if (displayCar < 0 || displayCar >= cars) {
+            return cn.jstxjf_.rte.network.PacketConsistPart.ALL_CARS;
+        }
+        return cabEnd < 0 ? cars - 1 - displayCar : displayCar;
+    }
+
+    public static String actualPartName(String uiName) {
+        if (cabEnd < 0) {
+            if (PartRules.DOOR_LEFT.equals(uiName)) {
+                return PartRules.DOOR_RIGHT;
+            }
+            if (PartRules.DOOR_RIGHT.equals(uiName)) {
+                return PartRules.DOOR_LEFT;
+            }
+        }
+        return uiName;
+    }
+
+    public static List<cn.jstxjf_.rte.consist.VehicleParts.Spec> partControls(int displayCar) {
         final long id = drivingId;
-        if (id == 0) {
+        final FreeConsistClient.View view = FreeConsistClient.view(id);
+        if (id == 0 || view == null || view.cars() <= 0) {
+            return cn.jstxjf_.rte.consist.VehicleParts.controlsFor(List.of(), List.of());
+        }
+        final List<String> types = new java.util.ArrayList<>();
+        final java.util.Set<String> runtime = new java.util.LinkedHashSet<>();
+        if (displayCar >= 0 && displayCar < view.cars()) {
+            final int src = sourceCar(displayCar, view.cars());
+            final FreeConsistClient.Definition def = FreeConsistClient.definition(id, src);
+            if (def != null) {
+                types.add(def.type());
+            }
+            runtime.addAll(FreeConsistClient.parts(id, src).keySet());
+        } else {
+            for (int i = 0; i < view.cars(); i++) {
+                final FreeConsistClient.Definition def = FreeConsistClient.definition(id, i);
+                if (def != null) {
+                    types.add(def.type());
+                }
+                runtime.addAll(FreeConsistClient.parts(id, i).keySet());
+            }
+        }
+        return cn.jstxjf_.rte.consist.VehicleParts.controlsFor(types, runtime);
+    }
+
+    public static double partValue(int displayCar, cn.jstxjf_.rte.consist.VehicleParts.Spec spec) {
+        final long id = drivingId;
+        final FreeConsistClient.View view = FreeConsistClient.view(id);
+        if (id == 0 || view == null || view.cars() <= 0 || spec == null) {
+            return 0;
+        }
+        final String name = actualPartName(spec.name());
+        if (displayCar >= 0 && displayCar < view.cars()) {
+            final int src = sourceCar(displayCar, view.cars());
+            final FreeConsistClient.Definition def = FreeConsistClient.definition(id, src);
+            return cn.jstxjf_.rte.consist.VehicleParts.valueOf(def == null ? "" : def.type(), FreeConsistClient.parts(id, src), name);
+        }
+        if (spec.kind() == cn.jstxjf_.rte.consist.VehicleParts.Kind.TOGGLE) {
+            for (int i = 0; i < view.cars(); i++) {
+                final FreeConsistClient.Definition def = FreeConsistClient.definition(id, i);
+                if (cn.jstxjf_.rte.consist.VehicleParts.valueOf(def == null ? "" : def.type(), FreeConsistClient.parts(id, i), name) >= 0.5) {
+                    return 1;
+                }
+            }
+            return 0;
+        }
+        final int first = sourceCar(0, view.cars());
+        final FreeConsistClient.Definition def = FreeConsistClient.definition(id, first);
+        return cn.jstxjf_.rte.consist.VehicleParts.valueOf(def == null ? "" : def.type(), FreeConsistClient.parts(id, first), name);
+    }
+
+    public static void actuateNamedPart(int displayCar, String uiName, int direction) {
+        for (final cn.jstxjf_.rte.consist.VehicleParts.Spec spec : partControls(displayCar)) {
+            if (spec.name().equals(uiName)) {
+                actuatePart(displayCar, spec, direction);
+                return;
+            }
+        }
+    }
+
+    public static void actuatePart(int displayCar, cn.jstxjf_.rte.consist.VehicleParts.Spec spec, int direction) {
+        final long id = drivingId;
+        final FreeConsistClient.View view = FreeConsistClient.view(id);
+        if (id == 0 || view == null || spec == null) {
             return;
         }
-        final double next = PartRules.value(FreeConsistClient.parts(id, 0), name) >= 0.5 ? 0 : 1;
-        cn.jstxjf_.rte.bridge.network.RteClientNetwork.sendToServer(new cn.jstxjf_.rte.network.PacketConsistPart(id, cn.jstxjf_.rte.network.PacketConsistPart.ALL_CARS, name, next));
+        if (spec.kind() == cn.jstxjf_.rte.consist.VehicleParts.Kind.TRIGGER) {
+            playTriggerSound(spec.sound());
+            return;
+        }
+        final double current = partValue(displayCar, spec);
+        final double next = cn.jstxjf_.rte.consist.VehicleParts.nextValue(spec, current, direction);
+        setPartValue(displayCar, spec, next);
+    }
+
+    public static void setPartValue(int displayCar, cn.jstxjf_.rte.consist.VehicleParts.Spec spec, double rawValue) {
+        final long id = drivingId;
+        final FreeConsistClient.View view = FreeConsistClient.view(id);
+        if (id == 0 || view == null || spec == null) {
+            return;
+        }
+        final double clamped = switch (spec.kind()) {
+            case TOGGLE -> rawValue >= 0.5 ? 1 : 0;
+            case STEPS -> Math.max(0, Math.min(spec.steps() - 1, Math.round(rawValue)));
+            case VALUE -> Math.round(Math.max(0, Math.min(1, rawValue)) * 100.0) / 100.0;
+            case TRIGGER -> 1;
+        };
+        final String name = actualPartName(spec.name());
+        final int targetCar = sourceCar(displayCar, view.cars());
+        FreeConsistClient.applyLocalPart(id, targetCar, view.cars(), name, clamped);
+        cn.jstxjf_.rte.bridge.network.RteClientNetwork.sendToServer(new cn.jstxjf_.rte.network.PacketConsistPart(id, targetCar, name, clamped));
+    }
+
+    private static void playTriggerSound(String soundId) {
+        final String chosen = soundId == null || soundId.isEmpty() ? cn.jstxjf_.rte.consist.VehicleParts.DEFAULT_HORN_SOUND : soundId;
+        try {
+            final net.minecraft.sounds.SoundEvent event = cn.jstxjf_.rte.compat.McCompat.soundEvent(cn.jstxjf_.rte.compat.McCompat.id(chosen));
+            Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(event, 0.95F, 1.0F));
+        } catch (Exception ignored) {
+        }
+    }
+
+    public static void togglePart(String name) {
+        actuateNamedPart(-1, name, 1);
     }
 
     private static void tapBrakeLever(int direction) {

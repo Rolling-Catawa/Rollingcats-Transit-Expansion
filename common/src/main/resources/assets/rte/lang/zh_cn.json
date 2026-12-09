@@ -841,5 +841,17 @@
   "gui.rte.dash.current": "网流",
   "gui.rte.dash.mass": "总质量",
   "gui.rte.dash.consist": "编组",
-  "gui.rte.dash.grade": "坡度"
+  "gui.rte.dash.grade": "坡度",
+  "key.rte.horn": "自由车组：鸣笛",
+  "gui.rte.console.target_car": "车厢",
+  "gui.rte.console.all_cars": "整列",
+  "gui.rte.console.part.door_left": "左门 [",
+  "gui.rte.console.part.door_right": "右门 ]",
+  "gui.rte.console.part.headlight": "头灯 G",
+  "gui.rte.console.part.pantograph": "受电弓 P",
+  "gui.rte.console.part.horn": "鸣笛 H",
+  "gui.rte.part.wiper": "雨刷",
+  "gui.rte.part.cab_light": "司机室灯",
+  "gui.rte.part.sunblind": "遮阳帘",
+  "gui.rte.part.bell": "电铃"
 }

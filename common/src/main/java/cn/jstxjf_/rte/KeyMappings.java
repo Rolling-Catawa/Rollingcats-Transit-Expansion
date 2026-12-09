@@ -103,6 +103,13 @@ public class KeyMappings {
             "category.rte.keybinding"
     );
 
+    public static final KeyMapping HORN = new KeyMapping(
+            "key.rte.horn",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_H,
+            "category.rte.keybinding"
+    );
+
     public static final KeyMapping BRANCH_LEFT = new KeyMapping(
             "key.rte.branch_left",
             InputConstants.Type.KEYSYM,

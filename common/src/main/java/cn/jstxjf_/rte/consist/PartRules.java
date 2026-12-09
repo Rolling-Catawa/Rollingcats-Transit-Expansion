@@ -11,6 +11,7 @@ public final class PartRules {
     public static final String DOOR_RIGHT = "door_right";
     public static final String HEADLIGHT = "headlight";
     public static final String PANTOGRAPH = "pantograph";
+    public static final String HORN = "horn";
 
     private static final Pattern NAME = Pattern.compile("[a-z0-9_.]{1,32}");
 

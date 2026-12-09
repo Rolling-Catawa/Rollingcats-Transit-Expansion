@@ -440,7 +440,11 @@ public final class ScriptedTrainRenderers {
         } else {
             basePose = createCameraRelativePose(vehicle, carIndex, positionAndRotation);
         }
-        final float currentDoorValue = (float) vehicle.persistentVehicleData.getDoorValue();
+        final long consistId = cn.jstxjf_.rte.render.FakeConsistVehicles.consistOf(vehicle);
+        final float currentDoorValue = consistId != 0
+            ? (float) Math.max(cn.jstxjf_.rte.render.FakeConsistVehicles.doorValue(consistId, carIndex, true),
+                cn.jstxjf_.rte.render.FakeConsistVehicles.doorValue(consistId, carIndex, false))
+            : (float) vehicle.persistentVehicleData.getDoorValue();
         final boolean shouldRender = !RenderUtil.shouldSkipRenderTrain(vehicle);
         if (!shouldRender) {
             trace(vehicleId, "skipped by shouldSkipRenderTrain");
@@ -734,6 +738,13 @@ public final class ScriptedTrainRenderers {
 
     public static boolean[] doorSidesOf(VehicleExtension vehicle, int carIndex, PositionAndRotation positionAndRotation) {
         try {
+            final long consistId = cn.jstxjf_.rte.render.FakeConsistVehicles.consistOf(vehicle);
+            if (consistId != 0) {
+                return new boolean[]{
+                    cn.jstxjf_.rte.render.FakeConsistVehicles.doorValue(consistId, carIndex, true) > 0,
+                    cn.jstxjf_.rte.render.FakeConsistVehicles.doorValue(consistId, carIndex, false) > 0
+                };
+            }
             final float doorValue = (float) vehicle.persistentVehicleData.getDoorValue();
             final DoorSideState state = resolveDoorSides(vehicle, carIndex, positionAndRotation, doorValue);
             return new boolean[]{state.leftOpen && doorValue > 0, state.rightOpen && doorValue > 0};
@@ -745,6 +756,13 @@ public final class ScriptedTrainRenderers {
     private static DoorSideState resolveDoorSides(VehicleExtension vehicle, int carIndex,
                                                    PositionAndRotation positionAndRotation,
                                                    float doorValue) {
+        final long consistId = cn.jstxjf_.rte.render.FakeConsistVehicles.consistOf(vehicle);
+        if (consistId != 0) {
+            final DoorSideState state = new DoorSideState();
+            state.leftOpen = cn.jstxjf_.rte.render.FakeConsistVehicles.doorValue(consistId, carIndex, true) > 0;
+            state.rightOpen = cn.jstxjf_.rte.render.FakeConsistVehicles.doorValue(consistId, carIndex, false) > 0;
+            return state;
+        }
         final long stateKey = getStateKey(vehicle.getId(), carIndex);
         if (doorValue <= 0) {
             DOOR_SIDE_STATES.remove(stateKey);

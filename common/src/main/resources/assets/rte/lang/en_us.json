@@ -841,5 +841,17 @@
   "gui.rte.dash.current": "Line current",
   "gui.rte.dash.mass": "Mass",
   "gui.rte.dash.consist": "Consist",
-  "gui.rte.dash.grade": "Grade"
+  "gui.rte.dash.grade": "Grade",
+  "key.rte.horn": "Free consist: sound horn",
+  "gui.rte.console.target_car": "Car",
+  "gui.rte.console.all_cars": "ALL",
+  "gui.rte.console.part.door_left": "L Door [",
+  "gui.rte.console.part.door_right": "R Door ]",
+  "gui.rte.console.part.headlight": "Lights G",
+  "gui.rte.console.part.pantograph": "Panto P",
+  "gui.rte.console.part.horn": "Horn H",
+  "gui.rte.part.wiper": "Wiper",
+  "gui.rte.part.cab_light": "Cab light",
+  "gui.rte.part.sunblind": "Sunblind",
+  "gui.rte.part.bell": "Bell"
 }

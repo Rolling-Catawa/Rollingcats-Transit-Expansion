@@ -16,6 +16,7 @@ SOURCES = [
     'cn/jstxjf_/rte/consist/TrackWalker.java',
     'cn/jstxjf_/rte/consist/LookAhead.java',
     'cn/jstxjf_/rte/consist/PartRules.java',
+    'cn/jstxjf_/rte/consist/VehicleParts.java',
 ]
 TESTS = [
     'LeverTest',
@@ -27,6 +28,7 @@ TESTS = [
     'LookAheadTest',
     'HudRulesTest',
     'PartRulesTest',
+    'VehiclePartsTest',
 ]
 here = Path(__file__).parent
 with tempfile.TemporaryDirectory(prefix='rte-tsw-driving-') as tmp:

@@ -437,5 +437,17 @@
   "gui.rte.dash.current": "Line current",
   "gui.rte.dash.mass": "Mass",
   "gui.rte.dash.consist": "Consist",
-  "gui.rte.dash.grade": "Grade"
+  "gui.rte.dash.grade": "Grade",
+  "key.rte.horn": "Frjáls lest: flauta",
+  "gui.rte.console.target_car": "Vagn",
+  "gui.rte.console.all_cars": "Allir",
+  "gui.rte.console.part.door_left": "V hurð [",
+  "gui.rte.console.part.door_right": "H hurð ]",
+  "gui.rte.console.part.headlight": "Ljós G",
+  "gui.rte.console.part.pantograph": "Loftnet P",
+  "gui.rte.console.part.horn": "Flauta H",
+  "gui.rte.part.wiper": "Þurrka",
+  "gui.rte.part.cab_light": "Húsljós",
+  "gui.rte.part.sunblind": "Sólhlíf",
+  "gui.rte.part.bell": "Bjalla"
 }

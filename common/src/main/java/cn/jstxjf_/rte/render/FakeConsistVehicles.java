@@ -35,6 +35,7 @@ public final class FakeConsistVehicles {
     private static boolean oldSpeedMissing;
     private static java.lang.reflect.Field doorValueField;
     private static java.lang.reflect.Field oldDoorValueField;
+    private static java.lang.reflect.Field doorCooldownField;
     private static boolean doorFieldsMissing;
     private static boolean failureLogged;
     private static boolean disabled;
@@ -87,6 +88,39 @@ public final class FakeConsistVehicles {
         return !disabled && FAKES.containsKey(consistId);
     }
 
+    public static double doorValue(long consistId, int car, boolean left) {
+        final Fake fake = FAKES.get(consistId);
+        if (fake == null || car < 0 || car >= fake.leftDoor.length) {
+            return 0;
+        }
+        return left ? fake.leftDoor[car] : fake.rightDoor[car];
+    }
+
+    public static void beginCarDoor(VehicleExtension vehicle, int car) {
+        final long consistId = consistOf(vehicle);
+        if (consistId == 0) {
+            return;
+        }
+        final Fake fake = FAKES.get(consistId);
+        if (fake == null || car < 0 || car >= fake.leftDoor.length) {
+            return;
+        }
+        final double prev = Math.max(fake.prevLeftDoor[car], fake.prevRightDoor[car]);
+        final double curr = Math.max(fake.leftDoor[car], fake.rightDoor[car]);
+        setDoorValue(vehicle, prev, curr);
+    }
+
+    public static void endCarDoor(VehicleExtension vehicle) {
+        final long consistId = consistOf(vehicle);
+        if (consistId == 0) {
+            return;
+        }
+        final Fake fake = FAKES.get(consistId);
+        if (fake != null) {
+            setDoorValue(vehicle, fake.prevDoorValue, fake.doorValue);
+        }
+    }
+
     private static void refresh() {
         final Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || !minecraft.level.dimension().location().toString().equals(FreeConsistClient.dimension())) {
@@ -115,7 +149,7 @@ public final class FakeConsistVehicles {
             }
             FakeVehiclePositions.put(fake.vehicle.getId(), positions);
             fake.updateSpeed(Math.abs(view.speed()) / MILLIS_PER_SECOND);
-            fake.updateDoors(anyDoorOpen(view));
+            fake.updateDoors(view);
             alive.add(view.id());
         }
         FAKES.entrySet().removeIf(entry -> {
@@ -216,9 +250,12 @@ public final class FakeConsistVehicles {
                 doorValueField.setAccessible(true);
                 oldDoorValueField = data.getClass().getDeclaredField("oldDoorValue");
                 oldDoorValueField.setAccessible(true);
+                doorCooldownField = data.getClass().getDeclaredField("doorCooldown");
+                doorCooldownField.setAccessible(true);
             }
             oldDoorValueField.setDouble(data, previous);
             doorValueField.setDouble(data, value);
+            doorCooldownField.setInt(data, cn.jstxjf_.rte.consist.DoorMotion.cooldown(Math.max(previous, value)));
         } catch (ReflectiveOperationException | RuntimeException e) {
             doorFieldsMissing = true;
         }
@@ -244,7 +281,12 @@ public final class FakeConsistVehicles {
         private final VehicleExtension vehicle;
         private final String signature;
         private final List<VehicleCar> cars;
+        private final double[] leftDoor;
+        private final double[] prevLeftDoor;
+        private final double[] rightDoor;
+        private final double[] prevRightDoor;
         private double lastSpeed;
+        private double prevDoorValue;
         private double doorValue;
         private long doorMillis;
         private double changePerTick;
@@ -254,6 +296,10 @@ public final class FakeConsistVehicles {
             this.vehicle = vehicle;
             this.signature = signature;
             this.cars = cars;
+            this.leftDoor = new double[cars.size()];
+            this.prevLeftDoor = new double[cars.size()];
+            this.rightDoor = new double[cars.size()];
+            this.prevRightDoor = new double[cars.size()];
         }
 
         private void updateSpeed(double speed) {
@@ -269,12 +315,28 @@ public final class FakeConsistVehicles {
             setOldSpeed(vehicle, speed - changePerTick);
         }
 
-        private void updateDoors(boolean open) {
+        private void updateDoors(FreeConsistClient.View view) {
             final long now = System.currentTimeMillis();
-            final double previous = doorValue;
-            doorValue = cn.jstxjf_.rte.consist.DoorMotion.step(doorValue, open, doorMillis == 0 ? 0 : now - doorMillis);
+            final long dt = doorMillis == 0 ? 0 : now - doorMillis;
             doorMillis = now;
-            setDoorValue(vehicle, previous, doorValue);
+            final boolean stopped = Math.abs(view.speed()) < 0.05;
+            double maxCurr = 0;
+            double maxPrev = 0;
+            final int count = Math.min(cars.size(), view.cars());
+            for (int i = 0; i < count; i++) {
+                final Map<String, Double> parts = FreeConsistClient.parts(view.id(), i);
+                final boolean wantLeft = stopped && cn.jstxjf_.rte.consist.PartRules.value(parts, cn.jstxjf_.rte.consist.PartRules.DOOR_LEFT) >= 0.5;
+                final boolean wantRight = stopped && cn.jstxjf_.rte.consist.PartRules.value(parts, cn.jstxjf_.rte.consist.PartRules.DOOR_RIGHT) >= 0.5;
+                prevLeftDoor[i] = leftDoor[i];
+                prevRightDoor[i] = rightDoor[i];
+                leftDoor[i] = cn.jstxjf_.rte.consist.DoorMotion.step(leftDoor[i], wantLeft, dt);
+                rightDoor[i] = cn.jstxjf_.rte.consist.DoorMotion.step(rightDoor[i], wantRight, dt);
+                maxPrev = Math.max(maxPrev, Math.max(prevLeftDoor[i], prevRightDoor[i]));
+                maxCurr = Math.max(maxCurr, Math.max(leftDoor[i], rightDoor[i]));
+            }
+            prevDoorValue = maxPrev;
+            doorValue = maxCurr;
+            setDoorValue(vehicle, prevDoorValue, doorValue);
         }
     }
 }

@@ -147,6 +147,19 @@ public final class FreeConsistClient {
         return parts.getOrDefault(id + ":" + car, Map.of());
     }
 
+    public static void applyLocalPart(long id, int car, int totalCars, String name, double value) {
+        final Map<String, Map<String, Double>> copy = new HashMap<>(parts);
+        for (int i = 0; i < totalCars; i++) {
+            if (car < 0 || car == i) {
+                final String key = id + ":" + i;
+                final Map<String, Double> carMap = new HashMap<>(copy.getOrDefault(key, Map.of()));
+                cn.jstxjf_.rte.consist.PartRules.apply(carMap, name, value);
+                copy.put(key, carMap);
+            }
+        }
+        parts = copy;
+    }
+
     public static boolean powered(long id, int car) {
         return Boolean.TRUE.equals(powered.get(id + ":" + car));
     }

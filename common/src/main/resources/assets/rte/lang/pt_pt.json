@@ -437,5 +437,17 @@
   "gui.rte.dash.current": "Line current",
   "gui.rte.dash.mass": "Mass",
   "gui.rte.dash.consist": "Consist",
-  "gui.rte.dash.grade": "Grade"
+  "gui.rte.dash.grade": "Grade",
+  "key.rte.horn": "Composição livre: buzina",
+  "gui.rte.console.target_car": "Carruagem",
+  "gui.rte.console.all_cars": "Todas",
+  "gui.rte.console.part.door_left": "Porta E [",
+  "gui.rte.console.part.door_right": "Porta D ]",
+  "gui.rte.console.part.headlight": "Faróis G",
+  "gui.rte.console.part.pantograph": "Panto P",
+  "gui.rte.console.part.horn": "Buzina H",
+  "gui.rte.part.wiper": "Escova",
+  "gui.rte.part.cab_light": "Luz cabina",
+  "gui.rte.part.sunblind": "Pala",
+  "gui.rte.part.bell": "Campainha"
 }

@@ -446,5 +446,17 @@
   "gui.rte.dash.current": "Line current",
   "gui.rte.dash.mass": "Mass",
   "gui.rte.dash.consist": "Consist",
-  "gui.rte.dash.grade": "Grade"
+  "gui.rte.dash.grade": "Grade",
+  "key.rte.horn": "自由編成：警笛",
+  "gui.rte.console.target_car": "号車",
+  "gui.rte.console.all_cars": "全車",
+  "gui.rte.console.part.door_left": "左扉 [",
+  "gui.rte.console.part.door_right": "右扉 ]",
+  "gui.rte.console.part.headlight": "前照灯 G",
+  "gui.rte.console.part.pantograph": "パンタ P",
+  "gui.rte.console.part.horn": "警笛 H",
+  "gui.rte.part.wiper": "ワイパー",
+  "gui.rte.part.cab_light": "乗務員室灯",
+  "gui.rte.part.sunblind": "日除け",
+  "gui.rte.part.bell": "ベル"
 }

@@ -75,15 +75,19 @@ public class ScriptedCustomTrains {
         GangwayPolicy.reset();
         LegacyVehicleRegistry.reset();
         LegacyReverseFallback.reset();
+        cn.jstxjf_.rte.consist.VehicleParts.reset();
         cn.jstxjf_.rte.render.train.LegacyLampReader.reset();
         if (resourceManager == null) return;
+
+        List<Map.Entry<ResourceLocation, Resource>> officialResources = getResourceStacks(resourceManager, CUSTOM_RESOURCES);
+        List<Map.Entry<ResourceLocation, Resource>> pendingResources = getResourceStacks(resourceManager, CUSTOM_RESOURCES_PENDING_MIGRATION);
+        loadDeclaredParts(officialResources);
+        loadDeclaredParts(pendingResources);
+
         if (cn.jstxjf_.rte.util.JcmCompat.shouldDisableRteJs()) {
             RTE.LOGGER.info("[ScriptedCustomTrains] RTE JS disabled by user choice (JCM detected), skipping custom train scripts");
             return;
         }
-
-        List<Map.Entry<ResourceLocation, Resource>> officialResources = getResourceStacks(resourceManager, CUSTOM_RESOURCES);
-        List<Map.Entry<ResourceLocation, Resource>> pendingResources = getResourceStacks(resourceManager, CUSTOM_RESOURCES_PENDING_MIGRATION);
 
         Set<String> loadedTrainIds = new LinkedHashSet<>();
         loadCustomTrains(resourceManager, officialResources, loadedTrainIds, false);
@@ -112,6 +116,60 @@ public class ScriptedCustomTrains {
             LegacyReverseFallback.record(trainId, vehicle, modelProperties);
             cn.jstxjf_.rte.render.train.LegacyLampReader.record(resourceManager, trainId, vehicle, modelProperties);
         } catch (Exception ignored) {
+        }
+    }
+
+    private static void loadDeclaredParts(List<Map.Entry<ResourceLocation, Resource>> resources) {
+        for (Map.Entry<ResourceLocation, Resource> entry : resources) {
+            try (InputStream is = entry.getValue().open()) {
+                final JsonObject root = JsonParser.parseString(IOUtils.toString(is, StandardCharsets.UTF_8)).getAsJsonObject();
+                if (root.has("vehicles") && root.get("vehicles").isJsonArray()) {
+                    for (final JsonElement element : root.getAsJsonArray("vehicles")) {
+                        if (element.isJsonObject()) {
+                            final JsonObject vehicle = element.getAsJsonObject();
+                            if (vehicle.has("id")) {
+                                recordDeclaredParts(vehicle.get("id").getAsString(), vehicle);
+                            }
+                        }
+                    }
+                }
+                if (root.has("custom_trains") && root.get("custom_trains").isJsonObject()) {
+                    for (final Map.Entry<String, JsonElement> trainEntry : root.getAsJsonObject("custom_trains").entrySet()) {
+                        if (trainEntry.getValue().isJsonObject()) {
+                            recordDeclaredParts(trainEntry.getKey(), trainEntry.getValue().getAsJsonObject());
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private static void recordDeclaredParts(String vehicleId, JsonObject json) {
+        if (vehicleId == null || json == null || !json.has("parts") || !json.get("parts").isJsonArray()) {
+            return;
+        }
+        final List<cn.jstxjf_.rte.consist.VehicleParts.Spec> specs = new ArrayList<>();
+        for (final JsonElement element : json.getAsJsonArray("parts")) {
+            if (!element.isJsonObject()) {
+                continue;
+            }
+            final JsonObject obj = element.getAsJsonObject();
+            final String name = obj.has("name") ? obj.get("name").getAsString() : null;
+            final String type = obj.has("type") ? obj.get("type").getAsString() : "toggle";
+            final int steps = obj.has("steps") ? obj.get("steps").getAsInt() : 2;
+            final Double def = obj.has("default") && obj.get("default").isJsonPrimitive() ? obj.get("default").getAsDouble() : null;
+            final String label = obj.has("label") ? obj.get("label").getAsString() : "";
+            final String sound = obj.has("sound") ? obj.get("sound").getAsString() : "";
+            final cn.jstxjf_.rte.consist.VehicleParts.Spec spec = cn.jstxjf_.rte.consist.VehicleParts.parseSpec(name, type, steps, def, label, sound);
+            if (spec != null) {
+                specs.add(spec);
+            } else {
+                RTE.LOGGER.warn("[VehicleParts] skipped invalid part declaration on {}: {}", vehicleId, obj);
+            }
+        }
+        if (!specs.isEmpty()) {
+            cn.jstxjf_.rte.consist.VehicleParts.register(vehicleId, specs);
         }
     }
 

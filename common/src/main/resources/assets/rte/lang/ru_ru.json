@@ -437,5 +437,17 @@
   "gui.rte.dash.current": "Line current",
   "gui.rte.dash.mass": "Mass",
   "gui.rte.dash.consist": "Consist",
-  "gui.rte.dash.grade": "Grade"
+  "gui.rte.dash.grade": "Grade",
+  "key.rte.horn": "Свободный состав: тифон",
+  "gui.rte.console.target_car": "Вагон",
+  "gui.rte.console.all_cars": "Все",
+  "gui.rte.console.part.door_left": "Лев. дв. [",
+  "gui.rte.console.part.door_right": "Пр. дв. ]",
+  "gui.rte.console.part.headlight": "Фары G",
+  "gui.rte.console.part.pantograph": "Пант. P",
+  "gui.rte.console.part.horn": "Тифон H",
+  "gui.rte.part.wiper": "Дворник",
+  "gui.rte.part.cab_light": "Свет каб.",
+  "gui.rte.part.sunblind": "Шторка",
+  "gui.rte.part.bell": "Звонок"
 }

@@ -99,6 +99,30 @@ public final class FreeConsistCommand {
                 final long id = context.getLong("id");
                 return run(context, (player, consistContext) -> tell(player, consistContext.world().remove(id) ? "commands.rte.consist.removed" : "commands.rte.consist.not_found", id));
             })));
+            consistBuilder.then("part", partBuilder -> partBuilder.then("id", LongArgumentType.longArg(1), idBuilder ->
+                idBuilder.then("car", IntegerArgumentType.integer(0), carBuilder ->
+                    carBuilder.then("name", StringArgumentType.string(), nameBuilder ->
+                        nameBuilder.then("value", DoubleArgumentType.doubleArg(0, cn.jstxjf_.rte.consist.PartRules.MAX_VALUE), valueBuilder -> valueBuilder.executes(context -> {
+                            final long id = context.getLong("id");
+                            final int car = context.getInteger("car");
+                            final String name = context.getString("name");
+                            final double value = context.getDouble("value");
+                            if (!cn.jstxjf_.rte.consist.PartRules.validName(name)) {
+                                return 0;
+                            }
+                            return run(context, (player, consistContext) -> {
+                                final ConsistWorld.FreeConsist consist = consistContext.world().find(id);
+                                if (consist == null) {
+                                    tell(player, "commands.rte.consist.not_found", id);
+                                    return;
+                                }
+                                for (int i = 0; i < consist.cars().size(); i++) {
+                                    if (car == 0 || car - 1 == i) {
+                                        cn.jstxjf_.rte.consist.PartRules.apply(consist.cars().get(i).parts(), name, value);
+                                    }
+                                }
+                            });
+                        }))))));
         });
         commandBuilder.then("switch", switchBuilder -> switchBuilder.then("side", StringArgumentType.word(), sideBuilder -> sideBuilder.executes(FreeConsistCommand::throwSwitch)));
     }

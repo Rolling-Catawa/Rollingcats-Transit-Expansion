@@ -437,5 +437,17 @@
   "gui.rte.dash.current": "Line current",
   "gui.rte.dash.mass": "Mass",
   "gui.rte.dash.consist": "Consist",
-  "gui.rte.dash.grade": "Grade"
+  "gui.rte.dash.grade": "Grade",
+  "key.rte.horn": "자유 편성: 경적",
+  "gui.rte.console.target_car": "객차",
+  "gui.rte.console.all_cars": "전체",
+  "gui.rte.console.part.door_left": "좌출입문 [",
+  "gui.rte.console.part.door_right": "우출입문 ]",
+  "gui.rte.console.part.headlight": "전조등 G",
+  "gui.rte.console.part.pantograph": "팬터 P",
+  "gui.rte.console.part.horn": "경적 H",
+  "gui.rte.part.wiper": "와이퍼",
+  "gui.rte.part.cab_light": "운전실등",
+  "gui.rte.part.sunblind": "햇빛가리개",
+  "gui.rte.part.bell": "벨"
 }

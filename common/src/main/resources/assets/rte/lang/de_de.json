@@ -437,5 +437,17 @@
   "gui.rte.dash.current": "Line current",
   "gui.rte.dash.mass": "Mass",
   "gui.rte.dash.consist": "Consist",
-  "gui.rte.dash.grade": "Grade"
+  "gui.rte.dash.grade": "Grade",
+  "key.rte.horn": "Freier Zugverband: Signalhorn",
+  "gui.rte.console.target_car": "Wagen",
+  "gui.rte.console.all_cars": "Alle",
+  "gui.rte.console.part.door_left": "Tür L [",
+  "gui.rte.console.part.door_right": "Tür R ]",
+  "gui.rte.console.part.headlight": "Licht G",
+  "gui.rte.console.part.pantograph": "Bügel P",
+  "gui.rte.console.part.horn": "Horn H",
+  "gui.rte.part.wiper": "Wischer",
+  "gui.rte.part.cab_light": "Führerstandlicht",
+  "gui.rte.part.sunblind": "Rollo",
+  "gui.rte.part.bell": "Glocke"
 }

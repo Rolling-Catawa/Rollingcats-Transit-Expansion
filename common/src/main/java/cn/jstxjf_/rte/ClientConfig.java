@@ -42,6 +42,7 @@ public class ClientConfig {
     public static boolean traceDoorSides = false;
     public static boolean traceStationTiming = false;
     public static int maxTextureSize = 2048;
+    public static int atlasMaxSize = 16384;
     public static boolean asyncVehicleModelLoading = true;
     public static int scriptTextureHeapBudgetMb = defaultTextureHeapBudgetMb();
 
@@ -122,6 +123,7 @@ public class ClientConfig {
             traceDoorSides = getOrDefault(configObject, "traceDoorSides", JsonElement::getAsBoolean, false);
             traceStationTiming = getOrDefault(configObject, "traceStationTiming", JsonElement::getAsBoolean, false);
             maxTextureSize = getOrDefault(configObject, "maxTextureSize", JsonElement::getAsInt, 2048);
+            atlasMaxSize = getOrDefault(configObject, "atlasMaxSize", JsonElement::getAsInt, 16384);
             asyncVehicleModelLoading = getOrDefault(configObject, "asyncVehicleModelLoading", JsonElement::getAsBoolean, true);
             scriptTextureHeapBudgetMb = clamp(getOrDefault(configObject, "scriptTextureHeapBudgetMb", JsonElement::getAsInt, defaultTextureHeapBudgetMb()), 128, 4096);
             acceptLegacyPackFormats = getOrDefault(configObject, "acceptLegacyPackFormats", JsonElement::getAsBoolean, true);
@@ -302,6 +304,7 @@ public class ClientConfig {
             configObject.addProperty("traceDoorSides", traceDoorSides);
             configObject.addProperty("traceStationTiming", traceStationTiming);
             configObject.addProperty("maxTextureSize", maxTextureSize);
+            configObject.addProperty("atlasMaxSize", atlasMaxSize);
             configObject.addProperty("asyncVehicleModelLoading", asyncVehicleModelLoading);
             configObject.addProperty("scriptTextureHeapBudgetMb", scriptTextureHeapBudgetMb);
             configObject.addProperty("acceptLegacyPackFormats", acceptLegacyPackFormats);

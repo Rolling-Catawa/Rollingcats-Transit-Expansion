@@ -87,6 +87,8 @@
     "PackRepositoryMixin",
     "NativeImageDownscaleMixin",
     "NativeImageAccessor",
+    "SpriteContentsAccessor",
+    "SpriteLoaderAtlasFitMixin",
     "ObjModelAccessor",
     "VehicleModelAsyncLoadMixin",
     "PackCompatibilityMixin",

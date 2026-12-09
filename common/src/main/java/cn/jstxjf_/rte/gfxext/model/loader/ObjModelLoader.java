@@ -177,10 +177,21 @@ public class ObjModelLoader {
     private static Map<String, Mtl> loadMaterials(ResourceManager resourceManager, Obj srcObj, ResourceLocation objLocation) throws IOException {
         Map<String, Mtl> materials = new HashMap<>();
         for (String mtlFileName : srcObj.getMtlFileNames()) {
-            materials.putAll(loadMaterials(ResourceUtil.open(resourceManager, ResourceUtil.resolveRelativePath(objLocation, mtlFileName, ".mtl"))));
+            final ResourceLocation mtlLocation = ResourceUtil.resolveRelativePath(objLocation, mtlFileName, ".mtl");
+            if (!ResourceUtil.resourceExists(mtlLocation)) {
+                if (REPORTED_MISSING_MATERIALS.add(mtlLocation.toString())) {
+                    Logging.LOGGER.warn("[ModelLoader] material library " + mtlLocation + " referenced by " + objLocation
+                        + " is missing from the resource pack; using textures named after each material instead");
+                }
+                continue;
+            }
+            materials.putAll(loadMaterials(ResourceUtil.open(resourceManager, mtlLocation)));
         }
         return materials;
     }
+
+    private static final java.util.Set<String> REPORTED_MISSING_MATERIALS =
+        java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private static ResourceLocation textureFromMaterialName(ResourceLocation objLocation, String materialGroupName) {
         if (materialGroupName == null) {

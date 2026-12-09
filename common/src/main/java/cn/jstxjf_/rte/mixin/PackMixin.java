@@ -26,15 +26,15 @@ public abstract class PackMixin {
     @Final
     private Pack.ResourcesSupplier resources;
     //#else
-    @Shadow
-    @Final
-    private java.util.function.Supplier<PackResources> supplier;
+    //$$ @Shadow
+    //$$ @Final
+    //$$ private java.util.function.Supplier<PackResources> supplier;
     //#endif
 
     //#if MC>=12101
-    @Shadow
-    @Final
-    private net.minecraft.server.packs.PackLocationInfo location;
+    //$$ @Shadow
+    //$$ @Final
+    //$$ private net.minecraft.server.packs.PackLocationInfo location;
     //#else
     @Shadow
     @Final
@@ -48,20 +48,20 @@ public abstract class PackMixin {
     private void rte$markMtrCustomResourcesPackCompatible(CallbackInfoReturnable<PackCompatibility> cir) {
         if (rte$isMtrCustomResourcesPack == null) {
             //#if MC>=12101
-            try (PackResources packResources = resources.openPrimary(location)) {
+            //$$ try (PackResources packResources = resources.openPrimary(location)) {
             //#elseif MC>=12002
-            try (PackResources packResources = resources.openPrimary(id)) {
+            //$$ try (PackResources packResources = resources.openPrimary(id)) {
             //#elseif MC>=11903
             try (PackResources packResources = resources.open(id)) {
             //#else
-            try (PackResources packResources = supplier.get()) {
+            //$$ try (PackResources packResources = supplier.get()) {
             //#endif
                 rte$isMtrCustomResourcesPack = false;
                 for (String namespace : rte$customResourceNamespaces) {
                     //#if MC>=11903
                     final boolean found = packResources.getResource(PackType.CLIENT_RESOURCES, McCompat.id(namespace, "mtr_custom_resources.json")) != null;
                     //#else
-                    final boolean found = packResources.hasResource(PackType.CLIENT_RESOURCES, McCompat.id(namespace, "mtr_custom_resources.json"));
+                    //$$ final boolean found = packResources.hasResource(PackType.CLIENT_RESOURCES, McCompat.id(namespace, "mtr_custom_resources.json"));
                     //#endif
                     if (found) {
                         rte$isMtrCustomResourcesPack = true;

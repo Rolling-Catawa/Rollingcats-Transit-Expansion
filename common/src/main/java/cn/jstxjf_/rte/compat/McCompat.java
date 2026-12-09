@@ -16,7 +16,7 @@ public final class McCompat {
 
     public static ResourceLocation id(String namespace, String path) {
         //#if MC>=12101
-        return ResourceLocation.fromNamespaceAndPath(namespace, path);
+        //$$ return ResourceLocation.fromNamespaceAndPath(namespace, path);
         //#else
         return new ResourceLocation(namespace, path);
         //#endif
@@ -24,7 +24,7 @@ public final class McCompat {
 
     public static ResourceLocation id(String location) {
         //#if MC>=12101
-        return ResourceLocation.parse(location);
+        //$$ return ResourceLocation.parse(location);
         //#else
         return new ResourceLocation(location);
         //#endif
@@ -32,7 +32,7 @@ public final class McCompat {
 
     public static net.minecraft.nbt.CompoundTag saveBlockEntity(net.minecraft.world.level.block.entity.BlockEntity blockEntity) {
         //#if MC>=12101
-        return blockEntity.saveWithoutMetadata(blockEntity.getLevel() == null ? net.minecraft.core.RegistryAccess.EMPTY : blockEntity.getLevel().registryAccess());
+        //$$ return blockEntity.saveWithoutMetadata(blockEntity.getLevel() == null ? net.minecraft.core.RegistryAccess.EMPTY : blockEntity.getLevel().registryAccess());
         //#else
         return blockEntity.saveWithoutMetadata();
         //#endif
@@ -40,7 +40,7 @@ public final class McCompat {
 
     public static void loadBlockEntity(net.minecraft.world.level.block.entity.BlockEntity blockEntity, net.minecraft.nbt.CompoundTag tag) {
         //#if MC>=12101
-        blockEntity.loadWithComponents(tag, blockEntity.getLevel() == null ? net.minecraft.core.RegistryAccess.EMPTY : blockEntity.getLevel().registryAccess());
+        //$$ blockEntity.loadWithComponents(tag, blockEntity.getLevel() == null ? net.minecraft.core.RegistryAccess.EMPTY : blockEntity.getLevel().registryAccess());
         //#else
         blockEntity.load(tag);
         //#endif
@@ -50,7 +50,7 @@ public final class McCompat {
         //#if MC>=12000
         return player.serverLevel();
         //#else
-        return player.getLevel();
+        //$$ return player.getLevel();
         //#endif
     }
 
@@ -58,7 +58,7 @@ public final class McCompat {
         //#if MC>=12000
         return entity.level();
         //#else
-        return entity.level;
+        //$$ return entity.level;
         //#endif
     }
 
@@ -66,7 +66,7 @@ public final class McCompat {
         //#if MC>=12000
         return entity.onGround();
         //#else
-        return entity.isOnGround();
+        //$$ return entity.isOnGround();
         //#endif
     }
 
@@ -74,7 +74,7 @@ public final class McCompat {
         //#if MC>=11903
         return BlockPos.containing(x, y, z);
         //#else
-        return new BlockPos(x, y, z);
+        //$$ return new BlockPos(x, y, z);
         //#endif
     }
 
@@ -86,7 +86,7 @@ public final class McCompat {
         //#if MC>=12000
         return net.minecraft.world.level.block.state.BlockBehaviour.Properties.of();
         //#else
-        return net.minecraft.world.level.block.state.BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.STONE);
+        //$$ return net.minecraft.world.level.block.state.BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.STONE);
         //#endif
     }
 
@@ -94,7 +94,7 @@ public final class McCompat {
         //#if MC>=12000
         return net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.STONE);
         //#else
-        return net.minecraft.world.level.block.state.BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.STONE);
+        //$$ return net.minecraft.world.level.block.state.BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.STONE);
         //#endif
     }
 
@@ -102,7 +102,7 @@ public final class McCompat {
         //#if MC>=11904
         return state.canBeReplaced();
         //#else
-        return state.getMaterial().isReplaceable();
+        //$$ return state.getMaterial().isReplaceable();
         //#endif
     }
 
@@ -110,7 +110,7 @@ public final class McCompat {
         //#if MC>=11903
         return SoundEvent.createVariableRangeEvent(location);
         //#else
-        return new SoundEvent(location);
+        //$$ return new SoundEvent(location);
         //#endif
     }
 }

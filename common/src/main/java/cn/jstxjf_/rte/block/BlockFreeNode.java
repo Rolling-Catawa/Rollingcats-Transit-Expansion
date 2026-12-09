@@ -20,49 +20,49 @@ public class BlockFreeNode extends BlockDirectNode {
     private static final ThreadLocal<PlacementData> PLACEMENT_DATA = new ThreadLocal<>();
 
     //#if MC>=12101
-    @Override
-    protected net.minecraft.world.level.block.RenderShape getRenderShape(net.minecraft.world.level.block.state.BlockState state) {
-        return net.minecraft.world.level.block.RenderShape.ENTITYBLOCK_ANIMATED;
-    }
+    //$$ @Override
+    //$$ protected net.minecraft.world.level.block.RenderShape getRenderShape(net.minecraft.world.level.block.state.BlockState state) {
+        //$$ return net.minecraft.world.level.block.RenderShape.ENTITYBLOCK_ANIMATED;
+    //$$ }
 
-    @Override
-    public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
-        final net.minecraft.core.BlockPos blockPos = context.getClickedPos();
-        final Vec3 hitPos = context.getClickLocation();
-        final net.minecraft.core.Direction side = context.getClickedFace();
-        PLACEMENT_DATA.set(new PlacementData(
-                hitPos.x - blockPos.getX() - 0.5,
-                hitPos.y - blockPos.getY() - 0.125,
-                hitPos.z - blockPos.getZ() - 0.5,
-                side == net.minecraft.core.Direction.UP ? 0 : side == net.minecraft.core.Direction.DOWN ? 180 : -90,
-                side.get3DDataValue()
-        ));
-        return super.getStateForPlacement(context);
-    }
+    //$$ @Override
+    //$$ public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+        //$$ final net.minecraft.core.BlockPos blockPos = context.getClickedPos();
+        //$$ final Vec3 hitPos = context.getClickLocation();
+        //$$ final net.minecraft.core.Direction side = context.getClickedFace();
+        //$$ PLACEMENT_DATA.set(new PlacementData(
+                //$$ hitPos.x - blockPos.getX() - 0.5,
+                //$$ hitPos.y - blockPos.getY() - 0.125,
+                //$$ hitPos.z - blockPos.getZ() - 0.5,
+                //$$ side == net.minecraft.core.Direction.UP ? 0 : side == net.minecraft.core.Direction.DOWN ? 180 : -90,
+                //$$ side.get3DDataValue()
+        //$$ ));
+        //$$ return super.getStateForPlacement(context);
+    //$$ }
 
-    @Override
-    public void setPlacedBy(net.minecraft.world.level.Level world, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack itemStack) {
-        super.setPlacedBy(world, pos, state, placer, itemStack);
-        final PlacementData placementData = PLACEMENT_DATA.get();
-        PLACEMENT_DATA.remove();
-        if (placementData == null) return;
-        if (world.getBlockEntity(pos) instanceof BlockEntityFreeNode freeNode) {
-            freeNode.setOffsetsLocal(placementData.x, placementData.y, placementData.z);
-            freeNode.setPitchLocal(placementData.pitch);
-            freeNode.setAttachmentFaceLocal(placementData.face);
-            freeNode.sendUpdateC2S();
-        }
-    }
+    //$$ @Override
+    //$$ public void setPlacedBy(net.minecraft.world.level.Level world, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack itemStack) {
+        //$$ super.setPlacedBy(world, pos, state, placer, itemStack);
+        //$$ final PlacementData placementData = PLACEMENT_DATA.get();
+        //$$ PLACEMENT_DATA.remove();
+        //$$ if (placementData == null) return;
+        //$$ if (world.getBlockEntity(pos) instanceof BlockEntityFreeNode freeNode) {
+            //$$ freeNode.setOffsetsLocal(placementData.x, placementData.y, placementData.z);
+            //$$ freeNode.setPitchLocal(placementData.pitch);
+            //$$ freeNode.setAttachmentFaceLocal(placementData.face);
+            //$$ freeNode.sendUpdateC2S();
+        //$$ }
+    //$$ }
 
-    @Override
-    public BlockEntityExtension createBlockEntity(BlockPos pos, BlockState state) {
-        return new BlockEntityFreeNode(pos, state);
-    }
+    //$$ @Override
+    //$$ public BlockEntityExtension createBlockEntity(BlockPos pos, BlockState state) {
+        //$$ return new BlockEntityFreeNode(pos, state);
+    //$$ }
 
-    @Override
-    public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter world, net.minecraft.core.BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
-        return net.minecraft.world.phys.shapes.Shapes.empty();
-    }
+    //$$ @Override
+    //$$ public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter world, net.minecraft.core.BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
+        //$$ return net.minecraft.world.phys.shapes.Shapes.empty();
+    //$$ }
     //#else
     @Override
     public BlockRenderType getRenderType2(BlockState state) {

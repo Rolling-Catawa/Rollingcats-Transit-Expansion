@@ -14,10 +14,6 @@ import java.util.List;
 @Mixin(value = VehicleResource.class, remap = false)
 public class LegacyFloorMixin {
 
-    private static final double FLOOR_THICKNESS = 0.5;
-    private static final double END_MARGIN = 2.5;
-    private static final double MIN_PLAUSIBLE_FLOOR = 0.5;
-    private static final double MAX_OUTLIER_FRACTION = 0.1;
     private static int rte$logged = 0;
 
     @ModifyArg(
@@ -35,13 +31,13 @@ public class LegacyFloorMixin {
                                                          Object2ObjectOpenHashMap<?, ?> optimizedModelsBogie1,
                                                          Object2ObjectOpenHashMap<?, ?> optimizedModelsBogie2) {
         try {
-            if (!cn.jstxjf_.rte.ClientConfig.legacyWalkways) {
+            if (!cn.jstxjf_.rte.ClientConfig.legacyWalkways && !cn.jstxjf_.rte.ClientConfig.legacyDoorways) {
                 return floors;
             }
             if (floors == null || doorways == null || !floors.isEmpty() || doorways.isEmpty()) {
                 return floors;
             }
-            final Box floor = rte$slabFromDoorways(doorways);
+            final Box floor = rte$slabFromDoorways(doorways, ((VehicleResource) (Object) this).getWidth());
             if (floor == null) {
                 return floors;
             }
@@ -67,32 +63,13 @@ public class LegacyFloorMixin {
         return Math.round(value * 100) / 100.0;
     }
 
-    private static Box rte$slabFromDoorways(ObjectImmutableList<Box> doorways) {
-        double minX = Double.MAX_VALUE;
-        double maxX = -Double.MAX_VALUE;
-        double minZ = Double.MAX_VALUE;
-        double maxZ = -Double.MAX_VALUE;
-        final double[] bottoms = new double[doorways.size()];
-        int index = 0;
+    private static Box rte$slabFromDoorways(ObjectImmutableList<Box> doorways, double width) {
+        final List<double[]> boxes = new ArrayList<>();
         for (final Box doorway : doorways) {
-            minX = Math.min(minX, doorway.getMinXMapped());
-            maxX = Math.max(maxX, doorway.getMaxXMapped());
-            bottoms[index++] = doorway.getMinYMapped();
-            minZ = Math.min(minZ, doorway.getMinZMapped());
-            maxZ = Math.max(maxZ, doorway.getMaxZMapped());
+            boxes.add(new double[]{doorway.getMinXMapped(), doorway.getMinYMapped(), doorway.getMinZMapped(),
+                doorway.getMaxXMapped(), doorway.getMaxYMapped(), doorway.getMaxZMapped()});
         }
-        if (minX > maxX || minZ > maxZ || index == 0) {
-            return null;
-        }
-        java.util.Arrays.sort(bottoms, 0, index);
-        int lowOutliers = 0;
-        while (lowOutliers < index && bottoms[lowOutliers] < MIN_PLAUSIBLE_FLOOR) {
-            lowOutliers++;
-        }
-        final boolean dropOutliers = lowOutliers < index && lowOutliers <= index * MAX_OUTLIER_FRACTION;
-        final double floorY = bottoms[dropOutliers ? lowOutliers : 0];
-        return new Box(
-            minX, floorY - FLOOR_THICKNESS, minZ - END_MARGIN,
-            maxX, floorY, maxZ + END_MARGIN);
+        final double[] slab = cn.jstxjf_.rte.util.LegacyFloorSlab.fromDoorways(boxes, width);
+        return slab == null ? null : new Box(slab[0], slab[1], slab[2], slab[3], slab[4], slab[5]);
     }
 }

@@ -3,7 +3,7 @@ package cn.jstxjf_.rte.gui.imgui;
 //#if MC>=12000
 import net.minecraft.client.gui.GuiGraphics;
 //#else
-import cn.jstxjf_.rte.compat.GuiGraphics;
+//$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import cn.jstxjf_.rte.data.VehicleLightRegistry.Type;
 import cn.jstxjf_.rte.render.train.VehicleLightEditor;
@@ -47,8 +47,8 @@ public class ImGuiVehicleLightEditorScreen extends ImGuiScreenBase {
     //#if MC>=12000
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     //#else
-    public void render(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
-        final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
+    //$$ public void render(com.mojang.blaze3d.vertex.PoseStack rtePoseStack, int mouseX, int mouseY, float partialTick) {
+        //$$ final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
     //#endif
         if (!RteImGuiHost.isAvailable()) {
             super.render(cn.jstxjf_.rte.compat.GuiArgs.of(graphics), mouseX, mouseY, partialTick);

@@ -3,7 +3,7 @@ package cn.jstxjf_.rte.util;
 //#if MC>=11903
 import net.minecraft.core.registries.BuiltInRegistries;
 //#else
-import cn.jstxjf_.rte.compat.BuiltInRegistries;
+//$$ import cn.jstxjf_.rte.compat.BuiltInRegistries;
 //#endif
 import cn.jstxjf_.rte.data.RailExtraSupplier;
 import cn.jstxjf_.rte.data.RailModelRegistry;

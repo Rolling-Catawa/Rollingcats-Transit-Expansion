@@ -34,18 +34,18 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
 
     public BlockDirectNode() {
         //#if MC>=12101
-        super(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(3), TransportMode.TRAIN);
+        //$$ super(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(3), TransportMode.TRAIN);
         //#else
         super(TransportMode.TRAIN);
         //#endif
     }
 
     //#if MC>=12101
-    @Nonnull
-    @Override
-    protected net.minecraft.world.level.block.RenderShape getRenderShape(net.minecraft.world.level.block.state.BlockState state) {
-        return net.minecraft.world.level.block.RenderShape.INVISIBLE;
-    }
+    //$$ @Nonnull
+    //$$ @Override
+    //$$ protected net.minecraft.world.level.block.RenderShape getRenderShape(net.minecraft.world.level.block.state.BlockState state) {
+        //$$ return net.minecraft.world.level.block.RenderShape.INVISIBLE;
+    //$$ }
     //#else
     @Nonnull
     @Override

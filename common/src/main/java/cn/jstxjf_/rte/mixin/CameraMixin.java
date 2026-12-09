@@ -25,7 +25,7 @@ public abstract class CameraMixin {
     //#if MC>=11903
     @Shadow @Final private Quaternionf rotation;
     //#else
-    @Shadow @Final private com.mojang.math.Quaternion rotation;
+    //$$ @Shadow @Final private com.mojang.math.Quaternion rotation;
     //#endif
     @Shadow private boolean detached;
     @Shadow protected abstract void setRotation(float yRot, float xRot);
@@ -81,25 +81,25 @@ public abstract class CameraMixin {
         }
     }
     //#else
-    @Inject(
-        method = "setRotation",
-        at = @At(
-            value = "INVOKE",
-            target = "Lcom/mojang/math/Quaternion;mul(Lcom/mojang/math/Quaternion;)V",
-            ordinal = 1,
-            shift = At.Shift.AFTER
-        )
-    )
-    private void rte$injectSetRotation(float yRot, float xRot, CallbackInfo ci) {
-        if (rte$isFinite(rte$roll)) {
-            rotation.mul(new com.mojang.math.Quaternion(rte$roll.x(), rte$roll.y(), rte$roll.z(), rte$roll.w()));
-        }
-        if (!Float.isFinite(rotation.i()) || !Float.isFinite(rotation.j()) || !Float.isFinite(rotation.k()) || !Float.isFinite(rotation.r())) {
-            rotation.set(0.0F, 0.0F, 0.0F, 1.0F);
-            rotation.mul(com.mojang.math.Vector3f.YP.rotationDegrees(-yRot));
-            rotation.mul(com.mojang.math.Vector3f.XP.rotationDegrees(xRot));
-        }
-    }
+    //$$ @Inject(
+        //$$ method = "setRotation",
+        //$$ at = @At(
+            //$$ value = "INVOKE",
+            //$$ target = "Lcom/mojang/math/Quaternion;mul(Lcom/mojang/math/Quaternion;)V",
+            //$$ ordinal = 1,
+            //$$ shift = At.Shift.AFTER
+        //$$ )
+    //$$ )
+    //$$ private void rte$injectSetRotation(float yRot, float xRot, CallbackInfo ci) {
+        //$$ if (rte$isFinite(rte$roll)) {
+            //$$ rotation.mul(new com.mojang.math.Quaternion(rte$roll.x(), rte$roll.y(), rte$roll.z(), rte$roll.w()));
+        //$$ }
+        //$$ if (!Float.isFinite(rotation.i()) || !Float.isFinite(rotation.j()) || !Float.isFinite(rotation.k()) || !Float.isFinite(rotation.r())) {
+            //$$ rotation.set(0.0F, 0.0F, 0.0F, 1.0F);
+            //$$ rotation.mul(com.mojang.math.Vector3f.YP.rotationDegrees(-yRot));
+            //$$ rotation.mul(com.mojang.math.Vector3f.XP.rotationDegrees(xRot));
+        //$$ }
+    //$$ }
     //#endif
 
     @Inject(method = "setup", at = @At("TAIL"))

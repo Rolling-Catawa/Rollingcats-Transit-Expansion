@@ -31,16 +31,21 @@ public class LegacyObjSegmentReversalMixin {
     @Inject(method = "processPositions", at = @At("HEAD"), cancellable = true, require = 0)
     private static void rte$objPositionsInModelSpace(JsonObject propertiesPartsObject, String property, boolean reversed,
                                                     JsonArray positionDefinitionPositionsArray, CallbackInfo ci) {
-        if (!LegacyModelSegments.isObjCar() || !"positions".equals(property)
-                || propertiesPartsObject.has("mirror") && propertiesPartsObject.get("mirror").getAsBoolean()) {
+        if (!LegacyModelSegments.isObjCar() || !"positions".equals(property)) {
+            return;
+        }
+        final boolean mirror = propertiesPartsObject.has("mirror") && propertiesPartsObject.get("mirror").getAsBoolean();
+        if (cn.jstxjf_.rte.util.LegacyObjPositions.of(0, 0, mirror, reversed) == null) {
             return;
         }
         ci.cancel();
         try {
             propertiesPartsObject.getAsJsonArray(property).forEach(jsonElement -> {
+                final double[] position = cn.jstxjf_.rte.util.LegacyObjPositions.of(
+                    jsonElement.getAsJsonArray().get(0).getAsDouble(), jsonElement.getAsJsonArray().get(1).getAsDouble(), mirror, reversed);
                 final JsonObject positionObject = new JsonObject();
-                positionObject.addProperty("x", jsonElement.getAsJsonArray().get(0).getAsDouble());
-                positionObject.addProperty("z", -jsonElement.getAsJsonArray().get(1).getAsDouble() * (reversed ? -1 : 1));
+                positionObject.addProperty("x", position[0]);
+                positionObject.addProperty("z", position[1]);
                 positionDefinitionPositionsArray.add(positionObject);
             });
         } catch (Exception ignored) {

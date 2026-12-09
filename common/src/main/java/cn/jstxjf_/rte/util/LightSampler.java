@@ -68,7 +68,7 @@ public final class LightSampler {
             //#if MC>=12001
             return level.getLightEngine().lightOnInSection(net.minecraft.core.SectionPos.of(pos));
             //#else
-            return true;
+            //$$ return true;
             //#endif
         } catch (Exception e) {
             return true;

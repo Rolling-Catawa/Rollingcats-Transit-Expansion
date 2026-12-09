@@ -79,7 +79,7 @@ public class PatchingResourceProvider implements ResourceProvider {
             //#if MC>=11903
             return Optional.of(new Resource(srcResource.get().source(), () -> newContentStream));
             //#else
-            return Optional.of(new Resource(srcResource.get().sourcePackId(), () -> newContentStream));
+            //$$ return Optional.of(new Resource(srcResource.get().sourcePackId(), () -> newContentStream));
             //#endif
         } catch (IOException e) {
             RTE.LOGGER.debug("PatchingResourceProvider error for {}", resourceLocation, e);

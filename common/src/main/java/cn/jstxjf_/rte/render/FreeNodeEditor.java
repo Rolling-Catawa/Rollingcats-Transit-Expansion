@@ -3,17 +3,17 @@ package cn.jstxjf_.rte.render;
 //#if MC>=11903
 import org.joml.Matrix3f;
 //#else
-import com.mojang.math.Matrix3f;
+//$$ import com.mojang.math.Matrix3f;
 //#endif
 //#if MC>=11903
 import org.joml.Matrix4f;
 //#else
-import com.mojang.math.Matrix4f;
+//$$ import com.mojang.math.Matrix4f;
 //#endif
 //#if MC>=12000
 import net.minecraft.client.gui.GuiGraphics;
 //#else
-import cn.jstxjf_.rte.compat.GuiGraphics;
+//$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import cn.jstxjf_.rte.block.BlockFreeNode;
 import cn.jstxjf_.rte.block.RTEBlocks;
@@ -158,7 +158,10 @@ public final class FreeNodeEditor {
                 return beginDrag();
             }
             if (hovered != null) {
-                selectNextAtCursor();
+                if (deletePending == null) {
+                    deletePending = hovered;
+                    PacketFreeNodeAction.send(PacketFreeNodeAction.DELETE, hovered);
+                }
                 return true;
             }
             if (selected != null) {
@@ -175,9 +178,11 @@ public final class FreeNodeEditor {
                 && (selected == null || hoveredHandle == Handle.NONE)) {
             final BlockFreeNode.BlockEntityFreeNode hoveredNode = resolve(hovered);
             if (hoveredNode != null) {
-                selected = hovered;
-                activeHandle = Handle.NONE;
-                minecraft.setScreen(DirectNodeScreen.createScreen(hoveredNode, () -> null));
+                if (hovered.equals(selected)) {
+                    minecraft.setScreen(DirectNodeScreen.createScreen(hoveredNode, () -> null));
+                } else {
+                    selectNextAtCursor();
+                }
                 return true;
             }
         }

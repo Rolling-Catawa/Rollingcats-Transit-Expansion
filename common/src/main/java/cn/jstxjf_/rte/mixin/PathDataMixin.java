@@ -32,7 +32,7 @@ public abstract class PathDataMixin {
 
     @Redirect(
         //#if MC>=12101
-        method = "getPositionAndTiltAngle",
+        //$$ method = "getPositionAndTiltAngle",
         //#else
         method = {"getPosition", "getPositionAndTiltAngle"},
         //#endif

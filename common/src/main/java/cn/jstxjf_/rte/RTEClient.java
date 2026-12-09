@@ -64,7 +64,7 @@ public class RTEClient {
             final Identifier selectedPredicate = new Identifier("mtr", "selected");
             InitClient.REGISTRY_CLIENT.registerItemModelPredicate(RTEItems.COMPOUND_CREATOR, selectedPredicate,
                 //#if MC>=12101
-                (itemStack, clientWorld, livingEntity) -> itemStack.data.has(org.mtr.registry.DataComponentTypes.START_POS.get()) ? 1 : 0);
+                //$$ (itemStack, clientWorld, livingEntity) -> itemStack.data.has(org.mtr.registry.DataComponentTypes.START_POS.get()) ? 1 : 0);
                 //#else
                 (itemStack, clientWorld, livingEntity) -> itemStack.getOrCreateTag().contains(ItemBlockClickingBase.TAG_POS) ? 1 : 0);
                 //#endif

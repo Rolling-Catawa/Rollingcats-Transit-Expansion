@@ -92,7 +92,7 @@ public class CustomResourceLoaderMixin {
         for (Resource resource : client.getResourceManager().getResourceStack(location)) {
             try (InputStream inputStream = resource.open()) {
                 //#if MC>=12101
-                rte$registerLegacyResources(location, CustomResourcesConverter.convert(rte$normalizeLegacyCustomResources(Config.readResource(inputStream).getAsJsonObject()), resourceLocation -> rte$readLegacyResource(new Identifier(resourceLocation))));
+                //$$ rte$registerLegacyResources(location, CustomResourcesConverter.convert(rte$normalizeLegacyCustomResources(Config.readResource(inputStream).getAsJsonObject()), resourceLocation -> rte$readLegacyResource(new Identifier(resourceLocation))));
                 //#else
                 rte$registerLegacyResources(location, CustomResourcesConverter.convert(rte$normalizeLegacyCustomResources(Config.readResource(inputStream).getAsJsonObject()), CustomResourceLoaderMixin::rte$readLegacyResource));
                 //#endif
@@ -153,7 +153,7 @@ public class CustomResourceLoaderMixin {
             }
         }
         //#if MC>=12101
-        return rte$invokeReadResource((net.minecraft.resources.ResourceLocation) identifier.data);
+        //$$ return rte$invokeReadResource((net.minecraft.resources.ResourceLocation) identifier.data);
         //#else
         return rte$invokeReadResource(identifier);
         //#endif
@@ -235,7 +235,7 @@ public class CustomResourceLoaderMixin {
 
     @Invoker("readResource")
     //#if MC>=12101
-    private static String rte$invokeReadResource(net.minecraft.resources.ResourceLocation identifier) {
+    //$$ private static String rte$invokeReadResource(net.minecraft.resources.ResourceLocation identifier) {
     //#else
     private static String rte$invokeReadResource(Identifier identifier) {
     //#endif

@@ -595,7 +595,7 @@ public final class ResourceWorkbench {
         return identifier -> {
             try {
                 //#if MC>=12101
-                final ResourceLocation location = identifier;
+                //$$ final ResourceLocation location = identifier;
                 //#else
                 final ResourceLocation location = identifier.data;
                 //#endif

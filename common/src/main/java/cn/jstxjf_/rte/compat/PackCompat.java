@@ -16,7 +16,7 @@ public final class PackCompat {
         //#if MC>=11903
         return pack.packId();
         //#else
-        return pack.getName();
+        //$$ return pack.getName();
         //#endif
     }
 
@@ -25,11 +25,11 @@ public final class PackCompat {
         final net.minecraft.server.packs.resources.IoSupplier<InputStream> supplier = pack.getRootResource(segments);
         return supplier == null ? null : supplier.get();
         //#else
-        try {
-            return pack.getRootResource(String.join("/", segments));
-        } catch (java.io.FileNotFoundException e) {
-            return null;
-        }
+        //$$ try {
+            //$$ return pack.getRootResource(String.join("/", segments));
+        //$$ } catch (java.io.FileNotFoundException e) {
+            //$$ return null;
+        //$$ }
         //#endif
     }
 
@@ -38,10 +38,10 @@ public final class PackCompat {
         final net.minecraft.server.packs.resources.IoSupplier<InputStream> supplier = pack.getResource(type, location);
         return supplier == null ? null : supplier.get();
         //#else
-        if (!pack.hasResource(type, location)) {
-            return null;
-        }
-        return pack.getResource(type, location);
+        //$$ if (!pack.hasResource(type, location)) {
+            //$$ return null;
+        //$$ }
+        //$$ return pack.getResource(type, location);
         //#endif
     }
 }

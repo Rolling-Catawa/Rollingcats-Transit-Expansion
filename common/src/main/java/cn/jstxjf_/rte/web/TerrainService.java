@@ -120,12 +120,12 @@ public final class TerrainService {
     }
 
     //#if MC>=12101
-    private static final net.minecraft.world.level.chunk.status.ChunkStatus EMPTY_STATUS = net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY;
-    private static final net.minecraft.world.level.chunk.status.ChunkStatus FULL_STATUS = net.minecraft.world.level.chunk.status.ChunkStatus.FULL;
+    //$$ private static final net.minecraft.world.level.chunk.status.ChunkStatus EMPTY_STATUS = net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY;
+    //$$ private static final net.minecraft.world.level.chunk.status.ChunkStatus FULL_STATUS = net.minecraft.world.level.chunk.status.ChunkStatus.FULL;
 
-    private static boolean isFull(net.minecraft.world.level.chunk.ChunkAccess access) {
-        return access.getPersistedStatus().isOrAfter(FULL_STATUS);
-    }
+    //$$ private static boolean isFull(net.minecraft.world.level.chunk.ChunkAccess access) {
+        //$$ return access.getPersistedStatus().isOrAfter(FULL_STATUS);
+    //$$ }
     //#else
     private static final net.minecraft.world.level.chunk.ChunkStatus EMPTY_STATUS = net.minecraft.world.level.chunk.ChunkStatus.EMPTY;
     private static final net.minecraft.world.level.chunk.ChunkStatus FULL_STATUS = net.minecraft.world.level.chunk.ChunkStatus.FULL;

@@ -5,6 +5,34 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
+## 1.0.0-hotfix.3
+
+### English
+
+- Fixed train scripts failing with "No language for id regex found" whenever GraalJS ran a script that uses regular expressions. The regex engine was left out of the packaged jar, so every script that fell back from Rhino to GraalJS and used a regular expression stopped working. Doors, displays and other script-driven parts of those trains are drawn again.
+- OBJ models whose material library (`.mtl`) is missing from the resource pack no longer stop the whole train script. RTE logs a warning and uses the texture named after each material instead, for example `jscn.png` for material `jscn`.
+- Fixed mirrored parts of legacy OBJ trains (`mirror: true`) being placed on the wrong side.
+- Fixed the compound creator swapping left and right on some curves. Sections now follow the direction you are facing instead of the order the rail was stored in.
+- Legacy trains with legacy doorways get their floor built whenever legacy doorways are on, and the floor stays inside the car body, so you can walk out through open doors.
+- Free node editor: right click selects a node and right click on the selected node opens its settings; left click on a node breaks it, and left click on a gizmo handle still drags it.
+- When ImGui cannot start (for example on Android launchers such as FCL), the path editor and route path creator skip their ImGui panels instead of crashing the game.
+- RTE now requires MTR 4.0.5 or newer, the oldest version its compatibility hooks are checked against.
+- The network protocol is unchanged, so 1.0.0-hotfix.2 clients and servers work with 1.0.0-hotfix.3.
+
+### 中文
+
+- 修复 GraalJS 运行带正则表达式的脚本时报错“No language for id regex found”。正则引擎没有被打包进 jar，凡是从 Rhino 退回 GraalJS、又用到正则的列车脚本都会失效；现在这些列车的车门、屏幕等由脚本驱动的部分恢复正常。
+- 资源包缺少 OBJ 的材质文件（`.mtl`）时，不再导致整个列车脚本中止。RTE 会打一条警告，改用和材质同名的贴图，例如材质 `jscn` 对应 `jscn.png`。
+- 修复老格式 OBJ 列车中 `mirror: true` 的镜像部件位置左右反了。
+- 修复复合建造器在部分弯道上左右颠倒。现在按玩家面朝的方向铺设，不再取决于轨道的存储方向。
+- 开启老格式门洞时，老格式列车始终会生成车厢地板，并且地板保持在车体内部，可以从打开的车门走出去。
+- 自由节点编辑：右键选中节点，对已选中的节点再右键打开设置；左键点节点直接破坏，左键点坐标轴手柄仍然是拖动。
+- ImGui 无法启动时（例如 FCL 等安卓启动器），轨道路径编辑器和线路路径创建器会跳过 ImGui 面板，不再导致游戏崩溃。
+- RTE 现在要求 MTR 4.0.5 或更新版本，这是兼容代码经过核对的最低版本。
+- 网络协议没有变化，1.0.0-hotfix.2 与 1.0.0-hotfix.3 的客户端和服务端可以混用。
+
+---
+
 ## 1.0.0-hotfix.2
 
 ### English

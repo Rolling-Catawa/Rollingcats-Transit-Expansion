@@ -5,7 +5,7 @@ import cn.jstxjf_.rte.compat.ItemData;
 //#if MC>=11903
 import net.minecraft.core.registries.BuiltInRegistries;
 //#else
-import cn.jstxjf_.rte.compat.BuiltInRegistries;
+//$$ import cn.jstxjf_.rte.compat.BuiltInRegistries;
 //#endif
 import cn.jstxjf_.rte.block.BlockEyeCandy;
 import cn.jstxjf_.rte.block.BlockEyeCandy.BlockEntityEyeCandy;
@@ -52,7 +52,7 @@ public class BlockItemEyeCandy extends BlockItemExtension {
 
     @Override
     //#if MC>=12101
-    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
+    //$$ public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
     //#else
     public void appendHoverText(ItemStack stack, Level level, List<Component> list, TooltipFlag flag) {
     //#endif
@@ -68,12 +68,12 @@ public class BlockItemEyeCandy extends BlockItemExtension {
     }
 
     //#if MC<11903
-    @Override
-    public void fillItemCategory(net.minecraft.world.item.CreativeModeTab tab, net.minecraft.core.NonNullList<ItemStack> items) {
-        if (allowedIn(tab)) {
-            Client.fillItemCategory(items);
-        }
-    }
+    //$$ @Override
+    //$$ public void fillItemCategory(net.minecraft.world.item.CreativeModeTab tab, net.minecraft.core.NonNullList<ItemStack> items) {
+        //$$ if (allowedIn(tab)) {
+            //$$ Client.fillItemCategory(items);
+        //$$ }
+    //$$ }
     //#endif
 
     public static class Client {

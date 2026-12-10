@@ -70,6 +70,20 @@ public class ConsistWorldTest {
         shunter.setHandle(new HandleState(false, 1, 0, false));
         run(yard, 5);
         check(shunter.speed() == 0, "in neutral the motors do not drive");
+
+        final ConsistWorld backwards = new ConsistWorld(new Line(1000, 0.01));
+        final FreeConsist rollback = backwards.add(List.of(WAGON), new TrackLocation("line", 60, true), 0);
+        run(backwards, 600);
+        check(rollback.speed() == 0 && Math.abs(rollback.front().offset() - WAGON.length()) < 1e-6,
+            "a wagon rolling backwards stops with its rear at the buffer instead of running off the line");
+
+        final ConsistWorld deadEnd = new ConsistWorld(flat);
+        final FreeConsist reversing = deadEnd.add(List.of(LOCO), new TrackLocation("line", 60, true), 0);
+        reversing.setDirection(-1);
+        reversing.setHandle(new HandleState(false, 1, 0, false));
+        run(deadEnd, 120);
+        check(reversing.speed() == 0 && Math.abs(reversing.front().offset() - LOCO.length()) < 1e-6,
+            "driving in reverse at full power stops with the rear at the end of the track");
         System.out.println("ConsistWorldTest passed");
     }
 

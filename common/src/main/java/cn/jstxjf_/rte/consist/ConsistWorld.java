@@ -115,9 +115,11 @@ public final class ConsistWorld {
             }
         }
         if (hit == null || Math.abs(move) <= gap) {
-            final TrackWalker.Move result = TrackWalker.advance(graph, consist.front, move);
+            final TrackWalker.Move leading = TrackWalker.advance(graph, lead, Math.abs(move));
+            final double allowed = ahead ? leading.travelled() : -leading.travelled();
+            final TrackWalker.Move result = TrackWalker.advance(graph, consist.front, allowed);
             consist.front = result.location();
-            consist.speed = result.blocked() ? 0 : speed;
+            consist.speed = leading.blocked() || result.blocked() ? 0 : speed;
             return;
         }
         consist.front = TrackWalker.advance(graph, consist.front, ahead ? gap : -gap).location();

@@ -30,6 +30,9 @@ public final class VehiclePartsTest {
         check("value parsed", value != null && value.kind() == VehicleParts.Kind.VALUE && value.defaultValue() == 0.5);
         final VehicleParts.Spec trigger = VehicleParts.parseSpec("bell", "trigger", 1, null, "", "rte:bell");
         check("trigger parsed", trigger != null && trigger.kind() == VehicleParts.Kind.TRIGGER && "rte:bell".equals(trigger.sound()));
+        check("default horn is the RTE horn", "rte:horn".equals(VehicleParts.DEFAULT_HORN_SOUND));
+        final VehicleParts.Spec horn = VehicleParts.parseSpec("horn", "trigger", 1, null, "", "");
+        check("a horn without a sound uses the RTE horn", horn != null && "rte:horn".equals(horn.sound()));
         check("bad steps rejected", VehicleParts.parseSpec("bad", "steps", 1, 0.0, "", "") == null);
         check("bad type rejected", VehicleParts.parseSpec("bad", "slider", 2, 0.0, "", "") == null);
         check("bad name rejected", VehicleParts.parseSpec("Bad Name", "toggle", 2, 0.0, "", "") == null);

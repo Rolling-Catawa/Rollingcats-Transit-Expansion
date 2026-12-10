@@ -6,5 +6,13 @@
         "attenuation_distance": 32
       }
     ]
+  },
+  "horn": {
+    "sounds": [
+      {
+        "name": "rte:horn",
+        "attenuation_distance": 64
+      }
+    ]
   }
 }

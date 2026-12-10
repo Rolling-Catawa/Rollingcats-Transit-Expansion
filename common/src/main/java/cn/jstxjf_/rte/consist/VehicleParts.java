@@ -20,7 +20,7 @@ public final class VehicleParts {
     public record Spec(String name, Kind kind, int steps, double defaultValue, String label, String sound) {
     }
 
-    public static final String DEFAULT_HORN_SOUND = "minecraft:item.goat_horn.sound.0";
+    public static final String DEFAULT_HORN_SOUND = "rte:horn";
     private static final String CUSTOM_PREFIX = "mtr_custom_train_";
     private static final String[] VARIATION_SUFFIXES = {"_trailer", "_cab_1", "_cab_2", "_cab_3"};
     private static final List<Spec> BUILTINS = List.of(

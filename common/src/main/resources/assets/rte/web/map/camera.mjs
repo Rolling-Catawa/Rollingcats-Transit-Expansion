@@ -73,7 +73,7 @@ export function pinchFactor(previousDistance, currentDistance) {
     if (!(previousDistance > 0) || !(currentDistance > 0)) {
         return 1;
     }
-    return previousDistance / currentDistance;
+    return currentDistance / previousDistance;
 }
 
 export function centerOn(cam, x, z) {

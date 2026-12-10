@@ -32,6 +32,10 @@ public class AtlasBudgetTest {
         return sprites;
     }
 
+    private static int px(int a, int b, int g, int r) {
+        return (a << 24) | (b << 16) | (g << 8) | r;
+    }
+
     public static void main(String[] args) {
         eq("alignment square", 16, AtlasBudget.alignment(64, 64, 4));
         eq("alignment uneven", 16, AtlasBudget.alignment(48, 32, 4));
@@ -40,8 +44,11 @@ public class AtlasBudgetTest {
         eq("alignment no mip", 1, AtlasBudget.alignment(64, 64, 0));
 
         eq("scale big", new int[]{256, 128}, AtlasBudget.scaledFrame(1024, 512, 256, 16));
-        eq("scale keeps alignment", new int[]{16, 16}, AtlasBudget.scaledFrame(48, 48, 32, 16));
-        eq("scale odd sizes", new int[]{48, 28}, AtlasBudget.scaledFrame(100, 60, 64, 4));
+        eq("scale keeps alignment", new int[]{32, 32}, AtlasBudget.scaledFrame(48, 48, 32, 16));
+        eq("scale odd sizes keep their ratio", new int[]{60, 36}, AtlasBudget.scaledFrame(100, 60, 64, 4));
+        eq("scale keeps a two to one ratio", new int[]{256, 128}, AtlasBudget.scaledFrame(288, 144, 256, 16));
+        eq("scale keeps a five to three ratio", new int[]{480, 288}, AtlasBudget.scaledFrame(1000, 600, 512, 8));
+        eq("scale falls back when the ratio cannot fit", new int[]{16, 16}, AtlasBudget.scaledFrame(48, 32, 16, 16));
         eq("scale never below alignment", new int[]{16, 16}, AtlasBudget.scaledFrame(16, 16, 8, 16));
         eq("scale within limit untouched", new int[]{64, 32}, AtlasBudget.scaledFrame(64, 32, 64, 16));
         eq("scale unlimited untouched", new int[]{64, 64}, AtlasBudget.scaledFrame(64, 64, AtlasBudget.UNLIMITED, 16));
@@ -70,16 +77,20 @@ public class AtlasBudgetTest {
         eq("retry stops at floor", -1, AtlasBudget.nextLimit(16, retry));
         eq("retry from unlimited with odd largest", 512, AtlasBudget.nextLimit(AtlasBudget.UNLIMITED, repeat(1, 1000, 600)));
 
-        final int[] strip = {
-            1, 2, 3, 4,
-            5, 6, 7, 8,
+        final int[] frames = {
+            px(255, 0, 0, 0), px(255, 0, 0, 100), px(255, 0, 40, 0), px(255, 0, 40, 0),
+            px(255, 0, 0, 200), px(255, 0, 0, 100), px(255, 0, 40, 0), px(255, 0, 40, 0),
         };
-        eq("resample keeps frames apart", new int[]{1, 3}, AtlasBudget.resample(strip, 4, 2, 2, 1, 2, 2, 1, 1));
+        eq("resample averages each frame on its own", new int[]{px(255, 0, 0, 100), px(255, 0, 40, 0)},
+            AtlasBudget.resample(frames, 4, 2, 2, 1, 2, 2, 1, 1));
+        eq("transparent pixels do not darken the colour", new int[]{px(127, 0, 0, 200)},
+            AtlasBudget.resample(new int[]{px(255, 0, 0, 200), px(0, 0, 0, 0)}, 2, 1, 1, 1, 2, 1, 1, 1));
+        eq("fully transparent stays transparent", new int[]{0},
+            AtlasBudget.resample(new int[]{0, 0, 0, 0}, 2, 2, 1, 1, 2, 2, 1, 1));
         final int[] grid = new int[16];
         for (int i = 0; i < 16; i++) {
-            grid[i] = i;
+            grid[i] = i * 0x01010101;
         }
-        eq("resample two by two frames", new int[]{0, 2, 8, 10}, AtlasBudget.resample(grid, 4, 4, 2, 2, 2, 2, 1, 1));
         eq("resample identity", grid, AtlasBudget.resample(grid, 4, 4, 1, 1, 4, 4, 4, 4));
 
         if (failures == 0) {

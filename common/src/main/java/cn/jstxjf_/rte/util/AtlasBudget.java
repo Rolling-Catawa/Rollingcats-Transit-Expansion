@@ -22,6 +22,13 @@ public final class AtlasBudget {
         if (Math.max(frameWidth, frameHeight) <= limit) {
             return new int[]{frameWidth, frameHeight};
         }
+        final int divisor = gcd(frameWidth, frameHeight);
+        final long ratioWidth = (long) (frameWidth / divisor) * alignment;
+        final long ratioHeight = (long) (frameHeight / divisor) * alignment;
+        final long multiple = limit / Math.max(ratioWidth, ratioHeight);
+        if (multiple >= 1) {
+            return new int[]{(int) (ratioWidth * multiple), (int) (ratioHeight * multiple)};
+        }
         int factor = 1;
         while (Math.max(frameWidth, frameHeight) / factor > limit) {
             factor *= 2;
@@ -91,13 +98,58 @@ public final class AtlasBudget {
         final int targetHeight = newFrameHeight * rows;
         final int[] target = new int[targetWidth * targetHeight];
         for (int y = 0; y < targetHeight; y++) {
-            final int sourceY = Math.min(sourceHeight - 1, (y / newFrameHeight) * frameHeight + (y % newFrameHeight) * frameHeight / newFrameHeight);
+            final int frameY = (y / newFrameHeight) * frameHeight;
+            final int inner = y % newFrameHeight;
+            final int fromY = frameY + inner * frameHeight / newFrameHeight;
+            final int toY = Math.min(sourceHeight, Math.max(fromY + 1, frameY + (inner + 1) * frameHeight / newFrameHeight));
             for (int x = 0; x < targetWidth; x++) {
-                final int sourceX = Math.min(sourceWidth - 1, (x / newFrameWidth) * frameWidth + (x % newFrameWidth) * frameWidth / newFrameWidth);
-                target[y * targetWidth + x] = source[sourceY * sourceWidth + sourceX];
+                final int frameX = (x / newFrameWidth) * frameWidth;
+                final int innerX = x % newFrameWidth;
+                final int fromX = frameX + innerX * frameWidth / newFrameWidth;
+                final int toX = Math.min(sourceWidth, Math.max(fromX + 1, frameX + (innerX + 1) * frameWidth / newFrameWidth));
+                target[y * targetWidth + x] = average(source, sourceWidth, Math.min(fromX, sourceWidth - 1), toX, Math.min(fromY, sourceHeight - 1), toY);
             }
         }
         return target;
+    }
+
+    private static int average(int[] source, int sourceWidth, int fromX, int toX, int fromY, int toY) {
+        if (toX - fromX <= 1 && toY - fromY <= 1) {
+            return source[fromY * sourceWidth + fromX];
+        }
+        long alphaSum = 0;
+        long blueSum = 0;
+        long greenSum = 0;
+        long redSum = 0;
+        int count = 0;
+        for (int y = fromY; y < toY; y++) {
+            for (int x = fromX; x < toX; x++) {
+                final int pixel = source[y * sourceWidth + x];
+                final int alpha = pixel >>> 24;
+                alphaSum += alpha;
+                blueSum += (long) ((pixel >> 16) & 0xFF) * alpha;
+                greenSum += (long) ((pixel >> 8) & 0xFF) * alpha;
+                redSum += (long) (pixel & 0xFF) * alpha;
+                count++;
+            }
+        }
+        if (alphaSum == 0) {
+            return 0;
+        }
+        final int alpha = (int) (alphaSum / count);
+        final int blue = (int) (blueSum / alphaSum);
+        final int green = (int) (greenSum / alphaSum);
+        final int red = (int) (redSum / alphaSum);
+        return (alpha << 24) | (blue << 16) | (green << 8) | red;
+    }
+
+    private static int gcd(int a, int b) {
+        while (b != 0) {
+            final int next = a % b;
+            a = b;
+            b = next;
+        }
+        return Math.max(1, a);
     }
 
     private static int[] paddedImage(Sprite sprite, int limit, int mipLevel) {

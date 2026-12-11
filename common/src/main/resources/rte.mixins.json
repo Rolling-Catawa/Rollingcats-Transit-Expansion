@@ -109,7 +109,9 @@
     "RenderRailsNodeScanMixin",
     "RenderRailsNodeInvoker",
     "ClientWorldSwitchMixin",
-    "InitClientAccessor"
+    "InitClientAccessor",
+    "BlockPSDAPGDoorBaseMixin",
+    "MinecraftPsdDoorTickMixin"
   ],
   "mixins": [
     "ServerGamePacketListenerFloatAccessor",

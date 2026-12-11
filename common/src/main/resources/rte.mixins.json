@@ -112,6 +112,7 @@
     "InitClientAccessor"
   ],
   "mixins": [
+    "MappedRegistryAliasMixin",
     "ServerGamePacketListenerFloatAccessor",
     "WebserverMixin",
     "AngleMixin",

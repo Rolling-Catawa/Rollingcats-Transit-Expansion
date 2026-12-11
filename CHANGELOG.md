@@ -26,6 +26,7 @@ Release notes for Rollingcats Transit Expansion.
 - JavaScript API for car crowding: scripts can read how full each car is.
 - Oversized block atlases no longer break resource reloads. When the block and item textures of all packs and mods would not fit, RTE shrinks only the largest textures, one power of two at a time and keeping their proportions, until the atlas fits within `atlasMaxSize` (16384 by default, capped by what the graphics card supports). The log lists which textures were shrunk. Not available on Minecraft 1.19.2, which stitches atlases differently.
 - Worlds from MTR 3 with ANTE keep their straight nodes: `mtrsteamloco:direct_node` blocks, items and block entities load as RTE straight nodes and keep their bound angle. ANTE eye candies are already taken over by MTR 4 itself.
+- ImGui on Android: RTE bundles an arm64 build of the ImGui native library and loads it on Android launchers such as FCL, so the ImGui panels open there instead of falling back to the classic screens.
 
 ### 中文
 
@@ -46,6 +47,7 @@ Release notes for Rollingcats Transit Expansion.
 - 车厢拥挤度 JS API：脚本可以读取每节车厢的拥挤程度。
 - 方块图集过大时不再导致资源重载失败。所有资源包和模组的方块、物品贴图拼不进图集时，RTE 只缩小最大的那些贴图，每次缩一半并保持原有比例，直到图集能放进 `atlasMaxSize` 之内（默认 16384，同时受显卡上限约束）。日志会列出被缩小的贴图。Minecraft 1.19.2 拼图集的方式不同，不支持这项功能。
 - MTR 3 + ANTE 的老存档保留直线节点：`mtrsteamloco:direct_node` 方块、物品和方块实体会作为 RTE 直线节点加载，已绑定的角度保持不变。ANTE 的装饰物由 MTR 4 自己接管。
+- 安卓上的 ImGui：RTE 附带 arm64 版的 ImGui 原生库，在 FCL 等安卓启动器上自动加载，ImGui 面板可以正常打开，不再退回旧界面。
 
 ---
 

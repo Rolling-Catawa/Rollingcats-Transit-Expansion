@@ -39,6 +39,14 @@ public final class RteImGuiHost {
     public static boolean isAvailable() {
         if (available == null) {
             try {
+                final Path bundled = ImGuiNatives.prepare();
+                if (bundled != null) {
+                    RTE.LOGGER.info("[ImGui] using bundled native library {}", bundled);
+                }
+            } catch (Exception e) {
+                RTE.LOGGER.warn("[ImGui] failed to extract bundled native library: {}", e.toString());
+            }
+            try {
                 final long windowHandle = net.minecraft.client.Minecraft.getInstance().getWindow().getWindow();
                 ImGui.createContext();
                 final ImGuiIO io = ImGui.getIO();

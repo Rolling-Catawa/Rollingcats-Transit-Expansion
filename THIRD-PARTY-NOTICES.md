@@ -68,6 +68,16 @@ Bundled. Licensed under the MIT License.
 Copyright (c) 2020 Aleksandr Popov.
 Source: https://github.com/SpaiR/imgui-java
 
+`rte/natives/android-arm64/libimgui-java64.so` is built by
+`scripts/build_imgui_android.py` from imgui-java 1.86.12 and the sources it
+pins, all licensed under the MIT License: Dear ImGui (docking branch,
+Copyright (c) 2014-2021 Omar Cornut), imgui_club (Copyright (c) 2017-2019
+Omar Cornut), ImPlot (Copyright (c) 2020 Evan Pezent), imnodes (Copyright (c)
+2019 Johann Muszynski), ImGuizmo (Copyright (c) 2016 Cedric Guillemet),
+imgui-node-editor (Copyright (c) 2019 Michał Cichoń), ImGuiColorTextEdit
+(Copyright (c) 2017 BalazsJako), ImGuiFileDialog (Copyright (c) 2018-2020
+Stephane Cuillerdier) and imgui-knobs (Copyright (c) 2022 Simon Altschuler).
+
 ## JPinyin
 
 Bundled. Licensed under the GNU General Public License v3.0.

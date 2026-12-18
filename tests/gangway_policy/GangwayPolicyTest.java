@@ -15,6 +15,7 @@ public final class GangwayPolicyTest {
         airConnectionIdIsRecorded();
         vehicleWithoutGangwayFieldsKeepsForcedGangway();
         explicitFalseDeclaresNoGangway();
+        connectionOnlyContinuesFromTheAdjacentCar();
         if (failures > 0) {
             System.out.println("GangwayPolicyTest " + failures + " FAILED");
             System.exit(1);
@@ -64,6 +65,12 @@ public final class GangwayPolicyTest {
         GangwayPolicy.reset();
         GangwayPolicy.record("bus", vehicle("{\"base_train_type\":\"train_19_2\",\"has_gangway_connection\":false}"));
         checkTrue("has_gangway_connection false declares no gangway", GangwayPolicy.declaresNoGangway("bus"));
+    }
+
+    private static void connectionOnlyContinuesFromTheAdjacentCar() {
+        checkTrue("unused connection is not stale", !GangwayPolicy.isStaleConnection(GangwayPolicy.NO_CAR, 3));
+        checkTrue("connection from the previous car continues", !GangwayPolicy.isStaleConnection(2, 3));
+        checkTrue("connection from two cars back is stale", GangwayPolicy.isStaleConnection(1, 3));
     }
 
     private static void checkTrue(String name, boolean value) {

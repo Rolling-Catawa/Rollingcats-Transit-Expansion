@@ -83,7 +83,19 @@ public final class VehicleLightRenderer {
         }
     }
 
-    public static void queue(RenderVehicleCarFrameState state, VehicleResource vehicleResource, float rollDegrees) {
+    public static void queue(RenderVehicleCarFrameState state, VehicleResource vehicleResource) {
+        queue(state, vehicleResource, state == null ? 0 : rollDegrees(state.vehicle, state.carNumber));
+    }
+
+    private static float rollDegrees(VehicleExtension vehicle, int carNumber) {
+        if (ClientConfig.vanillaVehicleMode || !(vehicle instanceof cn.jstxjf_.rte.data.TrainExtraSupplier supplier)) {
+            return 0;
+        }
+        final float roll = cn.jstxjf_.rte.data.TrainExtraSupplier.getRollAngleAt(vehicle, carNumber);
+        return (float) Math.toDegrees(supplier.getVehicleReversed() ? roll : -roll);
+    }
+
+    private static void queue(RenderVehicleCarFrameState state, VehicleResource vehicleResource, float rollDegrees) {
         if (!ClientConfig.vehicleLights || ClientConfig.vanillaVehicleMode || state == null || state.vehicle == null || vehicleResource == null
             || state.absolutePositionAndRotation == null || ShadersModHandler.isRenderingShadowPass()) {
             return;

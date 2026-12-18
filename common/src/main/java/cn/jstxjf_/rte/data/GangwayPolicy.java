@@ -19,6 +19,12 @@ public final class GangwayPolicy {
     private GangwayPolicy() {
     }
 
+    public static final int NO_CAR = -1;
+
+    public static boolean isStaleConnection(int previousCar, int currentCar) {
+        return previousCar != NO_CAR && previousCar != currentCar - 1;
+    }
+
     public static void reset() {
         SELF_HANDLED.clear();
         LEGACY_FORMAT.clear();

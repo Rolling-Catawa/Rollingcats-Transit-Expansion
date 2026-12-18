@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-label="接触网的跨距、拉出值、导线高度和预览图例">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="328" rx="10"/>
+<text class="t" x="310" y="38" text-anchor="middle">俯视（与预览图例一致）</text>
+<path class="g" d="M30.0 130.0 L600.0 130.0"/>
+<path class="c" d="M60.0 104.0 L180.0 156.0 L300.0 104.0 L420.0 156.0"/>
+<path class="x" d="M420.0 156.0 L540.0 104.0"/>
+<rect class="fg" x="48" y="92" width="24" height="24" rx="2"/>
+<circle class="pr" cx="60" cy="104" r="7"/>
+<rect class="fg" x="168" y="144" width="24" height="24" rx="2"/>
+<circle class="pu" cx="180" cy="156" r="7"/>
+<rect class="fg" x="288" y="92" width="24" height="24" rx="2"/>
+<circle class="pr" cx="300" cy="104" r="7"/>
+<rect class="fg" x="408" y="144" width="24" height="24" rx="2"/>
+<circle class="pu" cx="420" cy="156" r="7"/>
+<rect class="fg" x="528" y="92" width="24" height="24" rx="2"/>
+<circle class="pr" cx="540" cy="104" r="7"/>
+<path class="d" d="M120.0 196.0 L69.0 196.0"/>
+<path class="dh" d="M60.0 196.0 L69.0 200.5 L69.0 191.5Z"/>
+<path class="d" d="M120.0 196.0 L171.0 196.0"/>
+<path class="dh" d="M180.0 196.0 L171.0 191.5 L171.0 200.5Z"/>
+<text class="m" x="120" y="220" text-anchor="middle">标准跨距</text>
+<path class="d" d="M240.0 117.0 L240.0 121.0"/>
+<path class="dh" d="M240.0 130.0 L244.5 121.0 L235.5 121.0Z"/>
+<path class="d" d="M240.0 117.0 L240.0 113.0"/>
+<path class="dh" d="M240.0 104.0 L235.5 113.0 L244.5 113.0Z"/>
+<text class="m" x="240" y="117" text-anchor="middle"></text>
+<text class="m" x="240" y="156" text-anchor="middle">拉出值</text>
+<path class="g" d="M50.0 262.0 L80.0 262.0"/>
+<text class="s" x="88" y="268" text-anchor="start">轨道</text>
+<path class="c" d="M148.0 262.0 L178.0 262.0"/>
+<text class="s" x="186" y="268" text-anchor="start">导线</text>
+<path class="x" d="M246.0 262.0 L276.0 262.0"/>
+<text class="s" x="284" y="268" text-anchor="start">不符合要求，铺设时跳过</text>
+<circle class="pr" cx="64" cy="300" r="7"/>
+<text class="s" x="80" y="306" text-anchor="start">正定位支柱</text>
+<circle class="pu" cx="214" cy="300" r="7"/>
+<text class="s" x="230" y="306" text-anchor="start">反定位支柱</text>
+<rect class="fg" x="352" y="288" width="24" height="24" rx="2"/>
+<text class="s" x="386" y="306" text-anchor="start">支柱方块</text>
+<text class="t" x="790" y="38" text-anchor="middle">横断面</text>
+<rect class="fg" x="710" y="274" width="160" height="12" rx="2"/>
+<rect class="pr" x="756" y="262" width="10" height="12" rx="2"/>
+<rect class="pr" x="814" y="262" width="10" height="12" rx="2"/>
+<path class="e" d="M790.0 78.0 L790.0 274.0"/>
+<circle class="pc" cx="820" cy="92" r="8"/>
+<path class="d" d="M805.0 70.0 L799.0 70.0"/>
+<path class="dh" d="M790.0 70.0 L799.0 74.5 L799.0 65.5Z"/>
+<path class="d" d="M805.0 70.0 L811.0 70.0"/>
+<path class="dh" d="M820.0 70.0 L811.0 65.5 L811.0 74.5Z"/>
+<text class="m" x="805" y="60" text-anchor="middle">拉出值</text>
+<path class="d" d="M820.0 183.0 L820.0 113.0"/>
+<path class="dh" d="M820.0 104.0 L815.5 113.0 L824.5 113.0Z"/>
+<path class="d" d="M820.0 183.0 L820.0 253.0"/>
+<path class="dh" d="M820.0 262.0 L824.5 253.0 L815.5 253.0Z"/>
+<text class="m" x="832" y="187" text-anchor="start">导线高度</text>
+<text class="s" x="790" y="312" text-anchor="middle">高度自轨面起算</text>
+</svg>

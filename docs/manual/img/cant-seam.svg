@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" role="img" aria-label="对齐接缝前后的角度变化">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="218" rx="10"/>
+<text class="t" x="245" y="38" text-anchor="middle">对齐前：角度在接头处突变</text>
+<path class="e" d="M245.0 62.0 L245.0 168.0"/>
+<path class="r" d="M40.0 92.0 L245.0 92.0"/>
+<path class="u" d="M245.0 130.0 L248.4 130.0 L251.8 130.1 L255.2 130.2 L258.7 130.3 L262.1 130.5 L265.5 130.7 L268.9 131.0 L272.3 131.3 L275.8 131.6 L279.2 132.0 L282.6 132.4 L286.0 132.9 L289.4 133.3 L292.8 133.9 L296.2 134.4 L299.7 135.0 L303.1 135.6 L306.5 136.2 L309.9 136.8 L313.3 137.5 L316.8 138.2 L320.2 138.9 L323.6 139.6 L327.0 140.4 L330.4 141.1 L333.8 141.9 L337.2 142.7 L340.7 143.4 L344.1 144.2 L347.5 145.0 L350.9 145.8 L354.3 146.6 L357.8 147.3 L361.2 148.1 L364.6 148.9 L368.0 149.6 L371.4 150.4 L374.8 151.1 L378.2 151.8 L381.7 152.5 L385.1 153.2 L388.5 153.8 L391.9 154.4 L395.3 155.0 L398.8 155.6 L402.2 156.1 L405.6 156.7 L409.0 157.1 L412.4 157.6 L415.8 158.0 L419.2 158.4 L422.7 158.7 L426.1 159.0 L429.5 159.3 L432.9 159.5 L436.3 159.7 L439.8 159.8 L443.2 159.9 L446.6 160.0 L450.0 160.0"/>
+<circle class="n" cx="245" cy="92" r="6"/>
+<circle class="px" cx="245" cy="130" r="6"/>
+<text class="s" x="140" y="200" text-anchor="middle">相邻轨道</text>
+<text class="s" x="350" y="200" text-anchor="middle">当前轨道</text>
+<text class="t" x="715" y="38" text-anchor="middle">对齐后：角度连续</text>
+<path class="e" d="M715.0 62.0 L715.0 168.0"/>
+<path class="r" d="M510.0 92.0 L715.0 92.0"/>
+<path class="u" d="M715.0 92.0 L718.4 92.0 L721.8 92.2 L725.2 92.4 L728.7 92.7 L732.1 93.2 L735.5 93.7 L738.9 94.3 L742.3 94.9 L745.8 95.7 L749.2 96.6 L752.6 97.5 L756.0 98.5 L759.4 99.6 L762.8 100.7 L766.2 102.0 L769.7 103.2 L773.1 104.6 L776.5 106.0 L779.9 107.5 L783.3 109.0 L786.8 110.6 L790.2 112.2 L793.6 113.8 L797.0 115.5 L800.4 117.2 L803.8 118.9 L807.2 120.7 L810.7 122.4 L814.1 124.2 L817.5 126.0 L820.9 127.8 L824.3 129.6 L827.8 131.3 L831.2 133.1 L834.6 134.8 L838.0 136.5 L841.4 138.2 L844.8 139.8 L848.2 141.4 L851.7 143.0 L855.1 144.5 L858.5 146.0 L861.9 147.4 L865.3 148.8 L868.8 150.0 L872.2 151.3 L875.6 152.4 L879.0 153.5 L882.4 154.5 L885.8 155.4 L889.2 156.3 L892.7 157.1 L896.1 157.7 L899.5 158.3 L902.9 158.8 L906.3 159.3 L909.8 159.6 L913.2 159.8 L916.6 160.0 L920.0 160.0"/>
+<circle class="n" cx="715" cy="92" r="6"/>
+<text class="s" x="610" y="200" text-anchor="middle">相邻轨道</text>
+<text class="s" x="820" y="200" text-anchor="middle">当前轨道</text>
+</svg>

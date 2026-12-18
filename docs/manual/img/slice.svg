@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-label="横截面沿轨道连续铺设">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="328" rx="10"/>
+<text class="t" x="168" y="38" text-anchor="middle">画布中的截面</text>
+<rect class="b" x="60" y="70" width="24" height="24" rx="0"/>
+<rect class="b" x="84" y="70" width="24" height="24" rx="0"/>
+<rect class="fr" x="108" y="70" width="24" height="24" rx="0"/>
+<rect class="fr" x="132" y="70" width="24" height="24" rx="0"/>
+<rect class="fr" x="156" y="70" width="24" height="24" rx="0"/>
+<rect class="fr" x="180" y="70" width="24" height="24" rx="0"/>
+<rect class="fr" x="204" y="70" width="24" height="24" rx="0"/>
+<rect class="b" x="228" y="70" width="24" height="24" rx="0"/>
+<rect class="b" x="252" y="70" width="24" height="24" rx="0"/>
+<rect class="b" x="60" y="94" width="24" height="24" rx="0"/>
+<rect class="fr" x="84" y="94" width="24" height="24" rx="0"/>
+<rect class="fu" x="108" y="94" width="24" height="24" rx="0"/>
+<rect class="fu" x="132" y="94" width="24" height="24" rx="0"/>
+<rect class="fu" x="156" y="94" width="24" height="24" rx="0"/>
+<rect class="fu" x="180" y="94" width="24" height="24" rx="0"/>
+<rect class="fu" x="204" y="94" width="24" height="24" rx="0"/>
+<rect class="fr" x="228" y="94" width="24" height="24" rx="0"/>
+<rect class="b" x="252" y="94" width="24" height="24" rx="0"/>
+<rect class="fr" x="60" y="118" width="24" height="24" rx="0"/>
+<rect class="fu" x="84" y="118" width="24" height="24" rx="0"/>
+<rect class="fu" x="108" y="118" width="24" height="24" rx="0"/>
+<rect class="fu" x="132" y="118" width="24" height="24" rx="0"/>
+<rect class="fu" x="156" y="118" width="24" height="24" rx="0"/>
+<rect class="fu" x="180" y="118" width="24" height="24" rx="0"/>
+<rect class="fu" x="204" y="118" width="24" height="24" rx="0"/>
+<rect class="fu" x="228" y="118" width="24" height="24" rx="0"/>
+<rect class="fr" x="252" y="118" width="24" height="24" rx="0"/>
+<rect class="fr" x="60" y="142" width="24" height="24" rx="0"/>
+<rect class="fu" x="84" y="142" width="24" height="24" rx="0"/>
+<rect class="fu" x="108" y="142" width="24" height="24" rx="0"/>
+<rect class="fu" x="132" y="142" width="24" height="24" rx="0"/>
+<rect class="fu" x="156" y="142" width="24" height="24" rx="0"/>
+<rect class="fu" x="180" y="142" width="24" height="24" rx="0"/>
+<rect class="fu" x="204" y="142" width="24" height="24" rx="0"/>
+<rect class="fu" x="228" y="142" width="24" height="24" rx="0"/>
+<rect class="fr" x="252" y="142" width="24" height="24" rx="0"/>
+<rect class="fr" x="60" y="166" width="24" height="24" rx="0"/>
+<rect class="fu" x="84" y="166" width="24" height="24" rx="0"/>
+<rect class="fu" x="108" y="166" width="24" height="24" rx="0"/>
+<rect class="fu" x="132" y="166" width="24" height="24" rx="0"/>
+<rect class="fu" x="156" y="166" width="24" height="24" rx="0"/>
+<rect class="fu" x="180" y="166" width="24" height="24" rx="0"/>
+<rect class="fu" x="204" y="166" width="24" height="24" rx="0"/>
+<rect class="fu" x="228" y="166" width="24" height="24" rx="0"/>
+<rect class="fr" x="252" y="166" width="24" height="24" rx="0"/>
+<rect class="fr" x="60" y="190" width="24" height="24" rx="0"/>
+<rect class="fu" x="84" y="190" width="24" height="24" rx="0"/>
+<rect class="fu" x="108" y="190" width="24" height="24" rx="0"/>
+<rect class="fu" x="132" y="190" width="24" height="24" rx="0"/>
+<rect class="fu" x="156" y="190" width="24" height="24" rx="0"/>
+<rect class="fu" x="180" y="190" width="24" height="24" rx="0"/>
+<rect class="fu" x="204" y="190" width="24" height="24" rx="0"/>
+<rect class="fu" x="228" y="190" width="24" height="24" rx="0"/>
+<rect class="fr" x="252" y="190" width="24" height="24" rx="0"/>
+<rect class="fr" x="60" y="214" width="24" height="24" rx="0"/>
+<rect class="fr" x="84" y="214" width="24" height="24" rx="0"/>
+<rect class="fr" x="108" y="214" width="24" height="24" rx="0"/>
+<rect class="fr" x="132" y="214" width="24" height="24" rx="0"/>
+<rect class="fr" x="156" y="214" width="24" height="24" rx="0"/>
+<rect class="fr" x="180" y="214" width="24" height="24" rx="0"/>
+<rect class="fr" x="204" y="214" width="24" height="24" rx="0"/>
+<rect class="fr" x="228" y="214" width="24" height="24" rx="0"/>
+<rect class="fr" x="252" y="214" width="24" height="24" rx="0"/>
+<circle class="po" cx="168" cy="202" r="6"/>
+<text class="s" x="168" y="264" text-anchor="middle">圆点为轨道位置</text>
+<rect class="fr" x="40" y="290" width="18" height="18" rx="0"/>
+<text class="s" x="64" y="305" text-anchor="start">衬砌</text>
+<rect class="fu" x="124" y="290" width="18" height="18" rx="0"/>
+<text class="s" x="148" y="305" text-anchor="start">空气（启用“替换”）</text>
+<path class="g" d="M310.0 154.0 L356.0 154.0"/>
+<path class="pg" d="M372.0 154.0 L356.0 146.0 L356.0 162.0Z"/>
+<text class="t" x="660" y="38" text-anchor="middle">沿轨道铺设的结果</text>
+<path class="fr" d="M789.0 67.5 L874.0 67.5 L874.0 84.5 L891.0 84.5 L891.0 101.5 L908.0 101.5 L908.0 186.5 L755.0 186.5 L755.0 101.5 L772.0 101.5 L772.0 84.5 L789.0 84.5Z"/>
+<path class="fr" d="M764.0 74.0 L849.0 74.0 L849.0 91.0 L866.0 91.0 L866.0 108.0 L883.0 108.0 L883.0 193.0 L730.0 193.0 L730.0 108.0 L747.0 108.0 L747.0 91.0 L764.0 91.0Z"/>
+<path class="fr" d="M739.0 80.5 L824.0 80.5 L824.0 97.5 L841.0 97.5 L841.0 114.5 L858.0 114.5 L858.0 199.5 L705.0 199.5 L705.0 114.5 L722.0 114.5 L722.0 97.5 L739.0 97.5Z"/>
+<path class="fr" d="M714.0 87.0 L799.0 87.0 L799.0 104.0 L816.0 104.0 L816.0 121.0 L833.0 121.0 L833.0 206.0 L680.0 206.0 L680.0 121.0 L697.0 121.0 L697.0 104.0 L714.0 104.0Z"/>
+<path class="fr" d="M689.0 93.5 L774.0 93.5 L774.0 110.5 L791.0 110.5 L791.0 127.5 L808.0 127.5 L808.0 212.5 L655.0 212.5 L655.0 127.5 L672.0 127.5 L672.0 110.5 L689.0 110.5Z"/>
+<path class="fr" d="M664.0 100.0 L749.0 100.0 L749.0 117.0 L766.0 117.0 L766.0 134.0 L783.0 134.0 L783.0 219.0 L630.0 219.0 L630.0 134.0 L647.0 134.0 L647.0 117.0 L664.0 117.0Z"/>
+<path class="fr" d="M639.0 106.5 L724.0 106.5 L724.0 123.5 L741.0 123.5 L741.0 140.5 L758.0 140.5 L758.0 225.5 L605.0 225.5 L605.0 140.5 L622.0 140.5 L622.0 123.5 L639.0 123.5Z"/>
+<path class="fr" d="M614.0 113.0 L699.0 113.0 L699.0 130.0 L716.0 130.0 L716.0 147.0 L733.0 147.0 L733.0 232.0 L580.0 232.0 L580.0 147.0 L597.0 147.0 L597.0 130.0 L614.0 130.0Z"/>
+<path class="fr" d="M589.0 119.5 L674.0 119.5 L674.0 136.5 L691.0 136.5 L691.0 153.5 L708.0 153.5 L708.0 238.5 L555.0 238.5 L555.0 153.5 L572.0 153.5 L572.0 136.5 L589.0 136.5Z"/>
+<path class="fr" d="M564.0 126.0 L649.0 126.0 L649.0 143.0 L666.0 143.0 L666.0 160.0 L683.0 160.0 L683.0 245.0 L530.0 245.0 L530.0 160.0 L547.0 160.0 L547.0 143.0 L564.0 143.0Z"/>
+<path class="fr" d="M539.0 132.5 L624.0 132.5 L624.0 149.5 L641.0 149.5 L641.0 166.5 L658.0 166.5 L658.0 251.5 L505.0 251.5 L505.0 166.5 L522.0 166.5 L522.0 149.5 L539.0 149.5Z"/>
+<path class="fr" d="M514.0 139.0 L599.0 139.0 L599.0 156.0 L616.0 156.0 L616.0 173.0 L633.0 173.0 L633.0 258.0 L480.0 258.0 L480.0 173.0 L497.0 173.0 L497.0 156.0 L514.0 156.0Z"/>
+<path class="fr" d="M489.0 145.5 L574.0 145.5 L574.0 162.5 L591.0 162.5 L591.0 179.5 L608.0 179.5 L608.0 264.5 L455.0 264.5 L455.0 179.5 L472.0 179.5 L472.0 162.5 L489.0 162.5Z"/>
+<path class="fr" d="M464.0 152.0 L549.0 152.0 L549.0 169.0 L566.0 169.0 L566.0 186.0 L583.0 186.0 L583.0 271.0 L430.0 271.0 L430.0 186.0 L447.0 186.0 L447.0 169.0 L464.0 169.0Z"/>
+<path class="fu" d="M464.0 169.0 L549.0 169.0 L549.0 186.0 L566.0 186.0 L566.0 254.0 L447.0 254.0 L447.0 186.0 L464.0 186.0Z"/>
+<path class="r" d="M506.5 247.2 L558.0 216.0"/>
+<circle class="n" cx="506.5" cy="247.2" r="6"/>
+<text class="s" x="680" y="305" text-anchor="middle">截面方向随弯道、坡度和超高变化</text>
+</svg>

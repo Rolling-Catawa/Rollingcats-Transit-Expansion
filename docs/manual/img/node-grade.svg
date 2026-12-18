@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" role="img" aria-label="节点坡度的三种情形">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="248" rx="10"/>
+<text class="t" x="170" y="38" text-anchor="middle">未设置</text>
+<text class="s" x="170" y="226" text-anchor="middle">接头处有折角</text>
+<path class="g" d="M30.0 180.0 L170.0 146.0"/>
+<path class="r" d="M170.0 146.0 L310.0 78.0"/>
+<circle class="n" cx="30" cy="180" r="6"/>
+<circle class="n" cx="170" cy="146" r="6"/>
+<circle class="n" cx="310" cy="78" r="6"/>
+<text class="t" x="480" y="38" text-anchor="middle">顺接相邻轨道</text>
+<text class="s" x="480" y="226" text-anchor="middle">以相邻轨道的坡度为准</text>
+<path class="g" d="M340.0 180.0 L480.0 146.0"/>
+<path class="r" d="M480 146 C530 133.9 570 102.3 620 78"/>
+<circle class="n" cx="340" cy="180" r="6"/>
+<circle class="n" cx="480" cy="146" r="6"/>
+<circle class="n" cx="620" cy="78" r="6"/>
+<text class="t" x="790" y="38" text-anchor="middle">使相邻轨道顺接本轨道</text>
+<text class="s" x="790" y="226" text-anchor="middle">以本轨道的坡度为准</text>
+<path class="g" d="M650 180 C700 167.9 740 170.3 790 146"/>
+<path class="r" d="M790.0 146.0 L930.0 78.0"/>
+<circle class="n" cx="650" cy="180" r="6"/>
+<circle class="n" cx="790" cy="146" r="6"/>
+<circle class="n" cx="930" cy="78" r="6"/>
+<path class="g" d="M44.0 72.0 L70.0 72.0"/>
+<text class="s" x="78" y="78" text-anchor="start">相邻轨道</text>
+<path class="r" d="M44.0 98.0 L70.0 98.0"/>
+<text class="s" x="78" y="104" text-anchor="start">本轨道</text>
+</svg>

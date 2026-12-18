@@ -570,8 +570,70 @@ def displacement():
     return f
 
 
+def node_grade():
+    f = Figure("node-grade", "节点坡度的三种情形", 250)
+    for index, (title, note) in enumerate((("未设置", "接头处有折角"), ("顺接相邻轨道", "以相邻轨道的坡度为准"), ("使相邻轨道顺接本轨道", "以本轨道的坡度为准"))):
+        left = 30 + index * 310
+        middle, right = left + 140, left + 280
+        low, joint, high = 180, 146, 78
+        f.text(middle, 38, title, "t")
+        f.text(middle, 226, note)
+        if index == 0:
+            f.line("g", (left, low), (middle, joint))
+            f.line("r", (middle, joint), (right, high))
+        elif index == 1:
+            f.line("g", (left, low), (middle, joint))
+            f.curve("r", f"M{middle} {joint} C{middle + 50} {joint - 12.1:.1f} {right - 50} {high + 24.3:.1f} {right} {high}")
+        else:
+            f.curve("g", f"M{left} {low} C{left + 50} {low - 12.1:.1f} {middle - 50} {joint + 24.3:.1f} {middle} {joint}")
+            f.line("r", (middle, joint), (right, high))
+        for x, y in ((left, low), (middle, joint), (right, high)):
+            f.circle("n", x, y)
+    f.line("g", (44, 72), (70, 72))
+    f.text(78, 78, "相邻轨道", "s", "start")
+    f.line("r", (44, 98), (70, 98))
+    f.text(78, 104, "本轨道", "s", "start")
+    return f
+
+
+def speed_protection():
+    f = Figure("speed-protection", "超出允许速度时的处理方式", 150)
+    for x, width, style, label in ((40, 250, "fr", "正常行驶"), (290, 170, "fg", "报警"), (460, 170, "fo", "常用制动"), (630, 290, "fx", "紧急制动")):
+        f.rect(style, x, 56, width, 40)
+        f.text(x + width / 2, 82, label)
+    f.text(40, 40, "速度较低", "s", "start")
+    f.text(920, 40, "速度较高", "s", "end")
+    for x, label in ((290, "允许速度"), (460, "超出 5 km/h"), (630, "超出 10 km/h")):
+        f.text(x, 124, label, "m")
+    return f
+
+
+def coupling():
+    f = Figure("coupling", "自由车组的连挂与解编", 220)
+    for left, title in ((30, "连挂"), (500, "解编")):
+        f.text(left + 215, 38, title, "t")
+        f.line("g", (left, 134), (left + 430, 134))
+    for x in (80, 156):
+        f.train(x, 120, "fu", 0, 70)
+    for x in (326, 402):
+        f.train(x, 120, "fo", 0, 70)
+    f.arrow("u", "pu", (204, 120), (276, 120))
+    f.text(245, 176, "以不超过 5 km/h 的速度接触时自动连挂")
+    f.text(245, 202, "速度较高时相互弹开")
+    for x in (572, 648):
+        f.train(x, 120, "fu", 0, 70)
+    for x in (782, 858):
+        f.train(x, 120, "fo", 0, 70)
+    f.line("x", (706, 98), (724, 142))
+    f.text(715, 84, "解钩位置", "m")
+    f.text(715, 176, "潜行并右键点击车厢")
+    f.text(715, 202, "选择在该车厢前方或后方解钩")
+    return f
+
+
 FIGURES = [rating, path_modes, vertical_radius, cant, cant_seam, node_angles, rail_chain, parallel_copy, array_along, catenary,
-           collision_boxes, road_markings, slice_section, slice_parameters, segments, mechanisms, interlock, overtaking, displacement]
+           collision_boxes, road_markings, slice_section, slice_parameters, segments, mechanisms, interlock, overtaking, displacement,
+           node_grade, speed_protection, coupling]
 
 
 def main():

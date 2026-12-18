@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" role="img" aria-label="自由车组的连挂与解编">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="218" rx="10"/>
+<text class="t" x="245" y="38" text-anchor="middle">连挂</text>
+<path class="g" d="M30.0 134.0 L460.0 134.0"/>
+<text class="t" x="715" y="38" text-anchor="middle">解编</text>
+<path class="g" d="M500.0 134.0 L930.0 134.0"/>
+<rect class="fu" x="45" y="108" width="70" height="24" rx="6"/>
+<rect class="fu" x="121" y="108" width="70" height="24" rx="6"/>
+<rect class="fo" x="291" y="108" width="70" height="24" rx="6"/>
+<rect class="fo" x="367" y="108" width="70" height="24" rx="6"/>
+<path class="u" d="M204.0 120.0 L265.0 120.0"/>
+<path class="pu" d="M276.0 120.0 L265.0 114.5 L265.0 125.5Z"/>
+<text class="s" x="245" y="176" text-anchor="middle">以不超过 5 km/h 的速度接触时自动连挂</text>
+<text class="s" x="245" y="202" text-anchor="middle">速度较高时相互弹开</text>
+<rect class="fu" x="537" y="108" width="70" height="24" rx="6"/>
+<rect class="fu" x="613" y="108" width="70" height="24" rx="6"/>
+<rect class="fo" x="747" y="108" width="70" height="24" rx="6"/>
+<rect class="fo" x="823" y="108" width="70" height="24" rx="6"/>
+<path class="x" d="M706.0 98.0 L724.0 142.0"/>
+<text class="m" x="715" y="84" text-anchor="middle">解钩位置</text>
+<text class="s" x="715" y="176" text-anchor="middle">潜行并右键点击车厢</text>
+<text class="s" x="715" y="202" text-anchor="middle">选择在该车厢前方或后方解钩</text>
+</svg>

@@ -53,6 +53,10 @@ public final class DispatchService {
         return STATE.hasVehicleOrders();
     }
 
+    public static boolean needsTrainSnapshots() {
+        return cn.jstxjf_.rte.RTEConfig.crossingInterlock || STATE.hasVehicleOrders() || STATE.hasRoutePriorities() || !STATE.customTrips().isEmpty();
+    }
+
     public static double clampSection(Rail rail, double value) {
         if (rail == null || !STATE.hasSectionLimits()) {
             return value;

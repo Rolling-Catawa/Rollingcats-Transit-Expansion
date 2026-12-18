@@ -144,6 +144,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 | 黄色“较急” | 35～120 m | 45‰～90‰ |
 | 红色“过急” | 小于 35 m | 大于 90‰ |
 
+![线形评级的分界值](docs/manual/img/rating.svg)
+
 评级取两项指标中较差的一项。坡度以千分比表示，45‰ 即水平前进 1000 格时升高 45 格。“建议速度”根据弯道半径计算，仅供参考，不会改变轨道限速。
 
 ---
@@ -158,6 +160,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 | 贝塞尔曲线（自动） | 自动生成平滑曲线，无需手动调整 |
 | 手动贝塞尔 | 通过控制点指定曲线走向 |
 | 曲线拟合 | 绘制目标路线，由 RTE 生成与之贴合的轨道 |
+
+![四种路径模式的俯视示意](docs/manual/img/path-modes.svg)
 
 ### 打开路径编辑器
 
@@ -209,6 +213,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 | 正数 | 使用指定半径，单位为 m。超过最大值时，按最大半径处理 |
 | 负数 | 不设置纵曲线，整段轨道为直线坡 |
 
+![纵曲线半径的三种取值](docs/manual/img/vertical-radius.svg)
+
 输入框下方显示该轨道允许的最大半径，以及当前设置对应的最大坡度。轨道外观与列车运行使用同一条曲线。
 
 ### 单侧纵曲线
@@ -239,6 +245,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 
 超高（界面中称为“滚转”）用于使弯道轨道向一侧倾斜。列车、乘车视角和车上的玩家随轨道同步倾斜。
 
+![超高的横断面和沿轨道的角度变化](docs/manual/img/cant.svg)
+
 ### 设置方法
 
 1. 打开“轨道设置”窗口，勾选“应用滚转”。
@@ -255,6 +263,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 ### 接缝对齐
 
 相邻轨道在接头处的角度不同时，列车会在该处发生突变。点击“对齐接缝←起点端”或“对齐接缝→终点端”，可采用相邻轨道在接头处的角度。按钮上会显示具体角度。
+
+![对齐接缝前后的角度变化](docs/manual/img/cant-seam.svg)
 
 ### 清除超高
 
@@ -282,6 +292,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 | 解除绑定 | 清除已设置的朝向，恢复自动确定 |
 | X / Y / Z 轴位移 | 节点相对方块中心的偏移，可使用滑块或输入框调整 |
 | 节点俯仰角 | 0° 为水平，正值为向上 |
+
+![直线节点的水平朝向角和俯仰角](docs/manual/img/node-angles.svg)
 
 ### 自由节点
 
@@ -328,6 +340,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 
 轨道链默认由所选轨道向两端延伸，至道岔或线路尽头为止。如需指定范围，可按以下步骤操作：
 
+![轨道链的默认范围和可调整的端点](docs/manual/img/rail-chain.svg)
+
 1. 点击“改为手动控制”。
 2. 使用“缩起点”“缩终点”逐段缩短范围。所选轨道始终保留。
 3. 如需延长，在“起点端延伸到”或“终点端延伸到”下方点击目标坐标。位于道岔处时，每个方向对应一个按钮。
@@ -339,6 +353,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 
 用于铺设双线或多线。将间距设为 2～12 m，点击“← 左复制”或“右复制 →”，RTE 会自动放置节点并连接轨道。勾选“镜像单向轨道方向”后，复制所得单向轨道的行车方向与原轨道相反。
 
+![平行复制的方向和间距](docs/manual/img/parallel-copy.svg)
+
 ### 沿线阵列
 
 沿轨道按固定间距重复放置装饰物件，适用于护栏、灯柱和标志。
@@ -347,6 +363,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 2. 移动至距样板 10 格以内。
 3. 打开“轨道线形工具…”，将间距设为 5～60 m。
 4. 点击“沿线阵列最近的装饰”。
+
+![沿线阵列交替排列两种样板](docs/manual/img/array.svg)
 
 安装 MSD 后，可通过“接触网线型”同时连接导线。间距不小于 20 m 时，弯道处会自动加密。
 
@@ -378,6 +396,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 4. 确认预览中没有红线后，点击“铺设”。
 
 仅需在部分区段铺设时，应先调整[轨道链范围](#轨道链范围)。
+
+![接触网的跨距、拉出值、导线高度和预览图例](docs/manual/img/catenary.svg)
 
 ### 导线参数
 
@@ -417,6 +437,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 ## 复合创建器
 
 复合创建器沿轨道连续铺设预先绘制的横截面，适用于隧道、桥梁和路基施工。截面方向随弯道、坡度和超高变化。
+
+![横截面沿轨道连续铺设](docs/manual/img/slice.svg)
 
 ### 操作步骤
 
@@ -466,10 +488,14 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 | Increment | 铺设步长，单位为 m。数值越小，截面越密，耗时越长。弯道或超高处出现缝隙时应减小该值 |
 | Yaw、Pitch、Roll | 截面是否随弯道、坡度和超高旋转 |
 
+![复合创建器铺设参数的含义](docs/manual/img/slice-parameters.svg)
+
 ### 分段与桥墩
 
 - **分段**：沿轨道循环使用多个截面。例如，将第 1 段设为 7 格的标准截面，第 2 段设为 1 格的照明截面，即可每 8 格设置一组灯具。
 - **桥墩**：按指定间距自轨道下方向下放置立柱，遇到地面或达到最大深度时停止。立柱使用截面中心的方块；中心为空时，使用截面中的首个方块。间距或深度为 `0` 时不放置桥墩。
+
+![分段循环与桥墩](docs/manual/img/segments.svg)
 
 ### 轨道修改器任务
 
@@ -507,6 +533,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 
 手持位移工具右键点击轨道节点，可将玩家从轨道的一端移动至另一端，并保持玩家与轨道的相对位置。例如，玩家位于节点左侧 3 格时，移动后仍位于轨道左侧 3 格。
 
+![位移工具保持玩家与轨道的相对位置](docs/manual/img/displacement.svg)
+
 节点连接多段轨道时，沿玩家所面向的一段移动。该工具适用于检查长轨道的两端，或在桥梁两端之间往返施工。
 
 ---
@@ -527,6 +555,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 | 垂直偏移 | 整体的竖向偏移 |
 | 横向偏移 | 整体的横向偏移 |
 | 多列横向偏移 | 各列的横向位置，以英文逗号分隔。`0` 表示单列；`-2,2` 表示左右各一列，中间留空 |
+
+![轨道碰撞箱各参数的含义](docs/manual/img/collision-boxes.svg)
 
 每段轨道最多包含 32 列、8192 个碰撞箱，超出时自动增大间距。一般情况下可使用默认值；弯道处行走不平稳时，可减小阵列间距。
 
@@ -553,6 +583,8 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 | 黄色虚实线 | 两条 0.15 m | 一侧连续；另一侧线段 4 m，间隔 6 m |
 | 停止线 | 0.4 m | 连续 |
 | 人行横道 | 4 m | 条纹 0.45 m，间隔 0.6 m |
+
+![公路标线的样式](docs/manual/img/road-markings.svg)
 
 注意事项：
 
@@ -633,6 +665,8 @@ RTE 根据车辆模型自动识别车灯位置。识别结果不准确时，可�
 ## 轨道机构
 
 轨道机构将多段轨道编为一组，并由脚本控制其运动，可用于转车台、移车台和开合桥。机构未对准时，列车在机构前停车等待。
+
+![转车台与开合桥](docs/manual/img/mechanisms.svg)
 
 ### 搭建步骤
 
@@ -715,6 +749,8 @@ RTE 内置以下脚本：
 - **封锁区段**：列车在被封锁的轨道前停车。已位于该区段内的列车不受影响。
 - **线路优先级**：分为普通、快车和特快。低优先级列车停靠在设有越行轨道的车站时，会等待后方的高优先级列车先行通过。每站最多等待一次，最长 5 分钟。
 
+![低优先级列车等待高优先级列车越行](docs/manual/img/overtaking.svg)
+
 车厂重新生成路线后未发出列车时，应检查当前时段是否设置了发车班次。
 
 ### 道口互锁
@@ -722,6 +758,8 @@ RTE 内置以下脚本：
 道口互锁用于防止列车同时通过同一高度的平面交叉轨道，默认关闭。如需启用，将 `rte_config.json` 中的 `crossingInterlock` 设为 `true`。
 
 启用前，应将道口前后的轨道划分为较短的区段。若两站之间仅有一段长轨道，整段轨道均会被锁定，此类线路不宜启用该功能。
+
+![道口互锁时的列车等待与区段划分](docs/manual/img/interlock.svg)
 
 ---
 
@@ -739,7 +777,7 @@ RTE 内置以下脚本：
 
 ## 旧版资源包兼容
 
-多数为 MTR 3 或 NTE 制作的资源包无需修改即可使用。将资源包放入 `resourcepacks` 文件夹，并在游戏中启用即可。已测试的资源包参见[旧包兼容清单](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/wiki/compat.html)。
+多数为 MTR 3 或 NTE 制作的资源包无需修改即可使用。将资源包放入 `resourcepacks` 文件夹，并在游戏中启用即可。存在已知问题的资源包参见[旧包问题清单](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/wiki/compat.html)。
 
 使用 RTE 打开 NTE 或 ANTE 存档时，轨道模型、纵曲线、超高等设置会予以保留。首次打开前应备份存档。
 
@@ -754,7 +792,7 @@ RTE 内置以下脚本：
 车辆显示异常时，按以下步骤排查：
 
 1. 按 `F7` 键重新加载资源。
-2. 在[旧包兼容清单](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/wiki/compat.html)中查阅相关说明。
+2. 在[旧包问题清单](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/wiki/compat.html)中查阅相关说明。
 3. 关闭游戏，将 `config/rte.json` 中的 `vanillaVehicleMode` 设为 `true`，重新启动后进行对比：
    - 显示恢复正常，表示问题与 RTE 的车辆处理有关。将该选项恢复为 `false`，再逐项调整[旧版车辆兼容选项](#旧版车辆兼容选项)。
    - 显示没有变化，表示问题来自资源包或 MTR。

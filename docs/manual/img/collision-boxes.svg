@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" aria-label="轨道碰撞箱各参数的含义">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="318" rx="10"/>
+<text class="t" x="270" y="38" text-anchor="middle">俯视</text>
+<path class="r" d="M30.0 140.0 L510.0 140.0"/>
+<rect class="fu" x="50" y="100" width="80" height="80" rx="2"/>
+<circle class="pu" cx="90" cy="140" r="4"/>
+<rect class="fu" x="170" y="100" width="80" height="80" rx="2"/>
+<circle class="pu" cx="210" cy="140" r="4"/>
+<rect class="fu" x="290" y="100" width="80" height="80" rx="2"/>
+<circle class="pu" cx="330" cy="140" r="4"/>
+<rect class="fu" x="410" y="100" width="80" height="80" rx="2"/>
+<circle class="pu" cx="450" cy="140" r="4"/>
+<path class="r" d="M30.0 140.0 L510.0 140.0"/>
+<path class="d" d="M210.0 82.0 L179.0 82.0"/>
+<path class="dh" d="M170.0 82.0 L179.0 86.5 L179.0 77.5Z"/>
+<path class="d" d="M210.0 82.0 L241.0 82.0"/>
+<path class="dh" d="M250.0 82.0 L241.0 77.5 L241.0 86.5Z"/>
+<text class="m" x="210" y="70" text-anchor="middle">单个碰撞箱长度</text>
+<path class="d" d="M150.0 204.0 L99.0 204.0"/>
+<path class="dh" d="M90.0 204.0 L99.0 208.5 L99.0 199.5Z"/>
+<path class="d" d="M150.0 204.0 L201.0 204.0"/>
+<path class="dh" d="M210.0 204.0 L201.0 199.5 L201.0 208.5Z"/>
+<text class="m" x="150" y="228" text-anchor="middle">阵列间距</text>
+<path class="d" d="M508.0 140.0 L508.0 109.0"/>
+<path class="dh" d="M508.0 100.0 L503.5 109.0 L512.5 109.0Z"/>
+<path class="d" d="M508.0 140.0 L508.0 171.0"/>
+<path class="dh" d="M508.0 180.0 L512.5 171.0 L503.5 171.0Z"/>
+<text class="m" x="518" y="166" text-anchor="start">宽度</text>
+<text class="s" x="270" y="290" text-anchor="middle">阵列间距为相邻碰撞箱中心之间的距离</text>
+<text class="t" x="770" y="38" text-anchor="middle">横断面：多列横向偏移</text>
+<path class="e" d="M665.0 92.0 L665.0 214.0"/>
+<rect class="pr" x="641" y="180" width="8" height="14" rx="2"/>
+<rect class="pr" x="681" y="180" width="8" height="14" rx="2"/>
+<rect class="fg" x="619" y="194" width="92" height="10" rx="2"/>
+<rect class="fu" x="643" y="152" width="44" height="22" rx="2"/>
+<text class="m" x="665" y="240" text-anchor="middle">0</text>
+<path class="e" d="M850.0 92.0 L850.0 214.0"/>
+<rect class="pr" x="826" y="180" width="8" height="14" rx="2"/>
+<rect class="pr" x="866" y="180" width="8" height="14" rx="2"/>
+<rect class="fg" x="804" y="194" width="92" height="10" rx="2"/>
+<rect class="fu" x="784" y="152" width="44" height="22" rx="2"/>
+<rect class="fu" x="872" y="152" width="44" height="22" rx="2"/>
+<text class="m" x="850" y="240" text-anchor="middle">-2,2</text>
+<text class="s" x="665" y="290" text-anchor="middle">单列</text>
+<text class="s" x="850" y="290" text-anchor="middle">左右各一列，中间留空</text>
+</svg>

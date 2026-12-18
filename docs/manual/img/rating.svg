@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 230" role="img" aria-label="线形评级的分界值">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="228" rx="10"/>
+<text class="t" x="40" y="86" text-anchor="start">最小水平半径</text>
+<rect class="fx" x="200" y="62" width="200" height="36" rx="0"/>
+<text class="s" x="300" y="87" text-anchor="middle">过急</text>
+<text class="m" x="400" y="122" text-anchor="middle">35 m</text>
+<rect class="fo" x="400" y="62" width="220" height="36" rx="0"/>
+<text class="s" x="510" y="87" text-anchor="middle">较急</text>
+<text class="m" x="620" y="122" text-anchor="middle">120 m</text>
+<rect class="fr" x="620" y="62" width="300" height="36" rx="0"/>
+<text class="s" x="770" y="87" text-anchor="middle">舒适</text>
+<text class="s" x="200" y="50" text-anchor="start">较小</text>
+<text class="s" x="920" y="50" text-anchor="end">较大</text>
+<text class="t" x="40" y="182" text-anchor="start">最大坡度</text>
+<rect class="fr" x="200" y="158" width="300" height="36" rx="0"/>
+<text class="s" x="350" y="183" text-anchor="middle">舒适</text>
+<text class="m" x="500" y="218" text-anchor="middle">45‰</text>
+<rect class="fo" x="500" y="158" width="220" height="36" rx="0"/>
+<text class="s" x="610" y="183" text-anchor="middle">较急</text>
+<text class="m" x="720" y="218" text-anchor="middle">90‰</text>
+<rect class="fx" x="720" y="158" width="200" height="36" rx="0"/>
+<text class="s" x="820" y="183" text-anchor="middle">过急</text>
+<text class="s" x="200" y="146" text-anchor="start">较小</text>
+<text class="s" x="920" y="146" text-anchor="end">较大</text>
+</svg>

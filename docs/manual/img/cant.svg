@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290" role="img" aria-label="超高的横断面和沿轨道的角度变化">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="288" rx="10"/>
+<text class="t" x="115" y="38" text-anchor="middle">无超高</text>
+<g transform="rotate(0 115 205)">
+<rect class="fu" x="77" y="92" width="76" height="96" rx="10"/>
+<rect class="fg" x="89" y="106" width="52" height="32" rx="4"/>
+<rect class="pr" x="81" y="188" width="10" height="14" rx="2"/>
+<rect class="pr" x="139" y="188" width="10" height="14" rx="2"/>
+<rect class="fg" x="53" y="202" width="124" height="12" rx="2"/>
+</g>
+<text class="t" x="315" y="38" text-anchor="middle">有超高</text>
+<g transform="rotate(-10 315 205)">
+<rect class="fu" x="277" y="92" width="76" height="96" rx="10"/>
+<rect class="fg" x="289" y="106" width="52" height="32" rx="4"/>
+<rect class="pr" x="281" y="188" width="10" height="14" rx="2"/>
+<rect class="pr" x="339" y="188" width="10" height="14" rx="2"/>
+<rect class="fg" x="253" y="202" width="124" height="12" rx="2"/>
+</g>
+<path class="e" d="M235.0 208.0 L395.0 208.0"/>
+<text class="s" x="115" y="262" text-anchor="middle">轨面水平</text>
+<text class="s" x="315" y="262" text-anchor="middle">轨道与列车同步倾斜</text>
+<text class="t" x="705" y="38" text-anchor="middle">角度沿轨道的变化</text>
+<path class="g" d="M500.0 200.0 L921.0 200.0"/>
+<path class="pg" d="M932.0 200.0 L921.0 194.5 L921.0 205.5Z"/>
+<path class="g" d="M500.0 200.0 L500.0 79.0"/>
+<path class="pg" d="M500.0 68.0 L494.5 79.0 L505.5 79.0Z"/>
+<path class="r" d="M508.0 200.0 L511.9 199.7 L515.9 198.9 L519.8 197.5 L523.8 195.7 L527.7 193.3 L531.6 190.5 L535.6 187.2 L539.5 183.5 L543.5 179.5 L547.4 175.2 L551.3 170.6 L555.3 165.9 L559.2 161.0 L563.2 156.1 L567.1 151.1 L571.0 146.2 L575.0 141.4 L578.9 136.7 L582.9 132.3 L586.8 128.1 L590.7 124.3 L594.7 120.9 L598.6 117.9 L602.6 115.3 L606.5 113.2 L610.4 111.6 L614.4 110.6 L618.3 110.0 L622.3 110.0 L626.2 110.0 L630.1 110.0 L634.1 110.0 L638.0 110.0 L642.0 110.0 L645.9 110.0 L649.8 110.0 L653.8 110.0 L657.7 110.0 L661.7 110.0 L665.6 110.0 L669.5 110.0 L673.5 110.0 L677.4 110.0 L681.4 110.0 L685.3 110.0 L689.2 110.0 L693.2 110.0 L697.1 110.0 L701.1 110.0 L705.0 110.0 L708.9 110.0 L712.9 110.0 L716.8 110.0 L720.8 110.0 L724.7 110.0 L728.6 110.0 L732.6 110.0 L736.5 110.0 L740.5 110.0 L744.4 110.0 L748.3 110.0 L752.3 110.0 L756.2 110.0 L760.2 110.0 L764.1 110.0 L768.0 110.0 L772.0 110.0 L775.9 110.0 L779.9 110.0 L783.8 110.0 L787.7 110.0 L791.7 110.0 L795.6 110.6 L799.6 111.6 L803.5 113.2 L807.4 115.3 L811.4 117.9 L815.3 120.9 L819.3 124.3 L823.2 128.1 L827.1 132.3 L831.1 136.7 L835.0 141.4 L839.0 146.2 L842.9 151.1 L846.8 156.1 L850.8 161.0 L854.7 165.9 L858.7 170.6 L862.6 175.2 L866.5 179.5 L870.5 183.5 L874.4 187.2 L878.4 190.5 L882.3 193.3 L886.2 195.7 L890.2 197.5 L894.1 198.9 L898.1 199.7 L902.0 200.0"/>
+<circle class="n" cx="508" cy="200" r="6"/>
+<text class="m" x="524" y="186" text-anchor="middle">0°</text>
+<circle class="n" cx="620" cy="110" r="6"/>
+<text class="m" x="636" y="96" text-anchor="middle">5°</text>
+<circle class="n" cx="790" cy="110" r="6"/>
+<text class="m" x="774" y="96" text-anchor="middle">5°</text>
+<circle class="n" cx="902" cy="200" r="6"/>
+<text class="m" x="886" y="186" text-anchor="middle">0°</text>
+<text class="s" x="564" y="228" text-anchor="middle">缓和段</text>
+<text class="s" x="705" y="228" text-anchor="middle">弯道</text>
+<text class="s" x="846" y="228" text-anchor="middle">缓和段</text>
+<text class="s" x="705" y="262" text-anchor="middle">圆点为控制点，两点之间平滑过渡</text>
+</svg>

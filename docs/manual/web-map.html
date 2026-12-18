@@ -104,10 +104,12 @@
 <li><strong>封锁区段</strong>：列车在被封锁的轨道前停车。已位于该区段内的列车不受影响。</li>
 <li><strong>线路优先级</strong>：分为普通、快车和特快。低优先级列车停靠在设有越行轨道的车站时，会等待后方的高优先级列车先行通过。每站最多等待一次，最长 5 分钟。</li>
 </ul>
+<p class="figure"><img src="img/overtaking.svg" alt="低优先级列车等待高优先级列车越行"></p>
 <p>车厂重新生成路线后未发出列车时，应检查当前时段是否设置了发车班次。</p>
 <h2 id="道口互锁">道口互锁</h2>
 <p>道口互锁用于防止列车同时通过同一高度的平面交叉轨道，默认关闭。如需启用，将 <code>rte_config.json</code> 中的 <code>crossingInterlock</code> 设为 <code>true</code>。</p>
 <p>启用前，应将道口前后的轨道划分为较短的区段。若两站之间仅有一段长轨道，整段轨道均会被锁定，此类线路不宜启用该功能。</p>
+<p class="figure"><img src="img/interlock.svg" alt="道口互锁时的列车等待与区段划分"></p>
 <div class="pager"><a href="train-data.html">← 列车数据写入</a><a href="dashboard.html">铁路仪表板地图 →</a></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
 </main>

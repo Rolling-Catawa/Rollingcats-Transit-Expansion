@@ -59,6 +59,7 @@
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 复合创建器</div>
 <h1>复合创建器</h1>
 <p>复合创建器沿轨道连续铺设预先绘制的横截面，适用于隧道、桥梁和路基施工。截面方向随弯道、坡度和超高变化。</p>
+<p class="figure"><img src="img/slice.svg" alt="横截面沿轨道连续铺设"></p>
 <h2 id="操作步骤">操作步骤</h2>
 <ol>
 <li>手持“复合创建器”，右键点击空气，打开任务列表。</li>
@@ -103,11 +104,13 @@
 <tr><td>Increment</td><td>铺设步长，单位为 m。数值越小，截面越密，耗时越长。弯道或超高处出现缝隙时应减小该值</td></tr>
 <tr><td>Yaw、Pitch、Roll</td><td>截面是否随弯道、坡度和超高旋转</td></tr>
 </tbody></table></div>
+<p class="figure"><img src="img/slice-parameters.svg" alt="复合创建器铺设参数的含义"></p>
 <h2 id="分段与桥墩">分段与桥墩</h2>
 <ul>
 <li><strong>分段</strong>：沿轨道循环使用多个截面。例如，将第 1 段设为 7 格的标准截面，第 2 段设为 1 格的照明截面，即可每 8 格设置一组灯具。</li>
 <li><strong>桥墩</strong>：按指定间距自轨道下方向下放置立柱，遇到地面或达到最大深度时停止。立柱使用截面中心的方块；中心为空时，使用截面中的首个方块。间距或深度为 <code>0</code> 时不放置桥墩。</li>
 </ul>
+<p class="figure"><img src="img/segments.svg" alt="分段循环与桥墩"></p>
 <h2 id="轨道修改器任务">轨道修改器任务</h2>
 <p>在任务列表中添加“轨道修改器”，可在施工的同时设置轨道的类型、外观、限速、纵曲线、超高和开门方向。该任务可与切片任务同时执行。</p>
 <div class="pager"><a href="road-markings.html">← 公路标线</a><a href="route-creator.html">路线路径创建器 →</a></div>

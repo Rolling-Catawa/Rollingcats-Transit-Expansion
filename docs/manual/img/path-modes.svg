@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" role="img" aria-label="四种路径模式的俯视示意">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="268" rx="10"/>
+<text class="t" x="130" y="38" text-anchor="middle">原版</text>
+<text class="s" x="130" y="248" text-anchor="middle">由节点角度计算</text>
+<path class="r" d="M40 205 H90 A130 130 0 0 0 220 75"/>
+<circle class="n" cx="40" cy="205" r="6"/>
+<circle class="n" cx="220" cy="75" r="6"/>
+<text class="t" x="362" y="38" text-anchor="middle">贝塞尔（自动）</text>
+<text class="s" x="362" y="248" text-anchor="middle">自动平滑</text>
+<path class="r" d="M272 205 C372 205 352 75 452 75"/>
+<circle class="n" cx="272" cy="205" r="6"/>
+<circle class="n" cx="452" cy="75" r="6"/>
+<text class="t" x="594" y="38" text-anchor="middle">手动贝塞尔</text>
+<text class="s" x="594" y="248" text-anchor="middle">拖动控制点</text>
+<path class="e" d="M504.0 205.0 L564.0 80.0"/>
+<path class="e" d="M684.0 75.0 L624.0 215.0"/>
+<path class="r" d="M504 205 C564 80 624 215 684 75"/>
+<circle class="po" cx="564" cy="80" r="7"/>
+<circle class="po" cx="624" cy="215" r="7"/>
+<circle class="n" cx="504" cy="205" r="6"/>
+<circle class="n" cx="684" cy="75" r="6"/>
+<text class="t" x="826" y="38" text-anchor="middle">曲线拟合</text>
+<text class="s" x="826" y="248" text-anchor="middle">贴合绘制的路线</text>
+<path class="e" d="M736.0 205.7 L739.0 210.5 L742.0 214.9 L745.0 218.5 L748.0 221.1 L751.0 222.7 L754.0 223.2 L757.0 222.7 L760.0 221.3 L763.0 219.3 L766.0 216.8 L769.0 214.2 L772.0 211.6 L775.0 209.2 L778.0 207.2 L781.0 205.5 L784.0 204.1 L787.0 202.9 L790.0 201.6 L793.0 200.2 L796.0 198.2 L799.0 195.6 L802.0 192.1 L805.0 187.7 L808.0 182.2 L811.0 175.7 L814.0 168.4 L817.0 160.5 L820.0 152.2 L823.0 143.8 L826.0 135.6 L829.0 128.0 L832.0 121.0 L835.0 114.8 L838.0 109.6 L841.0 105.1 L844.0 101.5 L847.0 98.4 L850.0 95.6 L853.0 93.0 L856.0 90.3 L859.0 87.4 L862.0 84.1 L865.0 80.4 L868.0 76.3 L871.0 72.1 L874.0 67.8 L877.0 63.7 L880.0 60.0 L883.0 57.1 L886.0 55.1 L889.0 54.2 L892.0 54.4 L895.0 55.7 L898.0 58.1 L901.0 61.4 L904.0 65.2 L907.0 69.5 L910.0 73.8 L913.0 77.9 L916.0 81.6"/>
+<path class="r" d="M736.0 205.0 L739.0 207.6 L742.0 210.0 L745.0 212.2 L748.0 214.2 L751.0 215.8 L754.0 217.1 L757.0 218.1 L760.0 218.7 L763.0 218.9 L766.0 218.8 L769.0 218.3 L772.0 217.3 L775.0 215.9 L778.0 214.2 L781.0 212.0 L784.0 209.4 L787.0 206.3 L790.0 202.9 L793.0 199.2 L796.0 195.0 L799.0 190.5 L802.0 185.8 L805.0 180.7 L808.0 175.4 L811.0 169.8 L814.0 164.1 L817.0 158.2 L820.0 152.2 L823.0 146.1 L826.0 140.0 L829.0 133.9 L832.0 127.8 L835.0 121.8 L838.0 115.9 L841.0 110.2 L844.0 104.6 L847.0 99.3 L850.0 94.2 L853.0 89.5 L856.0 85.0 L859.0 80.8 L862.0 77.1 L865.0 73.7 L868.0 70.6 L871.0 68.0 L874.0 65.8 L877.0 64.1 L880.0 62.7 L883.0 61.7 L886.0 61.2 L889.0 61.1 L892.0 61.3 L895.0 61.9 L898.0 62.9 L901.0 64.2 L904.0 65.8 L907.0 67.8 L910.0 70.0 L913.0 72.4 L916.0 75.0"/>
+<circle class="n" cx="736" cy="205" r="6"/>
+<circle class="n" cx="916" cy="75" r="6"/>
+</svg>

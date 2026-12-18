@@ -80,13 +80,16 @@ public class RailModelRegistry {
                                     if (!jsonEntry.getValue().isJsonObject()) continue;
                                     JsonObject obj = jsonEntry.getValue().getAsJsonObject();
                                     String key = jsonEntry.getKey().toLowerCase(Locale.ROOT);
-                                    register(key, loadFromJson(resourceManager, key, obj, baseGroup, namespace));
+                                    try {
+                                        register(key, loadFromJson(resourceManager, key, obj, baseGroup, namespace));
+                                    } catch (Exception ex) {
+                                        reportFailure(key, entryKey, entryValue.sourcePackId(), ex);
+                                    }
                                 }
                             }
                         }
                     } catch (Exception ex) {
-                        RTE.LOGGER.error("Failed loading rail: " + entryKey.toString(), ex);
-                        MtrModelRegistryUtil.recordLoadingError("Failed loading rail " + entryKey, ex);
+                        reportFailure(FilenameUtils.getBaseName(entryKey.getPath()), entryKey, entryValue.sourcePackId(), ex);
                     }
                 }
             }
@@ -95,6 +98,15 @@ public class RailModelRegistry {
         TREE = Tree.loadTree("rail.rte.type", PATH_MAP, t -> t.name.getString());
         RTEClient.railRenderDispatcher.clearRail();
         cn.jstxjf_.rte.render.RoadMarkingRenderer.clear();
+    }
+
+    private static void reportFailure(String key, ResourceLocation file, String packId, Exception ex) {
+        if (ex instanceof java.io.IOException) {
+            RTE.LOGGER.warn("[Rail] skipped {} in {} from {}: {}", key, file, packId, ex.getMessage());
+            return;
+        }
+        RTE.LOGGER.error("Failed loading rail " + key + " in " + file + " from " + packId, ex);
+        MtrModelRegistryUtil.recordLoadingError("Failed loading rail " + key + " in " + file + " from " + packId, ex);
     }
 
     private static final RailModelProperties EMPTY_PROPERTY = new RailModelProperties(

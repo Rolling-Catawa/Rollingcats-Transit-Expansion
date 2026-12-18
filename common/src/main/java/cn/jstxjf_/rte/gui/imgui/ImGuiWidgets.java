@@ -1,9 +1,12 @@
 package cn.jstxjf_.rte.gui.imgui;
 
+import cn.jstxjf_.rte.ClientConfig;
 import cn.jstxjf_.rte.data.ConfigResponder;
+import cn.jstxjf_.rte.render.SliceRailPreview;
 import imgui.ImGui;
 import imgui.type.ImInt;
 import imgui.type.ImString;
+import net.minecraft.client.resources.language.I18n;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -100,6 +103,22 @@ public final class ImGuiWidgets {
             }
         }
         return changed;
+    }
+
+    public static void drawSlicePreview(String idPrefix) {
+        if (ImGui.checkbox(t("gui.rte.slice_preview.enable") + "###" + idPrefix + "_rail_preview", ClientConfig.sliceRailPreview)) {
+            ClientConfig.sliceRailPreview = !ClientConfig.sliceRailPreview;
+            ClientConfig.save();
+        }
+        final SliceRailPreview.Status status = SliceRailPreview.status();
+        if (status.phase() == SliceRailPreview.Phase.READY) {
+            ImGui.textDisabled(I18n.get("gui.rte.slice_preview.ready", status.added(), status.replaced(), status.removed()));
+            if (status.truncated()) {
+                ImGui.textDisabled(t("gui.rte.slice_preview.truncated"));
+            }
+        } else {
+            ImGui.textDisabled(t("gui.rte.slice_preview." + status.phase().name().toLowerCase(java.util.Locale.ROOT)));
+        }
     }
 
     private static String t(String key) {

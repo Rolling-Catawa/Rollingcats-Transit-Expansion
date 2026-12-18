@@ -86,6 +86,7 @@ public class ClientConfig {
     public static double trainCollisionHeight = 4.0;
     public static boolean vehicleLights = true;
     public static boolean vehicleLightsAuto = true;
+    public static boolean sliceRailPreview = true;
 
     public static final EyecandyScreenGroup eyecandyScreenGroup = new EyecandyScreenGroup();
     public static final RollAnglesListEntryGroup rollAnglesListEntryGroup = new RollAnglesListEntryGroup();
@@ -183,6 +184,7 @@ public class ClientConfig {
             trainCollisionHeight = clamp(getOrDefault(configObject, "trainCollisionHeight", JsonElement::getAsDouble, 4.0), 1.0, 8.0);
             vehicleLights = getOrDefault(configObject, "vehicleLights", JsonElement::getAsBoolean, true);
             vehicleLightsAuto = getOrDefault(configObject, "vehicleLightsAuto", JsonElement::getAsBoolean, true);
+            sliceRailPreview = getOrDefault(configObject, "sliceRailPreview", JsonElement::getAsBoolean, true);
 
             eyecandyScreenGroup.init(configObject);
             directNodeScreenGroup.init(configObject);
@@ -194,21 +196,25 @@ public class ClientConfig {
                     customConfigs.put(entry.getKey(), entry.getValue().getAsString());
                 }
             }
-            if (vanillaVehicleMode) {
-                builtinGangway = false;
-                forceGangwayOnAllCars = false;
-                mirrorReversedDoorways = false;
-                legacyDoorways = false;
-                closeCouplingGap = false;
-                legacyBogiesAtCarEnds = false;
-                legacyEndCarPriority = false;
-                legacyVariationCarFilter = false;
-                legacyWalkways = false;
-                RTE.LOGGER.info("[Config] vanillaVehicleMode is on: builtinGangway / mirrorReversedDoorways / closeCouplingGap / legacyVariationCarFilter forced off");
-            }
+            applyVanillaVehicleMode();
         } catch (Exception ex) {
             RTE.LOGGER.warn("Failed loading client config:", ex);
             save();
+        }
+    }
+
+    public static void applyVanillaVehicleMode() {
+        if (vanillaVehicleMode) {
+            builtinGangway = false;
+            forceGangwayOnAllCars = false;
+            mirrorReversedDoorways = false;
+            legacyDoorways = false;
+            closeCouplingGap = false;
+            legacyBogiesAtCarEnds = false;
+            legacyEndCarPriority = false;
+            legacyVariationCarFilter = false;
+            legacyWalkways = false;
+            RTE.LOGGER.info("[Config] vanillaVehicleMode is on: builtinGangway / mirrorReversedDoorways / closeCouplingGap / legacyVariationCarFilter forced off");
         }
     }
 
@@ -350,6 +356,7 @@ public class ClientConfig {
             configObject.addProperty("trainCollisionHeight", trainCollisionHeight);
             configObject.addProperty("vehicleLights", vehicleLights);
             configObject.addProperty("vehicleLightsAuto", vehicleLightsAuto);
+            configObject.addProperty("sliceRailPreview", sliceRailPreview);
             eyecandyScreenGroup.save(configObject);
             directNodeScreenGroup.save(configObject);
             rollAnglesListEntryGroup.save(configObject);

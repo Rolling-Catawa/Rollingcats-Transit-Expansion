@@ -151,6 +151,7 @@ public class ImGuiCompoundCreatorScreen extends ImGuiScreenBase {
         }
 
         ImGui.separator();
+        ImGuiWidgets.drawSlicePreview("cc");
         ImGui.beginChild("###cc_list", 0, -36, true);
         for (int i = 0; i < tasks.size(); i++) {
             final Task task = tasks.get(i);

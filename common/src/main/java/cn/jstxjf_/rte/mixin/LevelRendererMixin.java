@@ -170,6 +170,8 @@ public class LevelRendererMixin {
             poseStack.popPose();
         }
 
+        cn.jstxjf_.rte.render.SliceRailPreview.render(poseStack, bufferSource, camPos3);
+
         if (cn.jstxjf_.rte.render.SliceGhostRenderer.isActive()) {
             final net.minecraft.world.phys.Vec3 ghostCam = camera.getPosition();
             poseStack.pushPose();

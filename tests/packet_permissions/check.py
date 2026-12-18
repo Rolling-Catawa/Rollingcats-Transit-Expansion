@@ -18,7 +18,7 @@ EXEMPT = {
     'PacketTrainPhysics': 'server to client only, the server handler is empty',
     'PacketSwitchThrow': 'limited to switches within 8 blocks of the player',
 }
-CHECK = re.compile(r'RailEditPermission\.(allowed|allowedAt|allowedAll|allowedRail|allowedRailId)\(|hasPermissions\(')
+CHECK = re.compile(r'RailEditPermission\.(allowed|allowedAt|allowedAll|allowedRail|allowedRailId|allowedRailUpdate)\(|hasPermissions\(')
 failures, checked = [], 0
 for root in [repo / 'common/src/main/java', repo / 'common/src/mc12101/java']:
     for path in root.rglob('*.java'):

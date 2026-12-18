@@ -140,6 +140,7 @@
     "RailAccessor",
     "SavedRailBaseAccessor",
     "RailMixin",
+    "RailMathMixin",
     "RouteMixin",
     "RailSchemaMixin",
     "LegacyRailLoaderMixin",

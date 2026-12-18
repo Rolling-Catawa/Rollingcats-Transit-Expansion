@@ -1,4 +1,7 @@
 {
+  "gui.rte.brush_edit_rail.vertical_curve_radius_bezier": "Dieses Gleis ist eine Bézierkurve, der Ausrundungsradius wirkt hier nicht; stelle die Neigung über den Knoten ein",
+  "gui.rte.rail_edit.too_far": "Nicht gespeichert: Bleibe zum Bearbeiten innerhalb von %s Blöcken um das Gleis",
+  "gui.rte.rail_edit.not_allowed": "Nicht gespeichert: Du darfst hier keine Gleise bearbeiten",
   "itemGroup.rte.eye_candy": "Dekorationsobjekte",
   "group.rte.builtin_deco": "RTE Built-in Decorations",
   "eyecandy.rte.bench": "Platform Bench",

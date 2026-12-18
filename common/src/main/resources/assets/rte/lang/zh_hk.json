@@ -1,4 +1,7 @@
 {
+  "gui.rte.brush_edit_rail.vertical_curve_radius_bezier": "此軌道是貝茲曲線，縱曲線半徑不起作用；請用節點的俯仰角調整坡度",
+  "gui.rte.rail_edit.too_far": "未儲存：請站在離軌道 %s 格以內再修改",
+  "gui.rte.rail_edit.not_allowed": "未儲存：你沒有在這裏修改軌道的權限",
   "gui.rte.direct_node.pitch_hint": "0° 為水平，沿水平朝向抬升為正",
   "gui.rte.free_node.unbound": "水平朝向未設定（連接軌道時自動設定）",
   "gui.rte.free_node.title": "自由節點編輯器",

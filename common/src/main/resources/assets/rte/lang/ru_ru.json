@@ -1,4 +1,7 @@
 {
+  "gui.rte.brush_edit_rail.vertical_curve_radius_bezier": "Этот путь — кривая Безье, вертикальный радиус на него не действует; задайте уклон наклоном узла",
+  "gui.rte.rail_edit.too_far": "Не сохранено: для изменения пути подойдите к нему на %s блоков или ближе",
+  "gui.rte.rail_edit.not_allowed": "Не сохранено: у вас нет прав изменять пути здесь",
   "itemGroup.rte.eye_candy": "Декоративные объекты",
   "group.rte.builtin_deco": "RTE Built-in Decorations",
   "eyecandy.rte.bench": "Platform Bench",

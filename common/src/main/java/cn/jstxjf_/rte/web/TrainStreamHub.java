@@ -101,6 +101,9 @@ public final class TrainStreamHub {
 
     private static void pushAll() {
         final long now = System.currentTimeMillis();
+        if (!SUBSCRIBERS.isEmpty()) {
+            WebSnapshotService.touch();
+        }
         for (final Subscriber subscriber : SUBSCRIBERS) {
             try {
                 push(subscriber, now);

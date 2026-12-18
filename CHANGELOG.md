@@ -51,6 +51,30 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
+## 1.0.0-hotfix.4
+
+### English
+
+- The web map no longer rebuilds its data or scans terrain while nobody has it open, which lowers the server tick time. Data for rail crossings and dispatching is still collected when those features are in use. Alert history and terrain are therefore only recorded while the map is open.
+- The background terrain scan of saved chunks is now off by default and pauses when the server is slow. Existing worlds keep the value already in `rte_config.json`; set `terrainScanChunksPerTick` to 0 there to turn it off.
+- Rail edits refused by the server are no longer silent. You get a message saying why, and the rail goes back to its saved state at once instead of after rejoining.
+- The 128 block edit range is now measured to the nearest point of an existing rail instead of to both ends, so long rails can be edited from the middle.
+- Fixed the game or server freezing when previewing or connecting nearly straight rails with a huge radius.
+- Roll position, roll angle and roll offset can now be typed in as well as dragged.
+- The path editor now says that the vertical curve radius has no effect on Bezier rails, such as those connected to free nodes, instead of showing 0.
+- The network protocol is unchanged, so 1.0.0-hotfix.2 and 1.0.0-hotfix.3 clients and servers work with 1.0.0-hotfix.4.
+
+### 中文
+
+- 没有人打开网页地图时，不再重建地图数据，也不再扫描地形，降低服务器每刻耗时。道口联锁、调度等功能在用时仍会照常采集数据。因此告警历史和地形只在有人打开地图时记录。
+- 存档区块的后台地形扫描改为默认关闭，服务器较卡时自动暂停。已有存档沿用 `rte_config.json` 里原来的值，想关闭请把 `terrainScanChunksPerTick` 改为 0。
+- 服务器拒绝轨道修改时不再毫无提示：会说明原因，并立即恢复成已保存的样子，不用等到重新进入才发现。
+- 修改已有轨道的 128 格距离限制改为按离轨道最近的点计算，不再要求两端都在范围内，长轨道可以站在中间修改。
+- 修复预览或连接半径极大、接近直线的轨道时，游戏或服务器卡死。
+- 滚转的位置、角度和偏移现在除了拖动，也可以直接输入数字。
+- 贝塞尔轨道（例如连接自由节点的轨道）的纵曲线半径不起作用，路径编辑器现在会直接说明，不再显示 0。
+- 网络协议没有变化，1.0.0-hotfix.2 和 1.0.0-hotfix.3 的客户端、服务端都可以和 1.0.0-hotfix.4 互通。
+
 ## 1.0.0-hotfix.3
 
 ### English

@@ -64,6 +64,7 @@ public final class RteWebServlet extends HttpServlet {
                 WebEndpoints.writeJson(response, HttpServletResponse.SC_UNAUTHORIZED, cn.jstxjf_.rte.web.core.MapJson.error("login_required"));
                 return;
             }
+            WebSnapshotService.touch();
             switch (route.kind()) {
                 case STATIC -> serveStatic(route.resource(), response);
                 case INFO -> WebEndpoints.info(response);

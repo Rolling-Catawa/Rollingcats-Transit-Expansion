@@ -1,4 +1,7 @@
 {
+  "gui.rte.brush_edit_rail.vertical_curve_radius_bezier": "このレールはベジェ曲線のため縦曲線半径は効きません。勾配はノードのピッチで調整してください",
+  "gui.rte.rail_edit.too_far": "保存されていません：レールから %s ブロック以内で編集してください",
+  "gui.rte.rail_edit.not_allowed": "保存されていません：ここでレールを編集する権限がありません",
   "itemGroup.rte.eye_candy": "装飾オブジェクト",
   "group.rte.builtin_deco": "RTE 内蔵装飾",
   "eyecandy.rte.bench": "ベンチ",

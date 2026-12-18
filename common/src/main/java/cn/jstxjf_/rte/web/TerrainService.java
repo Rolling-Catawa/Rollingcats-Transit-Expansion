@@ -30,6 +30,7 @@ public final class TerrainService {
 
     private static final int MAX_BUFFERS = 64;
     private static final long FLUSH_INTERVAL_MS = 2000;
+    private static final double MAX_SCAN_TICK_MS = 40;
     private static final Map<String, DimensionState> STATES = new HashMap<>();
     private static volatile Path root;
     private static ScheduledExecutorService writer;
@@ -52,6 +53,9 @@ public final class TerrainService {
         if (root == null) {
             root = level.getServer().getWorldPath(LevelResource.ROOT).resolve("rte_webmap").resolve("tiles");
         }
+        if (!WebSnapshotService.isActive()) {
+            return;
+        }
         startWriter();
         final String dimension = WebSnapshotService.dimensionKey(level);
         final DimensionState state;
@@ -67,7 +71,7 @@ public final class TerrainService {
             sample(level, state, level.getChunkSource().getChunkNow((int) (key >> 32), (int) key), key);
         }
         final int scanBudget = cn.jstxjf_.rte.RTEConfig.terrainScanChunksPerTick;
-        if (scanBudget <= 0 || level.dimensionType().hasCeiling()) {
+        if (scanBudget <= 0 || level.dimensionType().hasCeiling() || averageTickMillis(level) > MAX_SCAN_TICK_MS) {
             return;
         }
         if (state.scan == null) {
@@ -84,6 +88,14 @@ public final class TerrainService {
             sample(level, state, loadSavedChunk(level, (int) (key >> 32), (int) key), key);
         }
         state.scan.save();
+    }
+
+    private static double averageTickMillis(ServerLevel level) {
+        //#if MC>=12004
+        return level.getServer().getAverageTickTimeNanos() / 1_000_000.0;
+        //#else
+        return level.getServer().getAverageTickTime();
+        //#endif
     }
 
     private static void sample(ServerLevel level, DimensionState state, LevelChunk chunk, long key) {

@@ -28,7 +28,7 @@ public final class RailGeometryAnalysis {
                 return null;
             }
 
-            final double step = Math.max(0.5, Math.min(3, length / 256));
+            final double step = cn.jstxjf_.rte.util.RailSampling.boundedInterval(Math.max(0.5, Math.min(3, length / 256)), length);
             final List<Vec3> points = new ArrayList<>();
             for (double distance = 0; distance <= length + 1e-9; distance += step) {
                 points.add(path.sampleByDistance(Math.min(distance, length)).position());

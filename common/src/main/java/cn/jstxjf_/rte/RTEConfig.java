@@ -22,7 +22,7 @@ public class RTEConfig {
     public static boolean webMapPublic = false;
     public static boolean webMapTerrain = true;
     public static int terrainChunksPerTick = 4;
-    public static int terrainScanChunksPerTick = 2;
+    public static int terrainScanChunksPerTick = 0;
     public static boolean webMapRequireLogin = false;
     public static int webDispatchOpLevel = 2;
     public static boolean webMapShowPlayers = false;
@@ -66,7 +66,7 @@ public class RTEConfig {
                 : 4;
             terrainScanChunksPerTick = configObject.has("terrainScanChunksPerTick")
                 ? Math.max(0, Math.min(16, configObject.get("terrainScanChunksPerTick").getAsInt()))
-                : 2;
+                : 0;
             webMapRequireLogin = readBoolean(configObject, "webMapRequireLogin", false);
             webDispatchOpLevel = configObject.has("webDispatchOpLevel")
                 ? Math.max(0, Math.min(4, configObject.get("webDispatchOpLevel").getAsInt()))

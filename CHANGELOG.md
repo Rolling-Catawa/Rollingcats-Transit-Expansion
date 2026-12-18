@@ -10,6 +10,7 @@ Release notes for Rollingcats Transit Expansion.
 ### English
 
 - Grade at the nodes: a rail can keep the grade of the rail before it instead of starting level. The rail settings show the grade at both nodes, and when two rails disagree you choose which one the node follows.
+- The suggested speed of a rail now follows the standard for ordinary railway sections, and when the rail has cant it is calculated from the actual cant at each point. Cant towards the inside of the curve raises it, cant towards the outside lowers it.
 - Live preview for the compound creator: while you hold it and point at a rail, every slice task is shown on that rail with the blocks that will be added, replaced and removed. The preview follows your edits and the direction you are facing. Rail modifier tasks are not previewed.
 - Every option is now in the config screen, sorted into tabs, and hovering over an option shows its configuration key. The server options of a world can be changed there too by the owner of a single-player world or an operator with permission level 4.
 - Rotated collision boxes, like Create: rail and train collision boxes now follow the actual direction and slope of curved, diagonal and sloped track instead of being enlarged into axis-aligned blocks. You can walk right next to a diagonal train or rail without bumping into invisible corners, slide along diagonal walls, and stand on slopes without creeping downhill. Free consists get the same rotated body boxes: you can stand on the roof and the body blocks you, and the sides open while the consist is stopped so you can step in.
@@ -34,6 +35,7 @@ Release notes for Rollingcats Transit Expansion.
 ### 中文
 
 - 节点坡度：轨道可以延续相邻轨道在节点处的坡度，不再一律从平坡开始。轨道设置窗口显示两端节点处的坡度；两侧坡度不同时，可选择以哪一侧为准。
+- 建议速度改按铁路一般地段的标准估算；轨道设置超高后，根据各处的实际超高计算。向弯道内侧倾斜时建议速度提高，向外侧倾斜时降低。
 - 复合创建器即时预览：手持复合创建器并指向轨道时，沿该轨道显示全部切片任务的铺设结果，区分新增、替换和清除的方块。预览随编辑内容和视线方向更新。轨道修改器任务不显示预览。
 - 全部配置项已整理至配置界面并分页显示，将指针停留在选项上可查看对应的配置键。单人存档的所有者和具有 4 级权限的管理员还可以在界面中修改存档的服务端选项。
 - 斜向碰撞箱（类似 Create）：轨道和列车的碰撞箱现在会跟着弯道、斜线和坡道的实际走向与坡度旋转，不再被放大成横平竖直的方块。斜着的列车或轨道旁边可以贴着走，不会被看不见的角挡住；撞到斜墙会顺着墙滑开；站在坡上不会慢慢往下溜。碰撞箱预览也画成旋转后的形状。自由车组也有同样的斜向车身碰撞箱：车顶能站人、车身挡人，停稳时两侧打开可以走进车厢。

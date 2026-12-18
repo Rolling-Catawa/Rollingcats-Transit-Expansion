@@ -2,6 +2,7 @@ package cn.jstxjf_.rte.data;
 
 import cn.jstxjf_.rte.data.BezierCurve.Vec3;
 import cn.jstxjf_.rte.track.RailTrackPath;
+import cn.jstxjf_.rte.util.SuggestedSpeed;
 import org.mtr.core.data.Rail;
 
 import java.util.ArrayList;
@@ -14,8 +15,7 @@ public final class RailGeometryAnalysis {
     public static final int RATING_RED = 2;
 
     private static final double STRAIGHT_RADIUS_THRESHOLD = 5000;
-    private static final double COMFORT_LATERAL_ACCEL = 1.5;
-    private static final double MAX_SUGGESTED_KPH = 350;
+    private static final double SMALLEST_CANT_RADIANS = 1E-4;
 
     public record Analysis(double lengthMeters, Double minRadiusMeters, double maxGradePermille, double suggestedSpeedKph, int rating) {
     }
@@ -37,12 +37,21 @@ public final class RailGeometryAnalysis {
                 return null;
             }
 
+            final RailExtraSupplier cantedRail = cantedRail(rail);
+            double suggestedSpeed = SuggestedSpeed.MAX_KPH;
             Double minRadius = null;
             for (int i = 1; i < points.size() - 1; i++) {
                 final Double radius = circumradiusXZ(points.get(i - 1), points.get(i), points.get(i + 1));
-                if (radius != null && radius < STRAIGHT_RADIUS_THRESHOLD && (minRadius == null || radius < minRadius)) {
+                if (radius == null || radius >= STRAIGHT_RADIUS_THRESHOLD) {
+                    continue;
+                }
+                if (minRadius == null || radius < minRadius) {
                     minRadius = radius;
                 }
+                final double speed = cantedRail == null
+                    ? SuggestedSpeed.withoutCant(radius)
+                    : SuggestedSpeed.withCant(radius, inwardRoll(cantedRail, i * step / length, points.get(i - 1), points.get(i), points.get(i + 1)));
+                suggestedSpeed = Math.min(suggestedSpeed, speed);
             }
 
             double maxGrade = 0;
@@ -57,10 +66,6 @@ public final class RailGeometryAnalysis {
                 }
             }
 
-            final double suggestedSpeed = minRadius == null
-                ? MAX_SUGGESTED_KPH
-                : Math.min(MAX_SUGGESTED_KPH, Math.sqrt(COMFORT_LATERAL_ACCEL * minRadius) * 3.6);
-
             final int radiusRating = minRadius == null ? RATING_GREEN
                 : minRadius >= 120 ? RATING_GREEN
                 : minRadius >= 35 ? RATING_YELLOW
@@ -73,6 +78,25 @@ public final class RailGeometryAnalysis {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private static RailExtraSupplier cantedRail(Rail rail) {
+        if (!((Object) rail instanceof RailExtraSupplier extra) || extra.getRollAngleMap() == null) {
+            return null;
+        }
+        for (final Float angle : extra.getRollAngleMap().values()) {
+            if (angle != null && Math.abs(angle) > SMALLEST_CANT_RADIANS) {
+                return extra;
+            }
+        }
+        return null;
+    }
+
+    private static double inwardRoll(RailExtraSupplier rail, double fraction, Vec3 before, Vec3 middle, Vec3 after) {
+        final boolean fromFirstNode = rail.railMathStartsAtPosition1();
+        final double roll = RailExtraSupplier.getRollAngle(rail, rail.getLength() * (fromFirstNode ? fraction : 1 - fraction));
+        return SuggestedSpeed.inwardRoll(fromFirstNode ? roll : -roll,
+            middle.x - before.x, middle.z - before.z, after.x - middle.x, after.z - middle.z);
     }
 
     static Double circumradiusXZ(Vec3 p1, Vec3 p2, Vec3 p3) {

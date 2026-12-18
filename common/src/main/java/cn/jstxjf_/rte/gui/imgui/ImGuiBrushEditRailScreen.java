@@ -630,6 +630,9 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         if (RailExtraSupplier.usesBezierCurve(railExtra.getPathMode()) && railExtra.getBezierCurve() != null) {
             return new String[]{t("gui.rte.brush_edit_rail.vertical_curve_radius_bezier")};
         }
+        if (((Object) RailRebuildHelper.resolveClientRail(posStart, posEnd, pickedRail)) instanceof RailExtraSupplier current && current.hasNodeGrade()) {
+            return new String[0];
+        }
         final int height = Math.abs(railExtra.getHeight());
         if (verticalCurvePlacement.get() != RailVerticalProfile.BOTH_ENDS) {
             final double baseLength = railExtra.getBaseLength();

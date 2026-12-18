@@ -1,10 +1,12 @@
 from pathlib import Path
 import subprocess, tempfile, shutil, sys, os
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gradle_libs import gson_jar
 repo = Path(__file__).resolve().parents[2]
 main = repo / 'common/src/main/java'
 SOURCES = ['cn/jstxjf_/rte/util/LegacyFloorSlab.java']
 TESTS = ['LegacyFloorSlabTest']
-gson = next((Path.home() / '.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson').glob('2.10*/*/gson-2.10*.jar'))
+gson = gson_jar()
 here = Path(__file__).parent
 with tempfile.TemporaryDirectory(prefix='rte-legacy-floor-') as tmp:
     root = Path(tmp)

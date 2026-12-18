@@ -1,4 +1,9 @@
 {
+  "gui.rte.brush_edit_rail.vertical_curve_placement": "Lóðréttur ferill við",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.both": "Báða enda (sjálfgefið)",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.low": "Aðeins neðri enda",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.high": "Aðeins efri enda",
+  "gui.rte.brush_edit_rail.vertical_curve_open_end_gradient": "Halli við endann án ferils: %s‰",
   "gui.rte.brush_edit_rail.vertical_curve_radius_bezier": "Þessi teinn er Bézier-ferill svo lóðrétti radíusinn hefur engin áhrif; stilltu hallann á hnútnum",
   "gui.rte.rail_edit.too_far": "Ekki vistað: vertu innan %s kubba frá teininum til að breyta honum",
   "gui.rte.rail_edit.not_allowed": "Ekki vistað: þú hefur ekki leyfi til að breyta teinum hér",

@@ -46,6 +46,7 @@ public class ImGuiCompoundCreatorScreen extends ImGuiScreenBase {
     private final ImString railType = new ImString(64);
     private final ImInt speedLimit = new ImInt(0);
     private final ImFloat verticalRadius = new ImFloat(0);
+    private final ImInt verticalPlacement = new ImInt(0);
     private final ImInt openingDirection = new ImInt(0);
     private final List<float[]> rollNodes = new ArrayList<>();
     private final float[] rollOffset = new float[1];
@@ -226,6 +227,7 @@ public class ImGuiCompoundCreatorScreen extends ImGuiScreenBase {
             railType.set(RailRebuildHelper.getStoredOrInferredRailTypeName(railEdited.rail));
             speedLimit.set(RailRebuildHelper.getStoredOrCurrentSpeedLimitKph(railEdited.rail));
             verticalRadius.set(extra.getVerticalCurveRadius());
+            verticalPlacement.set(extra.getVerticalCurvePlacement());
             openingDirection.set(Math.max(0, Math.min(3, extra.getOpeningDirection())));
             rollNodes.clear();
             for (final Map.Entry<Double, Float> entry : extra.getRollAngleMap().entrySet()) {
@@ -277,6 +279,7 @@ public class ImGuiCompoundCreatorScreen extends ImGuiScreenBase {
         }
         ImGui.inputInt(t("gui.rte.brush_edit_rail.speed_limit_kph") + "###ccr_speed", speedLimit);
         ImGui.inputFloat(t("gui.rte.brush_edit_rail.vertical_curve_radius") + "###ccr_vr", verticalRadius);
+        ImGui.combo(t("gui.rte.brush_edit_rail.vertical_curve_placement") + "###ccr_vp", verticalPlacement, ImGuiBrushEditRailScreen.verticalPlacementLabels());
 
         if (ImGui.checkbox(t("gui.rte.compound_creator.isOneWay") + "###ccr_oneway", railEdited.isOneWay)) {
             railEdited.isOneWay = !railEdited.isOneWay;
@@ -393,6 +396,7 @@ public class ImGuiCompoundCreatorScreen extends ImGuiScreenBase {
         extra.setRailType(railType.get().trim().toUpperCase(Locale.ROOT));
         extra.setSpeedLimitKph(Math.max(0, speedLimit.get()));
         extra.setVerticalCurveRadius(verticalRadius.get());
+        extra.setVerticalCurvePlacement(verticalPlacement.get());
         extra.setOpeningDirection(openingDirection.get());
         railEdited.rail = RailRebuildHelper.rebuildFromCurrentState(railEdited.rail);
         railOriginal.copyFrom(railEdited);

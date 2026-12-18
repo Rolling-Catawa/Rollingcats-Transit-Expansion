@@ -9,6 +9,7 @@ import cn.jstxjf_.rte.data.RailCalculator;
 import cn.jstxjf_.rte.data.RailSpatialContext;
 import cn.jstxjf_.rte.network.PacketUpdateRail;
 import cn.jstxjf_.rte.util.RailRebuildHelper;
+import cn.jstxjf_.rte.util.RailVerticalProfile;
 import org.mtr.core.data.Position;
 import org.mtr.core.data.Rail;
 import org.mtr.core.data.RailMath;
@@ -88,6 +89,7 @@ public abstract class RailMixin implements RailExtraSupplier {
     @Unique private java.util.List<String> rte$modelKeys = new java.util.ArrayList<>();
     @Unique private boolean rte$isSecondaryDir = false;
     @Unique private float rte$verticalCurveRadius = 0f;
+    @Unique private int rte$verticalCurvePlacement = RailVerticalProfile.BOTH_ENDS;
     @Unique private Map<String, String> rte$customConfigs = new HashMap<>();
     @Unique private Map<String, ConfigResponder> rte$customResponders = new HashMap<>();
     @Unique private Map<Double, Float> rte$rollAngleMap = new HashMap<>();
@@ -158,6 +160,8 @@ public abstract class RailMixin implements RailExtraSupplier {
     @Override public void setRenderReversed(boolean value) { this.rte$isSecondaryDir = value; }
     @Override public float getVerticalCurveRadius() { return rte$verticalCurveRadius; }
     @Override public void setVerticalCurveRadius(float value) { this.rte$verticalCurveRadius = value; this.rte$vTheta = 0; rte$invalidateEffectiveLength(); rte$markCollisionDirty(); }
+    @Override public int getVerticalCurvePlacement() { return rte$verticalCurvePlacement; }
+    @Override public void setVerticalCurvePlacement(int value) { this.rte$verticalCurvePlacement = RailVerticalProfile.sanitize(value); rte$invalidateEffectiveLength(); rte$markCollisionDirty(); }
 
     @Unique
     private RailAccessor rte$accessor() { return (RailAccessor)(Object)this; }
@@ -359,7 +363,7 @@ public abstract class RailMixin implements RailExtraSupplier {
             return new Vec3(vec.x + 0.5, vec.y, vec.z + 0.5);
         }
         final org.mtr.core.tool.Vector vec = railMathPositionFromP1(baseValue);
-        final double y = rte$verticalCurveRadius == 0 ? vec.y() : rte$getPositionYBase(baseValue);
+        final double y = rte$verticalCurveRadius == 0 && rte$verticalCurvePlacement == RailVerticalProfile.BOTH_ENDS ? vec.y() : rte$getPositionYBase(baseValue);
         return new Vec3(vec.x(), y, vec.z());
     }
 
@@ -712,6 +716,7 @@ public abstract class RailMixin implements RailExtraSupplier {
         RailExtraSupplier oth = (RailExtraSupplier) other;
         setModelKeys(oth.getModelKeys());
         setVerticalCurveRadius(oth.getVerticalCurveRadius());
+        setVerticalCurvePlacement(oth.getVerticalCurvePlacement());
         setCustomConfigs(new HashMap<>(oth.getCustomConfigs()));
         setNodeXOffset1(oth.getNodeXOffset1());
         setNodeYOffset1(oth.getNodeYOffset1());
@@ -820,6 +825,11 @@ public abstract class RailMixin implements RailExtraSupplier {
         return new Vec3(Math.cos(yaw) * horizontal, Math.sin(pitch), Math.sin(yaw) * horizontal);
     }
 
+    @Override
+    public double getBasePositionY(double distanceFromPosition1) {
+        return rte$getPositionYBase(distanceFromPosition1);
+    }
+
     @Unique
     private double rte$getPositionYBase(double rawValue) {
         double length = rte$getBaseLength();
@@ -829,6 +839,9 @@ public abstract class RailMixin implements RailExtraSupplier {
         if (p1 == null || p2 == null) return 0;
         int yStart = (int)p1.getY();
         int yEnd = (int)p2.getY();
+        if (rte$verticalCurvePlacement != RailVerticalProfile.BOTH_ENDS) {
+            return RailVerticalProfile.height(rte$verticalCurvePlacement, yStart, yEnd, length, rte$verticalCurveRadius, rawValue);
+        }
 
         double H = Math.abs(yEnd - yStart);
         double L = length;

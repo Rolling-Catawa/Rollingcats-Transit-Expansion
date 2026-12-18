@@ -1,6 +1,7 @@
 package cn.jstxjf_.rte.track;
 
 import cn.jstxjf_.rte.data.BezierCurve.Vec3;
+import cn.jstxjf_.rte.data.RailExtraSupplier;
 import org.mtr.core.data.Rail;
 
 public class RailTrackPath implements TrackPath {
@@ -23,8 +24,11 @@ public class RailTrackPath implements TrackPath {
     }
 
     private Vec3 positionAt(double distance) {
-        final org.mtr.core.tool.Vector vector = rail.railMath.getPosition(clamp(distance), false);
-        return new Vec3(vector.x(), vector.y(), vector.z());
+        final double value = clamp(distance);
+        final org.mtr.core.tool.Vector vector = rail.railMath.getPosition(value, false);
+        final double y = ((Object) rail) instanceof RailExtraSupplier extra && extra.hasVerticalProfile()
+            ? extra.getBasePositionY(extra.railMathStartsAtPosition1() ? value : length - value) : vector.y();
+        return new Vec3(vector.x(), y, vector.z());
     }
 
     @Override

@@ -1,4 +1,9 @@
 {
+  "gui.rte.brush_edit_rail.vertical_curve_placement": "Вертикальная кривая",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.both": "На обоих концах (по умолчанию)",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.low": "Только на нижнем конце",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.high": "Только на верхнем конце",
+  "gui.rte.brush_edit_rail.vertical_curve_open_end_gradient": "Уклон на конце без кривой: %s‰",
   "gui.rte.brush_edit_rail.vertical_curve_radius_bezier": "Этот путь — кривая Безье, вертикальный радиус на него не действует; задайте уклон наклоном узла",
   "gui.rte.rail_edit.too_far": "Не сохранено: для изменения пути подойдите к нему на %s блоков или ближе",
   "gui.rte.rail_edit.not_allowed": "Не сохранено: у вас нет прав изменять пути здесь",

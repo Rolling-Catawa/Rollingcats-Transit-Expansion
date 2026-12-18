@@ -45,6 +45,8 @@ public class BakedRail {
         h = mixFingerprint(h, Double.doubleToLongBits(extra.getNodeYOffset2()));
         h = mixFingerprint(h, Double.doubleToLongBits(extra.getNodeZOffset2()));
         h = mixFingerprint(h, Double.doubleToLongBits(extra.getNodePitch1()));
+        h = mixFingerprint(h, Double.doubleToLongBits(extra.getNodeGrade1()));
+        h = mixFingerprint(h, Double.doubleToLongBits(extra.getNodeGrade2()));
         h = mixFingerprint(h, Double.doubleToLongBits(extra.getNodePitch2()));
         h = mixFingerprint(h, extra.getRenderReversed() ? 1 : 0);
         h = mixFingerprint(h, Float.floatToIntBits(extra.getRollingOffset()));

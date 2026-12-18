@@ -18,6 +18,25 @@ public final class LogicChecks {
         useBoxIntersection(out);
         engineOverrideResolution(out);
         verticalCurvePlacement(out);
+        nodeGrades(out);
+    }
+
+    private static void nodeGrades(List<TestResult> out) {
+        final org.mtr.core.data.Position west = new org.mtr.core.data.Position(0, 64, 0);
+        for (final boolean eastward : new boolean[]{true, false}) {
+            for (final int endY : new int[]{60, 64, 68}) {
+                for (final double[] grades : new double[][]{{-0.04, Double.NaN}, {Double.NaN, 0.05}, {-0.02, 0.03}, {0.04, 0.04}}) {
+                    final String name = "rail/node-grade-" + (eastward ? "east" : "west") + "-" + endY + "-" + grades[0] + "-" + grades[1];
+                    try {
+                        final org.mtr.core.data.Position east = new org.mtr.core.data.Position(120, endY, 0);
+                        final String problem = railProblem(eastward ? west : east, eastward ? east : west, 0, 0, grades[0], grades[1]);
+                        out.add(TestResult.check(name, problem == null, problem == null ? "rail, train path, save and rebuild agree" : problem));
+                    } catch (Throwable e) {
+                        out.add(TestResult.fail(name, e.toString()));
+                    }
+                }
+            }
+        }
     }
 
     private static void verticalCurvePlacement(List<TestResult> out) {
@@ -39,6 +58,10 @@ public final class LogicChecks {
     }
 
     private static String verticalCurveProblem(org.mtr.core.data.Position start, org.mtr.core.data.Position end, int placement, float radius) {
+        return railProblem(start, end, placement, radius, Double.NaN, Double.NaN);
+    }
+
+    private static String railProblem(org.mtr.core.data.Position start, org.mtr.core.data.Position end, int placement, float radius, double grade1, double grade2) {
         final org.mtr.core.tool.Angle angle = start.getX() < end.getX() ? org.mtr.core.tool.Angle.E : org.mtr.core.tool.Angle.W;
         final org.mtr.core.data.Rail rail = cn.jstxjf_.rte.compat.RailFactory.newRail(start, angle, end, angle.getOpposite(),
             org.mtr.core.data.Rail.Shape.QUADRATIC, 0, new org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList<>(),
@@ -46,6 +69,13 @@ public final class LogicChecks {
         final cn.jstxjf_.rte.data.RailExtraSupplier extra = (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) rail;
         extra.setVerticalCurveRadius(radius);
         extra.setVerticalCurvePlacement(placement);
+        extra.setNodeGrade1(grade1);
+        extra.setNodeGrade2(grade2);
+        final double leaving1 = cn.jstxjf_.rte.data.RailExtraSupplier.gradeLeavingNode(extra, true);
+        final double leaving2 = cn.jstxjf_.rte.data.RailExtraSupplier.gradeLeavingNode(extra, false);
+        if (extra.hasNodeGrade() && (differs(Double.isFinite(grade1) ? grade1 : 0, leaving1) || differs(Double.isFinite(grade2) ? -grade2 : 0, leaving2))) {
+            return "node grades " + leaving1 + " and " + leaving2;
+        }
         final double length = extra.getLength();
         if (Math.abs(extra.getPosition(0).y - start.getY()) > 1E-3 || Math.abs(extra.getPosition(length).y - end.getY()) > 1E-3) {
             return "ends at " + extra.getPosition(0).y + " and " + extra.getPosition(length).y;
@@ -55,7 +85,7 @@ public final class LogicChecks {
         final boolean lowAtStart = start.getY() < end.getY();
         final double lowSlope = lowAtStart ? startSlope : endSlope;
         final double highSlope = lowAtStart ? endSlope : startSlope;
-        if (radius >= 0 && (lowSlope < 0.01) != (placement != 2) || radius >= 0 && (highSlope < 0.01) != (placement != 1)) {
+        if (!extra.hasNodeGrade() && radius >= 0 && ((lowSlope < 0.01) != (placement != 2) || (highSlope < 0.01) != (placement != 1))) {
             return "slopes " + lowSlope + " at the low end and " + highSlope + " at the high end";
         }
         final org.mtr.core.data.Rail loaded = new org.mtr.core.data.Rail(new org.mtr.core.serializer.JsonReader(

@@ -242,6 +242,12 @@ def verticalProfileTests = tasks.register('verticalProfileTests', Exec) {
     commandLine rtePython, rootProject.file('tests/vertical_profile/run.py')
 }
 
+def gradeProfileTests = tasks.register('gradeProfileTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/grade_profile/run.py')
+}
+
 def mixinLambdaTargetTests = tasks.register('mixinLambdaTargetTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
@@ -391,7 +397,7 @@ tasks.register('collectJars', Copy) {
 
 tasks.register('verifyDistribution') {
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, sliceOutlineTests, legacyObjPositionTests, atlasBudgetTests, legacyIdAliasesTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, gradeProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, sliceOutlineTests, legacyObjPositionTests, atlasBudgetTests, legacyIdAliasesTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

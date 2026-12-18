@@ -1,4 +1,9 @@
 {
+  "gui.rte.brush_edit_rail.node_grade": "节点坡度",
+  "gui.rte.brush_edit_rail.node_grade.hint": "正值表示离开该节点时上坡。勾选节点可指定坡度；未勾选时由纵曲线设置决定。纵曲线半径为负数时，整段轨道为直线坡，此处设置不生效。",
+  "gui.rte.brush_edit_rail.node_grade.continuous": "与相邻轨道坡度一致",
+  "gui.rte.brush_edit_rail.node_grade.follow": "顺接相邻轨道（%s）",
+  "gui.rte.brush_edit_rail.node_grade.lead": "使相邻轨道顺接本轨道（%s）",
   "gui.rte.brush_edit_rail.vertical_curve_placement": "纵曲线位置",
   "gui.rte.brush_edit_rail.vertical_curve_placement.both": "两端（默认）",
   "gui.rte.brush_edit_rail.vertical_curve_placement.low": "仅低端",

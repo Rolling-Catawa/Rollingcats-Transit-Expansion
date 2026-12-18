@@ -1,4 +1,9 @@
 {
+  "gui.rte.brush_edit_rail.node_grade": "節點坡度",
+  "gui.rte.brush_edit_rail.node_grade.hint": "正值表示離開該節點時上坡。勾選節點可指定坡度；未勾選時由縱曲線設定決定。縱曲線半徑為負數時，整段軌道為直線坡，此處設定不生效。",
+  "gui.rte.brush_edit_rail.node_grade.continuous": "與相鄰軌道坡度一致",
+  "gui.rte.brush_edit_rail.node_grade.follow": "順接相鄰軌道（%s）",
+  "gui.rte.brush_edit_rail.node_grade.lead": "使相鄰軌道順接本軌道（%s）",
   "gui.rte.brush_edit_rail.vertical_curve_placement": "縱曲線位置",
   "gui.rte.brush_edit_rail.vertical_curve_placement.both": "兩端（預設）",
   "gui.rte.brush_edit_rail.vertical_curve_placement.low": "僅低端",

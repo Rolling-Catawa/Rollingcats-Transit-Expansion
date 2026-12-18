@@ -253,6 +253,8 @@ public class CompoundCreator extends ItemNodeModifierBase {
         replacement.setNodeZOffset2(reversed ? target.getNodeZOffset1() : target.getNodeZOffset2());
         replacement.setNodePitch1(reversed ? target.getNodePitch2() : target.getNodePitch1());
         replacement.setNodePitch2(reversed ? target.getNodePitch1() : target.getNodePitch2());
+        replacement.setNodeGrade1(reversed ? -target.getNodeGrade2() : target.getNodeGrade1());
+        replacement.setNodeGrade2(reversed ? -target.getNodeGrade1() : target.getNodeGrade2());
         final int pathMode = target.getPathMode();
         final cn.jstxjf_.rte.data.BezierCurve bezier = target.getBezierCurve();
         if (pathMode == RailExtraSupplier.PATH_MODE_AUTO_BEZIER) {

@@ -104,6 +104,8 @@ public final class RailCollisionPreviewRenderer {
         hash = 31 * hash + Double.doubleToLongBits(extra.getNodeYOffset2());
         hash = 31 * hash + Double.doubleToLongBits(extra.getNodeZOffset2());
         hash = 31 * hash + Double.doubleToLongBits(extra.getNodePitch1());
+        hash = 31 * hash + Double.doubleToLongBits(extra.getNodeGrade1());
+        hash = 31 * hash + Double.doubleToLongBits(extra.getNodeGrade2());
         hash = 31 * hash + Double.doubleToLongBits(extra.getNodePitch2());
         hash = 31 * hash + Float.floatToIntBits(extra.getVerticalCurveRadius());
         hash = 31 * hash + extra.getVerticalCurvePlacement();

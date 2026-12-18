@@ -147,6 +147,21 @@ public interface RailExtraSupplier {
 
     void setNodePitch2(double value);
 
+    double UNSET_GRADE = -1000;
+    double MAX_GRADE = 2;
+
+    double getNodeGrade1();
+
+    void setNodeGrade1(double value);
+
+    double getNodeGrade2();
+
+    void setNodeGrade2(double value);
+
+    default boolean hasNodeGrade() {
+        return Double.isFinite(getNodeGrade1()) || Double.isFinite(getNodeGrade2());
+    }
+
     boolean hasNodeYOffset();
 
     boolean hasNodeOffset();
@@ -173,8 +188,8 @@ public interface RailExtraSupplier {
     }
 
     default boolean hasVerticalProfile() {
-        return (getVerticalCurveRadius() != 0 || getVerticalCurvePlacement() != RailVerticalProfile.BOTH_ENDS)
-            && !(usesBezierCurve(getPathMode()) && getBezierCurve() != null) && getHeight() != 0;
+        return (hasNodeGrade() || (getVerticalCurveRadius() != 0 || getVerticalCurvePlacement() != RailVerticalProfile.BOTH_ENDS) && getHeight() != 0)
+            && !(usesBezierCurve(getPathMode()) && getBezierCurve() != null);
     }
 
     boolean isStraightOnly();
@@ -352,6 +367,47 @@ public interface RailExtraSupplier {
             prevKey = currentKey;
         }
         return 0;
+    }
+
+    static Object neighborRail(Object selfRail, boolean atP1) {
+        final java.util.function.BiFunction<Object, Position, Object> resolver = ROLL_NEIGHBOR_RESOLVER.get();
+        if (resolver == null || !(selfRail instanceof RailExtraSupplier self)) {
+            return null;
+        }
+        final Position node = atP1 ? self.getExtraPosition1() : self.getExtraPosition2();
+        return node == null ? null : resolver.apply(selfRail, node);
+    }
+
+    static boolean startsAtNode(RailExtraSupplier rail, Position node) {
+        return node != null && node.equals(rail.getExtraPosition1());
+    }
+
+    static double gradeLeavingNode(RailExtraSupplier rail, boolean atP1) {
+        final double length = rail.getLength();
+        if (!(length > 0)) {
+            return 0;
+        }
+        final double step = Math.min(0.25, length / 8);
+        final double direction = atP1 ? 1 : -1;
+        final double origin = atP1 ? 0 : length;
+        final Vec3 first = rail.getPosition(origin);
+        final Vec3 second = rail.getPosition(origin + direction * step);
+        final Vec3 third = rail.getPosition(origin + direction * step * 2);
+        final Vec3 tangent = second.scale(4).subtract(first.scale(3)).subtract(third);
+        final double horizontal = Math.hypot(tangent.x, tangent.z);
+        return horizontal < 1E-9 ? 0 : tangent.y / horizontal;
+    }
+
+    static double requestedGradeLeavingNode(RailExtraSupplier rail, boolean atP1) {
+        return atP1 ? rail.getNodeGrade1() : -rail.getNodeGrade2();
+    }
+
+    static void requestGradeLeavingNode(RailExtraSupplier rail, boolean atP1, double grade) {
+        if (atP1) {
+            rail.setNodeGrade1(grade);
+        } else {
+            rail.setNodeGrade2(-grade);
+        }
     }
 
     static Float neighborEdgeRollForAlignment(Object selfRail, boolean atP1) {

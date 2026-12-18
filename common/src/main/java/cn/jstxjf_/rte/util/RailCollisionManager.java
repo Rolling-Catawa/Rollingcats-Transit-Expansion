@@ -124,6 +124,8 @@ public final class RailCollisionManager {
             value = 31 * value + Double.doubleToLongBits(extra.getNodeYOffset2());
             value = 31 * value + Double.doubleToLongBits(extra.getNodeZOffset2());
             value = 31 * value + Double.doubleToLongBits(extra.getNodePitch1());
+            value = 31 * value + Double.doubleToLongBits(extra.getNodeGrade1());
+            value = 31 * value + Double.doubleToLongBits(extra.getNodeGrade2());
             value = 31 * value + Double.doubleToLongBits(extra.getNodePitch2());
             value = 31 * value + Float.floatToIntBits(extra.getVerticalCurveRadius());
             value = 31 * value + extra.getVerticalCurvePlacement();

@@ -38,7 +38,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.mtr.core.data.Rail;
 import org.mtr.mod.block.BlockNode;
-import org.mtr.mod.item.ItemBlockClickingBase;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -224,11 +223,21 @@ public final class SliceRailPreview {
         return first != null && second != null && first.getHexId().equals(second.getHexId());
     }
 
-    private static Rail targetRail(Minecraft minecraft, ItemStack stack) {
+    private static BlockPos firstNode(ItemStack stack) {
+        //#if MC>=12101
+        //$$ return stack.get(org.mtr.registry.DataComponentTypes.START_POS.get());
+        //#else
         final CompoundTag tag = ItemData.getTag(stack);
-        if (tag != null && tag.contains(ItemBlockClickingBase.TAG_POS)) {
-            final org.mtr.mapping.holder.BlockPos start = new org.mtr.mapping.holder.BlockPos(BlockPos.of(tag.getLong(ItemBlockClickingBase.TAG_POS)));
-            final Rail connected = RailRebuildHelper.findClientRail(start, RailPicker.pickedPosStart);
+        return tag != null && tag.contains(org.mtr.mod.item.ItemBlockClickingBase.TAG_POS) ? BlockPos.of(tag.getLong(org.mtr.mod.item.ItemBlockClickingBase.TAG_POS)) : null;
+        //#endif
+    }
+
+    private static Rail targetRail(Minecraft minecraft, ItemStack stack) {
+        final BlockPos first = firstNode(stack);
+        if (first != null) {
+            final org.mtr.mapping.holder.BlockPos start = new org.mtr.mapping.holder.BlockPos(first);
+            final BlockPos aimed = RailPicker.pickedPosStart;
+            final Rail connected = aimed == null ? null : RailRebuildHelper.findClientRail(first, aimed);
             if (connected != null) {
                 return connected;
             }

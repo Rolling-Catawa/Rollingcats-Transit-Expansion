@@ -1,4 +1,9 @@
 {
+  "gui.rte.brush_edit_rail.node_grade": "Grade at the nodes",
+  "gui.rte.brush_edit_rail.node_grade.hint": "Positive values climb away from the node. Tick a node to set its grade; otherwise the vertical curve setting decides. A negative vertical curve radius keeps the rail straight and ignores these values.",
+  "gui.rte.brush_edit_rail.node_grade.continuous": "Matches the adjacent rail",
+  "gui.rte.brush_edit_rail.node_grade.follow": "Follow the adjacent rail (%s)",
+  "gui.rte.brush_edit_rail.node_grade.lead": "Make the adjacent rail follow (%s)",
   "gui.rte.brush_edit_rail.vertical_curve_placement": "Vertical curve at",
   "gui.rte.brush_edit_rail.vertical_curve_placement.both": "Both ends (default)",
   "gui.rte.brush_edit_rail.vertical_curve_placement.low": "Low end only",

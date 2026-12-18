@@ -338,6 +338,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
                 ImGui.textDisabled(line);
             }
         }
+        drawNodeGrades();
 
         if (railExtra != null) {
             final boolean speedEnabled = brushTag.contains("SpeedLimitKph");
@@ -552,6 +553,74 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             t("gui.rte.brush_edit_rail.vertical_curve_placement.low"),
             t("gui.rte.brush_edit_rail.vertical_curve_placement.high")
         };
+    }
+
+    private void drawNodeGrades() {
+        final Rail current = RailRebuildHelper.resolveClientRail(posStart, posEnd, pickedRail);
+        if (!(((Object) current) instanceof RailExtraSupplier extra) || usesBezier(extra) || extra.getExtraPosition1() == null || extra.getExtraPosition2() == null) {
+            return;
+        }
+        ImGui.text(t("gui.rte.brush_edit_rail.node_grade"));
+        if (ImGui.isItemHovered()) {
+            ImGui.setTooltip(t("gui.rte.brush_edit_rail.node_grade.hint"));
+        }
+        ImGui.indent();
+        drawNodeGrade(current, extra, true);
+        drawNodeGrade(current, extra, false);
+        ImGui.unindent();
+    }
+
+    private void drawNodeGrade(Rail current, RailExtraSupplier extra, boolean atP1) {
+        final String id = atP1 ? "1" : "2";
+        final org.mtr.core.data.Position node = atP1 ? extra.getExtraPosition1() : extra.getExtraPosition2();
+        final double requested = RailExtraSupplier.requestedGradeLeavingNode(extra, atP1);
+        final double actual = RailExtraSupplier.gradeLeavingNode(extra, atP1);
+        final boolean custom = Double.isFinite(requested);
+        if (ImGui.checkbox(node.getX() + ", " + node.getY() + ", " + node.getZ() + "###node_grade_" + id, custom)) {
+            applyNodeGrade(current, atP1, custom ? Double.NaN : actual);
+        }
+        ImGui.sameLine();
+        if (custom) {
+            final ImFloat typed = new ImFloat((float) (requested * 1000));
+            ImGui.setNextItemWidth(ImGui.getFontSize() * 6);
+            ImGui.inputFloat("\u2030###node_grade_value_" + id, typed, 0, 0, "%.1f");
+            if (ImGui.isItemDeactivatedAfterEdit() && Float.isFinite(typed.get())) {
+                applyNodeGrade(current, atP1, Math.max(-RailExtraSupplier.MAX_GRADE, Math.min(RailExtraSupplier.MAX_GRADE, typed.get() / 1000D)));
+            }
+        } else {
+            ImGui.textDisabled(permille(actual));
+        }
+        if (!(RailExtraSupplier.neighborRail(current, atP1) instanceof Rail neighbor) || !(((Object) neighbor) instanceof RailExtraSupplier neighborExtra)) {
+            return;
+        }
+        final boolean neighborAtP1 = RailExtraSupplier.startsAtNode(neighborExtra, node);
+        final double continued = -RailExtraSupplier.gradeLeavingNode(neighborExtra, neighborAtP1);
+        if (Math.abs(continued - actual) < 5E-5) {
+            ImGui.textDisabled(t("gui.rte.brush_edit_rail.node_grade.continuous"));
+            return;
+        }
+        if (ImGui.button(t("gui.rte.brush_edit_rail.node_grade.follow", permille(continued)) + "###node_grade_follow_" + id)) {
+            applyNodeGrade(current, atP1, continued);
+        }
+        if (!usesBezier(neighborExtra)) {
+            ImGui.sameLine();
+            if (ImGui.button(t("gui.rte.brush_edit_rail.node_grade.lead", permille(actual)) + "###node_grade_lead_" + id)) {
+                applyNodeGrade(neighbor, neighborAtP1, -actual);
+            }
+        }
+    }
+
+    private static void applyNodeGrade(Rail rail, boolean atP1, double grade) {
+        RailExtraSupplier.requestGradeLeavingNode((RailExtraSupplier) (Object) rail, atP1, grade);
+        PacketUpdateRail.sendUpdateC2S(rail);
+    }
+
+    private static boolean usesBezier(RailExtraSupplier extra) {
+        return RailExtraSupplier.usesBezierCurve(extra.getPathMode()) && extra.getBezierCurve() != null;
+    }
+
+    private static String permille(double grade) {
+        return String.format(Locale.ROOT, "%.1f\u2030", Math.abs(grade) < 5E-5 ? 0 : grade * 1000);
     }
 
     private String[] verticalValueLines(float verticalRadius) {

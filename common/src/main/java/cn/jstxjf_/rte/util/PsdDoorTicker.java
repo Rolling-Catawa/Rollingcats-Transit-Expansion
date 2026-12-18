@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.util;
 
+import cn.jstxjf_.rte.compat.VehicleCompat;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.mtr.core.tool.Vector;
 import org.mtr.mod.block.BlockPSDAPGDoorBase;
@@ -66,11 +67,11 @@ public final class PsdDoorTicker {
         final double x = door.getBlockPos().getX();
         final double z = door.getBlockPos().getZ();
         for (final VehicleExtension vehicle : data.vehicles) {
-            final Vector head = vehicle.getHeadPosition();
+            final Vector head = VehicleCompat.headPosition(vehicle);
             if (head != null) {
                 final double reach = VEHICLE_RADIUS + vehicle.vehicleExtraData.getTotalVehicleLength();
-                final double dx = head.x - x;
-                final double dz = head.z - z;
+                final double dx = head.x() - x;
+                final double dz = head.z() - z;
                 if (dx * dx + dz * dz < reach * reach) {
                     return true;
                 }

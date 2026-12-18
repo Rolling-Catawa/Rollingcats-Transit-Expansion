@@ -15,6 +15,18 @@ def properties(text):
     return result
 
 
+def platforms_for(minecraft):
+    modern = tuple(int(part) for part in minecraft.split(".")) >= (1, 21)
+    return ("fabric", "neoforge" if modern else "forge")
+
+
+METADATA_NAMES = {
+    "fabric": "fabric.mod.json",
+    "forge": "META-INF/mods.toml",
+    "neoforge": "META-INF/neoforge.mods.toml",
+}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, type=Path)
@@ -29,7 +41,7 @@ def main():
     expected = {
         f"rte-{platform}-{args.version}+{minecraft}.jar": (platform, minecraft)
         for minecraft in args.minecraft
-        for platform in ("fabric", "forge")
+        for platform in platforms_for(minecraft)
     }
     jars = {path.name: path for path in args.input.glob("*.jar")}
     missing = sorted(set(expected) - set(jars))
@@ -77,7 +89,7 @@ def main():
             for key, value in checks.items():
                 if stamp.get(key) != value:
                     raise SystemExit(f"{name}: {key}={stamp.get(key)!r}, expected {value!r}")
-            metadata_name = "fabric.mod.json" if platform == "fabric" else "META-INF/mods.toml"
+            metadata_name = METADATA_NAMES[platform]
             if metadata_name not in names:
                 raise SystemExit(f"Missing {metadata_name} in {name}")
             metadata = archive.read(metadata_name).decode("utf-8")

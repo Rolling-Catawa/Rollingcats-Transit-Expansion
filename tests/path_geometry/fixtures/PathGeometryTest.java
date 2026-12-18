@@ -10,7 +10,7 @@ public class PathGeometryTest {
     private static int checks;
     private static void check(boolean ok,String label){checks++;if(!ok)throw new AssertionError(label);}
     private static void near(double a,double b,String label){check(Double.isFinite(a)&&Math.abs(a-b)<1e-6,label+": "+a+" != "+b);}
-    private static void point(ScriptVector a, org.mtr.core.tool.Vector b,String label){near(a.x,b.x,label+" x");near(a.y,b.y,label+" y");near(a.z,b.z,label+" z");}
+    private static void point(ScriptVector a, org.mtr.core.tool.Vector b,String label){near(a.x,b.x(),label+" x");near(a.y,b.y(),label+" y");near(a.z,b.z(),label+" z");}
     private static PacketVehiclePath roundtrip(PacketVehiclePath p){PacketBufferSender s=new PacketBufferSender();p.encode(s);return new PacketVehiclePath(new PacketBufferReceiver(s.bytes()));}
     private static void reject(Runnable r,String label){boolean rejected=false;try{r.run();}catch(IllegalArgumentException e){rejected=true;}check(rejected,label);}
     public static void main(String[] args) {

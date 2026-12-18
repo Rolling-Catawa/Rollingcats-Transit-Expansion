@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>列车灯光 · RTE 操作手册</title>
+<meta name="description" content="列车运行时，车头显示带光束的前照灯，车尾显示红色尾灯。该功能默认启用，并支持光影。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="train-lights.html" class="on">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 列车灯光</div>
+<h1>列车灯光</h1>
+<p>列车运行时，车头显示带光束的前照灯，车尾显示红色尾灯。该功能默认启用，并支持光影。</p>
+<p>如需关闭，按 <code>O</code> 键并取消勾选“列车: 车辆灯光”。仅需关闭自动添加的灯光时，取消勾选“为未定义灯光的车辆添加默认灯光”。</p>
+<h2 id="调整灯光位置">调整灯光位置</h2>
+<p>RTE 根据车辆模型自动识别车灯位置。识别结果不准确时，可按以下步骤调整：</p>
+<ol>
+<li>使列车停止。</li>
+<li>乘车时按 <code>I</code> 键并点击“编辑车灯”；或在列车旁按 <code>O</code> 键并点击“编辑车灯”。</li>
+<li>左键点击代表灯光的方块，将其选中。</li>
+<li>拖动红、绿、蓝三轴移动灯光，或直接输入坐标。</li>
+<li>根据需要设置类型、颜色、亮度、光斑尺寸、闪烁和左右镜像。</li>
+<li>点击“保存”。</li>
+</ol>
+<p>在窗口以外的区域，按住左键旋转视角，按住右键或中键平移，滚轮缩放。<code>W</code>、<code>A</code>、<code>S</code>、<code>D</code> 用于移动视角，空格键上升，<code>Shift</code> 键下降。</p>
+<p>头车、中间车和尾车通常为不同车型，应通过“上一节车”和“下一节车”切换并分别保存。点击“恢复自动识别”可删除自定义设置。</p>
+<p>灯光设置仅保存在本机，不会同步给其他玩家。如需分发，点击“导出资源包文件”，参见<a href="developers.html#自定义车辆灯光">自定义车辆灯光</a>。</p>
+<div class="pager"><a href="mechanisms.html">← 轨道机构</a><a href="train-collision.html">列车外部碰撞箱 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

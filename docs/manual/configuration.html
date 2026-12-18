@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配置参考 · RTE 操作手册</title>
+<meta name="description" content="配置文件格式错误时，RTE 使用默认值并覆盖原文件。修改前应备份配置文件。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html" class="on">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 配置参考</div>
+<h1>配置参考</h1>
+<h2 id="配置文件">配置文件</h2>
+<div class="tw"><table>
+<thead><tr><th>文件</th><th>作用范围</th><th>修改方式</th></tr></thead>
+<tbody>
+<tr><td><code>config/rte.json</code></td><td>本机的画面、性能和兼容选项</td><td>按 <code>O</code> 键修改。界面中未列出的选项，应在关闭游戏后编辑文件</td></tr>
+<tr><td>存档目录中的 <code>rte_config.json</code></td><td>服务端功能</td><td>关闭服务器后编辑文件</td></tr>
+</tbody></table></div>
+<p>配置文件格式错误时，RTE 使用默认值并覆盖原文件。修改前应备份配置文件。</p>
+<h2 id="画面与操作">画面与操作</h2>
+<div class="tw"><table>
+<thead><tr><th>选项</th><th>默认值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>立体轨道模型</td><td>开</td><td>关闭后轨道以平面贴图显示</td></tr>
+<tr><td>轨道变形</td><td>开</td><td>使轨道模型沿曲线弯曲，消除模型之间的缝隙</td></tr>
+<tr><td>启用视角滚转</td><td>开</td><td>通过超高区段时视角随列车倾斜</td></tr>
+<tr><td>不显示自己所乘坐的车辆</td><td>关</td><td>适用于截图和录像</td></tr>
+<tr><td>RTE 刷子编辑</td><td>开</td><td>关闭后，“刷”恢复 MTR 的原有功能</td></tr>
+<tr><td>替换 MTR 的轨道修改器界面</td><td>关</td><td>参见下文说明</td></tr>
+<tr><td>显示轨道、显示列车、播放列车音效、显示蒸汽机车的烟雾</td><td>开</td><td>控制对应内容的显示或播放</td></tr>
+<tr><td><code>imguiScale</code></td><td><code>0</code></td><td>RTE 窗口的缩放倍数，最大为 <code>3</code>。<code>0</code> 表示自动。仅可在配置文件中修改</td></tr>
+</tbody></table></div>
+<p>启用“替换 MTR 的轨道修改器界面”后，手持铁轨连接器右键点击空气可切换<a href="path-modes.html">路径模式</a>，潜行并右键点击空气可<strong>撤销最近一次建造的轨道</strong>。与其他 MTR 附属模组冲突时，应保持关闭。</p>
+<h2 id="性能">性能</h2>
+<div class="tw"><table>
+<thead><tr><th>选项</th><th>默认值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>渲染优化</td><td>开</td><td>显著提高帧率，建议保持启用</td></tr>
+<tr><td>GPU 半透明渲染</td><td>开</td><td>提高半透明部件较多的列车的渲染性能</td></tr>
+<tr><td>光影下 GPU 渲染</td><td>开</td><td>启用光影后轨道或装饰物件显示异常时，可尝试关闭</td></tr>
+<tr><td>MTR 模型实例化绘制</td><td>开</td><td>合并绘制相同模型</td></tr>
+<tr><td>精确地显示半透明面</td><td>开</td><td>关闭后性能提高，但车窗的前后遮挡关系可能不正确</td></tr>
+<tr><td>贴图降采样、贴图最大边长</td><td>开，2048</td><td>缩小超出尺寸的贴图，降低显存和内存占用。修改后点击“立即应用”</td></tr>
+<tr><td>BBMODEL 预加载优化</td><td>关</td><td>预先构建车辆模型，减少首次显示时的卡顿，但会增加内存占用</td></tr>
+<tr><td>车型网格硬盘缓存</td><td>开</td><td>将处理后的模型缓存至硬盘，缩短后续加载时间</td></tr>
+<tr><td>脚本动态贴图上限</td><td>512</td><td>脚本可创建的动态贴图数量上限</td></tr>
+</tbody></table></div>
+<p>内存不足时，建议关闭“BBMODEL 预加载优化”，将“贴图最大边长”降低至 1024 或 512，并停用不需要的车辆资源包。</p>
+<h2 id="旧版车辆兼容选项">旧版车辆兼容选项</h2>
+<p>以下选项仅可在 <code>config/rte.json</code> 中修改，修改前应关闭游戏。建议使用默认值，仅在车辆显示异常时调整。</p>
+<div class="tw"><table>
+<thead><tr><th>选项</th><th>默认值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>vanillaVehicleMode</code></td><td><code>false</code></td><td>用于故障排查。设为 <code>true</code> 时停用贯通道、门洞和车厢间距等处理</td></tr>
+<tr><td><code>builtinGangway</code></td><td><code>true</code></td><td>内置贯通道。车厢之间出现多余通道时设为 <code>false</code></td></tr>
+<tr><td><code>forceGangwayOnAllCars</code></td><td><code>true</code></td><td>允许在所有车厢之间通行</td></tr>
+<tr><td><code>autoGangwayPolicy</code></td><td><code>true</code></td><td>资源包自带贯通道时，隐藏内置贯通道</td></tr>
+<tr><td><code>closeCouplingGap</code></td><td><code>false</code></td><td>缩小车厢之间的间隙</td></tr>
+<tr><td><code>legacyCouplingGap</code></td><td><code>0</code></td><td>增加旧版车辆的车厢间距，范围为 0～4 格</td></tr>
+<tr><td><code>legacyVariationCarFilter</code></td><td><code>true</code></td><td>避免头车与中间车的外壳重叠</td></tr>
+<tr><td><code>legacyBogiesAtCarEnds</code></td><td><code>true</code></td><td>旧版车辆的转向架位置不正确时设为 <code>false</code></td></tr>
+<tr><td><code>legacyDoorways</code></td><td><code>false</code></td><td>旧版车辆开门后无法通过车门时设为 <code>true</code></td></tr>
+<tr><td><code>legacyWalkways</code></td><td><code>false</code></td><td>旧版车辆的车厢缺少地板时设为 <code>true</code></td></tr>
+<tr><td><code>mirrorReversedDoorways</code></td><td><code>false</code></td><td>反向车厢的门洞位于错误一侧时设为 <code>true</code></td></tr>
+<tr><td><code>fixLegacyPlugDoorX</code></td><td><code>false</code></td><td>旧版车辆塞拉门的开启方向不正确时设为 <code>true</code></td></tr>
+<tr><td><code>legacyDefaultTextureFallback</code></td><td><code>true</code></td><td>为旧版资源包查找 <code>default.png</code></td></tr>
+<tr><td><code>acceptLegacyPackFormats</code></td><td><code>true</code></td><td>允许加载为旧版 Minecraft 制作的资源包</td></tr>
+<tr><td><code>legacyVehicleTakeover</code></td><td><code>false</code></td><td>实验性功能，由 RTE 直接渲染旧版 OBJ 车辆</td></tr>
+<tr><td><code>scriptEngine</code></td><td><code>"auto"</code></td><td>脚本引擎。设为 <code>"rhino"</code> 或 <code>"graal"</code> 时，对所有资源包强制使用指定引擎</td></tr>
+<tr><td><code>jcmJsChoice</code></td><td><code>0</code></td><td>与 JCM 共存时的脚本运行方式：<code>0</code> 未选择，<code>1</code> 由 JCM 运行，<code>2</code> 两者均运行，<code>3</code> 自动去重</td></tr>
+</tbody></table></div>
+<h2 id="服务端选项">服务端选项</h2>
+<p>以下选项位于存档目录的 <code>rte_config.json</code> 中。</p>
+<div class="tw"><table>
+<thead><tr><th>选项</th><th>默认值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>enableAutoTangent</code></td><td><code>false</code></td><td>新建轨道时自动与相邻轨道对齐，偏差不超过 15° 时生效</td></tr>
+<tr><td><code>manualNotchMultiplier</code></td><td><code>1</code></td><td>手动驾驶的档位倍数，范围为 1～10。数值越大，档位划分越细</td></tr>
+<tr><td><code>crossingInterlock</code></td><td><code>false</code></td><td><a href="web-map.html#道口互锁">道口互锁</a></td></tr>
+<tr><td><code>allowVehiclePathSync</code></td><td><code>true</code></td><td>允许客户端获取列车的完整路径，以提高到站时间的准确性</td></tr>
+<tr><td><code>allowVehicleMarkerSync</code></td><td><code>true</code></td><td>在仪表板地图上显示加载范围以外的列车</td></tr>
+<tr><td><code>allowFullRailSync</code></td><td><code>true</code></td><td>在仪表板地图上显示加载范围以外的轨道</td></tr>
+<tr><td><code>webMapEnabled</code></td><td><code>true</code></td><td>启用在线线路图</td></tr>
+<tr><td><code>webMapPublic</code></td><td><code>false</code></td><td>允许其他计算机访问在线线路图</td></tr>
+<tr><td><code>webMapRequireLogin</code></td><td><code>false</code></td><td>要求登录后查看在线线路图</td></tr>
+<tr><td><code>webMapShowPlayers</code></td><td><code>false</code></td><td>在在线线路图上显示玩家位置</td></tr>
+<tr><td><code>webDispatchOpLevel</code></td><td><code>2</code></td><td>调度操作所需的管理员等级，范围为 0～4。设为 <code>0</code> 时，所有已登录玩家均可进行调度</td></tr>
+<tr><td><code>webDispatchBroadcast</code></td><td><code>false</code></td><td>在聊天栏中通知调度操作</td></tr>
+<tr><td><code>webMapTerrain</code></td><td><code>true</code></td><td>绘制地形</td></tr>
+<tr><td><code>terrainChunksPerTick</code></td><td><code>4</code></td><td>每个游戏刻绘制的区块数量上限，范围为 1～64。服务端性能不足时可减小</td></tr>
+<tr><td><code>terrainScanChunksPerTick</code></td><td><code>0</code></td><td>每个游戏刻从存档读取的历史区块数量，范围为 0～16。<code>0</code> 表示关闭</td></tr>
+<tr><td><code>enableNetworkDiagnostics</code></td><td><code>false</code></td><td>网络诊断，仅在排查问题时启用</td></tr>
+</tbody></table></div>
+<p>从旧版本升级的存档保留原有数值。升级后服务端性能下降时，应检查 <code>terrainScanChunksPerTick</code> 是否为 <code>0</code>。</p>
+<div class="pager"><a href="workbench.html">← 资源包工作台</a><a href="faq.html">常见问题 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

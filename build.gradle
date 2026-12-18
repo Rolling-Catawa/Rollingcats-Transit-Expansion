@@ -260,6 +260,12 @@ def legacyObjPositionTests = tasks.register('legacyObjPositionTests', Exec) {
     commandLine rtePython, rootProject.file('tests/legacy_obj_positions/run.py')
 }
 
+def legacyTextureNamesTests = tasks.register('legacyTextureNamesTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/legacy_texture_names/run.py')
+}
+
 def mtr3EquivalenceTests = tasks.register('mtr3EquivalenceTests', Exec) {
     group = 'verification'
     dependsOn bootstrapDependencies
@@ -337,7 +343,7 @@ tasks.register('collectJars', Copy) {
 
 tasks.register('verifyDistribution') {
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, sliceDirectionTests, legacyObjPositionTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, sliceDirectionTests, legacyObjPositionTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

@@ -784,92 +784,173 @@ RTE 内置以下脚本：
 
 ## 配置参考
 
+本章列出 RTE 的全部配置键。
+
 ### 配置文件
 
 | 文件 | 作用范围 | 修改方式 |
 |---|---|---|
-| `config/rte.json` | 本机的画面、性能和兼容选项 | 按 `O` 键修改。界面中未列出的选项，应在关闭游戏后编辑文件 |
+| `config/rte.json` | 本机的画面、性能和兼容选项 | 按 `O` 键打开配置界面修改；标有“仅配置文件”的配置键，应在关闭游戏后编辑文件 |
 | 存档目录中的 `rte_config.json` | 服务端功能 | 关闭服务器后编辑文件 |
 
-配置文件格式错误时，RTE 使用默认值并覆盖原文件。修改前应备份配置文件。
+配置文件为 JSON 格式。布尔值为 `true`（开）或 `false`（关），不加引号；文本值须加英文引号。格式错误时，RTE 使用默认值并覆盖原文件，修改前应备份。
 
-### 画面与操作
+### 画面与声音
 
-| 选项 | 默认值 | 说明 |
-|---|---|---|
-| 立体轨道模型 | 开 | 关闭后轨道以平面贴图显示 |
-| 轨道变形 | 开 | 使轨道模型沿曲线弯曲，消除模型之间的缝隙 |
-| 启用视角滚转 | 开 | 通过超高区段时视角随列车倾斜 |
-| 不显示自己所乘坐的车辆 | 关 | 适用于截图和录像 |
-| RTE 刷子编辑 | 开 | 关闭后，“刷”恢复 MTR 的原有功能 |
-| 替换 MTR 的轨道修改器界面 | 关 | 参见下文说明 |
-| 显示轨道、显示列车、播放列车音效、显示蒸汽机车的烟雾 | 开 | 控制对应内容的显示或播放 |
-| `imguiScale` | `0` | RTE 窗口的缩放倍数，最大为 `3`。`0` 表示自动。仅可在配置文件中修改 |
+| 配置键 | 默认值 | 取值 | 说明 |
+|---|---|---|---|
+| `shaderCompatMode` | `false` | `true`、`false` | **渲染优化**的反向设置：`false` 表示启用渲染优化。建议保持默认值 |
+| `enableRailRender` | `true` | `true`、`false` | **显示轨道** |
+| `enableRail3D` | `true` | `true`、`false` | **立体轨道模型**。关闭后轨道以平面贴图显示 |
+| `enableRailDeform` | `true` | `true`、`false` | **轨道变形**。使轨道模型沿曲线弯曲，消除模型之间的缝隙 |
+| `enableTrainRender` | `true` | `true`、`false` | **显示列车** |
+| `hideRidingTrain` | `false` | `true`、`false` | **不显示自己所乘坐的车辆**。适用于截图和录像 |
+| `enableTrainSound` | `true` | `true`、`false` | **播放列车音效** |
+| `enableSmoke` | `true` | `true`、`false` | **显示蒸汽机车的烟雾** |
+| `enableRolling` | `true` | `true`、`false` | **启用视角滚转**。通过超高区段时视角随列车倾斜 |
+| `vehicleLights` | `true` | `true`、`false` | **车辆灯光**，参见[列车灯光](#列车灯光) |
+| `vehicleLightsAuto` | `true` | `true`、`false` | **为未定义灯光的车辆添加默认灯光** |
+| `trainCollision` | `false` | `true`、`false` | **列车外部碰撞箱**，参见[列车外部碰撞箱](#列车外部碰撞箱) |
+| `trainCollisionHeight` | `4.0` | 1.0～8.0 | **碰撞箱车顶高度**，单位为格 |
+
+### 操作与界面
+
+| 配置键 | 默认值 | 取值 | 说明 |
+|---|---|---|---|
+| `rteBrushEditing` | `true` | `true`、`false` | **RTE 刷子编辑**。关闭后，“刷”恢复 MTR 的原有功能 |
+| `overrideMtrScreens` | `false` | `true`、`false` | **替换 MTR 的轨道修改器界面**，参见下文说明 |
+| `useEditBoxSetRailRolling` | `true` | `true`、`false` | **使用滑块调整姿态**。为兼容旧配置保留，当前版本中不影响功能 |
+| `railDistanceRendererInterval` | `5` | 1～120 | **距离渲染器：更新间隔**。为兼容旧配置保留，当前版本中不影响功能 |
+| `railDistanceRendererMaxDistanceSqr` | `256` | 0～16777216 | 轨道标尺最大显示距离的平方。界面中的**最大渲染距离**直接填写距离，默认为 16 格 |
+| `imguiScale` | `0` | 0～3 | RTE 窗口的缩放倍数，`0` 表示自动。仅配置文件 |
 
 启用“替换 MTR 的轨道修改器界面”后，手持铁轨连接器右键点击空气可切换[路径模式](#路径模式)，潜行并右键点击空气可**撤销最近一次建造的轨道**。与其他 MTR 附属模组冲突时，应保持关闭。
 
-### 性能
+### 渲染性能
 
-| 选项 | 默认值 | 说明 |
-|---|---|---|
-| 渲染优化 | 开 | 显著提高帧率，建议保持启用 |
-| GPU 半透明渲染 | 开 | 提高半透明部件较多的列车的渲染性能 |
-| 光影下 GPU 渲染 | 开 | 启用光影后轨道或装饰物件显示异常时，可尝试关闭 |
-| MTR 模型实例化绘制 | 开 | 合并绘制相同模型 |
-| 精确地显示半透明面 | 开 | 关闭后性能提高，但车窗的前后遮挡关系可能不正确 |
-| 贴图降采样、贴图最大边长 | 开，2048 | 缩小超出尺寸的贴图，降低显存和内存占用。修改后点击“立即应用” |
-| BBMODEL 预加载优化 | 关 | 预先构建车辆模型，减少首次显示时的卡顿，但会增加内存占用 |
-| 车型网格硬盘缓存 | 开 | 将处理后的模型缓存至硬盘，缩短后续加载时间 |
-| 脚本动态贴图上限 | 512 | 脚本可创建的动态贴图数量上限 |
+| 配置键 | 默认值 | 取值 | 说明 |
+|---|---|---|---|
+| `gpuTranslucentRendering` | `true` | `true`、`false` | **GPU 半透明渲染**。提高半透明部件较多的列车的渲染性能 |
+| `shaderPackGpuRendering` | `true` | `true`、`false` | **光影下 GPU 渲染**。启用光影后轨道或装饰物件显示异常时，可尝试关闭 |
+| `instancedVehicleRendering` | `true` | `true`、`false` | **MTR 模型实例化绘制**。合并绘制相同模型 |
+| `translucentSort` | `true` | `true`、`false` | **精确地显示半透明面**。关闭后性能提高，但车窗的前后遮挡关系可能不正确 |
 
-内存不足时，建议关闭“BBMODEL 预加载优化”，将“贴图最大边长”降低至 1024 或 512，并停用不需要的车辆资源包。
+### 加载与内存
+
+| 配置键 | 默认值 | 取值 | 说明 |
+|---|---|---|---|
+| `maxTextureSize` | `2048` | `0`、`512`、`1024`、`2048`、`4096` | **贴图降采样**与**贴图最大边长**。缩小超出尺寸的贴图；`0` 表示关闭降采样 |
+| `scriptTextureLimit` | `512` | 0～4096 | **脚本动态贴图上限**。脚本创建的动态贴图超过该数量时，在日志中发出警告；`0` 表示不限制 |
+| `scriptTextureHeapBudgetMb` | 最大内存的 1/16，介于 `192` 与 `384` | 128～4096 | 脚本动态贴图的内存预算，单位为 MB。超出时在日志中发出警告。仅配置文件 |
+| `asyncVehicleModelLoading` | `true` | `true`、`false` | 在后台加载车辆模型，减少卡顿。仅配置文件 |
+| `enableBbModelPreload` | `false` | `true`、`false` | **BBMODEL 预加载优化**。预先构建车辆模型，减少首次显示时的卡顿，但会增加内存占用 |
+| `bbModelPreloadLimit` | `24` | 0～4096 | **BBMODEL 预加载车辆数**。每次加载资源时预先构建的车辆数量上限 |
+| `preloadHeapCeilingPercent` | `35` | 5～80 | **预加载堆占比上限**。内存占用达到该百分比时停止预加载 |
+| `preloadIdleReleaseMinutes` | `10` | 0～1440 | 预加载的车辆闲置指定分钟数后释放内存；`0` 表示不释放。仅配置文件 |
+| `vehicleMeshDiskCache` | `true` | `true`、`false` | **车型网格硬盘缓存**。将处理后的模型缓存至硬盘，缩短后续加载时间 |
+| `vehicleMeshCacheMaxMb` | `2048` | 64～65536 | 硬盘缓存的容量上限，单位为 MB。超出时删除最久未使用的缓存。仅配置文件 |
+| `modelDedupeFaceLimit` | `2000` | 0～2000000 | RTE 加载的模型超过该面数时跳过顶点去重，以缩短加载时间；`0` 表示始终去重。仅配置文件 |
+| `mtrMeshDedupeFaceLimit` | `2000` | 0～1000000 | **MTR 网格去重上限**。作用同上，适用于 MTR 加载的模型；`0` 表示始终去重 |
+
+内存不足时，建议关闭 `enableBbModelPreload`，将 `maxTextureSize` 降低至 `1024` 或 `512`，并停用不需要的车辆资源包。
 
 ### 旧版车辆兼容选项
 
-以下选项仅可在 `config/rte.json` 中修改，修改前应关闭游戏。建议使用默认值，仅在车辆显示异常时调整。
+以下配置键均为仅配置文件。建议使用默认值，仅在车辆显示异常时调整。
 
-| 选项 | 默认值 | 说明 |
+| 配置键 | 默认值 | 取值 | 说明 |
+|---|---|---|---|
+| `vanillaVehicleMode` | `false` | `true`、`false` | 用于故障排查。设为 `true` 时停用贯通道、门洞和车厢间距等处理，并将对应的配置键改为 `false`；恢复时须重新设置这些配置键 |
+| `builtinGangway` | `true` | `true`、`false` | 内置贯通道。车厢之间出现多余通道时设为 `false` |
+| `forceGangwayOnAllCars` | `true` | `true`、`false` | 允许在所有车厢之间通行 |
+| `autoGangwayPolicy` | `true` | `true`、`false` | 资源包自带贯通道时，隐藏内置贯通道 |
+| `closeCouplingGap` | `false` | `true`、`false` | 缩小车厢之间的间隙 |
+| `legacyCouplingGap` | `0` | 0～4 | 增加旧版车辆的车厢间距，单位为格 |
+| `legacyVariationCarFilter` | `true` | `true`、`false` | 避免头车与中间车的外壳重叠 |
+| `legacyBogiesAtCarEnds` | `true` | `true`、`false` | 旧版车辆的转向架位置不正确时设为 `false` |
+| `legacyDoorways` | `false` | `true`、`false` | 旧版车辆开门后无法通过车门时设为 `true` |
+| `legacyWalkways` | `false` | `true`、`false` | 旧版车辆的车厢缺少地板时设为 `true` |
+| `mirrorReversedDoorways` | `false` | `true`、`false` | 反向车厢的门洞位于错误一侧时设为 `true` |
+| `fixLegacyPlugDoorX` | `false` | `true`、`false` | 旧版车辆塞拉门的开启方向不正确时设为 `true` |
+| `legacyFlippedPositionFix` | `"off"` | `"off"`、`"copy"`、`"mirror"` | 旧版车辆缺少反向部件位置时的处理方式：`"off"` 不处理，`"copy"` 使用原位置，`"mirror"` 使用镜像位置 |
+| `legacyDefaultTextureFallback` | `true` | `true`、`false` | 为旧版资源包查找 `default.png` |
+| `acceptLegacyPackFormats` | `true` | `true`、`false` | 允许加载为旧版 Minecraft 制作的资源包 |
+| `legacyVehicleTakeover` | `false` | `true`、`false` | 实验性功能，由 RTE 直接渲染旧版 OBJ 车辆 |
+
+### 脚本与模组兼容
+
+以下配置键均为仅配置文件。
+
+| 配置键 | 默认值 | 取值 | 说明 |
+|---|---|---|---|
+| `scriptEngine` | `"auto"` | `"auto"`、`"rhino"`、`"graal"` | 脚本引擎。`"auto"` 采用资源包指定的引擎；其他值对所有资源包强制使用指定引擎 |
+| `scriptEngineOverrides` | `{}` | 车辆 ID 与引擎名称的对应表，ID 末尾可使用 `*` | 为指定车辆单独设置脚本引擎，优先于 `scriptEngine`。参见 JS 脚本手册 |
+| `jcmJsChoice` | `0` | 0～3 | 与 JCM 共存时的脚本运行方式：`0` 未选择，`1` 由 JCM 运行，`2` 两者均运行，`3` 自动去重 |
+| `compat` | `{}` | 参见下表 | 与 JCM、方速等模组功能重叠时，各项功能由哪个模组处理。由兼容提示窗口写入 |
+| `compatAsked` | `false` | `true`、`false` | 是否已显示过兼容提示窗口。设为 `false` 可再次显示 |
+
+`compat` 包含以下配置键，取值为 `"rte"`（RTE）、`"other"`（其他模组）、`"both"`（同时处理）或 `"dedupe"`（自动去重）。
+
+| 配置键 | 默认值 | 功能 |
 |---|---|---|
-| `vanillaVehicleMode` | `false` | 用于故障排查。设为 `true` 时停用贯通道、门洞和车厢间距等处理 |
-| `builtinGangway` | `true` | 内置贯通道。车厢之间出现多余通道时设为 `false` |
-| `forceGangwayOnAllCars` | `true` | 允许在所有车厢之间通行 |
-| `autoGangwayPolicy` | `true` | 资源包自带贯通道时，隐藏内置贯通道 |
-| `closeCouplingGap` | `false` | 缩小车厢之间的间隙 |
-| `legacyCouplingGap` | `0` | 增加旧版车辆的车厢间距，范围为 0～4 格 |
-| `legacyVariationCarFilter` | `true` | 避免头车与中间车的外壳重叠 |
-| `legacyBogiesAtCarEnds` | `true` | 旧版车辆的转向架位置不正确时设为 `false` |
-| `legacyDoorways` | `false` | 旧版车辆开门后无法通过车门时设为 `true` |
-| `legacyWalkways` | `false` | 旧版车辆的车厢缺少地板时设为 `true` |
-| `mirrorReversedDoorways` | `false` | 反向车厢的门洞位于错误一侧时设为 `true` |
-| `fixLegacyPlugDoorX` | `false` | 旧版车辆塞拉门的开启方向不正确时设为 `true` |
-| `legacyDefaultTextureFallback` | `true` | 为旧版资源包查找 `default.png` |
-| `acceptLegacyPackFormats` | `true` | 允许加载为旧版 Minecraft 制作的资源包 |
-| `legacyVehicleTakeover` | `false` | 实验性功能，由 RTE 直接渲染旧版 OBJ 车辆 |
-| `scriptEngine` | `"auto"` | 脚本引擎。设为 `"rhino"` 或 `"graal"` 时，对所有资源包强制使用指定引擎 |
-| `jcmJsChoice` | `0` | 与 JCM 共存时的脚本运行方式：`0` 未选择，`1` 由 JCM 运行，`2` 两者均运行，`3` 自动去重 |
+| `railAngle` | `"rte"` | 轨道角度 |
+| `nodePlacement` | `"rte"` | 节点放置 |
+| `railPreviewAngle` | `"rte"` | 轨道预览的角度 |
+| `railOneWayArrow` | `"rte"` | 单向轨道箭头 |
+| `meshOptimize` | `"other"` | 模型优化 |
+| `scriptVehicle` | `"dedupe"` | 列车脚本 |
+| `scriptEyecandy` | `"dedupe"` | 装饰物件脚本 |
+
+### 诊断
+
+仅在排查问题时启用，完成后应关闭。
+
+| 配置键 | 默认值 | 取值 | 说明 |
+|---|---|---|---|
+| `enableRenderDiagnostics` | `false` | `true`、`false` | **渲染诊断**。在日志中记录渲染信息 |
+| `scriptDebugOverlay` | `false` | `true`、`false` | **显示 JS 调试信息** |
+| `traceDoorSides` | `false` | `true`、`false` | 在日志中记录车门侧别的判定过程。仅配置文件 |
+| `traceStationTiming` | `false` | `true`、`false` | 在日志中记录脚本读取的到站时间。仅配置文件 |
+| `reportMissingResourcePacks` | `false` | `true`、`false` | 将装饰物件所缺少的资源包列入加载错误界面。仅配置文件 |
+
+### 调整控件的范围
+
+以下配置键用于设置编辑窗口中各滑块的范围，均可在配置界面中修改。每一项包含 `min`（最小值）、`max`（最大值）、`step`（分段数）和 `modes`（控件样式，由程序维护）。
+
+| 配置键 | 默认范围 | 用途 |
+|---|---|---|
+| `eyecandy_screen.translation` | `-1`～`1`，`40` 段 | 装饰物件的平移 |
+| `eyecandy_screen.rotation` | `-180`～`180`，`36` 段 | 装饰物件的旋转 |
+| `eyecandy_screen.scale` | `-2`～`2`，`40` 段 | 装饰物件的缩放 |
+| `direct_node_screen` | `0`～`180`，`180` 段 | 直线节点的角度 |
+| `roll_angles_list_entry.rotation` | `-20`～`20`，`80` 段 | 超高角度 |
+| `roll_angles_list_entry.offset` | `0`～`1`，`10000` 段 | 旋转中心偏移 |
+
+`custom` 用于保存资源包脚本登记的自定义选项，可在配置界面底部修改。
 
 ### 服务端选项
 
-以下选项位于存档目录的 `rte_config.json` 中。
+以下配置键位于存档目录的 `rte_config.json` 中。
 
-| 选项 | 默认值 | 说明 |
-|---|---|---|
-| `enableAutoTangent` | `false` | 新建轨道时自动与相邻轨道对齐，偏差不超过 15° 时生效 |
-| `manualNotchMultiplier` | `1` | 手动驾驶的档位倍数，范围为 1～10。数值越大，档位划分越细 |
-| `crossingInterlock` | `false` | [道口互锁](#道口互锁) |
-| `allowVehiclePathSync` | `true` | 允许客户端获取列车的完整路径，以提高到站时间的准确性 |
-| `allowVehicleMarkerSync` | `true` | 在仪表板地图上显示加载范围以外的列车 |
-| `allowFullRailSync` | `true` | 在仪表板地图上显示加载范围以外的轨道 |
-| `webMapEnabled` | `true` | 启用在线线路图 |
-| `webMapPublic` | `false` | 允许其他计算机访问在线线路图 |
-| `webMapRequireLogin` | `false` | 要求登录后查看在线线路图 |
-| `webMapShowPlayers` | `false` | 在在线线路图上显示玩家位置 |
-| `webDispatchOpLevel` | `2` | 调度操作所需的管理员等级，范围为 0～4。设为 `0` 时，所有已登录玩家均可进行调度 |
-| `webDispatchBroadcast` | `false` | 在聊天栏中通知调度操作 |
-| `webMapTerrain` | `true` | 绘制地形 |
-| `terrainChunksPerTick` | `4` | 每个游戏刻绘制的区块数量上限，范围为 1～64。服务端性能不足时可减小 |
-| `terrainScanChunksPerTick` | `0` | 每个游戏刻从存档读取的历史区块数量，范围为 0～16。`0` 表示关闭 |
-| `enableNetworkDiagnostics` | `false` | 网络诊断，仅在排查问题时启用 |
+| 配置键 | 默认值 | 取值 | 说明 |
+|---|---|---|---|
+| `enableRailExtras` | `true` | `true`、`false` | 为兼容旧配置保留，当前版本中不影响功能 |
+| `enableAutoTangent` | `false` | `true`、`false` | 新建轨道时自动与相邻轨道对齐，偏差不超过 15° 时生效 |
+| `manualNotchMultiplier` | `1` | 1～10 | 手动驾驶的档位倍数。数值越大，档位划分越细 |
+| `crossingInterlock` | `false` | `true`、`false` | [道口互锁](#道口互锁) |
+| `allowVehiclePathSync` | `true` | `true`、`false` | 允许客户端获取列车的完整路径，以提高到站时间的准确性 |
+| `allowVehicleMarkerSync` | `true` | `true`、`false` | 在仪表板地图上显示加载范围以外的列车 |
+| `allowFullRailSync` | `true` | `true`、`false` | 在仪表板地图上显示加载范围以外的轨道 |
+| `webMapEnabled` | `true` | `true`、`false` | 启用在线线路图 |
+| `webMapPublic` | `false` | `true`、`false` | 允许其他计算机访问在线线路图 |
+| `webMapRequireLogin` | `false` | `true`、`false` | 要求登录后查看在线线路图 |
+| `webMapShowPlayers` | `false` | `true`、`false` | 在在线线路图上显示玩家位置 |
+| `webDispatchOpLevel` | `2` | 0～4 | 调度操作所需的管理员等级。设为 `0` 时，所有已登录玩家均可进行调度 |
+| `webDispatchBroadcast` | `false` | `true`、`false` | 在聊天栏中通知调度操作 |
+| `webMapTerrain` | `true` | `true`、`false` | 绘制地形 |
+| `terrainChunksPerTick` | `4` | 1～64 | 每个游戏刻绘制的区块数量上限。服务端性能不足时可减小 |
+| `terrainScanChunksPerTick` | `0` | 0～16 | 每个游戏刻从存档读取的历史区块数量，`0` 表示关闭 |
+| `enableNetworkDiagnostics` | `false` | `true`、`false` | 网络诊断，仅在排查问题时启用 |
 
 从旧版本升级的存档保留原有数值。升级后服务端性能下降时，应检查 `terrainScanChunksPerTick` 是否为 `0`。
 

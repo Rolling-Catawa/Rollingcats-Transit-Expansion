@@ -3,7 +3,7 @@ import re
 
 REPO = Path(__file__).resolve().parents[1]
 MODULES = Path.home() / '.gradle/caches/modules-2/files-2.1'
-REMAPPED = REPO / '.gradle/loom-cache/remapped_mods/remapped/local/mtr'
+REMAPPED = 'loom-cache/remapped_mods/remapped/local/mtr'
 
 
 def version_key(text):
@@ -17,8 +17,9 @@ def gson_jar(modules=MODULES):
     return max(jars, key=lambda p: version_key(p.parents[1].name))
 
 
-def mtr_jar(remapped=REMAPPED):
-    jars = [p for p in remapped.glob('MTR-fabric-*/*/*.jar') if not p.name.endswith('-sources.jar')]
+def mtr_jar(cache=REPO / '.gradle'):
+    jars = [p for root in (cache, *cache.glob('matrix-cache-*'))
+            for p in (root / REMAPPED).glob('MTR-fabric-*/*/*.jar') if not p.name.endswith('-sources.jar')]
     if not jars:
-        raise SystemExit(f'No remapped MTR jar found under {remapped}')
+        raise SystemExit(f'No remapped MTR jar found under {cache}')
     return min(jars, key=lambda p: (p.parent.name != '4.0.5', version_key(p.parent.name)))

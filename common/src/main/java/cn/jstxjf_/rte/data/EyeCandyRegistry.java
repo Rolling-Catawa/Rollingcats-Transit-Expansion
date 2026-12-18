@@ -112,17 +112,19 @@ public class EyeCandyRegistry {
                                         register(key, loadFromJson(resourceManager, key, obj, baseGroup, namespace));
                                     } catch (MissingDependencyException ignored) {
                                     } catch (java.io.IOException missingFile) {
-                                        RTE.LOGGER.warn("[EyeCandy] skipped {} in {}: {}", key, entryKey, missingFile.getMessage());
+                                        RTE.LOGGER.warn("[EyeCandy] skipped {} in {} from {}: {}", key, entryKey, packId, missingFile.getMessage());
                                     } catch (Exception entryEx) {
-                                        RTE.LOGGER.error("Failed loading eye-candy entry " + key + " in " + entryKey, entryEx);
+                                        RTE.LOGGER.error("Failed loading eye-candy entry " + key + " in " + entryKey + " from " + packId, entryEx);
                                         MtrModelRegistryUtil.recordLoadingError(
                                             "Failed loading eye-candy entry " + key + " in " + entryKey, entryEx);
                                     }
                                 }
                             }
                         }
+                    } catch (java.io.IOException missingFile) {
+                        RTE.LOGGER.warn("[EyeCandy] skipped {} from {}: {}", entryKey, entryValue.sourcePackId(), missingFile.getMessage());
                     } catch (Exception ex) {
-                        RTE.LOGGER.error("Failed loading eye-candy: " + entryKey.toString(), ex);
+                        RTE.LOGGER.error("Failed loading eye-candy: " + entryKey + " from " + entryValue.sourcePackId(), ex);
                         MtrModelRegistryUtil.recordLoadingError("Failed loading eye-candy " + entryKey, ex);
                     }
                 }

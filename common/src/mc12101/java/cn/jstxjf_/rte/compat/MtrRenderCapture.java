@@ -33,6 +33,10 @@ public final class MtrRenderCapture {
         render = null;
     }
 
+    public static int currentCar() {
+        return carNumber;
+    }
+
     public static PositionAndRotation absoluteFor(VehicleExtension currentVehicle, int currentCar) {
         return currentVehicle == vehicle && currentCar == carNumber ? absolute : null;
     }

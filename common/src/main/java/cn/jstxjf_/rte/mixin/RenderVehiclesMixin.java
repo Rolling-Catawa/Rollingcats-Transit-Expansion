@@ -301,13 +301,7 @@ public class RenderVehiclesMixin {
             return smt;
         }
         try {
-            float rollDegrees = 0;
-            if (state.vehicle instanceof cn.jstxjf_.rte.data.TrainExtraSupplier && !cn.jstxjf_.rte.ClientConfig.vanillaVehicleMode) {
-                final float roll = cn.jstxjf_.rte.data.TrainExtraSupplier.getRollAngleAt(state.vehicle, state.carNumber);
-                final boolean reversed = ((cn.jstxjf_.rte.data.TrainExtraSupplier) state.vehicle).getVehicleReversed();
-                rollDegrees = (float) Math.toDegrees(reversed ? roll : -roll);
-            }
-            VehicleLightRenderer.queue(state, RTE_CAR_RESOURCE.get(), rollDegrees);
+            VehicleLightRenderer.queue(state, RTE_CAR_RESOURCE.get());
         } catch (Throwable ignored) {
         }
         return smt;
@@ -374,6 +368,10 @@ public class RenderVehiclesMixin {
             PositionAndRotation positionAndRotation, boolean useOffset,
             double vehicleLength, double width, double height, double yOffset, double zOffset,
             double oscillationAmount, boolean isOnRoute, CallbackInfo ci) {
+        final RenderVehicleCarFrameState carState = RTE_CAR_FRAME_STATE.get();
+        if (carState != null && (Object) previousConnectionPositions instanceof cn.jstxjf_.rte.render.train.ConnectionOwner owner) {
+            owner.rte$enterCar(carState.carNumber);
+        }
         if (canHaveLight && shouldRender1 && previousConnectionPositions instanceof PreviousConnectionPositionsAccessor accessor) {
             final Vector prevPos1 = accessor.rte$getPosition1();
             final Vector prevPos2 = accessor.rte$getPosition2();

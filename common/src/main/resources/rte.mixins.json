@@ -46,6 +46,7 @@
     "MinecraftModelResourceAccessor",
     "ModelBakeryMixin",
     "PreviousConnectionPositionsAccessor",
+    "PreviousConnectionPositionsMixin",
     "RenderVehiclesMixin",
     "RenderRailsMixin",
     "RenderRailsZRollMixin",

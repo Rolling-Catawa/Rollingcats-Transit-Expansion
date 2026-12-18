@@ -542,6 +542,9 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         if (railExtra == null) {
             return new String[]{"(???)"};
         }
+        if (RailExtraSupplier.usesBezierCurve(railExtra.getPathMode()) && railExtra.getBezierCurve() != null) {
+            return new String[]{t("gui.rte.brush_edit_rail.vertical_curve_radius_bezier")};
+        }
         final int height = Math.abs(railExtra.getHeight());
         final double length = railExtra.getLength();
         final double maxRadius = height == 0 ? 0 : (height * height + length * length) / (height * 4D);
@@ -577,7 +580,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         final float length = (float) railExtra.getLength();
 
         ImGui.indent();
-        if (ImGui.sliderFloat(t("gui.rte.brush_edit_rail.offset_input") + "###roll_offset", rollOffset, offset.min, offset.max, "%.4f m")) {
+        if (sliderWithInput("roll_offset", t("gui.rte.brush_edit_rail.offset_input"), rollOffset, offset.min, offset.max, "%.4f m", "%.4f")) {
             railExtra.setRollingOffset(rollOffset[0]);
             rte$refreshPreview();
             rte$updateBrushTag(tag -> tag.putFloat("RollingOffset", rollOffset[0]), false);
@@ -654,17 +657,33 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         if (rollSelected >= 0 && rollSelected < rollNodes.size()) {
             final float[] node = rollNodes.get(rollSelected);
             final float[] positionHolder = {node[0]};
-            if (ImGui.sliderFloat(t("gui.rte.brush_edit_rail.position_input") + "###roll_pos", positionHolder, 0f, length, "%.2f m")) {
+            if (sliderWithInput("roll_pos", t("gui.rte.brush_edit_rail.position_input"), positionHolder, 0f, length, "%.2f m", "%.2f")) {
                 node[0] = positionHolder[0];
                 pushRollChanges();
             }
             final float[] angleHolder = {(float) Math.toDegrees(node[1])};
-            if (ImGui.sliderFloat(t("gui.rte.brush_edit_rail.angle_input") + "###roll_angle", angleHolder, rotation.min, rotation.max, "%.2f°")) {
+            if (sliderWithInput("roll_angle", t("gui.rte.brush_edit_rail.angle_input"), angleHolder, rotation.min, rotation.max, "%.2f°", "%.2f")) {
                 node[1] = (float) Math.toRadians(angleHolder[0]);
                 pushRollChanges();
             }
         }
         ImGui.unindent();
+    }
+
+    private static boolean sliderWithInput(String id, String label, float[] value, float min, float max, String sliderFormat, String inputFormat) {
+        final float width = ImGui.calcItemWidth();
+        final float spacing = ImGui.getStyle().getItemInnerSpacingX();
+        final float inputWidth = width * 0.3f;
+        ImGui.setNextItemWidth(width - inputWidth - spacing);
+        boolean changed = ImGui.sliderFloat("###" + id, value, min, max, sliderFormat);
+        ImGui.sameLine(0, spacing);
+        ImGui.setNextItemWidth(inputWidth);
+        final ImFloat typed = new ImFloat(value[0]);
+        if (ImGui.inputFloat(label + "###" + id + "_input", typed, 0, 0, inputFormat) && Float.isFinite(typed.get())) {
+            value[0] = Math.max(min, Math.min(max, typed.get()));
+            changed = true;
+        }
+        return changed;
     }
 
     private void alignJunctionNode(float distance, float angle) {

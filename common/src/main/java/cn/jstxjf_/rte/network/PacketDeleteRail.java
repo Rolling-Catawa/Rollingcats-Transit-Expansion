@@ -42,7 +42,7 @@ public class PacketDeleteRail extends RtePacket {
             }
             if (!cn.jstxjf_.rte.util.RailEditPermission.allowedRailId(player, railId)
                 || !cn.jstxjf_.rte.util.RailEditPermission.allowedRailId(player, reverseRailId)) {
-                cn.jstxjf_.rte.util.RailEditPermission.logRejected("PacketDeleteRail", player);
+                cn.jstxjf_.rte.util.RailEditPermission.rejectRailEdit("PacketDeleteRail", player, railId, reverseRailId);
                 return;
             }
             final Set<String> deleted = new LinkedHashSet<>();

@@ -5,6 +5,7 @@ import os, subprocess, tempfile, shutil, sys
 repo = Path(__file__).resolve().parents[2]
 SOURCES = [
     'util/RailEditRules',
+    'util/RailSampling',
     'util/LightFallback',
     'util/MarkerInterpolation',
     'mechanism/RailPose',

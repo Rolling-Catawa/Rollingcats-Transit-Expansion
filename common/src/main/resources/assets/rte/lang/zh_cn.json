@@ -1,4 +1,9 @@
 {
+  "gui.rte.brush_edit_rail.vertical_curve_placement": "纵曲线位置",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.both": "两端（默认）",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.low": "仅低端",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.high": "仅高端",
+  "gui.rte.brush_edit_rail.vertical_curve_open_end_gradient": "没有纵曲线那一端的坡度: %s‰",
   "gui.rte.brush_edit_rail.vertical_curve_radius_bezier": "此轨道是贝塞尔曲线，纵曲线半径不起作用；请用节点的俯仰角调整坡度",
   "gui.rte.rail_edit.too_far": "未保存：请站在离轨道 %s 格以内再修改",
   "gui.rte.rail_edit.not_allowed": "未保存：你没有在这里修改轨道的权限",

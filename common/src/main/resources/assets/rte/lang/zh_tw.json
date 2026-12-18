@@ -1,4 +1,9 @@
 {
+  "gui.rte.brush_edit_rail.vertical_curve_placement": "縱曲線位置",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.both": "兩端（預設）",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.low": "僅低端",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.high": "僅高端",
+  "gui.rte.brush_edit_rail.vertical_curve_open_end_gradient": "沒有縱曲線那一端的坡度: %s‰",
   "gui.rte.brush_edit_rail.vertical_curve_radius_bezier": "此軌道是貝茲曲線，縱曲線半徑不起作用；請用節點的俯仰角調整坡度",
   "gui.rte.rail_edit.too_far": "未儲存：請站在離軌道 %s 格以內再修改",
   "gui.rte.rail_edit.not_allowed": "未儲存：你沒有在這裡修改軌道的權限",

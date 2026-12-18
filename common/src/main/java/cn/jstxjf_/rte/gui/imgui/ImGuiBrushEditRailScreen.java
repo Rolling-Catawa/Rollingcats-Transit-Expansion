@@ -10,6 +10,7 @@ import cn.jstxjf_.rte.network.PacketUpdateRail;
 import cn.jstxjf_.rte.util.RailBrushHelper;
 import cn.jstxjf_.rte.util.RailCollisionManager;
 import cn.jstxjf_.rte.util.RailRebuildHelper;
+import cn.jstxjf_.rte.util.RailVerticalProfile;
 import imgui.ImGui;
 import imgui.flag.ImGuiCond;
 import imgui.flag.ImGuiWindowFlags;
@@ -40,6 +41,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
     private final ImInt openingDirection = new ImInt(0);
     private final ImString railType = new ImString(64);
     private final ImFloat verticalCurveRadius = new ImFloat(0);
+    private final ImInt verticalCurvePlacement = new ImInt(RailVerticalProfile.BOTH_ENDS);
     private final ImInt speedLimitKph = new ImInt(0);
     private final ImFloat collisionWidth = new ImFloat(3F);
     private final ImFloat collisionHeight = new ImFloat(0.25F);
@@ -64,6 +66,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         openingDirection.set(brushTag.getInt("OpeningDirection"));
         railType.set(brushTag.contains("RailType") ? brushTag.getString("RailType") : RailRebuildHelper.getStoredOrInferredRailTypeName(pickedRail));
         verticalCurveRadius.set(brushTag.contains("VerticalCurveRadius") ? brushTag.getFloat("VerticalCurveRadius") : (railExtra != null ? railExtra.getVerticalCurveRadius() : 0f));
+        verticalCurvePlacement.set(RailVerticalProfile.sanitize(brushTag.contains("VerticalCurvePlacement") ? brushTag.getInt("VerticalCurvePlacement") : railExtra != null ? railExtra.getVerticalCurvePlacement() : RailVerticalProfile.BOTH_ENDS));
         speedLimitKph.set(brushTag.contains("SpeedLimitKph") ? brushTag.getInt("SpeedLimitKph") : RailRebuildHelper.getStoredOrCurrentSpeedLimitKph(pickedRail));
         collisionWidth.set(brushTag.contains("CollisionWidth") ? brushTag.getFloat("CollisionWidth") : railExtra != null ? railExtra.getCollisionWidth() : 3F);
         collisionHeight.set(brushTag.contains("CollisionHeight") ? brushTag.getFloat("CollisionHeight") : railExtra != null ? railExtra.getCollisionHeight() : 0.25F);
@@ -125,7 +128,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         ImGui.sameLine();
         if (ImGui.button(t("gui.rte.brush_edit_rail.clear_brush") + "###brush_clear")) {
             rte$updateBrushTag(tag -> {
-                for (final String key : new String[]{"ModelKey", "ModelKeys", "VerticalCurveRadius", "RollAngleMap",
+                for (final String key : new String[]{"ModelKey", "ModelKeys", "VerticalCurveRadius", "VerticalCurvePlacement", "RollAngleMap",
                     "RollingOffset", "RailType", "SpeedLimitKph", "OpeningDirection", "RenderReversed",
                     "CollisionEnabled", "CollisionWidth", "CollisionHeight", "CollisionLength", "CollisionSpacing",
                     "CollisionYOffset", "CollisionSideOffset", "CollisionColumns"}) {
@@ -317,14 +320,19 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             rte$updateBrushTag(tag -> {
                 if (!vcrEnabled) {
                     tag.putFloat("VerticalCurveRadius", verticalCurveRadius.get());
+                    tag.putInt("VerticalCurvePlacement", verticalCurvePlacement.get());
                 } else {
                     tag.remove("VerticalCurveRadius");
+                    tag.remove("VerticalCurvePlacement");
                 }
             });
         }
         if (vcrEnabled) {
             if (ImGui.inputFloat(t("gui.rte.brush_edit_rail.vertical_curve_radius") + "###brush_vcr", verticalCurveRadius)) {
                 rte$updateBrushTag(tag -> tag.putFloat("VerticalCurveRadius", verticalCurveRadius.get()));
+            }
+            if (ImGui.combo(t("gui.rte.brush_edit_rail.vertical_curve_placement") + "###brush_vcp", verticalCurvePlacement, verticalPlacementLabels())) {
+                rte$updateBrushTag(tag -> tag.putInt("VerticalCurvePlacement", verticalCurvePlacement.get()));
             }
             for (final String line : verticalValueLines(verticalCurveRadius.get())) {
                 ImGui.textDisabled(line);
@@ -538,6 +546,14 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         return Float.isFinite(value) ? Math.max(min, Math.min(max, value)) : min;
     }
 
+    static String[] verticalPlacementLabels() {
+        return new String[]{
+            t("gui.rte.brush_edit_rail.vertical_curve_placement.both"),
+            t("gui.rte.brush_edit_rail.vertical_curve_placement.low"),
+            t("gui.rte.brush_edit_rail.vertical_curve_placement.high")
+        };
+    }
+
     private String[] verticalValueLines(float verticalRadius) {
         if (railExtra == null) {
             return new String[]{"(???)"};
@@ -546,6 +562,13 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             return new String[]{t("gui.rte.brush_edit_rail.vertical_curve_radius_bezier")};
         }
         final int height = Math.abs(railExtra.getHeight());
+        if (verticalCurvePlacement.get() != RailVerticalProfile.BOTH_ENDS) {
+            final double baseLength = railExtra.getBaseLength();
+            return new String[]{
+                t("gui.rte.brush_edit_rail.vertical_curve_radius_values.2", String.format(Locale.ROOT, "%.1f", RailVerticalProfile.maximumRadius(height, baseLength))),
+                t("gui.rte.brush_edit_rail.vertical_curve_open_end_gradient", String.format(Locale.ROOT, "%.1f", RailVerticalProfile.openEndGradient(height, baseLength, verticalRadius) * 1000D))
+            };
+        }
         final double length = railExtra.getLength();
         final double maxRadius = height == 0 ? 0 : (height * height + length * length) / (height * 4D);
         final double gradient;
@@ -831,6 +854,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
                     tag.putString("ModelKeys", RailBrushHelper.joinModelKeys(modelKeys));
                 }
                 tag.putFloat("VerticalCurveRadius", source.getVerticalCurveRadius());
+                tag.putInt("VerticalCurvePlacement", source.getVerticalCurvePlacement());
                 tag.putFloat("RollingOffset", source.getRollingOffset());
                 tag.putInt("OpeningDirection", source.getOpeningDirection());
                 tag.putInt("SpeedLimitKph", source.getSpeedLimitKph());

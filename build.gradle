@@ -224,6 +224,12 @@ def gangwayPolicyTests = tasks.register('gangwayPolicyTests', Exec) {
     commandLine rtePython, rootProject.file('tests/gangway_policy/run.py')
 }
 
+def verticalProfileTests = tasks.register('verticalProfileTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/vertical_profile/run.py')
+}
+
 def mixinLambdaTargetTests = tasks.register('mixinLambdaTargetTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
@@ -331,7 +337,7 @@ tasks.register('collectJars', Copy) {
 
 tasks.register('verifyDistribution') {
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, sliceDirectionTests, legacyObjPositionTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, sliceDirectionTests, legacyObjPositionTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.data;
 
+import cn.jstxjf_.rte.util.RailVerticalProfile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,10 @@ public interface RailExtraSupplier {
     float getVerticalCurveRadius();
 
     void setVerticalCurveRadius(float value);
+
+    int getVerticalCurvePlacement();
+
+    void setVerticalCurvePlacement(int value);
 
     int getHeight();
 
@@ -164,7 +169,12 @@ public interface RailExtraSupplier {
 
     default boolean usesExtendedGeometry() {
         return (usesBezierCurve(getPathMode()) && getBezierCurve() != null) || hasNodeOffset()
-            || !getMechanismTransform().isIdentity();
+            || !getMechanismTransform().isIdentity() || hasVerticalProfile();
+    }
+
+    default boolean hasVerticalProfile() {
+        return (getVerticalCurveRadius() != 0 || getVerticalCurvePlacement() != RailVerticalProfile.BOTH_ENDS)
+            && !(usesBezierCurve(getPathMode()) && getBezierCurve() != null) && getHeight() != 0;
     }
 
     boolean isStraightOnly();
@@ -190,6 +200,8 @@ public interface RailExtraSupplier {
     Rail getTransposition();
 
     double getPositionY(double rawValue);
+
+    double getBasePositionY(double distanceFromPosition1);
 
     boolean couldSwitchModeTo(int mode);
 

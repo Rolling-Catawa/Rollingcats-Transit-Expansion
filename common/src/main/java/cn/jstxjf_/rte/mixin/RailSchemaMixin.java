@@ -62,6 +62,7 @@ public abstract class RailSchemaMixin {
         });
         reader.unpackBoolean("rte_is_secondary_dir", self::setRenderReversed);
         reader.unpackDouble("rte_vertical_curve_radius", value -> self.setVerticalCurveRadius((float) value));
+        reader.unpackInt("rte_vertical_curve_placement", self::setVerticalCurvePlacement);
         reader.unpackString("rte_rail_type", self::setRailType);
         reader.unpackInt("rte_speed_limit_kph", self::setSpeedLimitKph);
         reader.unpackString("rte_mech_group", self::setMechanismGroup);
@@ -195,6 +196,7 @@ public abstract class RailSchemaMixin {
         writer.writeBoolean("rte_is_secondary_dir", self.getRenderReversed());
         writer.writeBoolean("rte_one_way_direction_v2", true);
         writer.writeDouble("rte_vertical_curve_radius", self.getVerticalCurveRadius());
+        writer.writeInt("rte_vertical_curve_placement", self.getVerticalCurvePlacement());
         writer.writeString("rte_rail_type", self.getRailType());
         writer.writeInt("rte_speed_limit_kph", self.getSpeedLimitKph());
         if (!self.getMechanismGroup().isEmpty()) {

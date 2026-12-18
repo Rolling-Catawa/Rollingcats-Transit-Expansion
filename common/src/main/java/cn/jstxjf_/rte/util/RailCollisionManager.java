@@ -118,6 +118,7 @@ public final class RailCollisionManager {
             value = 31 * value + Double.doubleToLongBits(extra.getNodePitch1());
             value = 31 * value + Double.doubleToLongBits(extra.getNodePitch2());
             value = 31 * value + Float.floatToIntBits(extra.getVerticalCurveRadius());
+            value = 31 * value + extra.getVerticalCurvePlacement();
             value = 31 * value + Float.floatToIntBits(extra.getRollingOffset());
             value = 31 * value + (extra.getRollAngleMap() == null ? 0 : extra.getRollAngleMap().hashCode());
             value = 31 * value + Double.doubleToLongBits(extra.getExtraAngle1Rad());

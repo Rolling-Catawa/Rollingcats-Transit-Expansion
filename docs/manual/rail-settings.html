@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轨道设置 · RTE 操作手册</title>
+<meta name="description" content="可通过以下两种方式打开“轨道设置”窗口：">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html" class="on">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 轨道设置</div>
+<h1>轨道设置</h1>
+<h2 id="打开窗口">打开窗口</h2>
+<p>可通过以下两种方式打开“轨道设置”窗口：</p>
+<ul>
+<li><strong>按键</strong>：将准星对准轨道的任意位置，按 <code>R</code> 键。</li>
+<li><strong>MTR 的“刷”</strong>：手持“刷”，潜行并右键点击轨道节点。节点连接多段轨道时，选中玩家所面向的一段。</li>
+</ul>
+<div class="warn">手持“刷”且<strong>未潜行时右键点击节点，会立即将刷子中的设置应用到轨道</strong>。仅需查看设置时，应保持潜行状态。</div>
+<p>修改已有轨道时，玩家与轨道最近点的距离不得超过 128 格，并须具有该位置的建造权限。修改被服务端拒绝时，屏幕上会显示原因，轨道恢复为修改前的状态。</p>
+<h2 id="窗口构成">窗口构成</h2>
+<p>窗口自上而下分为以下部分：</p>
+<ol>
+<li><strong>节点与路径</strong>：调整节点角度，或打开路径编辑器。</li>
+<li><strong>线形评级</strong>：显示长度、最小半径、最大坡度和建议速度，参见<a href="#线形评级">线形评级</a>。</li>
+<li><strong>轨道线形工具</strong>：平行线复制、沿线阵列等，参见<a href="alignment-tools.html">轨道线形工具</a>。</li>
+<li><strong>刷子设置</strong>：轨道的各项属性，参见<a href="#轨道属性">轨道属性</a>。</li>
+<li><strong>列车经过时写入</strong>与<strong>轨道脚本</strong>：参见<a href="train-data.html">列车数据写入</a>和<a href="mechanisms.html">轨道机构</a>。</li>
+</ol>
+<h2 id="轨道属性">轨道属性</h2>
+<p>每个项目前均有复选框。<strong>仅勾选的项目会写入轨道</strong>，未勾选的项目保持不变。</p>
+<div class="tw"><table>
+<thead><tr><th>项目</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>应用开门方向</td><td>0 为不开门，1 为左侧，2 为右侧，3 为两侧</td></tr>
+<tr><td>应用轨道类型</td><td>MTR 的轨道类型名称。名称无效时文字显示为红色，且不会应用</td></tr>
+<tr><td>应用模型</td><td>轨道外观。点击“选择…”选取；点击“再加一个”可叠加多个模型，例如在钢轨上叠加第三轨</td></tr>
+<tr><td>更改纵曲线半径</td><td>坡道端部的竖向过渡，参见<a href="vertical-curves.html">坡度与纵曲线</a></td></tr>
+<tr><td>应用限速</td><td>该轨道的最高速度，单位为 km/h</td></tr>
+<tr><td>应用轨道碰撞箱</td><td>参见<a href="rail-collision.html">轨道碰撞箱</a></td></tr>
+<tr><td>应用滚转</td><td>参见<a href="cant.html">超高</a></td></tr>
+<tr><td>镜像轨道方向</td><td>左右翻转轨道外观，例如改变黄色虚实线的虚线侧</td></tr>
+</tbody></table></div>
+<h2 id="批量应用轨道设置">批量应用轨道设置</h2>
+<ol>
+<li>手持 MTR 的“刷”，打开已完成设置的轨道。</li>
+<li>点击“格式刷提取（吸取当前轨道配置）”，将该轨道的设置存入刷子。</li>
+<li>取消勾选无需复制的项目。</li>
+<li>点击“应用并返回”。</li>
+<li>手持“刷”，依次右键点击其他轨道的节点。</li>
+</ol>
+<p>如需清除刷子中的设置，在窗口中点击“清空刷子”。</p>
+<h2 id="线形评级">线形评级</h2>
+<div class="tw"><table>
+<thead><tr><th>评级</th><th>最小水平半径</th><th>最大坡度</th></tr></thead>
+<tbody>
+<tr><td>绿色“舒适”</td><td>不小于 120 m</td><td>不大于 45‰</td></tr>
+<tr><td>黄色“较急”</td><td>35～120 m</td><td>45‰～90‰</td></tr>
+<tr><td>红色“过急”</td><td>小于 35 m</td><td>大于 90‰</td></tr>
+</tbody></table></div>
+<p>评级取两项指标中较差的一项。坡度以千分比表示，45‰ 即水平前进 1000 格时升高 45 格。“建议速度”根据弯道半径计算，仅供参考，不会改变轨道限速。</p>
+<div class="pager"><a href="keys.html">← 键位与命令</a><a href="path-modes.html">路径模式 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

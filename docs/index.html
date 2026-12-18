@@ -104,6 +104,7 @@ footer a{color:var(--muted)}
     <a href="#features">功能</a>
     <a href="#download">下载</a>
     <a href="#docs" class="opt">文档</a>
+    <a href="manual/index.html">手册</a>
     <a href="wiki/index.html">Wiki</a>
     <a href="js/index.html">JS 手册</a>
     <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion">GitHub</a>
@@ -111,91 +112,100 @@ footer a{color:var(--muted)}
 </div></div>
 
 <header><div class="wrap">
-  <div class="tag">1.0.0-beta.4 · Minecraft 1.20.1 / 1.20.4 · Fabric / Forge</div>
+  <div class="tag">1.0.0-hotfix.4 · Minecraft 1.19.2 / 1.20.1 / 1.20.4 / 1.21.1</div>
   <h1>Rollingcats Transit Expansion</h1>
-  <p class="lead">MTR 4.0 的附属模组。可以精细调整轨道的弯道、坡度和超高，放置自由节点，让轨道可以站人，让列车重联运行，也能让很多旧版资源包在 MTR 4 下正常使用。</p>
-  <p class="meta">需要先安装 MTR 4.0 及以上版本和 Architectury API。</p>
+  <p class="lead">Minecraft Transit Railway 4 的附属模组，提供轨道线形编辑、隧道与桥梁施工、接触网布置、在线线路图，以及旧版资源包兼容功能。</p>
+  <p class="meta">需要 MTR 4.0.5 及以上版本和 Architectury API。Minecraft 1.21.1 需要 MTR 4.1.0-beta.2 及以上版本。</p>
   <div class="btns">
-    <a class="btn primary" href="#download">下载</a>
+    <a class="btn primary" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases">下载</a>
+    <a class="btn" href="manual/index.html">操作手册</a>
     <a class="btn" href="wiki/index.html">物品 Wiki</a>
     <a class="btn" href="js/index.html">JS 脚本手册</a>
-    <a class="btn" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/MANUAL.md">使用手册</a>
     <a class="btn" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/FEATURES.md">功能列表</a>
-    <a class="btn" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a>
+    <a class="btn" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a>
   </div>
 </div></header>
 
 <section id="features"><div class="wrap">
   <h2>主要功能</h2>
   <div class="grid">
-    <div class="item"><h3>车辆灯光<span class="new">beta.4</span></h3><p>列车上线后亮起车头灯和尾灯。车头灯有柔和的光束，会照亮前方的轨道和地面，开光影也能用。灯的位置从车辆模型里读取。</p></div>
-    <div class="item"><h3>轨道脚本与机构<span class="new">beta.4</span></h3><p>把几段轨道编成一组，挂上 JS 脚本，就能做转车台、移车台、开合桥。机构没对准时列车会停下等待。</p></div>
-    <div class="item"><h3>公路标线<span class="new">beta.4</span></h3><p>车道线、停止线、人行横道，像铺轨道一样铺，会贴着地面和台阶走。</p></div>
-    <div class="item"><h3>列车外部碰撞箱<span class="new">beta.4</span></h3><p>可以站在车顶跟车走，车身挡住玩家，开门时照常上车。默认关闭。</p></div>
-    <div class="item"><h3>自由节点</h3><p>节点可以放在方块之间的任意位置，也能贴在墙上、调整朝向，用拖拽手柄移动和旋转。</p></div>
-    <div class="item"><h3>轨道碰撞箱</h3><p>轨道上可以站人、走路。可以设成多列，中间留空。</p></div>
-    <div class="item"><h3>列车重联与混编</h3><p>两组车可以连成一列跑，不同车型也行。每组车的屏幕和车号各自显示正确。</p></div>
-    <div class="item"><h3>轨道线形</h3><p>弯道有多种画法，坡道可以设竖曲线，坡度用千分比显示。</p></div>
-    <div class="item"><h3>超高</h3><p>弯道可以向内倾斜，车体、视角和车上的玩家会一起倾斜。</p></div>
-    <div class="item"><h3>复合构建器</h3><p>画一次隧道或桥梁的截面，沿着轨道一次铺完。遇到弯道和超高会自动跟着转。</p></div>
-    <div class="item"><h3>接触网规划器</h3><p>沿轨道自动摆放接触网支柱和导线，间距、高度都能调。需要安装 MSD。</p></div>
-    <div class="item"><h3>旧版资源包兼容</h3><p>让很多 MTR 3 时代的车辆资源包在 MTR 4 下能用。每项兼容处理都能单独关掉。</p></div>
-    <div class="item"><h3>资源包工作台</h3><p>在游戏里查看和修改车辆资源，导出成资源包，可以连车辆音效一起导出。</p></div>
-    <div class="item"><h3>JavaScript 脚本</h3><p>资源包可以用脚本做车内屏幕、动态贴图、声音和粒子。<a href="js/index.html">查看手册</a></p></div>
+    <div class="item"><h3><a href="manual/path-modes.html">轨道线形</a></h3><p>提供四种路径模式。坡道可设置纵曲线，并可仅在一端设置，使长坡道的接头保持连续。</p></div>
+    <div class="item"><h3><a href="manual/cant.html">超高</a></h3><p>弯道可设置沿轨道变化的倾斜角度，列车、视角和车上的玩家同步倾斜。</p></div>
+    <div class="item"><h3><a href="manual/nodes.html">自由节点</a></h3><p>节点可放置在任意坐标，也可附着于墙面和顶面，并通过操作手柄移动和旋转。</p></div>
+    <div class="item"><h3><a href="manual/compound-creator.html">复合创建器</a></h3><p>绘制一次截面，即可沿轨道铺设隧道或桥梁。截面随弯道、坡度和超高变化。</p></div>
+    <div class="item"><h3><a href="manual/alignment-tools.html">轨道线形工具</a></h3><p>支持平行复制、沿线阵列和车厂寻路规则，可对整条轨道链进行操作。</p></div>
+    <div class="item"><h3><a href="manual/catenary.html">接触网规划器</a></h3><p>沿轨道自动布置支柱和导线，并提供实时预览。需要安装 MSD。</p></div>
+    <div class="item"><h3><a href="manual/rail-collision.html">轨道碰撞箱</a></h3><p>使玩家可在轨道上站立和行走，支持多列布置。</p></div>
+    <div class="item"><h3><a href="manual/road-markings.html">公路标线</a></h3><p>提供车道线、停止线和人行横道，标线随地面和台阶起伏。</p></div>
+    <div class="item"><h3><a href="manual/mechanisms.html">轨道机构</a></h3><p>通过脚本控制转车台、移车台和开合桥。机构未对准时，列车停车等待。</p></div>
+    <div class="item"><h3><a href="manual/web-map.html">在线线路图</a></h3><p>通过浏览器查看轨道、车站、地形和列车的实时位置，并支持调度操作。</p></div>
+    <div class="item"><h3><a href="manual/train-lights.html">列车灯光</a></h3><p>提供带光束的前照灯和尾灯，支持光影，可在游戏中调整灯光位置。</p></div>
+    <div class="item"><h3><a href="manual/train-collision.html">列车外部碰撞箱</a></h3><p>玩家可在车顶站立并随列车移动。默认关闭。</p></div>
+    <div class="item"><h3><a href="manual/legacy-packs.html">旧版资源包兼容</a></h3><p>多数为 MTR 3 制作的资源包无需修改即可使用，各项兼容处理均可单独关闭。</p></div>
+    <div class="item"><h3><a href="manual/workbench.html">资源包工作台</a></h3><p>在游戏中查看和修改车辆资源，并导出为资源包。</p></div>
   </div>
 </div></section>
 
 <section id="legacy"><div class="wrap">
   <h2>旧版资源包</h2>
-  <p class="lead">很多 MTR 3 时代的资源包直接放进 MTR 4 会报错或者少功能，RTE 做了一层兼容处理。</p>
+  <p class="lead">MTR 3 与 MTR 4 的资源格式不同，部分旧版资源包在 MTR 4 中会出现报错或功能缺失。RTE 提供兼容层以处理这些差异。</p>
   <div class="stats">
     <div class="stat"><b>322</b><span>个社区资源包参与测试</span></div>
     <div class="stat"><b>567 → 19</b><span>加载报错条数</span></div>
-    <div class="stat"><b>2</b><span>套脚本引擎可选</span></div>
+    <div class="stat"><b>2</b><span>种脚本引擎</span></div>
   </div>
   <ul>
-    <li>两套脚本引擎（Rhino 和 GraalJS），资源包可以自己选</li>
-    <li>某个脚本出错时只暂停它自己，不会拖垮整个游戏</li>
-    <li>旧包按秒、按 tick 算的时间会自动换算，到站时间显示正确</li>
-    <li>贴图路径对不上时按文件名查找</li>
-    <li>自动补上 MTR 4 需要的车门开口</li>
-    <li>超大贴图自动缩小，减少显存占用</li>
+    <li>支持 Rhino 和 GraalJS 两种脚本引擎，可由资源包指定</li>
+    <li>脚本发生错误时仅暂停该脚本，不影响游戏运行</li>
+    <li>自动换算旧版脚本的时间单位，使到站时间正确显示</li>
+    <li>贴图路径不匹配时，按文件名查找</li>
+    <li>自动补充 MTR 4 所需的车门通道</li>
+    <li>自动缩小超大贴图，降低显存占用</li>
   </ul>
+  <div class="note">已测试的资源包参见<a href="wiki/compat.html">旧包兼容清单</a>。</div>
 </div></section>
 
 <section id="download"><div class="wrap">
-  <h2>下载与前置模组</h2>
+  <h2>下载与安装</h2>
   <div class="panel tw"><table>
-    <tr><th>模组</th><th>是否必需</th><th>版本</th></tr>
-    <tr><td>Minecraft Transit Railway</td><td>必需</td><td>4.0.0 及以上</td></tr>
-    <tr><td>Architectury API</td><td>必需</td><td>9.2.14 及以上</td></tr>
-    <tr><td>Fabric API</td><td>Fabric 必需</td><td>和 Minecraft 版本对应即可</td></tr>
-    <tr><td>MSD</td><td>可选</td><td>装了才有接触网规划器</td></tr>
+    <tr><th>Minecraft</th><th>加载器</th><th>状态</th></tr>
+    <tr><td>1.20.1、1.20.4</td><td>Fabric、Forge</td><td>正式支持</td></tr>
+    <tr><td>1.19.2</td><td>Fabric、Forge</td><td>测试版</td></tr>
+    <tr><td>1.21.1</td><td>Fabric、NeoForge</td><td>测试版</td></tr>
   </table></div>
-  <div class="note"><strong>客户端必须安装，服务端可以不装。</strong>服务端装了以后，远处的轨道和列车位置也能同步过来；不装就和原版 MTR 一样，不影响游玩。</div>
+  <h3 style="margin-top:28px">前置模组</h3>
+  <div class="panel tw"><table>
+    <tr><th>模组</th><th>要求</th><th>版本</th></tr>
+    <tr><td>Minecraft Transit Railway</td><td>必需</td><td>4.0.5 及以上；1.21.1 需要 4.1.0-beta.2 及以上</td></tr>
+    <tr><td>Architectury API</td><td>必需</td><td>与 Minecraft 版本对应</td></tr>
+    <tr><td>Fabric API</td><td>仅 Fabric 必需</td><td>与 Minecraft 版本对应</td></tr>
+    <tr><td>MTR Station Decoration（MSD）</td><td>可选</td><td>接触网功能需要；不支持 1.21.1</td></tr>
+  </table></div>
+  <div class="note"><strong>使用轨道编辑功能时，客户端和服务端均须安装 RTE。</strong>仅客户端安装时，只有画面显示和旧版资源包兼容等本地功能可用。详细步骤参见<a href="manual/install.html">安装说明</a>。</div>
 </div></section>
 
 <section id="docs"><div class="wrap">
   <h2>文档</h2>
   <div class="grid">
-    <div class="item"><h3><a href="wiki/index.html">物品 Wiki</a></h3><p>每件物品、每种方块怎么用，还有键位和命令。</p></div>
-    <div class="item"><h3><a href="js/index.html">JS 脚本手册</a></h3><p>给资源包作者看的脚本写法和接口说明。</p></div>
-    <div class="item"><h3><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/MANUAL.md">使用手册</a></h3><p>所有功能的操作说明和设置项。</p></div>
-    <div class="item"><h3><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/FEATURES.md">功能列表</a></h3><p>全部功能清单。</p></div>
+    <div class="item"><h3><a href="manual/index.html">操作手册</a></h3><p>安装、各项功能的操作步骤、配置参考和常见问题。</p></div>
+    <div class="item"><h3><a href="wiki/index.html">物品 Wiki</a></h3><p>按物品查阅主要操作，以及旧版资源包的兼容情况。</p></div>
+    <div class="item"><h3><a href="js/index.html">JS 脚本手册</a></h3><p>面向资源包作者的脚本接口说明。</p></div>
+    <div class="item"><h3><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/CHANGELOG.md">更新日志</a></h3><p>各版本的新增功能和问题修复。</p></div>
   </div>
 </div></section>
 
 <section id="issues"><div class="wrap">
   <h2>已知问题</h2>
   <ul>
-    <li>部分旧资源包的车辆可能出现车头车尾方向反了、车厢错位。当前版本没能复现，遇到的话请附上车型和截图反馈。</li>
-    <li>旧车渲染接管（<code>legacyVehicleTakeover</code>）还在实验阶段，默认关闭。</li>
+    <li>部分旧版资源包的车辆可能出现车头朝向错误或车厢错位。反馈时应注明车型并附上截图。</li>
+    <li>由 RTE 直接渲染旧版 OBJ 车辆的功能（<code>legacyVehicleTakeover</code>）仍处于实验阶段，默认关闭。</li>
+    <li>1.21.1 版本暂不提供部分功能，参见<a href="manual/install.html#支持的版本">支持的版本</a>。</li>
   </ul>
-  <div class="note">遇到问题请到 <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">Issue</a> 反馈，附上 RTE 版本、用的是 Fabric 还是 Forge、MTR 版本，以及游戏目录下的 <code>logs/latest.log</code>。</div>
+  <div class="note">问题可在 <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">GitHub Issues</a> 中反馈，所需信息参见<a href="manual/faq.html#问题反馈">问题反馈</a>。</div>
 </div></section>
 
 <footer><div class="wrap">
-  <p>Copyright © 2026 Rolling-Catawa · 保留所有权利<br>
+  <p>Copyright © 2026 Rolling-Catawa · 以 GPL-3.0-or-later 许可发布<br>
   <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/THIRD-PARTY-NOTICES.md">第三方组件声明</a> · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/LICENSE.txt">许可</a></p>
 </div></footer>
 

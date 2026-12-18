@@ -17,6 +17,7 @@ Release notes for Rollingcats Transit Expansion.
 - Roll position, roll angle and roll offset can now be typed in as well as dragged.
 - Rails can now have a single vertical curve. The rail brush and the compound creator have a new "Vertical curve at" option: both ends (default, as before), low end only or high end only. The other end keeps its slope, and the brush shows its gradient so you can match the next rail. It applies to rails between normal nodes, not to Bezier rails. All players and the server need 1.0.0-hotfix.4 to see it; older versions show such rails with two curves and drop the setting when they edit them.
 - Trains now follow the vertical curve radius set on a rail. Before, only the rail was drawn with it while trains kept the default height, so they could sink into or float above the rail.
+- Fixed straight sloped rails having their high and low ends swapped after a node angle was changed, depending on which end the rail was built from.
 - The path editor now says that the vertical curve radius has no effect on Bezier rails, such as those connected to free nodes, instead of showing 0.
 - The network protocol is unchanged, so 1.0.0-hotfix.2 and 1.0.0-hotfix.3 clients and servers work with 1.0.0-hotfix.4.
 
@@ -30,6 +31,7 @@ Release notes for Rollingcats Transit Expansion.
 - 滚转的位置、角度和偏移现在除了拖动，也可以直接输入数字。
 - 轨道可以只设一个纵曲线。轨道刷和复合构建器新增“纵曲线位置”：两端（默认，和以前一样）、仅低端、仅高端。另一端保持斜坡，轨道刷会显示那一端的坡度，方便和下一段轨道对齐。只适用于普通节点之间的轨道，贝塞尔轨道不适用。服务器和所有玩家都要用 1.0.0-hotfix.4 才能正确显示；旧版本仍会显示成两个纵曲线，用旧版本修改这条轨道还会丢失这项设置。
 - 列车现在会按轨道设置的纵曲线半径行驶。以前只有轨道按它绘制，列车仍走默认高度，可能陷进轨道或浮在上方。
+- 修复了直线坡道在调整节点角度后，因铺设方向不同而可能高低颠倒的问题。
 - 贝塞尔轨道（例如连接自由节点的轨道）的纵曲线半径不起作用，路径编辑器现在会直接说明，不再显示 0。
 - 网络协议没有变化，1.0.0-hotfix.2 和 1.0.0-hotfix.3 的客户端、服务端都可以和 1.0.0-hotfix.4 互通。
 

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轨道线形工具 · RTE 操作手册</title>
+<meta name="description" content="在“轨道设置”窗口中点击“轨道线形工具…”打开。多数工具作用于轨道链，即首尾相连的一组轨道，而非仅作用于所选轨道。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html" class="on">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html">手动驾驶</a></li>
+<li><a href="free-consists.html">自由车组</a></li>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 轨道线形工具</div>
+<h1>轨道线形工具</h1>
+<p>在“轨道设置”窗口中点击“轨道线形工具…”打开。多数工具作用于<strong>轨道链</strong>，即首尾相连的一组轨道，而非仅作用于所选轨道。</p>
+<h2 id="轨道链范围">轨道链范围</h2>
+<p>轨道链默认由所选轨道向两端延伸，至道岔或线路尽头为止。如需指定范围，可按以下步骤操作：</p>
+<ol>
+<li>点击“改为手动控制”。</li>
+<li>使用“缩起点”“缩终点”逐段缩短范围。所选轨道始终保留。</li>
+<li>如需延长，在“起点端延伸到”或“终点端延伸到”下方点击目标坐标。位于道岔处时，每个方向对应一个按钮。</li>
+<li>也可点击“在世界中拖动端点”，按住左键将端点（起点为青色，终点为橙色）拖至高亮的节点。</li>
+</ol>
+<p>点击“恢复自动”可取消手动范围。手动范围不会保存，退出游戏后失效。</p>
+<h2 id="平行复制">平行复制</h2>
+<p>用于铺设双线或多线。将间距设为 2～12 m，点击“← 左复制”或“右复制 →”，RTE 会自动放置节点并连接轨道。勾选“镜像单向轨道方向”后，复制所得单向轨道的行车方向与原轨道相反。</p>
+<h2 id="沿线阵列">沿线阵列</h2>
+<p>沿轨道按固定间距重复放置装饰物件，适用于护栏、灯柱和标志。</p>
+<ol>
+<li>在轨道旁放置一个<a href="decorations.html">装饰物件</a>作为样板。放置两个样板时，两种样式交替排列。</li>
+<li>移动至距样板 10 格以内。</li>
+<li>打开“轨道线形工具…”，将间距设为 5～60 m。</li>
+<li>点击“沿线阵列最近的装饰”。</li>
+</ol>
+<p>安装 MSD 后，可通过“接触网线型”同时连接导线。间距不小于 20 m 时，弯道处会自动加密。</p>
+<div class="tw"><table>
+<thead><tr><th>提示</th><th>处理方法</th></tr></thead>
+<tbody>
+<tr><td>附近 10 格内没找到眼缘装饰样板</td><td>靠近样板，并确认样板为 RTE 的装饰物件。普通方块不能作为样板</td></tr>
+<tr><td>线路太短或无法沿线采样</td><td>减小间距，或扩大轨道链范围</td></tr>
+</tbody></table></div>
+<h2 id="车厂寻路规则">车厂寻路规则</h2>
+<p>用于限定列车进出车厂的路径。</p>
+<ol>
+<li>在“车厂寻路规则”中点击车厂名称，进入标记模式。</li>
+<li>左键点击轨道，按“无 → 途经（绿色）→ 禁行（红色）”的顺序切换状态。</li>
+<li>点击右键退出标记模式。</li>
+<li>在 MTR 的车厂界面中重新生成路线，使规则生效。</li>
+</ol>
+<div class="pager"><a href="nodes.html">← 轨道节点</a><a href="catenary.html">接触网规划器 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

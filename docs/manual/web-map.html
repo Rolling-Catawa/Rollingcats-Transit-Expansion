@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线线路图 · RTE 操作手册</title>
+<meta name="description" content="在线线路图是 RTE 在服务端提供的网页，可通过电脑或手机浏览器查看轨道、车站、地形和列车的实时位置。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html">手动驾驶</a></li>
+<li><a href="free-consists.html">自由车组</a></li>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html" class="on">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 在线线路图</div>
+<h1>在线线路图</h1>
+<p>在线线路图是 RTE 在服务端提供的网页，可通过电脑或手机浏览器查看轨道、车站、地形和列车的实时位置。</p>
+<h2 id="访问地址">访问地址</h2>
+<p>单人游戏的访问地址为 <code>http://localhost:8888/rte/</code>。多人服务器的访问地址为 <code>http://服务器地址:端口/rte/</code>，端口与 MTR 网页服务相同，默认为 8888。</p>
+<p>默认设置下，<strong>仅允许从运行服务端的计算机访问</strong>。服务器管理员可按以下步骤开放访问：</p>
+<ol>
+<li>关闭服务器。</li>
+<li>打开存档目录中的 <code>rte_config.json</code>，将 <code>webMapPublic</code> 设为 <code>true</code>。</li>
+<li>在防火墙中放行网页端口。</li>
+<li>启动服务器。</li>
+</ol>
+<div class="warn">开放访问后，所有能够连接该端口的用户均可查看线路图。如需限制访问，应将 <code>webMapRequireLogin</code> 设为 <code>true</code>。使用反向代理时，所有请求均被识别为本机访问，<code>webMapPublic</code> 不再起限制作用，应在代理服务器上配置访问控制。</div>
+<h2 id="功能">功能</h2>
+<div class="tw"><table>
+<thead><tr><th>功能</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>搜索</td><td>按名称查找车站、线路、列车和车厂，或按坐标定位</td></tr>
+<tr><td>列车信息</td><td>点击列车，查看线路、终点、下一站和速度；点击“跟随”可锁定视图</td></tr>
+<tr><td>轨道配色</td><td>按类型、限速或线路着色</td></tr>
+<tr><td>3D</td><td>按实际高度显示轨道、车站和列车</td></tr>
+<tr><td>测距</td><td>依次点击地图上的位置以测量距离，按 <code>Esc</code> 结束</td></tr>
+<tr><td>回放</td><td>播放当前视野内最近 10 分钟的列车位置</td></tr>
+<tr><td>运行图</td><td>显示所选线路最近 10 分钟的列车运行轨迹</td></tr>
+<tr><td>分享、导出图片</td><td>复制当前视图的链接，或将视图保存为图片</td></tr>
+</tbody></table></div>
+<p>没有用户访问网页时，服务端暂停更新线路图数据。因此，首次打开网页时可能需要等待数秒。</p>
+<h2 id="登录与调度">登录与调度</h2>
+<ol>
+<li>在游戏中执行 <code>/rteweb login</code>，获取登录码。登录码 5 分钟内有效，且仅可使用一次。</li>
+<li>在网页上点击“登录”并输入登录码。登录状态保留 7 天。</li>
+</ol>
+<div class="warn">登录码等同于身份凭证，<strong>不得向他人透露</strong>。</div>
+<p>具有调度权限的用户登录后，可使用“调度台”执行以下操作：</p>
+<div class="tw"><table>
+<thead><tr><th>对象</th><th>可用操作</th></tr></thead>
+<tbody>
+<tr><td>列车</td><td>扣车、放行、延时发车、越站、临时限速、紧急停车、收车回厂</td></tr>
+<tr><td>轨道</td><td>区段限速、封锁区段</td></tr>
+<tr><td>车厂</td><td>重新生成路线、立即部署、清空车厂、临时开行</td></tr>
+<tr><td>世界</td><td>设置时间</td></tr>
+</tbody></table></div>
+<ul>
+<li>紧急停车、收车回厂、封锁区段和清空车厂等操作需要二次确认。所有操作均记入审计日志。</li>
+<li><strong>临时开行</strong>：指定车厂和停靠站，发出一列临时列车，运行结束后自动收车。</li>
+<li><strong>封锁区段</strong>：列车在被封锁的轨道前停车。已位于该区段内的列车不受影响。</li>
+<li><strong>线路优先级</strong>：分为普通、快车和特快。低优先级列车停靠在设有越行轨道的车站时，会等待后方的高优先级列车先行通过。每站最多等待一次，最长 5 分钟。</li>
+</ul>
+<p>车厂重新生成路线后未发出列车时，应检查当前时段是否设置了发车班次。</p>
+<h2 id="道口互锁">道口互锁</h2>
+<p>道口互锁用于防止列车同时通过同一高度的平面交叉轨道，默认关闭。如需启用，将 <code>rte_config.json</code> 中的 <code>crossingInterlock</code> 设为 <code>true</code>。</p>
+<p>启用前，应将道口前后的轨道划分为较短的区段。若两站之间仅有一段长轨道，整段轨道均会被锁定，此类线路不宜启用该功能。</p>
+<div class="pager"><a href="train-data.html">← 列车数据写入</a><a href="dashboard.html">铁路仪表板地图 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

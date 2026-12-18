@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>坡度与纵曲线 · RTE 操作手册</title>
+<meta name="description" content="纵曲线是设置在坡道端部的竖向圆弧，用于消除平道与坡道衔接处的折角。半径越大，过渡越平缓，坡道中部的坡度也越大。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html" class="on">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html">手动驾驶</a></li>
+<li><a href="free-consists.html">自由车组</a></li>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 坡度与纵曲线</div>
+<h1>坡度与纵曲线</h1>
+<p>纵曲线是设置在坡道端部的竖向圆弧，用于消除平道与坡道衔接处的折角。半径越大，过渡越平缓，坡道中部的坡度也越大。</p>
+<h2 id="设置半径">设置半径</h2>
+<p>在“轨道设置”窗口中勾选“更改纵曲线半径”，并输入数值：</p>
+<div class="tw"><table>
+<thead><tr><th>输入值</th><th>效果</th></tr></thead>
+<tbody>
+<tr><td><code>0</code></td><td>使用允许的最大半径（默认）</td></tr>
+<tr><td>正数</td><td>使用指定半径，单位为 m。超过最大值时，按最大半径处理</td></tr>
+<tr><td>负数</td><td>不设置纵曲线，整段轨道为直线坡</td></tr>
+</tbody></table></div>
+<p>输入框下方显示该轨道允许的最大半径，以及当前设置对应的最大坡度。轨道外观与列车运行使用同一条曲线。</p>
+<h2 id="单侧纵曲线">单侧纵曲线</h2>
+<p>长坡道由多段轨道组成时，中间接头处通常无需过渡为平道。通过“纵曲线位置”可仅在轨道的一端设置纵曲线，使坡度在接头处保持连续。</p>
+<p class="figure"><img src="img/vertical-curve.svg" alt="纵曲线位置的三种设置"></p>
+<div class="tw"><table>
+<thead><tr><th>选项</th><th>效果</th></tr></thead>
+<tbody>
+<tr><td>两端（默认）</td><td>低端与高端均过渡为平道</td></tr>
+<tr><td>仅低端</td><td>低端过渡为平道，高端保持坡度</td></tr>
+<tr><td>仅高端</td><td>高端过渡为平道，低端保持坡度</td></tr>
+</tbody></table></div>
+<p>以两段轨道组成的上坡为例：</p>
+<ol>
+<li>将下方轨道设为“仅低端”。</li>
+<li>将上方轨道设为“仅高端”。</li>
+<li>查看两段轨道的“没有纵曲线那一端的坡度”，调整半径，使两者相同。</li>
+</ol>
+<h2 id="适用范围">适用范围</h2>
+<p>纵曲线仅适用于<strong>普通节点之间的轨道</strong>。贝塞尔曲线轨道（包括连接自由节点的轨道）不受半径设置影响，窗口中会显示相应提示。此类轨道应通过<a href="nodes.html#直线节点">节点俯仰角</a>调整坡度。</p>
+<div class="pager"><a href="path-modes.html">← 路径模式</a><a href="cant.html">超高 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

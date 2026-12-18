@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手动驾驶 · RTE 操作手册</title>
+<meta name="description" content="手持 MTR 司机钥匙驾驶时刻表列车时，RTE 提供物理模拟、限速防护和司机仪表。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html" class="on">手动驾驶</a></li>
+<li><a href="free-consists.html">自由车组</a></li>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 手动驾驶</div>
+<h1>手动驾驶</h1>
+<p>手持 MTR 司机钥匙驾驶时刻表列车时，RTE 提供物理模拟、限速防护和司机仪表。</p>
+<h2 id="物理模拟">物理模拟</h2>
+<p>启用 <code>realisticManualDriving</code>（默认启用）后，列车速度由牵引力、制动力、坡度、曲线和运行阻力共同决定。每条存车线的列车可单独设置参数，所需权限等级为 2。</p>
+<div class="tw"><table>
+<thead><tr><th>命令</th><th>功能</th></tr></thead>
+<tbody>
+<tr><td><code>/rte trainphysics "车厂" "存车线" show</code></td><td>显示当前参数</td></tr>
+<tr><td><code>/rte trainphysics "车厂" "存车线" set 参数 数值</code></td><td>设置参数；数值填写 <code>auto</code> 时恢复自动计算</td></tr>
+<tr><td><code>/rte trainphysics "车厂" "存车线" reset</code></td><td>恢复全部参数</td></tr>
+</tbody></table></div>
+<div class="tw"><table>
+<thead><tr><th>参数</th><th>含义</th><th>自动计算方式</th></tr></thead>
+<tbody>
+<tr><td><code>mass</code></td><td>每节车厢的质量，单位为吨</td><td>每米车长 1.6 吨</td></tr>
+<tr><td><code>powered</code></td><td>动车数量，<code>0</code> 表示无动力</td><td>全部为动车</td></tr>
+<tr><td><code>traction</code></td><td>每节动车的最大牵引力，单位为 kN</td><td>由车厂设置的加速度推算</td></tr>
+<tr><td><code>power</code></td><td>每节动车的功率，单位为 kW</td><td>由牵引力和最高速度推算</td></tr>
+<tr><td><code>brake</code></td><td>常用制动的最大减速度，单位为 m/s²</td><td>车厂设置的减速度</td></tr>
+<tr><td><code>emergency</code></td><td>紧急制动的减速度，单位为 m/s²</td><td>常用制动的 1.4 倍</td></tr>
+<tr><td><code>davisA</code>、<code>davisB</code>、<code>davisC</code></td><td>运行阻力公式 A + Bv + Cv² 的系数</td><td>由质量和车厢数量估算</td></tr>
+<tr><td><code>curve</code></td><td>曲线阻力系数</td><td>0.6</td></tr>
+</tbody></table></div>
+<p>参数保存在存档目录的 <code>rte_train_physics.json</code> 中，并同步至所有玩家。</p>
+<h2 id="换向手柄">换向手柄</h2>
+<p>按 <code>N</code> 键依次切换前进、中立和后退，仅在列车停稳时有效。时刻表列车后退时，最高速度为 10 km/h，单次最长 50 米；车尾后方 30 米内有其他列车时无法后退。</p>
+<h2 id="限速防护">限速防护</h2>
+<p>ATP 根据线路限速、前方限速和停车位置计算允许速度。</p>
+<div class="tw"><table>
+<thead><tr><th>超出允许速度</th><th>处理方式</th></tr></thead>
+<tbody>
+<tr><td>5 km/h 以内</td><td>报警</td></tr>
+<tr><td>5～10 km/h</td><td>施加常用制动</td></tr>
+<tr><td>10 km/h 以上，或越过停车位置</td><td>施加紧急制动</td></tr>
+</tbody></table></div>
+<h2 id="司机仪表与司机台">司机仪表与司机台</h2>
+<p>司机仪表显示速度、允许速度、目标速度、档位、换向手柄、ATP 状态和前方道岔，提供地铁司机台和高铁 DMI 两种样式。</p>
+<p>按 <code>V</code> 键打开司机台，可使用鼠标操作司控器、换向手柄和道岔，并切换仪表的样式与大小。打开司机台时游戏不会暂停。</p>
+<div class="pager"><a href="mechanisms.html">← 轨道机构</a><a href="free-consists.html">自由车组 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>路线路径创建器 · RTE 操作手册</title>
+<meta name="description" content="路线路径创建器用于逐段指定线路所经过的轨道，适用于自动寻路结果不符合要求的线路。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html" class="on">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html">手动驾驶</a></li>
+<li><a href="free-consists.html">自由车组</a></li>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 路线路径创建器</div>
+<h1>路线路径创建器</h1>
+<p>路线路径创建器用于逐段指定线路所经过的轨道，适用于自动寻路结果不符合要求的线路。</p>
+<h2 id="操作步骤">操作步骤</h2>
+<ol>
+<li>手持“路线路径创建器”，依次右键点击起点站台两端的节点。<strong>首段轨道必须为站台。</strong></li>
+<li>沿线依次右键点击各节点，直至终点站台。每次选取后，屏幕上会显示当前段数。</li>
+<li>右键点击空气，打开编辑窗口。</li>
+<li>输入线路名称并选择颜色，确认显示“路径有效”后，点击“创建路线”。</li>
+</ol>
+<p>在编辑窗口中点击 <code>-</code> 可删除所选的段，点击“清空”可重新选取。路线的起点和终点均须为站台。</p>
+<h2 id="错误提示">错误提示</h2>
+<div class="tw"><table>
+<thead><tr><th>提示</th><th>原因与处理方法</th></tr></thead>
+<tbody>
+<tr><td>未找到轨道</td><td>两个节点之间没有直接相连的轨道。应逐个选取节点，不得跳过中间节点</td></tr>
+<tr><td>起点必须是站台</td><td>应从站台两端的节点开始选取</td></tr>
+<tr><td>轨道为单向</td><td>该工具不支持单向轨道</td></tr>
+<tr><td>方向错误无法连接</td><td>相邻轨道的夹角超过 45°，列车无法通过</td></tr>
+<tr><td>轨道非法换向</td><td>仅允许在站台或掉头轨道上折返</td></tr>
+<tr><td>不能在起点掉头</td><td>首段之后的轨道须继续沿前进方向延伸</td></tr>
+</tbody></table></div>
+<div class="pager"><a href="compound-creator.html">← 复合创建器</a><a href="displacement.html">位移工具 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

@@ -70,6 +70,7 @@ public final class LogicChecks {
         //#if MC<12101
         final org.mtr.core.data.PathData forward = new org.mtr.core.data.PathData(rail, 0, 0, 0, 0, length, start, angle, end, angle.getOpposite());
         final org.mtr.core.data.PathData backward = new org.mtr.core.data.PathData(rail, 0, 0, 0, 0, length, end, angle.getOpposite(), start, angle);
+        final org.mtr.core.data.PathData reversedPath = new org.mtr.core.data.PathData((org.mtr.core.data.Rail) (Object) reversedExtra, 0, 0, 0, 0, length, start, angle, end, angle.getOpposite());
         //#endif
         for (int i = 0; i <= 24; i++) {
             final double distance = length * i / 24;
@@ -81,12 +82,20 @@ public final class LogicChecks {
                 return "rebuilt rail differs at " + distance;
             }
             if (differs(expected, reversedExtra.getPosition(length - distance).y)) {
-                return "reversed rail differs at " + distance;
+                return "reversed rail differs at " + distance + ": rail " + expected + ", reversed " + reversedExtra.getPosition(length - distance).y
+                    + ", lengths " + length + " and " + reversedExtra.getLength();
+            }
+            final double expectedX = extra.getPosition(distance).x;
+            if (differs(expectedX, reversedExtra.getPosition(length - distance).x)) {
+                return "reversed rail runs sideways at " + distance + ": rail " + expectedX + ", reversed " + reversedExtra.getPosition(length - distance).x;
             }
             if (differs(expected, trackPath.sampleByDistance(trackFromStart ? distance : length - distance).position().y)) {
                 return "track tools differ at " + distance;
             }
             //#if MC<12101
+            if (differs(expectedX, reversedPath.getPosition(distance).x())) {
+                return "train on the reversed rail is at " + reversedPath.getPosition(distance).x() + " instead of " + expectedX;
+            }
             if (differs(expected, forward.getPosition(distance).y()) || differs(expected, backward.getPosition(length - distance).y())) {
                 return "train path differs at " + distance + ": rail " + expected + ", forward " + forward.getPosition(distance).y()
                     + ", backward " + backward.getPosition(length - distance).y();

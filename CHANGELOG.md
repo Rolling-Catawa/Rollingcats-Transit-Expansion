@@ -9,6 +9,8 @@ Release notes for Rollingcats Transit Expansion.
 
 ### English
 
+- Live preview for the compound creator: while you hold it and point at a rail, every slice task is shown on that rail with the blocks that will be added, replaced and removed. The preview follows your edits and the direction you are facing. Rail modifier tasks are not previewed.
+- Every option is now in the config screen, sorted into tabs, and hovering over an option shows its configuration key. The server options of a world can be changed there too by the owner of a single-player world or an operator with permission level 4.
 - Rotated collision boxes, like Create: rail and train collision boxes now follow the actual direction and slope of curved, diagonal and sloped track instead of being enlarged into axis-aligned blocks. You can walk right next to a diagonal train or rail without bumping into invisible corners, slide along diagonal walls, and stand on slopes without creeping downhill. Free consists get the same rotated body boxes: you can stand on the roof and the body blocks you, and the sides open while the consist is stopped so you can step in.
 - Manual driving follows train physics (`realisticManualDriving`, on by default): traction changes with notch and speed, and grades, curves and running resistance all affect speed. Every train parameter can be set per siding with `/rte trainphysics`.
 - ATP for manual driving: the permitted speed follows the line speed, lower limits ahead and the next point the train must stop at. A few km/h over only warns, more applies the service brake, far over applies the emergency brake.
@@ -30,6 +32,8 @@ Release notes for Rollingcats Transit Expansion.
 
 ### 中文
 
+- 复合创建器即时预览：手持复合创建器并指向轨道时，沿该轨道显示全部切片任务的铺设结果，区分新增、替换和清除的方块。预览随编辑内容和视线方向更新。轨道修改器任务不显示预览。
+- 全部配置项已整理至配置界面并分页显示，将指针停留在选项上可查看对应的配置键。单人存档的所有者和具有 4 级权限的管理员还可以在界面中修改存档的服务端选项。
 - 斜向碰撞箱（类似 Create）：轨道和列车的碰撞箱现在会跟着弯道、斜线和坡道的实际走向与坡度旋转，不再被放大成横平竖直的方块。斜着的列车或轨道旁边可以贴着走，不会被看不见的角挡住；撞到斜墙会顺着墙滑开；站在坡上不会慢慢往下溜。碰撞箱预览也画成旋转后的形状。自由车组也有同样的斜向车身碰撞箱：车顶能站人、车身挡人，停稳时两侧打开可以走进车厢。
 - 手动驾驶按列车物理计算（`realisticManualDriving`，默认打开）：牵引力随档位和速度变化，坡道、曲线和运行阻力都会影响速度。所有列车参数都可以用 `/rte trainphysics` 按存车线单独设置。
 - 手动驾驶加入 ATP：允许速度按线路限速、前方更低的限速和前方必须停车的位置计算；超速不多只报警，超得多施加常用制动，超得很多施加紧急制动。
@@ -63,6 +67,7 @@ Release notes for Rollingcats Transit Expansion.
 - Roll position, roll angle and roll offset can now be typed in as well as dragged.
 - Rails can now have a single vertical curve. The rail brush and the compound creator have a new "Vertical curve at" option: both ends (default, as before), low end only or high end only. The other end keeps its slope, and the brush shows its gradient so you can match the next rail. It applies to rails between normal nodes, not to Bezier rails. All players and the server need 1.0.0-hotfix.4 to see it; older versions show such rails with two curves and drop the setting when they edit them.
 - Trains now follow the vertical curve radius set on a rail. Before, only the rail was drawn with it while trains kept the default height, so they could sink into or float above the rail.
+- Fixed straight sloped rails having their high and low ends swapped after a node angle was changed, depending on which end the rail was built from.
 - The path editor now says that the vertical curve radius has no effect on Bezier rails, such as those connected to free nodes, instead of showing 0.
 - The network protocol is unchanged, so 1.0.0-hotfix.2 and 1.0.0-hotfix.3 clients and servers work with 1.0.0-hotfix.4.
 
@@ -76,6 +81,7 @@ Release notes for Rollingcats Transit Expansion.
 - 滚转的位置、角度和偏移现在除了拖动，也可以直接输入数字。
 - 轨道可以只设一个纵曲线。轨道刷和复合构建器新增“纵曲线位置”：两端（默认，和以前一样）、仅低端、仅高端。另一端保持斜坡，轨道刷会显示那一端的坡度，方便和下一段轨道对齐。只适用于普通节点之间的轨道，贝塞尔轨道不适用。服务器和所有玩家都要用 1.0.0-hotfix.4 才能正确显示；旧版本仍会显示成两个纵曲线，用旧版本修改这条轨道还会丢失这项设置。
 - 列车现在会按轨道设置的纵曲线半径行驶。以前只有轨道按它绘制，列车仍走默认高度，可能陷进轨道或浮在上方。
+- 修复了直线坡道在调整节点角度后，因铺设方向不同而可能高低颠倒的问题。
 - 贝塞尔轨道（例如连接自由节点的轨道）的纵曲线半径不起作用，路径编辑器现在会直接说明，不再显示 0。
 - 网络协议没有变化，1.0.0-hotfix.2 和 1.0.0-hotfix.3 的客户端、服务端都可以和 1.0.0-hotfix.4 互通。
 

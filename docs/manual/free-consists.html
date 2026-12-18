@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自由车组 · RTE 操作手册</title>
+<meta name="description" content="自由车组不受时刻表控制，可在任意轨道上运行，适用于调车、编组和溜放作业。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html">手动驾驶</a></li>
+<li><a href="free-consists.html" class="on">自由车组</a></li>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 自由车组</div>
+<h1>自由车组</h1>
+<p>自由车组不受时刻表控制，可在任意轨道上运行，适用于调车、编组和溜放作业。</p>
+<h2 id="生成与驾驶">生成与驾驶</h2>
+<ol>
+<li>打开 MTR 车厂中存车线的设置窗口，点击<strong>在此侧线生成自由车组</strong>。</li>
+<li>手持司机钥匙，右键点击任意车厢，进入较近一端的驾驶室。</li>
+<li>使用下列按键驾驶。</li>
+</ol>
+<div class="tw"><table>
+<thead><tr><th>按键</th><th>功能</th></tr></thead>
+<tbody>
+<tr><td><code>↑</code>、<code>↓</code></td><td>增加牵引、增加制动</td></tr>
+<tr><td><code>←</code>、<code>→</code></td><td>将前方道岔扳向左侧、右侧</td></tr>
+<tr><td><code>N</code></td><td>操作换向手柄</td></tr>
+<tr><td><code>J</code></td><td>停车时切换简单模式与专家模式</td></tr>
+<tr><td><code>'</code>、<code>;</code></td><td>专家模式中增大、减小制动</td></tr>
+<tr><td><code>[</code>、<code>]</code></td><td>开关左侧、右侧车门</td></tr>
+<tr><td><code>G</code></td><td>开关头灯</td></tr>
+<tr><td><code>P</code></td><td>升降受电弓</td></tr>
+<tr><td><code>H</code></td><td>鸣笛</td></tr>
+<tr><td><code>V</code></td><td>打开或关闭司机台</td></tr>
+</tbody></table></div>
+<p>简单模式使用牵引与制动合一的手柄，制动立即生效。专家模式使用独立的牵引手柄和制动手柄，制动力在数秒内逐渐建立或缓解。制动手柄到达最大位置后，再次按键可施加紧急制动。</p>
+<p>走出驾驶室即停止驾驶，列车保持离开时的档位继续运行。离开前应施加制动。</p>
+<h2 id="乘坐">乘坐</h2>
+<p>玩家站在车厢地板或车顶上时随车移动。乘客仅能从已开启车门的一侧上下车。</p>
+<h2 id="连挂与解编">连挂与解编</h2>
+<ul>
+<li>连挂：两列车组以不超过 5 km/h 的速度接触时自动连挂；速度较高时相互弹开。</li>
+<li>解编：手持司机钥匙，潜行并右键点击车厢，选择在该车厢前方或后方解钩。</li>
+<li>移除：在同一菜单中选择<strong>移除整列车组</strong>，并再次点击确认。</li>
+</ul>
+<p>未施加制动的车组会沿坡道溜行，直至停稳或到达车挡。</p>
+<h2 id="道岔">道岔</h2>
+<p>自由车组按道岔的开通方向运行，默认开通直股。时刻表列车不受影响。道岔上有列车时无法扳动。</p>
+<div class="tw"><table>
+<thead><tr><th>方式</th><th>操作</th></tr></thead>
+<tbody>
+<tr><td>驾驶时</td><td>按 <code>←</code>、<code>→</code>，或使用司机台上的按钮</td></tr>
+<tr><td>轨道路径编辑器</td><td>潜行并右键点击道岔节点。手持该工具时显示开通方向</td></tr>
+<tr><td>在线线路图</td><td>点击道岔，需要调度权限</td></tr>
+<tr><td>命令</td><td><code>/rte switch left</code>、<code>straight</code>、<code>right</code> 或 <code>cycle</code>，作用于 12 格以内的道岔</td></tr>
+</tbody></table></div>
+<h2 id="管理命令">管理命令</h2>
+<p>所需权限等级为 2。</p>
+<div class="tw"><table>
+<thead><tr><th>命令</th><th>功能</th></tr></thead>
+<tbody>
+<tr><td><code>/rte consist spawn "车厂" "存车线"</code></td><td>在 8 格以内的轨道上生成车组，车头朝向玩家视线方向</td></tr>
+<tr><td><code>/rte consist list</code></td><td>列出全部车组</td></tr>
+<tr><td><code>/rte consist drive 编号</code>、<code>/rte consist leave</code></td><td>进入、离开驾驶室</td></tr>
+<tr><td><code>/rte consist power 编号 数值</code></td><td>设置牵引，范围为 0～1</td></tr>
+<tr><td><code>/rte consist brake 编号 数值</code></td><td>设置制动，范围为 0～1.4；大于 1 时为紧急制动</td></tr>
+<tr><td><code>/rte consist direction 编号 方向</code></td><td>设置换向手柄：<code>forward</code>、<code>neutral</code> 或 <code>reverse</code></td></tr>
+<tr><td><code>/rte consist uncouple 编号 位置</code></td><td>在指定车厢之后解编</td></tr>
+<tr><td><code>/rte consist remove 编号</code></td><td>移除车组</td></tr>
+</tbody></table></div>
+<div class="pager"><a href="manual-driving.html">← 手动驾驶</a><a href="train-lights.html">列车灯光 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

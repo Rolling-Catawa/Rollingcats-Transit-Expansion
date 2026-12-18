@@ -37,6 +37,10 @@
 <li><a href="security.html">沙箱与可用类</a></li>
 <li><a href="troubleshoot.html">排错与性能</a></li>
 </ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../manual/index.html">操作手册</a></li>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+</ul>
 </nav>
 <main>
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">JS 脚本手册</a> / 总览</div>
@@ -57,14 +61,14 @@
 <tr><th>引擎</th><th>说明</th></tr>
 <tr><td><code>rhino</code></td><td>Mozilla Rhino，MTR 3.x 时代资源包使用的引擎。兼容性最好。</td></tr>
 <tr><td><code>graal</code></td><td>GraalVM JavaScript，语法更新（支持 ES6+），性能通常更好。</td></tr>
-<tr><td><code>auto</code></td><td>由 RTE 决定。</td></tr>
+<tr><td><code>auto</code></td><td>采用资源包指定的引擎；未指定时由 RTE 自动选择。</td></tr>
 </table></div>
-<p>默认是 <code>rhino</code>。优先级为
-<strong>按车辆/资源包覆盖 &gt; 客户端配置 <code>scriptEngine</code> &gt; 资源包自带的 <code>engine</code> 字段</strong>。</p>
+<p>默认值为 <code>auto</code>，即优先采用资源包指定的引擎，未指定时由 RTE 自动选择。优先级为
+<strong>按车辆/资源包覆盖 &gt; 客户端配置 <code>scriptEngine</code>（设为具体引擎时） &gt; 资源包自带的 <code>engine</code> 字段</strong>。</p>
 <p>客户端配置项 <code>scriptEngineOverrides</code> 可为单个车辆或一批车辆单独指定引擎，
 键支持 <code>*</code> 后缀通配，多个模式命中时取最长前缀：</p>
 <pre><code>{
-  <span class="s">"scriptEngine"</span>: <span class="s">"rhino"</span>,
+  <span class="s">"scriptEngine"</span>: <span class="s">"auto"</span>,
   <span class="s">"scriptEngineOverrides"</span>: {
     <span class="s">"mtr_custom_train_njmtr_s4"</span>: <span class="s">"graal"</span>,
     <span class="s">"mtr_custom_train_wh_*"</span>: <span class="s">"graal"</span>
@@ -98,9 +102,9 @@
 详见<a href="lifecycle.html">生命周期与线程</a>与<a href="api-interaction.html">交互与 use 回调</a>。</p>
 
 <h2>版本与反馈</h2>
-<p>本手册对应 RTE <code>1.0.0-beta.4</code>。发现内容和实际不符，请到 <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">Issue</a> 反馈。</p>
+<p>本手册对应 RTE <code>1.0.0-hotfix.4</code>。发现内容和实际不符，请到 <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">Issue</a> 反馈。</p>
 <div class="pager"><span></span><a href="quickstart.html">第一个脚本 →</a></div>
-<footer>Copyright © 2026 Rolling-Catawa · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>
 </main>
 </div>
 </body>

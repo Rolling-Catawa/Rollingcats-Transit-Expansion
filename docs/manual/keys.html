@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>键位与命令 · RTE 操作手册</title>
+<meta name="description" content="上述按键可在“选项 → 控制 → 按键绑定”的“RTE 按键绑定”分类中修改。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html" class="on">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html">手动驾驶</a></li>
+<li><a href="free-consists.html">自由车组</a></li>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 键位与命令</div>
+<h1>键位与命令</h1>
+<h2 id="键位">键位</h2>
+<div class="tw"><table>
+<thead><tr><th>按键</th><th>功能</th></tr></thead>
+<tbody>
+<tr><td><code>R</code></td><td>打开准星所指轨道的“轨道设置”窗口，无需手持物品</td></tr>
+<tr><td><code>O</code></td><td>打开 RTE 客户端配置</td></tr>
+<tr><td><code>I</code></td><td>乘车时打开“列车设置”窗口</td></tr>
+<tr><td><code>F7</code></td><td>重新加载资源包中的轨道模型和脚本，无需重启游戏</td></tr>
+</tbody></table></div>
+<p>上述按键可在“选项 → 控制 → 按键绑定”的“RTE 按键绑定”分类中修改。</p>
+<h2 id="命令">命令</h2>
+<div class="tw"><table>
+<thead><tr><th>命令</th><th>功能</th><th>权限</th></tr></thead>
+<tbody>
+<tr><td><code>/rte rails check</code></td><td>检查两端缺少节点方块的轨道，显示总数及前 10 条</td><td>管理员</td></tr>
+<tr><td><code>/rte rails clean</code></td><td>删除上述检查发现的全部轨道</td><td>管理员</td></tr>
+<tr><td><code>/rte repairrails</code></td><td>根据节点角度重新生成当前维度的轨道</td><td>管理员</td></tr>
+<tr><td><code>/rte fixoneway</code></td><td>反转当前维度中单向轨道的行车方向</td><td>管理员</td></tr>
+<tr><td><code>/rte railscripts list</code></td><td>列出轨道脚本及各机构的状态</td><td>管理员</td></tr>
+<tr><td><code>/rte railscripts reload</code></td><td>重新加载轨道脚本</td><td>管理员</td></tr>
+<tr><td><code>/rteweb login</code></td><td>获取在线线路图的登录码</td><td>所有玩家</td></tr>
+<tr><td><code>/rteweb logout</code></td><td>注销本人在在线线路图中的全部登录状态</td><td>所有玩家</td></tr>
+</tbody></table></div>
+<div class="warn"><code>rails clean</code>、<code>repairrails</code> 和 <code>fixoneway</code> 会批量修改轨道，且<strong>无法撤销</strong>。执行前应备份存档。</div>
+<div class="pager"><a href="quickstart.html">← 快速入门</a><a href="rail-settings.html">轨道设置 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

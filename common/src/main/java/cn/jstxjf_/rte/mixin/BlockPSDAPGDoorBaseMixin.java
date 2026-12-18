@@ -2,9 +2,8 @@ package cn.jstxjf_.rte.mixin;
 
 import cn.jstxjf_.rte.util.PsdDoorState;
 import cn.jstxjf_.rte.util.PsdDoorTicker;
-import org.mtr.mapping.holder.BlockEntity;
-import org.mtr.mapping.holder.World;
-import org.mtr.mapping.mapper.BlockEntityExtension;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.mtr.mod.block.BlockPSDAPGDoorBase;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -25,12 +24,12 @@ public abstract class BlockPSDAPGDoorBaseMixin implements PsdDoorState {
     private void rte$onSetDoorValue(double doorValue, CallbackInfo ci) {
         rte$markWritten();
         PsdDoorTicker.track((BlockPSDAPGDoorBase.BlockEntityBase) (Object) this);
-        final BlockEntityExtension self = (BlockEntityExtension) (Object) this;
-        final World world = self.getWorld2();
-        if (world != null) {
-            final BlockEntity below = world.getBlockEntity(self.getPos2().down(1));
-            if (below != null && below.data instanceof BlockPSDAPGDoorBase.BlockEntityBase bottom) {
-                ((PsdDoorState) (Object) bottom).rte$markWritten();
+        final BlockEntity self = (BlockEntity) (Object) this;
+        final Level level = self.getLevel();
+        if (level != null) {
+            final BlockEntity below = level.getBlockEntity(self.getBlockPos().below());
+            if (below instanceof BlockPSDAPGDoorBase.BlockEntityBase bottom) {
+                ((PsdDoorState) bottom).rte$markWritten();
                 PsdDoorTicker.track(bottom);
             }
         }

@@ -1,7 +1,7 @@
 package cn.jstxjf_.rte.util;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.mtr.core.tool.Vector;
-import org.mtr.mapping.mapper.BlockEntityExtension;
 import org.mtr.mod.block.BlockPSDAPGDoorBase;
 import org.mtr.mod.client.MinecraftClientData;
 import org.mtr.mod.data.VehicleExtension;
@@ -16,7 +16,7 @@ public final class PsdDoorTicker {
     private static final long WRITE_GRACE_NANOS = 1_000_000_000L;
     private static final long TICK_GRACE_NANOS = 45_000_000L;
     private static final float TICK_DELTA = 2.5F;
-    private static final double VEHICLE_RADIUS_SQUARED = 4096.0;
+    private static final double VEHICLE_RADIUS = 64.0;
     private static final int MAX_TRACKED = 4096;
 
     private PsdDoorTicker() {
@@ -42,10 +42,15 @@ public final class PsdDoorTicker {
                 continue;
             }
             final PsdDoorState state = (PsdDoorState) (Object) door;
-            if (now - state.rte$lastWriteNanos() < WRITE_GRACE_NANOS || now - state.rte$lastTickNanos() < TICK_GRACE_NANOS) {
+            final long lastWrite = state.rte$lastWriteNanos();
+            final long lastTick = state.rte$lastTickNanos();
+            if (lastWrite != Long.MIN_VALUE && now - lastWrite < WRITE_GRACE_NANOS) {
                 continue;
             }
-            if (rte$vehicleNearby((BlockEntityExtension) door)) {
+            if (lastTick != Long.MIN_VALUE && now - lastTick < TICK_GRACE_NANOS) {
+                continue;
+            }
+            if (rte$vehicleNearby((BlockEntity) (Object) door)) {
                 continue;
             }
             door.tick(TICK_DELTA);
@@ -53,19 +58,20 @@ public final class PsdDoorTicker {
         }
     }
 
-    private static boolean rte$vehicleNearby(BlockEntityExtension door) {
+    private static boolean rte$vehicleNearby(BlockEntity door) {
         final MinecraftClientData data = MinecraftClientData.getInstance();
         if (data == null) {
             return true;
         }
-        final double x = door.getPos2().getX();
-        final double z = door.getPos2().getZ();
+        final double x = door.getBlockPos().getX();
+        final double z = door.getBlockPos().getZ();
         for (final VehicleExtension vehicle : data.vehicles) {
             final Vector head = vehicle.getHeadPosition();
             if (head != null) {
+                final double reach = VEHICLE_RADIUS + vehicle.vehicleExtraData.getTotalVehicleLength();
                 final double dx = head.x - x;
                 final double dz = head.z - z;
-                if (dx * dx + dz * dz < VEHICLE_RADIUS_SQUARED) {
+                if (dx * dx + dz * dz < reach * reach) {
                     return true;
                 }
             }

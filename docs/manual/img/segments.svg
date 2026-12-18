@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 310" role="img" aria-label="分段循环与桥墩">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="308" rx="10"/>
+<path class="gd" d="M30.0 250.0 L210.0 246.0 L330.0 262.0 L470.0 284.0 L640.0 284.0 L760.0 256.0 L930.0 246.0 L930.0 296.0 L30.0 296.0Z"/>
+<rect class="fg" x="169" y="130" width="22" height="117" rx="0"/>
+<rect class="fg" x="349" y="130" width="22" height="135" rx="0"/>
+<rect class="fg" x="709" y="130" width="22" height="135" rx="0"/>
+<rect class="fg" x="889" y="130" width="22" height="117" rx="0"/>
+<rect class="fg" x="529" y="130" width="22" height="120" rx="0"/>
+<rect class="fr" x="30" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="52.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="75" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="97.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="120" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="142.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="165" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fo" x="187.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="210" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="232.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="255" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="277.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="300" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="322.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="345" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fo" x="367.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="390" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="412.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="435" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="457.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="480" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="502.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="525" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fo" x="547.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="570" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="592.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="615" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="637.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="660" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="682.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="705" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fo" x="727.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="750" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="772.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="795" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="817.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="840" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="862.5" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fr" x="885" y="106" width="22.5" height="24" rx="0"/>
+<rect class="fo" x="907.5" y="106" width="22.5" height="24" rx="0"/>
+<path class="d" d="M108.8 84.0 L39.0 84.0"/>
+<path class="dh" d="M30.0 84.0 L39.0 88.5 L39.0 79.5Z"/>
+<path class="d" d="M108.8 84.0 L178.5 84.0"/>
+<path class="dh" d="M187.5 84.0 L178.5 79.5 L178.5 88.5Z"/>
+<text class="m" x="108.75" y="72" text-anchor="middle">第 1 段：7 格</text>
+<path class="d" d="M198.8 84.0 L196.5 84.0"/>
+<path class="dh" d="M187.5 84.0 L196.5 88.5 L196.5 79.5Z"/>
+<path class="d" d="M198.8 84.0 L201.0 84.0"/>
+<path class="dh" d="M210.0 84.0 L201.0 79.5 L201.0 88.5Z"/>
+<text class="m" x="198.75" y="84" text-anchor="middle"></text>
+<text class="m" x="240" y="72" text-anchor="start">第 2 段：1 格</text>
+<text class="s" x="700" y="72" text-anchor="middle">按顺序循环</text>
+<path class="d" d="M450.0 176.0 L369.0 176.0"/>
+<path class="dh" d="M360.0 176.0 L369.0 180.5 L369.0 171.5Z"/>
+<path class="d" d="M450.0 176.0 L531.0 176.0"/>
+<path class="dh" d="M540.0 176.0 L531.0 171.5 L531.0 180.5Z"/>
+<text class="m" x="450" y="166" text-anchor="middle">桥墩间距</text>
+<path class="d" d="M566.0 190.0 L566.0 139.0"/>
+<path class="dh" d="M566.0 130.0 L561.5 139.0 L570.5 139.0Z"/>
+<path class="d" d="M566.0 190.0 L566.0 241.0"/>
+<path class="dh" d="M566.0 250.0 L570.5 241.0 L561.5 241.0Z"/>
+<text class="m" x="578" y="194" text-anchor="start">最大深度</text>
+<text class="s" x="120" y="284" text-anchor="middle">地面</text>
+</svg>

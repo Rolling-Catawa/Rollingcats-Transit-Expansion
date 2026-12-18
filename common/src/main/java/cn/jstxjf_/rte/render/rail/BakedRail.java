@@ -49,6 +49,7 @@ public class BakedRail {
         h = mixFingerprint(h, extra.getRenderReversed() ? 1 : 0);
         h = mixFingerprint(h, Float.floatToIntBits(extra.getRollingOffset()));
         h = mixFingerprint(h, Float.floatToIntBits(extra.getVerticalCurveRadius()));
+        h = mixFingerprint(h, extra.getVerticalCurvePlacement());
         final java.util.Map<Double, Float> rollAngleMap = extra.getRollAngleMap();
         h = mixFingerprint(h, rollAngleMap == null ? 0 : rollAngleMap.hashCode());
         final java.util.List<String> keys = extra.getModelKeys();

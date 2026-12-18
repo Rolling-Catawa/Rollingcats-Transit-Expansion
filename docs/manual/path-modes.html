@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>路径模式 · RTE 操作手册</title>
+<meta name="description" content="在“轨道设置”窗口中点击“编辑路径模式”，或使用“铁轨路径编辑器”物品：">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html" class="on">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 路径模式</div>
+<h1>路径模式</h1>
+<h2 id="模式说明">模式说明</h2>
+<div class="tw"><table>
+<thead><tr><th>模式</th><th>特点与用途</th></tr></thead>
+<tbody>
+<tr><td>原版</td><td>由 MTR 根据两端节点的角度计算，适用于一般轨道</td></tr>
+<tr><td>贝塞尔曲线（自动）</td><td>自动生成平滑曲线，无需手动调整</td></tr>
+<tr><td>手动贝塞尔</td><td>通过控制点指定曲线走向</td></tr>
+<tr><td>曲线拟合</td><td>绘制目标路线，由 RTE 生成与之贴合的轨道</td></tr>
+</tbody></table></div>
+<p class="figure"><img src="img/path-modes.svg" alt="四种路径模式的俯视示意"></p>
+<h2 id="打开路径编辑器">打开路径编辑器</h2>
+<p>在“轨道设置”窗口中点击“编辑路径模式”，或使用“铁轨路径编辑器”物品：</p>
+<ol>
+<li>手持铁轨路径编辑器，面向目标轨道，右键点击<strong>轨道节点</strong>以选中轨道。</li>
+<li>右键点击空气，打开路径编辑器。</li>
+</ol>
+<p>编辑器叠加显示在游戏画面上，并显示轨道长度、当前模式、高差和两端坐标。</p>
+<div class="tw"><table>
+<thead><tr><th>控件或操作</th><th>功能</th></tr></thead>
+<tbody>
+<tr><td>切换为: …</td><td>切换至下一种模式。当前轨道不支持切换时，该按钮不可用</td></tr>
+<tr><td><code>XZ</code> / <code>Y</code></td><td>切换俯视图与侧视图</td></tr>
+<tr><td><code>-</code>、<code>+</code>、适应</td><td>缩放视图；“适应”将整段轨道置于视图范围内</td></tr>
+<tr><td>右键拖动</td><td>平移视图</td></tr>
+<tr><td><code>?</code></td><td>显示操作说明</td></tr>
+</tbody></table></div>
+<h2 id="手动贝塞尔">手动贝塞尔</h2>
+<ul>
+<li>按住左键拖动控制点，可调整曲线形状。</li>
+<li>“添加段”用于增加控制点，“删除段”用于减少控制点，曲线至少保留 1 段。</li>
+<li><code>Ctrl</code>+滚轮缩放视图，<code>Ctrl</code>+<code>Z</code> 撤销。</li>
+<li>点击“生成”保存修改，点击“重置”恢复默认形状。</li>
+</ul>
+<h2 id="曲线拟合">曲线拟合</h2>
+<ol>
+<li>在 <code>XZ</code> 视图中按住左键，绘制目标路线。</li>
+<li>需要指定高度时，切换至 <code>Y</code> 视图绘制纵断面。</li>
+<li>点击“生成”。</li>
+</ol>
+<p>按 <code>Ctrl</code>+<code>Z</code> 或点击“撤销”可撤销绘制。在 <code>XZ</code> 视图中，滚轮用于调整所查看的高度，<code>Ctrl</code>+滚轮用于调整视距；在 <code>Y</code> 视图中，滚轮用于缩放。</p>
+<div class="warn">勾选“删除”后，左键点击轨道会<strong>将其删除</strong>。操作完成后应取消勾选。</div>
+<div class="pager"><a href="rail-settings.html">← 轨道设置</a><a href="vertical-curves.html">坡度与纵曲线 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

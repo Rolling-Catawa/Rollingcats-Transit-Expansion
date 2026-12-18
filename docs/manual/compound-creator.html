@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复合创建器 · RTE 操作手册</title>
+<meta name="description" content="复合创建器沿轨道连续铺设预先绘制的横截面，适用于隧道、桥梁和路基施工。截面方向随弯道、坡度和超高变化。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html" class="on">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 复合创建器</div>
+<h1>复合创建器</h1>
+<p>复合创建器沿轨道连续铺设预先绘制的横截面，适用于隧道、桥梁和路基施工。截面方向随弯道、坡度和超高变化。</p>
+<p class="figure"><img src="img/slice.svg" alt="横截面沿轨道连续铺设"></p>
+<h2 id="操作步骤">操作步骤</h2>
+<ol>
+<li>手持“复合创建器”，右键点击空气，打开任务列表。</li>
+<li>点击 <code>+</code> 并选择“切片任务”，选中该任务后点击“编辑”，进入截面画布。</li>
+<li>在方块列表中左键选取方块，在画布上左键绘制截面。画布中心对应轨道位置。</li>
+<li>点击“保存”，并关闭窗口。</li>
+<li>手持“复合创建器”，<strong>依次右键点击轨道两端的节点</strong>，开始施工。施工进度显示在屏幕上。</li>
+</ol>
+<div class="warn"><strong>施工操作无法撤销。</strong> 应先在较短的轨道上测试；对重要存档施工前，应先备份。</div>
+<p>截面的左右方向以玩家朝向为准，开始施工时应面向轨道的前进方向。</p>
+<h2 id="画布操作">画布操作</h2>
+<div class="tw"><table>
+<thead><tr><th>操作</th><th>功能</th></tr></thead>
+<tbody>
+<tr><td>左键点击或拖动</td><td>填充所选方块</td></tr>
+<tr><td>中键点击</td><td>选取画布中的方块</td></tr>
+<tr><td>右键点击</td><td>编辑方块属性，例如朝向</td></tr>
+<tr><td><code>Delete</code></td><td>清空光标所在的单元格</td></tr>
+<tr><td><code>R</code></td><td>切换“替换”。启用时覆盖原有方块，停用时仅填充空气</td></tr>
+<tr><td>滚轮、<code>Shift</code>+滚轮、方向键</td><td>平移画布；<code>Home</code> 返回中心</td></tr>
+<tr><td><code>+W</code> <code>-W</code> <code>+H</code> <code>-H</code></td><td>增加或减少画布的宽度和高度</td></tr>
+<tr><td><code>Ctrl</code>+<code>S</code></td><td>保存并退出</td></tr>
+</tbody></table></div>
+<p>如需清空隧道内部空间，应在对应单元格填充“空气”并启用“替换”。未填充的单元格不会修改世界中的方块。</p>
+<h2 id="辅助功能">辅助功能</h2>
+<div class="tw"><table>
+<thead><tr><th>功能</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>从世界抓取</td><td>站在轨道位置并面向轨道方向，点击“立即抓取”，根据现有建筑生成截面</td></tr>
+<tr><td>区域批改</td><td>对指定坐标范围内的单元格进行填充、清空、切换替换或左右镜像</td></tr>
+<tr><td>3D 预览</td><td>在窗口中以三维方式查看截面</td></tr>
+<tr><td>世界内预览</td><td>在世界中以线框显示截面</td></tr>
+</tbody></table></div>
+<h2 id="铺设参数">铺设参数</h2>
+<p>“配置”中的参数以英文显示：</p>
+<div class="tw"><table>
+<thead><tr><th>参数</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>Start</td><td>起始位置与轨道起点的距离，单位为 m</td></tr>
+<tr><td>Length</td><td>单次铺设长度；<code>-1</code> 表示铺设至轨道终点</td></tr>
+<tr><td>Interval</td><td>重复铺设时相邻两段的间隔；<code>-1</code> 表示仅铺设一次。使用时须设置 Length</td></tr>
+<tr><td>Increment</td><td>铺设步长，单位为 m。数值越小，截面越密，耗时越长。弯道或超高处出现缝隙时应减小该值</td></tr>
+<tr><td>Yaw、Pitch、Roll</td><td>截面是否随弯道、坡度和超高旋转</td></tr>
+</tbody></table></div>
+<p class="figure"><img src="img/slice-parameters.svg" alt="复合创建器铺设参数的含义"></p>
+<h2 id="分段与桥墩">分段与桥墩</h2>
+<ul>
+<li><strong>分段</strong>：沿轨道循环使用多个截面。例如，将第 1 段设为 7 格的标准截面，第 2 段设为 1 格的照明截面，即可每 8 格设置一组灯具。</li>
+<li><strong>桥墩</strong>：按指定间距自轨道下方向下放置立柱，遇到地面或达到最大深度时停止。立柱使用截面中心的方块；中心为空时，使用截面中的首个方块。间距或深度为 <code>0</code> 时不放置桥墩。</li>
+</ul>
+<p class="figure"><img src="img/segments.svg" alt="分段循环与桥墩"></p>
+<h2 id="轨道修改器任务">轨道修改器任务</h2>
+<p>在任务列表中添加“轨道修改器”，可在施工的同时设置轨道的类型、外观、限速、纵曲线、超高和开门方向。该任务可与切片任务同时执行。</p>
+<div class="pager"><a href="road-markings.html">← 公路标线</a><a href="route-creator.html">路线路径创建器 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

@@ -83,6 +83,16 @@ public final class RailBrushHelper {
                 propertyUpdated = true;
             }
         }
+        if (railBrushProp.contains("VerticalCurvePlacement")) {
+            final int value = RailVerticalProfile.sanitize(railBrushProp.getInt("VerticalCurvePlacement"));
+            if (value != pickedExtra.getVerticalCurvePlacement()) {
+                pickedExtra.setVerticalCurvePlacement(value);
+                if (((Object) antiRail) instanceof RailExtraSupplier) {
+                    ((RailExtraSupplier) (Object) antiRail).setVerticalCurvePlacement(value);
+                }
+                propertyUpdated = true;
+            }
+        }
         if (railBrushProp.contains("RollAngleMap")) {
             try {
                 final Map<Double, Float> raw = cn.jstxjf_.rte.util.DoubleFloatMapSerializer.deserialize(

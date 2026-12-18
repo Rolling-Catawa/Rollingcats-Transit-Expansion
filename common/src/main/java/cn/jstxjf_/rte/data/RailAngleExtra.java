@@ -465,12 +465,16 @@ public class RailAngleExtra {
         final Object math = unsafe.getObject(rail, offsetRailMath);
         if (!(math instanceof RailMath)) return;
 
-        final double h = Math.cos(rad1);
-        final double k = Math.sin(rad1);
-        final long x1 = p1.getX();
-        final long z1 = p1.getZ();
-        final long x2 = p2.getX();
-        final long z2 = p2.getZ();
+        final boolean reversePositions = p1.compareTo(p2) > 0;
+        final Position mathStart = reversePositions ? p2 : p1;
+        final Position mathEnd = reversePositions ? p1 : p2;
+        final double direction = reversePositions ? rad1 + Math.PI : rad1;
+        final double h = Math.cos(direction);
+        final double k = Math.sin(direction);
+        final long x1 = mathStart.getX();
+        final long z1 = mathStart.getZ();
+        final long x2 = mathEnd.getX();
+        final long z2 = mathEnd.getZ();
 
         final double tStart;
         final double tEnd;

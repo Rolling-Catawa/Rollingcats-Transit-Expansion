@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>位移工具 · RTE 物品 Wiki</title>
-<meta name="description" content="把自己传送到轨道上的对应位置，方便检查线形。">
+<meta name="description" content="将玩家从轨道的一端移动至另一端。">
 <link rel="stylesheet" href="../js/style.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
 <div class="sub">物品与方块 Wiki</div>
 <div class="grp">物品</div><ul>
 <li><a href="index.html">总览</a></li>
-<li><a href="rail-path-editor.html">轨道路径编辑器</a></li>
+<li><a href="rail-path-editor.html">铁轨路径编辑器</a></li>
 <li><a href="route-path-creator.html">路线路径创建器</a></li>
 <li><a href="compound-creator.html">复合创建器</a></li>
 <li><a href="displacement-tool.html" class="on">位移工具</a></li>
@@ -28,28 +28,26 @@
 <li><a href="rail-collision.html">轨道碰撞箱</a></li>
 <li><a href="keybinds.html">键位与命令</a></li>
 <li><a href="creative-tabs.html">创造模式标签页</a></li>
-<li><a href="compat.html">旧包兼容清单</a></li>
+<li><a href="compat.html">旧包问题清单</a></li>
 </ul>
-<div class="grp">其他</div><ul><li><a href="../js/index.html">JS 脚本手册</a></li><li><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/MANUAL.md">使用手册</a></li></ul>
+<div class="grp">其他</div><ul><li><a href="../js/index.html">JS 脚本手册</a></li><li><a href="../manual/index.html">操作手册</a></li></ul>
 </nav>
 <main>
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">物品 Wiki</a> / 位移工具</div>
 <h1>位移工具</h1>
-<p class="lede">把自己传送到轨道上的对应位置，方便检查线形。</p>
-<h2>用法</h2>
-<div class="tw"><table><tr><th>操作</th><th>结果</th></tr><tr><td><strong>右键轨道节点</strong></td><td>按轨道几何折算，把你传送到对应位置</td></tr></table></div>
-
-<h2>用在哪</h2>
+<p class="lede">将玩家从轨道的一端移动至另一端。</p>
+<h2>操作</h2>
+<div class="tw"><table><thead><tr><th>操作</th><th>功能</th></tr></thead><tbody>
+<tr><td>右键点击轨道节点</td><td>移动至玩家所面向轨道的另一端，并保持与轨道的相对位置</td></tr>
+</tbody></table></div>
+<h2>用途</h2>
 <ul>
-<li>检查超高效果时，快速移动到弯道中点</li>
-<li>核对长线路上某一段的接缝</li>
-<li>复合创建器扫完后，沿线快速巡视结果</li>
+<li>检查长轨道两端的线形和接头。</li>
+<li>在桥梁或隧道两端之间往返施工。</li>
 </ul>
-
-<div class="note">传送位置是<strong>按轨道几何折算</strong>的，不是简单的坐标跳转 ——
-所以在有超高和坡度的段上也能落到正确的位置。</div>
+<div class="note">完整说明参见操作手册的<a href="../manual/displacement.html">位移工具</a>。</div>
 <div class="pager"><a href="compound-creator.html">← 复合创建器</a><a href="direct-node.html">直线节点 →</a></div>
-<footer>Copyright © 2026 Rolling-Catawa · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>
 </main>
 </div>
 </body>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" role="img" aria-label="复合创建器铺设参数的含义">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="248" rx="10"/>
+<path class="g" d="M40.0 120.0 L920.0 120.0"/>
+<circle class="n" cx="40" cy="120" r="6"/>
+<circle class="n" cx="920" cy="120" r="6"/>
+<rect class="fr" x="150" y="98" width="180" height="44" rx="2"/>
+<path class="g" d="M170.0 98.0 L170.0 142.0"/>
+<path class="g" d="M190.0 98.0 L190.0 142.0"/>
+<path class="g" d="M210.0 98.0 L210.0 142.0"/>
+<path class="g" d="M230.0 98.0 L230.0 142.0"/>
+<path class="g" d="M250.0 98.0 L250.0 142.0"/>
+<path class="g" d="M270.0 98.0 L270.0 142.0"/>
+<path class="g" d="M290.0 98.0 L290.0 142.0"/>
+<path class="g" d="M310.0 98.0 L310.0 142.0"/>
+<rect class="fr" x="430" y="98" width="180" height="44" rx="2"/>
+<path class="g" d="M450.0 98.0 L450.0 142.0"/>
+<path class="g" d="M470.0 98.0 L470.0 142.0"/>
+<path class="g" d="M490.0 98.0 L490.0 142.0"/>
+<path class="g" d="M510.0 98.0 L510.0 142.0"/>
+<path class="g" d="M530.0 98.0 L530.0 142.0"/>
+<path class="g" d="M550.0 98.0 L550.0 142.0"/>
+<path class="g" d="M570.0 98.0 L570.0 142.0"/>
+<path class="g" d="M590.0 98.0 L590.0 142.0"/>
+<rect class="fr" x="710" y="98" width="180" height="44" rx="2"/>
+<path class="g" d="M730.0 98.0 L730.0 142.0"/>
+<path class="g" d="M750.0 98.0 L750.0 142.0"/>
+<path class="g" d="M770.0 98.0 L770.0 142.0"/>
+<path class="g" d="M790.0 98.0 L790.0 142.0"/>
+<path class="g" d="M810.0 98.0 L810.0 142.0"/>
+<path class="g" d="M830.0 98.0 L830.0 142.0"/>
+<path class="g" d="M850.0 98.0 L850.0 142.0"/>
+<path class="g" d="M870.0 98.0 L870.0 142.0"/>
+<path class="r" d="M40.0 120.0 L920.0 120.0"/>
+<path class="d" d="M95.0 70.0 L49.0 70.0"/>
+<path class="dh" d="M40.0 70.0 L49.0 74.5 L49.0 65.5Z"/>
+<path class="d" d="M95.0 70.0 L141.0 70.0"/>
+<path class="dh" d="M150.0 70.0 L141.0 65.5 L141.0 74.5Z"/>
+<text class="m" x="95" y="60" text-anchor="middle">Start</text>
+<path class="d" d="M240.0 70.0 L159.0 70.0"/>
+<path class="dh" d="M150.0 70.0 L159.0 74.5 L159.0 65.5Z"/>
+<path class="d" d="M240.0 70.0 L321.0 70.0"/>
+<path class="dh" d="M330.0 70.0 L321.0 65.5 L321.0 74.5Z"/>
+<text class="m" x="240" y="60" text-anchor="middle">Length</text>
+<path class="d" d="M380.0 70.0 L339.0 70.0"/>
+<path class="dh" d="M330.0 70.0 L339.0 74.5 L339.0 65.5Z"/>
+<path class="d" d="M380.0 70.0 L421.0 70.0"/>
+<path class="dh" d="M430.0 70.0 L421.0 65.5 L421.0 74.5Z"/>
+<text class="m" x="380" y="60" text-anchor="middle">Interval</text>
+<path class="d" d="M520.0 70.0 L439.0 70.0"/>
+<path class="dh" d="M430.0 70.0 L439.0 74.5 L439.0 65.5Z"/>
+<path class="d" d="M520.0 70.0 L601.0 70.0"/>
+<path class="dh" d="M610.0 70.0 L601.0 65.5 L601.0 74.5Z"/>
+<text class="m" x="520" y="60" text-anchor="middle">Length</text>
+<path class="d" d="M500.0 166.0 L499.0 166.0"/>
+<path class="dh" d="M490.0 166.0 L499.0 170.5 L499.0 161.5Z"/>
+<path class="d" d="M500.0 166.0 L501.0 166.0"/>
+<path class="dh" d="M510.0 166.0 L501.0 161.5 L501.0 170.5Z"/>
+<text class="m" x="500" y="166" text-anchor="middle"></text>
+<text class="m" x="500" y="192" text-anchor="middle">Increment</text>
+<text class="s" x="30" y="160" text-anchor="start">轨道起点</text>
+<text class="s" x="912" y="178" text-anchor="end">轨道终点</text>
+<text class="s" x="480" y="228" text-anchor="middle">绿色为铺设范围，竖线为每一步放置的截面</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290" role="img" aria-label="直线节点的水平朝向角和俯仰角">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="288" rx="10"/>
+<text class="t" x="240" y="38" text-anchor="middle">水平朝向角（俯视）</text>
+<circle class="g" cx="240" cy="160" r="82"/>
+<path class="r" d="M240.0 160.0 L311.0 160.0"/>
+<path class="pr" d="M322.0 160.0 L311.0 154.5 L311.0 165.5Z"/>
+<path class="o" d="M240.0 160.0 L240.0 231.0"/>
+<path class="po" d="M240.0 242.0 L245.5 231.0 L234.5 231.0Z"/>
+<path class="d" d="M274 160 A34 34 0 0 1 240 194"/>
+<text class="m" x="284" y="206" text-anchor="middle">90°</text>
+<circle class="n" cx="240" cy="160" r="6"/>
+<text class="s" x="334" y="166" text-anchor="start">东 0°</text>
+<text class="s" x="240" y="268" text-anchor="middle">南 90°</text>
+<text class="s" x="146" y="166" text-anchor="end">西</text>
+<text class="s" x="240" y="68" text-anchor="middle">北</text>
+<text class="t" x="720" y="38" text-anchor="middle">节点俯仰角（侧视）</text>
+<path class="e" d="M530.0 190.0 L900.0 190.0"/>
+<path class="r" d="M560 190 C680 130 760 98 880 98"/>
+<path class="o" d="M560.0 190.0 L684.2 127.9"/>
+<path class="po" d="M694.0 123.0 L681.7 123.0 L686.6 132.8Z"/>
+<path class="d" d="M632 190 A72 72 0 0 0 624.4 157.8"/>
+<text class="m" x="644" y="178" text-anchor="start">正值向上</text>
+<circle class="n" cx="560" cy="190" r="6"/>
+<text class="s" x="720" y="250" text-anchor="middle">0° 为水平，负值向下</text>
+</svg>

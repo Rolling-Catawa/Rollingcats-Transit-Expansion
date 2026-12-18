@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资源包开发参考 · RTE 操作手册</title>
+<meta name="description" content="本章面向资源包作者和脚本开发者。完整的接口说明参见 JS 脚本手册。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html" class="on">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 资源包开发参考</div>
+<h1>资源包开发参考</h1>
+<p>本章面向资源包作者和脚本开发者。完整的接口说明参见 <a href="../js/index.html">JS 脚本手册</a>。</p>
+<p>调试脚本时，可按 <code>O</code> 键启用“显示 JS 调试信息”。脚本通过 <code>ctx.setDebugInfo(...)</code> 写入的内容显示在屏幕左上角。</p>
+<h2 id="自定义标线">自定义标线</h2>
+<p>在 <code>assets/&lt;命名空间&gt;/rails/</code> 下的 JSON 文件中定义 <code>roadMarking</code>，并省略 <code>model</code>：</p>
+<pre><code>{
+    "mypack_bus_lane": {
+        "name": "公交专用道",
+        "group": "我的标线",
+        "roadMarking": [
+            { "offset": -0.1, "width": 0.2, "color": "#F2B705" },
+            { "offset": 0.1, "width": 0.2, "dash": 4, "gap": 4, "color": "#F2B705" }
+        ]
+    }
+}</code></pre>
+<p>每一项是一条线：<code>offset</code> 是相对轨道中心的横向偏移，<code>width</code> 是线宽，<code>dash</code> 和 <code>gap</code> 是线段和间隔长度（不写就是实线），<code>color</code> 是 <code>#RRGGBB</code> 或 <code>#AARRGGBB</code>。单位都是米（格）。</p>
+<h2 id="脚本轨道">脚本轨道</h2>
+<p>资源包里的轨道样式可关联 JS 脚本，由脚本绘制沿轨道布置的动态模型，例如闪烁的信号灯带、转动的风车、随时间变化的装饰。写在 <code>assets/&lt;命名空间&gt;/rails/</code> 下的 json 里：</p>
+<pre><code>{
+    "mypack_lamp_rail": {
+        "name": "灯带轨道",
+        "group": "我的轨道",
+        "model": "mypack:models/sleeper.obj",
+        "repeatInterval": 1,
+        "scriptFiles": ["mypack:scripts/lamp_rail.js"]
+    }
+}</code></pre>
+<p><code>model</code> 可以不写，仅由脚本绘制；指定后，静态模型仍按 <code>repeatInterval</code> 铺，脚本绘制的内容叠加显示。每一段用了这个样式的轨道各自运行一份脚本，<code>state</code> 互不影响。</p>
+<p>脚本可以定义 <code>create(ctx, state, rail)</code>、<code>render(ctx, state, rail)</code>、<code>dispose(ctx, state, rail)</code>，也可以写成 <code>createRail</code> / <code>renderRail</code> / <code>disposeRail</code>。</p>
+<pre><code>var raw = ModelManager.loadRawModel(Resources.manager(), Resources.idr("mypack:models/lamp.obj"), null);
+var lamp = ModelManager.uploadVertArrays(raw);
+
+function render(ctx, state, rail) {
+  var on = Math.floor(Date.now() / 500) % 2 == 0;
+  if (!on) {
+    return;
+  }
+  for (var d = 0; d &lt;= rail.getLength(); d += 4) {
+    var m = new Matrices();
+    m.translate(1.2, 0, 0);
+    ctx.drawModelAt(lamp, d, m);
+  }
+}</code></pre>
+<p><code>ctx</code> 的方法：</p>
+<div class="tw"><table>
+<thead><tr><th>方法</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>drawModelAt(model, 距离, matrices)</code></td><td>画在轨道上距起点这么远的地方，自动对齐轨道的朝向、坡度和超高；<code>matrices</code> 是在这个位置上的再变换，可以传 <code>null</code></td></tr>
+<tr><td><code>drawModel(model, matrices)</code></td><td>以轨道起点为原点直接画，不跟随轨道朝向</td></tr>
+<tr><td><code>playSoundAt(声音, 距离, 音量, 音调)</code></td><td>在轨道上某处播放声音</td></tr>
+<tr><td><code>playSound(声音, 音量, 音调)</code></td><td>在轨道中点播放声音</td></tr>
+</tbody></table></div>
+<p><code>rail</code> 的方法：</p>
+<div class="tw"><table>
+<thead><tr><th>方法</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>getLength()</code></td><td>轨道长度，单位为格</td></tr>
+<tr><td><code>getPose(距离)</code></td><td>轨道上某处的位姿，返回 <code>Matrices</code>，可以继续变换后交给 <code>drawModel</code></td></tr>
+<tr><td><code>getPosition(距离)</code></td><td>某处相对轨道起点的坐标</td></tr>
+<tr><td><code>getWorldPosition(距离)</code> / <code>getOrigin()</code></td><td>某处 / 起点的世界坐标</td></tr>
+<tr><td><code>getRollAngle(距离)</code></td><td>某处的超高角（弧度）</td></tr>
+<tr><td><code>getId()</code> / <code>getModelKey()</code> / <code>isReversed()</code> / <code>getYOffset()</code></td><td>轨道 id、样式名、是否反向铺设、样式的高度偏移</td></tr>
+</tbody></table></div>
+<p>脚本绘制的每个模型按它所在的位置单独取光照。轨道离开渲染距离、被拆除或按 <code>F7</code> 重载资源时，这份脚本会调用 <code>dispose</code> 后释放；轨道重新进入渲染距离时会重新 <code>create</code>，<code>state</code> 从头开始。</p>
+<h2 id="读取轨道写入的数据">读取轨道写入的数据</h2>
+<p>列车脚本用 <code>train.getCustomConfigs()</code> 读取<a href="train-data.html">列车经过时写入的数据</a>：</p>
+<pre><code>function render(ctx, state, train) {
+  var pantograph = train.getCustomConfigs().get("pantograph");
+  if (pantograph == "down") {
+    ctx.drawCarModel(pantographDown, 0, null);
+  } else {
+    ctx.drawCarModel(pantographUp, 0, null);
+  }
+}</code></pre>
+<h2 id="用脚本控制轨道碰撞箱">用脚本控制轨道碰撞箱</h2>
+<p>客户端脚本全局提供 <code>RailCollision</code>。参数可传 <code>PathDataCompat</code>、<code>RailCompat</code> 或底层 <code>Rail</code>。修改会持久化并同步到服务端；相同配置不会重复发包。</p>
+<p>设置规则阵列：</p>
+<pre><code>RailCollision.configure(
+    pathData,
+    true,
+    1.0,
+    0.25,
+    0.75,
+    0.5,
+    -0.25,
+    0,
+    "-2,2"
+);</code></pre>
+<p>只修改多列排布：</p>
+<pre><code>RailCollision.setColumns(pathData, "-2,2");
+pathData.rail.setCollisionColumns("-2,2");</code></pre>
+<p>完全自定义排布时，每个箱使用 <code>距离,横向偏移,Y偏移,宽度,高度,长度</code>，箱与箱之间用分号分隔：</p>
+<pre><code>let boxes = [];
+for (let d = 0; d &lt;= pathData.rail.getLength(); d += 0.5) {
+    boxes.push(RailCollision.box(d, -2, -0.25, 1, 0.25, 0.75));
+    boxes.push(RailCollision.box(d,  2, -0.25, 1, 0.25, 0.75));
+}
+RailCollision.setLayout(pathData, boxes.join(";"));</code></pre>
+<p>清除自定义布局并恢复规则阵列：</p>
+<pre><code>RailCollision.clearLayout(pathData);</code></pre>
+<p>碰撞配置属于世界数据，不适合用于逐帧动画。只应在配置确实变化时调用。</p>
+<h2 id="用脚本控制列车碰撞箱">用脚本控制列车碰撞箱</h2>
+<p>列车脚本可以通过全局对象 <code>TrainCollision</code> 修改碰撞箱。第一个参数传入口函数收到的 <code>train</code>，车厢序号按本车组计算。</p>
+<pre><code>TrainCollision.setHeight(train, 3.6);
+TrainCollision.resetHeight(train);
+TrainCollision.setEnabled(train, false);</code></pre>
+<p>自定义某节车厢的碰撞箱。每个箱写成 <code>横向中心,底部高度,纵向中心,宽度,高度,长度</code>，坐标以车厢中心为原点、轨道面为高度 0，箱与箱之间用分号分隔：</p>
+<pre><code>let boxes = [
+    TrainCollision.box(0, 3.4, 0, 2.8, 0.2, 18),
+    TrainCollision.box(0, 0, 0, 2.8, 3.4, 0.25)
+];
+TrainCollision.setCarLayout(train, 0, boxes.join(";"));
+TrainCollision.clearCarLayout(train, 0);</code></pre>
+<p>自定义排布不会在开门时自动让开，如有需要，应由脚本在开关门时切换。每节车厢最多 256 个箱。</p>
+<h2 id="按车厢区分车型">按车厢区分车型</h2>
+<p>一列车通常由不同车型的车厢组成：头车、中间车、尾车用的是不同的车型 ID，关联的脚本也可能不同。脚本里可以逐节读取车型 ID，并据此决定绘制内容。</p>
+<div class="tw"><table>
+<thead><tr><th>调用</th><th>返回值</th></tr></thead>
+<tbody>
+<tr><td><code>train.carTypeId(i)</code></td><td>本车组第 <code>i</code> 节车厢的车型 ID（从 0 开始数），序号越界时是空字符串</td></tr>
+<tr><td><code>train.carTypeIds()</code></td><td>本车组所有车厢的车型 ID，按车厢顺序排成数组</td></tr>
+<tr><td><code>train.trainTypeId()</code></td><td>本车组第一节车厢的车型 ID</td></tr>
+<tr><td><code>train.trainCars()</code></td><td>本车组有几节车厢</td></tr>
+</tbody></table></div>
+<p><strong>车组划分规则：</strong> 车型 ID 以 <code>_cab_1</code> 或 <code>_cab_3</code> 结尾的车厢开始一个新车组，<code>_cab_2</code> 或 <code>_cab_3</code> 之后结束。两列车重联时就是两个车组，分别运行各自的脚本，车号和 LCD 互不影响。同一个车组里，头尾车和中间车的脚本列表可以不同（比如仅头尾车关联 MMI 屏脚本），它们看到的 <code>trainCars()</code> 都是整个车组的车厢数。</p>
+<p><strong>例 1：仅在驾驶室车厢绘制司机台屏幕</strong></p>
+<pre><code>function render(ctx, state, train) {
+  for (let i = 0; i &lt; train.trainCars(); i++) {
+    const type = train.carTypeId(i);
+    if (type.endsWith("_cab_1") || type.endsWith("_cab_2") || type.endsWith("_cab_3")) {
+      ctx.drawCarModel(state.cabScreen, i, null);
+    }
+  }
+}</code></pre>
+<p><strong>例 2：在混编列车中按车型绘制部件</strong></p>
+<p>同一列车里既有 <code>crt3_a</code>（带受电弓的动车）又有 <code>crt3_b</code>（拖车）时：</p>
+<pre><code>function render(ctx, state, train) {
+  const types = train.carTypeIds();
+  for (let i = 0; i &lt; types.length; i++) {
+    if (types[i].startsWith("crt3_a")) {
+      ctx.drawCarModel(state.pantograph, i, null);
+    }
+  }
+}</code></pre>
+<p><strong>注意事项</strong></p>
+<ul>
+<li>车型 ID 就是资源包 <code>mtr_custom_resources.json</code>（或 MTR 4 车辆 JSON）里的 ID，大小写和资源包里一致。不确定时，可在 <code>create</code> 里用 <code>for (let i = 0; i &lt; train.trainCars(); i++) print(i + ": " + train.carTypeId(i));</code> 输出查看，启用 <code>enableRenderDiagnostics</code> 时会写入日志。<code>carTypeIds()</code> 返回的是 Java 数组，能用 <code>length</code> 和 <code>[i]</code>，但没有 <code>join</code>、<code>map</code> 这些 JS 数组方法。</li>
+<li>编写循环时，不应使用 <code>t = t + train.trainCars() - 1</code> 这类步长：车组只有 1 节车时步长是 0，将形成死循环。处理首节和末节车厢时，应直接使用 <code>0</code> 和 <code>train.trainCars() - 1</code>。</li>
+</ul>
+<h2 id="自定义车辆灯光">自定义车辆灯光</h2>
+<p>在资源包中创建 <code>assets/&lt;命名空间&gt;/rte_vehicle_lights.json</code>，已定义灯光的车辆不再自动识别车灯：</p>
+<pre><code>{
+    "lights": [
+        {
+            "vehicles": ["mypack_metro_*"],
+            "type": "headlight",
+            "pos": [0.85, 1.2, 10.8],
+            "mirrorX": true
+        },
+        {
+            "vehicles": ["mypack_metro_*"],
+            "type": "taillight",
+            "pos": [0.85, 1.2, -10.8],
+            "mirrorX": true
+        }
+    ]
+}</code></pre>
+<div class="tw"><table>
+<thead><tr><th>字段</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>vehicles</code> / <code>vehicle</code></td><td>车辆 id，可以是数组；结尾写 <code>*</code> 匹配前缀。写车型本名（不带 <code>_cab_1</code> 这类后缀）也能匹配</td></tr>
+<tr><td><code>type</code></td><td><code>headlight</code> 车头灯、<code>taillight</code> 尾灯、<code>brake</code> 制动灯、<code>door</code> 门灯、<code>running</code> 运行中常亮、<code>always</code> 一直亮</td></tr>
+<tr><td><code>pos</code></td><td><code>[x, y, z]</code>，单位为格；x 向右，y 从轨道面向上，z 正方向是车头</td></tr>
+<tr><td><code>axis</code></td><td>灯照射的方向，默认朝所在的那一端</td></tr>
+<tr><td><code>mirrorX</code></td><td>为 <code>true</code> 时在 x 的另一侧再放一盏</td></tr>
+<tr><td><code>color</code></td><td>十六进制颜色，如 <code>"#FFF3DC"</code>；车头灯默认暖白，尾灯与制动灯红色，门灯橙色</td></tr>
+<tr><td><code>brightness</code></td><td>亮度倍数，默认 1</td></tr>
+<tr><td><code>flareSize</code> / <code>flareWidth</code> / <code>flareHeight</code></td><td>灯头光晕大小</td></tr>
+<tr><td><code>blink</code></td><td><code>[亮的毫秒, 灭的毫秒]</code>，用来做闪烁的灯</td></tr>
+</tbody></table></div>
+<p><code>z</code> 为正的灯属于车头那一端，为负的属于车尾那一端。哪一端是车头灯、哪一端是尾灯，会随列车行驶方向自动切换。</p>
+<h2 id="编写机构脚本">编写机构脚本</h2>
+<p>在“轨道脚本”中点击“编辑脚本”，输入新的 id（小写字母、数字、下划线，最长 64 个字符），点击“新建”，将以转车台示例为模板创建脚本。编辑完成后点击“保存”，服务端会立即重新加载。</p>
+<p>脚本存在服务器的 <code>config/rte/rail_scripts/</code> 下，每个 id 对应三个文件：</p>
+<div class="tw"><table>
+<thead><tr><th>文件</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;id&gt;.json</code></td><td>名称与引擎，例如 <code>{ "name": "Drawbridge", "engine": "auto" }</code></td></tr>
+<tr><td><code>&lt;id&gt;.server.js</code></td><td>服务端逻辑，必需</td></tr>
+<tr><td><code>&lt;id&gt;.client.js</code></td><td>客户端外观，可选</td></tr>
+</tbody></table></div>
+<p>单个脚本文件最大 256 KB。同一组的轨道是这个机构的候选位置；机构建立时对准组里的第一段（按轨道 id 排序），可以在脚本里用 <code>mech.setActive(id)</code> 改成别的段，机构上有车时不生效。</p>
+<h3 id="服务端脚本">服务端脚本</h3>
+<p>脚本可按需定义以下函数。<code>ctx</code> 是脚本上下文，<code>state</code> 是这个机构自己的状态对象（会随存档保存），<code>mech</code> 用来操作机构，<code>e</code> 是事件信息。</p>
+<div class="tw"><table>
+<thead><tr><th>函数</th><th>调用时机</th></tr></thead>
+<tbody>
+<tr><td><code>create(ctx, state, mech)</code></td><td>机构建立或脚本重新加载</td></tr>
+<tr><td><code>tick(ctx, state, mech)</code></td><td>大约每 tick 一次（上一次尚未执行完毕时跳过）</td></tr>
+<tr><td><code>onTrainApproach(ctx, state, mech, e)</code></td><td>列车开近，默认 300 格内；<code>e.requiredRail</code> 是它要走的那段轨道</td></tr>
+<tr><td><code>onTrainEnter</code> / <code>onTrainLeave</code> / <code>onTrainStop</code></td><td>列车驶上、驶离、停在机构上</td></tr>
+<tr><td><code>onRedstone(ctx, state, mech, e)</code></td><td>机构轨道两端的节点方块收到的红石信号变化，<code>e.oldPower</code> → <code>e.newPower</code></td></tr>
+<tr><td><code>onUse(ctx, state, mech, e)</code></td><td>玩家空手右键机构轨道的节点方块</td></tr>
+<tr><td><code>onMessage(ctx, state, mech, e)</code></td><td>收到列车或别的机构发来的消息，或 <code>ctx.after</code> 的定时到点</td></tr>
+<tr><td><code>onAligned(ctx, state, mech, e)</code></td><td>机构转到位</td></tr>
+<tr><td><code>dispose(ctx, state, mech)</code></td><td>机构被拆除或脚本卸载</td></tr>
+</tbody></table></div>
+<p><code>mech</code> 常用方法：</p>
+<div class="tw"><table>
+<thead><tr><th>方法</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>candidates()</code></td><td>组内所有轨道，每项有 <code>id</code>、两端坐标 <code>x1 y1 z1 x2 y2 z2</code> 和 <code>yaw</code></td></tr>
+<tr><td><code>activeRail()</code> / <code>targetRail()</code></td><td>当前对准的轨道 / 正在转向的轨道</td></tr>
+<tr><td><code>rotateTo(id, 度每秒)</code></td><td>转到对准某段轨道，返回 <code>"ok"</code>；有车正在通过时返回 <code>"train_crossing"</code>，不会动</td></tr>
+<tr><td><code>animateTo(yaw, pitch, roll, dx, dy, dz, 度每秒, 格每秒)</code></td><td>以桥面中心为轴转动、平移</td></tr>
+<tr><td><code>animateAround(x, y, z, yaw, pitch, roll, dx, dy, dz, 度每秒, 格每秒)</code></td><td>绕指定点转动，开合桥用这个</td></tr>
+<tr><td><code>isMoving()</code> / <code>isAligned()</code> / <code>state()</code></td><td>是否在动、是否对准；<code>state()</code> 返回 <code>moving</code> / <code>locked</code> / <code>aligned</code> / <code>misaligned</code></td></tr>
+<tr><td><code>lock()</code> / <code>unlock()</code></td><td>锁定后列车不能通过</td></tr>
+<tr><td><code>holdRed()</code> / <code>releaseSignals()</code></td><td>把组内所有轨道的信号保持红灯 / 恢复</td></tr>
+<tr><td><code>rails()</code></td><td>逐段操作：<code>setSpeedLimit(km/h)</code>、<code>clearSpeedLimit()</code>、<code>holdRed()</code>、<code>releaseSignal()</code>、<code>setCollisionLayout(...)</code></td></tr>
+<tr><td><code>setApproachRange(格)</code></td><td>改 <code>onTrainApproach</code> 的触发距离，0～2048</td></tr>
+<tr><td><code>trainsOn()</code> / <code>trainsApproaching()</code></td><td>正在机构上的列车 / 正在接近的列车</td></tr>
+<tr><td><code>setRedstoneOutput(x, y, z, 强度)</code></td><td>让某个节点方块输出红石信号</td></tr>
+<tr><td><code>send(列车id, 文本)</code> / <code>sendToMechanism(分组, 文本)</code></td><td>给列车脚本或别的机构发消息</td></tr>
+</tbody></table></div>
+<p><code>ctx</code> 常用方法：<code>ctx.after(毫秒, 名字)</code> 定时触发一次 <code>onMessage</code>，<code>ctx.sync(文本)</code> 把状态发给客户端脚本，<code>ctx.log(...)</code> 写日志，<code>ctx.now()</code> 取当前时间。</p>
+<p>开合桥示例：红石通电时绕桥头抬起 70°，断电时放下。</p>
+<pre><code>function onRedstone(ctx, state, mech, e) {
+  var open = e.newPower &gt; 0;
+  if (open == state.open) {
+    return;
+  }
+  var rail = mech.candidates().get(0);
+  var result = mech.animateAround(rail.x1, rail.y1, rail.z1, 0, open ? 70 : 0, 0, 0, 0, 0, 12, 1);
+  if (String(result) == "ok") {
+    state.open = open;
+    ctx.sync(JSON.stringify({ open: open }));
+  }
+}</code></pre>
+<h3 id="客户端脚本">客户端脚本</h3>
+<p><code>&lt;id&gt;.client.js</code> 用于绘制机构的外观，例如转车台的转盘和围栏。可以定义 <code>create(ctx, state, mech)</code>、<code>render(ctx, state, mech)</code>、<code>dispose(ctx, state, mech)</code>。<code>render</code> 里用 <code>ctx.drawModel(model, matrices)</code> 绘制随机构运动的模型，<code>ctx.drawFixedModel(...)</code> 绘制固定部分，<code>ctx.drawRailModel(轨道id, model, matrices)</code> 在指定轨道上绘制模型；<code>ctx.syncedState()</code> 读服务端 <code>ctx.sync</code> 发来的内容，<code>ctx.playSound(声音, 音量, 音调)</code> 播放声音。</p>
+<h3 id="和列车脚本通信">和列车脚本通信</h3>
+<p>列车脚本的 <code>train</code> 对象提供以下三个方法：</p>
+<pre><code>let ahead = train.railScriptsAhead(500);
+train.sendToMechanism("depot_turntable", "request");
+let messages = train.pollMechanismMessages();</code></pre>
+<p><code>railScriptsAhead(距离)</code> 列出前方这段距离内的机构，<code>sendToMechanism</code> 给机构发消息（机构在 <code>onMessage</code> 里收到），<code>pollMechanismMessages</code> 取回机构用 <code>send</code> 发给这列车的消息。</p>
+<div class="pager"><a href="faq.html">← 常见问题</a><span></span></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

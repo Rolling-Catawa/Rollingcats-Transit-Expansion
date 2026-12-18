@@ -1,4 +1,5 @@
 import cn.jstxjf_.rte.util.RailEditRules;
+import cn.jstxjf_.rte.util.RailSampling;
 import cn.jstxjf_.rte.mechanism.MechanismTransform;
 import cn.jstxjf_.rte.mechanism.RailPose;
 import cn.jstxjf_.rte.mechanism.RailScriptStore;
@@ -35,6 +36,14 @@ public class RailScriptsTest {
         System.out.println("RAIL SCRIPTS: " + passed + " passed");
     }
 
+    static void testSamplingStaysFineOnRealRailsAndBoundedOnGiantArcs() {
+        near(RailSampling.boundedInterval(0.1, 500), 0.1, 0, "ordinary rail keeps the interval");
+        near(RailSampling.boundedInterval(0.5, 9000), 0.5, 0, "long rail keeps the render interval");
+        check(7.23e9 / RailSampling.boundedInterval(0.1, 7.23e9) <= 20000.5, "giant arc is bounded");
+        check(RailSampling.boundedInterval(0.1, Double.POSITIVE_INFINITY) == Double.POSITIVE_INFINITY, "infinite arc ends at once");
+        near(RailSampling.boundedInterval(0.1, Double.NaN), 0.1, 0, "invalid rail keeps the interval");
+    }
+
     static void check(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);
@@ -52,6 +61,12 @@ public class RailScriptsTest {
         check(RailEditRules.allowed(false, true, 100), "builder nearby");
         check(!RailEditRules.allowed(false, true, 128 * 128 + 1), "builder too far");
         check(!RailEditRules.allowed(false, false, 0), "adventure denied");
+        final double[] longRail = {0, 64, 0, 200, 64, 0, 400, 64, 0};
+        near(RailEditRules.nearestDistanceSq(200, 64, 5, longRail), 25, 1e-9, "distance to the middle of a long rail");
+        near(RailEditRules.nearestDistanceSq(300, 64, 5, longRail), 25, 1e-9, "distance between two samples");
+        near(RailEditRules.nearestDistanceSq(403, 64, 4, longRail), 25, 1e-9, "distance past the end");
+        near(RailEditRules.nearestDistanceSq(3, 64, 4, new double[]{0, 64, 0}), 25, 1e-9, "single point");
+        check(RailEditRules.nearestDistanceSq(0, 0, 0, new double[0]) == Double.POSITIVE_INFINITY, "no geometry is never near");
     }
 
     static void testApplyRotatesAroundPivot() {

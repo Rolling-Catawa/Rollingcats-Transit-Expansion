@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旧版资源包兼容 · RTE 操作手册</title>
+<meta name="description" content="多数为 MTR 3 或 NTE 制作的资源包无需修改即可使用。将资源包放入 resourcepacks 文件夹，并在游戏中启用即可。存在已知问题的资源包参见旧包问题清单。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html" class="on">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 旧版资源包兼容</div>
+<h1>旧版资源包兼容</h1>
+<p>多数为 MTR 3 或 NTE 制作的资源包无需修改即可使用。将资源包放入 <code>resourcepacks</code> 文件夹，并在游戏中启用即可。存在已知问题的资源包参见<a href="../wiki/compat.html">旧包问题清单</a>。</p>
+<p>使用 RTE 打开 NTE 或 ANTE 存档时，轨道模型、纵曲线、超高等设置会予以保留。首次打开前应备份存档。</p>
+<h2 id="与其他附属模组共存">与其他附属模组共存</h2>
+<p>同时安装 JCM 等附属模组时，首次进入游戏可能显示“MTR 附属兼容”窗口，用于指定各项功能由哪个模组负责。无特殊需要时，点击“用推荐默认值”，再点击“确定”。</p>
+<p>若同一车辆被重复绘制或画面闪烁，通常是因为多个模组同时运行脚本，此时应选择“自动去重”。</p>
+<h2 id="车辆显示异常">车辆显示异常</h2>
+<p>车辆显示异常时，按以下步骤排查：</p>
+<ol>
+<li>按 <code>F7</code> 键重新加载资源。</li>
+<li>在<a href="../wiki/compat.html">旧包问题清单</a>中查阅相关说明。</li>
+<li>关闭游戏，将 <code>config/rte.json</code> 中的 <code>vanillaVehicleMode</code> 设为 <code>true</code>，重新启动后进行对比：<ul>
+<li>显示恢复正常，表示问题与 RTE 的车辆处理有关。将该选项恢复为 <code>false</code>，再逐项调整<a href="configuration.html#旧版车辆兼容选项">旧版车辆兼容选项</a>。</li>
+<li>显示没有变化，表示问题来自资源包或 MTR。</li>
+</ul></li>
+<li>问题仍未解决时，参见<a href="faq.html#问题反馈">问题反馈</a>。</li>
+</ol>
+<div class="pager"><a href="dashboard.html">← 铁路仪表板地图</a><a href="workbench.html">资源包工作台 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

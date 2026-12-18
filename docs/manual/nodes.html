@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轨道节点 · RTE 操作手册</title>
+<meta name="description" content="直线节点支持指定角度和位置偏移。该方块位于创造模式的“RTE 核心”标签页；也可在“轨道设置”窗口中点击“转换为直线节点”，将普通节点转换为直线节点。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html" class="on">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 轨道节点</div>
+<h1>轨道节点</h1>
+<h2 id="直线节点">直线节点</h2>
+<p>直线节点支持指定角度和位置偏移。该方块位于创造模式的“RTE 核心”标签页；也可在“轨道设置”窗口中点击“转换为直线节点”，将普通节点转换为直线节点。</p>
+<p>打开编辑窗口的方式取决于节点状态：</p>
+<ul>
+<li><strong>尚未连接轨道</strong>：手持 MTR 的“刷”，右键点击节点。</li>
+<li><strong>已连接轨道</strong>：打开“轨道设置”窗口，点击“调整节点角度”。</li>
+</ul>
+<div class="tw"><table>
+<thead><tr><th>项目</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>水平朝向角</td><td>0° 为东，90° 为南。未设置时，在连接轨道时自动确定</td></tr>
+<tr><td>对齐45°</td><td>将角度取整至最接近的 45° 倍数</td></tr>
+<tr><td>解除绑定</td><td>清除已设置的朝向，恢复自动确定</td></tr>
+<tr><td>X / Y / Z 轴位移</td><td>节点相对方块中心的偏移，可使用滑块或输入框调整</td></tr>
+<tr><td>节点俯仰角</td><td>0° 为水平，正值为向上</td></tr>
+</tbody></table></div>
+<p class="figure"><img src="img/node-angles.svg" alt="直线节点的水平朝向角和俯仰角"></p>
+<h2 id="自由节点">自由节点</h2>
+<p>自由节点可放置在任意坐标，也可附着于墙面或顶面。该节点没有碰撞箱，选中后显示由红、绿、蓝三轴组成的操作手柄。</p>
+<p><strong>放置与连接</strong></p>
+<ol>
+<li>手持自由节点，右键点击方块表面进行放置。</li>
+<li>手持 MTR 的铁轨连接器，依次右键点击两个节点的中心。</li>
+</ol>
+<p>连接自由节点的轨道为贝塞尔曲线，<a href="vertical-curves.html#适用范围">纵曲线设置</a>对其无效。</p>
+<p><strong>编辑操作</strong>（手持自由节点）</p>
+<div class="tw"><table>
+<thead><tr><th>操作</th><th>功能</th></tr></thead>
+<tbody>
+<tr><td>右键点击节点</td><td>选中节点</td></tr>
+<tr><td>右键点击已选中的节点</td><td>打开参数窗口</td></tr>
+<tr><td>左键拖动操作手柄</td><td>沿轴或平面移动，或进行旋转</td></tr>
+<tr><td>右键点击方块表面</td><td>将选中的节点移动至该位置</td></tr>
+<tr><td>滚轮、方向键、<code>Page Up</code> / <code>Page Down</code></td><td>微调位置</td></tr>
+<tr><td><code>Ctrl</code>+<code>C</code> / <code>Ctrl</code>+<code>V</code></td><td>复制、粘贴</td></tr>
+<tr><td><code>Ctrl</code>+<code>Z</code> / <code>Ctrl</code>+<code>Y</code></td><td>撤销、重做，最多 64 步</td></tr>
+<tr><td><code>Delete</code> / <code>Backspace</code></td><td>删除选中的节点</td></tr>
+<tr><td><code>Esc</code></td><td>取消选中</td></tr>
+</tbody></table></div>
+<div class="warn"><strong>左键点击节点会将其破坏</strong>，所连接的轨道也会一并删除。移动节点时，应先右键选中，再拖动操作手柄。</div>
+<p><strong>移动与旋转步长</strong></p>
+<div class="tw"><table>
+<thead><tr><th>修饰键</th><th>移动步长</th><th>旋转步长</th></tr></thead>
+<tbody>
+<tr><td>无</td><td>1/16 格</td><td>5°</td></tr>
+<tr><td><code>Ctrl</code></td><td>1 格</td><td>15°</td></tr>
+<tr><td><code>Shift</code></td><td>拖动时不吸附；滚轮步长为 0.0001 格</td><td>不吸附</td></tr>
+</tbody></table></div>
+<div class="pager"><a href="cant.html">← 超高</a><a href="alignment-tools.html">轨道线形工具 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

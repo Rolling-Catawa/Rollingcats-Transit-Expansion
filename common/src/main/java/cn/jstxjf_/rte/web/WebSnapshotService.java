@@ -23,6 +23,8 @@ public final class WebSnapshotService {
     private static final SnapshotStore STORE = new SnapshotStore();
     private static final AtomicLong VERSION = new AtomicLong();
     private static final Map<String, String> PLAYERS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final cn.jstxjf_.rte.web.core.WebActivity ACTIVITY = new cn.jstxjf_.rte.web.core.WebActivity(60_000);
+    private static final java.util.Set<String> BUILT = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static volatile boolean mounted;
     private static volatile Runnable streamShutdown = () -> {
     };
@@ -42,6 +44,14 @@ public final class WebSnapshotService {
         mounted = true;
     }
 
+    public static void touch() {
+        ACTIVITY.touch(System.currentTimeMillis());
+    }
+
+    public static boolean isActive() {
+        return ACTIVITY.isActive(System.currentTimeMillis());
+    }
+
     public static SnapshotStore store() {
         return STORE;
     }
@@ -56,6 +66,9 @@ public final class WebSnapshotService {
         }
         DispatchService.tick(level);
         if (level.getGameTime() % INTERVAL_TICKS != 0) {
+            return;
+        }
+        if (!isActive() && !cn.jstxjf_.rte.RTEConfig.crossingInterlock && BUILT.contains(dimensionKey(level))) {
             return;
         }
         if (cn.jstxjf_.rte.RTEConfig.webMapShowPlayers) {
@@ -85,6 +98,7 @@ public final class WebSnapshotService {
             final String dimension = dimensionKey(level);
             final MapSnapshot previous = STORE.get(dimension);
             final MapSnapshot built = build(dimension, simulator, previous.version());
+            BUILT.add(dimension);
             if (!built.sameContent(previous)) {
                 STORE.publish(new MapSnapshot(dimension, VERSION.incrementAndGet(), built.builtAtMillis(), built.rails(), built.stations(),
                     built.depots(), built.platforms(), built.sidings(), built.routes(), built.railColors()));
@@ -104,6 +118,8 @@ public final class WebSnapshotService {
     public static void onServerStopping() {
         WebStorage.onServerStopping();
         PLAYERS.clear();
+        ACTIVITY.clear();
+        BUILT.clear();
         STORE.clear();
         RailShapeExporter.clear();
         TrainSnapshotService.clear();

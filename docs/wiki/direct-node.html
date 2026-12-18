@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>直线节点 · RTE 物品 Wiki</title>
-<meta name="description" content="放一个方块，强制该处为直线段。">
+<meta name="description" content="支持指定角度和位置偏移的轨道节点。">
 <link rel="stylesheet" href="../js/style.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
 <div class="sub">物品与方块 Wiki</div>
 <div class="grp">物品</div><ul>
 <li><a href="index.html">总览</a></li>
-<li><a href="rail-path-editor.html">轨道路径编辑器</a></li>
+<li><a href="rail-path-editor.html">铁轨路径编辑器</a></li>
 <li><a href="route-path-creator.html">路线路径创建器</a></li>
 <li><a href="compound-creator.html">复合创建器</a></li>
 <li><a href="displacement-tool.html">位移工具</a></li>
@@ -28,27 +28,30 @@
 <li><a href="rail-collision.html">轨道碰撞箱</a></li>
 <li><a href="keybinds.html">键位与命令</a></li>
 <li><a href="creative-tabs.html">创造模式标签页</a></li>
-<li><a href="compat.html">旧包兼容清单</a></li>
+<li><a href="compat.html">旧包问题清单</a></li>
 </ul>
-<div class="grp">其他</div><ul><li><a href="../js/index.html">JS 脚本手册</a></li><li><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/MANUAL.md">使用手册</a></li></ul>
+<div class="grp">其他</div><ul><li><a href="../js/index.html">JS 脚本手册</a></li><li><a href="../manual/index.html">操作手册</a></li></ul>
 </nav>
 <main>
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">物品 Wiki</a> / 直线节点</div>
 <h1>直线节点</h1>
-<p class="lede">放一个方块，强制该处为直线段。</p>
-<h2>作用</h2>
-<p>轨道经过时，该位置被强制为<strong>直线段</strong>，不参与曲线拟合。</p>
-<p>用在需要严格保持直线的地方 —— 站台段、道岔前后、桥墩位置。</p>
-<p>需要放在非整数位置或改朝向时，用<a href="free-node.html">自由节点</a>。</p>
-
+<p class="lede">支持指定角度和位置偏移的轨道节点。</p>
+<h2>获取方式</h2>
+<p>该方块位于创造模式的“RTE 核心”标签页；也可在“轨道设置”窗口中点击“转换为直线节点”，转换 MTR 的普通节点。</p>
+<h2>编辑</h2>
+<div class="tw"><table><thead><tr><th>节点状态</th><th>打开编辑窗口的方式</th></tr></thead><tbody>
+<tr><td>尚未连接轨道</td><td>手持 MTR 的“刷”，右键点击节点</td></tr>
+<tr><td>已连接轨道</td><td>打开“轨道设置”窗口，点击“调整节点角度”</td></tr>
+</tbody></table></div>
 <h2>绑定状态</h2>
-<p>物品的 tooltip 会显示当前是否已绑定：</p>
-<div class="tw"><table><tr><th>状态</th><th>含义</th></tr><tr><td><strong>已绑定</strong></td><td>已关联到某段轨道</td></tr><tr><td><strong>未绑定</strong></td><td>尚未关联</td></tr></table></div>
-
-<h2>获取</h2>
-<p>创造模式标签页「<strong>RTE 核心</strong>」下。</p>
+<div class="tw"><table><thead><tr><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>已绑定</td><td>节点朝向已确定</td></tr>
+<tr><td>未绑定</td><td>节点朝向在连接轨道时自动确定</td></tr>
+</tbody></table></div>
+<p>需要将节点放置在任意坐标或附着于墙面时，应使用<a href="free-node.html">自由节点</a>。</p>
+<div class="note">完整说明参见操作手册的<a href="../manual/nodes.html">轨道节点</a>。</div>
 <div class="pager"><a href="displacement-tool.html">← 位移工具</a><a href="free-node.html">自由节点 →</a></div>
-<footer>Copyright © 2026 Rolling-Catawa · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>
 </main>
 </div>
 </body>

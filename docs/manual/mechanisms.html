@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轨道机构 · RTE 操作手册</title>
+<meta name="description" content="轨道机构将多段轨道编为一组，并由脚本控制其运动，可用于转车台、移车台和开合桥。机构未对准时，列车在机构前停车等待。">
+<link rel="stylesheet" href="../js/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+<div class="sub">操作手册</div>
+<ul><li><a href="index.html">手册首页</a></li></ul>
+<div class="grp">开始使用</div><ul>
+<li><a href="install.html">安装</a></li>
+<li><a href="quickstart.html">快速入门</a></li>
+<li><a href="keys.html">键位与命令</a></li>
+</ul>
+<div class="grp">轨道编辑</div><ul>
+<li><a href="rail-settings.html">轨道设置</a></li>
+<li><a href="path-modes.html">路径模式</a></li>
+<li><a href="vertical-curves.html">坡度与纵曲线</a></li>
+<li><a href="cant.html">超高</a></li>
+<li><a href="nodes.html">轨道节点</a></li>
+<li><a href="alignment-tools.html">轨道线形工具</a></li>
+<li><a href="catenary.html">接触网规划器</a></li>
+<li><a href="rail-collision.html">轨道碰撞箱</a></li>
+<li><a href="road-markings.html">公路标线</a></li>
+</ul>
+<div class="grp">施工与线路</div><ul>
+<li><a href="compound-creator.html">复合创建器</a></li>
+<li><a href="route-creator.html">路线路径创建器</a></li>
+<li><a href="displacement.html">位移工具</a></li>
+<li><a href="decorations.html">装饰物件</a></li>
+<li><a href="mechanisms.html" class="on">轨道机构</a></li>
+</ul>
+<div class="grp">列车与运营</div><ul>
+<li><a href="train-lights.html">列车灯光</a></li>
+<li><a href="train-collision.html">列车外部碰撞箱</a></li>
+<li><a href="train-data.html">列车数据写入</a></li>
+<li><a href="web-map.html">在线线路图</a></li>
+<li><a href="dashboard.html">铁路仪表板地图</a></li>
+</ul>
+<div class="grp">资源包与配置</div><ul>
+<li><a href="legacy-packs.html">旧版资源包兼容</a></li>
+<li><a href="workbench.html">资源包工作台</a></li>
+<li><a href="configuration.html">配置参考</a></li>
+<li><a href="faq.html">常见问题</a></li>
+<li><a href="developers.html">资源包开发参考</a></li>
+</ul>
+<div class="grp">相关文档</div><ul>
+<li><a href="../wiki/index.html">物品 Wiki</a></li>
+<li><a href="../js/index.html">JS 脚本手册</a></li>
+</ul>
+</nav>
+<main>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 轨道机构</div>
+<h1>轨道机构</h1>
+<p>轨道机构将多段轨道编为一组，并由脚本控制其运动，可用于转车台、移车台和开合桥。机构未对准时，列车在机构前停车等待。</p>
+<p class="figure"><img src="img/mechanisms.svg" alt="转车台与开合桥"></p>
+<h2 id="搭建步骤">搭建步骤</h2>
+<ol>
+<li>铺设机构使用的<strong>全部</strong>轨道。转车台需铺设桥面对准各股道时的每一条轨道；开合桥仅需铺设桥面轨道。</li>
+<li>将准星对准其中一段轨道，按 <code>R</code> 键，展开“轨道脚本”。</li>
+<li>输入“分组”名称，例如 <code>depot_turntable</code>，并选择“脚本”，点击“应用到此轨道”。</li>
+<li>对其余轨道重复步骤 2 和步骤 3，<strong>分组名称须完全一致</strong>。</li>
+</ol>
+<p>RTE 内置以下脚本：</p>
+<div class="tw"><table>
+<thead><tr><th>脚本</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td><code>turntable</code></td><td>转车台、移车台</td></tr>
+<tr><td><code>drawbridge</code></td><td>开合桥。桥面节点接收到红石信号时开启</td></tr>
+</tbody></table></div>
+<p>点击“移出分组”可将轨道从机构中移除。设置轨道分组需要管理员权限，或处于创造模式并位于轨道附近。修改脚本需要管理员权限；单人游戏的世界所有者也可修改。</p>
+<h2 id="故障排查">故障排查</h2>
+<p>机构未按预期运动时，依次检查以下项目：</p>
+<ol>
+<li>执行 <code>/rte railscripts list</code>，查看机构状态。</li>
+<li>打开脚本编辑器，查看“错误”中的内容。</li>
+<li>确认机构上没有列车通过。列车通过期间，机构不会运动。</li>
+</ol>
+<p>如需编写自定义脚本，参见<a href="developers.html#编写机构脚本">编写机构脚本</a>。</p>
+<div class="pager"><a href="decorations.html">← 装饰物件</a><a href="train-lights.html">列车灯光 →</a></div>
+<footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
+</main>
+</div>
+</body>
+</html>

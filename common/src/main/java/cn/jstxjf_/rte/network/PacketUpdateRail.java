@@ -55,10 +55,12 @@ public class PacketUpdateRail extends RtePacket {
             try {
                 Rail rail = new Rail(new JsonReader(JsonParser.parseString(railJson)));
                 Rail railReverse = new Rail(new JsonReader(JsonParser.parseString(railReverseJson)));
-                if (!cn.jstxjf_.rte.util.RailEditPermission.allowedRail(player, rail)
+                if (!cn.jstxjf_.rte.util.RailEditPermission.allowedRailUpdate(player, rail)
+                    || !cn.jstxjf_.rte.util.RailEditPermission.allowedRailUpdate(player, railReverse)
                     || !cn.jstxjf_.rte.util.RailEditPermission.allowedRailId(player, oldRailId)
                     || !cn.jstxjf_.rte.util.RailEditPermission.allowedRailId(player, oldRailReverseId)) {
-                    cn.jstxjf_.rte.util.RailEditPermission.logRejected("PacketUpdateRail", player);
+                    cn.jstxjf_.rte.util.RailEditPermission.rejectRailEdit("PacketUpdateRail", player,
+                        rail.getHexId(), railReverse.getHexId(), oldRailId, oldRailReverseId);
                     return;
                 }
                 final net.minecraft.server.level.ServerLevel level = player == null ? server.overworld() : cn.jstxjf_.rte.compat.McCompat.serverLevel(player);

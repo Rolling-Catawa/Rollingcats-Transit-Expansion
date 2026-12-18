@@ -21,6 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class TrainSnapshotService {
 
     private static final int INTERVAL_TICKS = 10;
+    private static final long RESUME_GAP_MS = 5_000;
     private static final double BLOCKS_PER_MILLISECOND_TO_KPH = 3600;
     private static final ConcurrentHashMap<String, TrainSnapshot> SNAPSHOTS = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, cn.jstxjf_.rte.web.core.TrainHistory> HISTORIES = new ConcurrentHashMap<>();
@@ -67,7 +68,8 @@ public final class TrainSnapshotService {
     private static final java.util.Set<String> CAPTURING = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public static void tick(ServerLevel level) {
-        if (!WebSnapshotService.isMounted() || !cn.jstxjf_.rte.RTEConfig.webMapEnabled || level.getGameTime() % INTERVAL_TICKS != 0) {
+        if (!WebSnapshotService.isMounted() || !cn.jstxjf_.rte.RTEConfig.webMapEnabled || level.getGameTime() % INTERVAL_TICKS != 0
+            || !WebSnapshotService.isActive() && !DispatchService.needsTrainSnapshots()) {
             return;
         }
         try {
@@ -93,6 +95,9 @@ public final class TrainSnapshotService {
 
     private static void capture(Simulator simulator, String dimension) {
         try {
+            if (System.currentTimeMillis() - get(dimension).builtAtMillis() > RESUME_GAP_MS) {
+                DispatchService.alerts(dimension).clear();
+            }
             final TrainSnapshot snapshot = new TrainSnapshot(dimension, System.currentTimeMillis(), trains(simulator, dimension));
             SNAPSHOTS.put(dimension, snapshot);
             final List<DepotStatus> depots = new ArrayList<>();

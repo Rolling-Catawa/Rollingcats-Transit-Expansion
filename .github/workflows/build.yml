@@ -87,7 +87,7 @@ jobs:
             --max-workers=1 \
             -Pminecraft_version=${{ matrix.minecraft }} \
             -PrteMatrixChild=true \
-            :common:clean :fabric:clean :forge:clean releaseBuild
+            releaseBuild
       - name: Upload version artifacts
         uses: actions/upload-artifact@v4
         with:

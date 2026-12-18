@@ -59,6 +59,10 @@ public class RailDistanceRenderer {
         if (Math.abs(extra.getVerticalCurveRadius()) > 1E-5) {
             addRow(rows, "gui.rte.rail_stat.vertical_radius", meters(extra.getVerticalCurveRadius()));
         }
+        if (!RailExtraSupplier.usesBezierCurve(extra.getPathMode()) && extra.getVerticalCurvePlacement() != cn.jstxjf_.rte.util.RailVerticalProfile.BOTH_ENDS) {
+            addRow(rows, "gui.rte.brush_edit_rail.vertical_curve_placement", translate(extra.getVerticalCurvePlacement() == cn.jstxjf_.rte.util.RailVerticalProfile.LOW_END
+                ? "gui.rte.brush_edit_rail.vertical_curve_placement.low" : "gui.rte.brush_edit_rail.vertical_curve_placement.high"));
+        }
 
         final String railType = extra.getRailType();
         final String shape = extra.getExtraShape() == null ? "-" : extra.getExtraShape().name();

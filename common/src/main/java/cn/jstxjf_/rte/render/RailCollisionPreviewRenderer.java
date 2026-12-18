@@ -80,6 +80,7 @@ public final class RailCollisionPreviewRenderer {
         hash = 31 * hash + Double.doubleToLongBits(extra.getNodePitch1());
         hash = 31 * hash + Double.doubleToLongBits(extra.getNodePitch2());
         hash = 31 * hash + Float.floatToIntBits(extra.getVerticalCurveRadius());
+        hash = 31 * hash + extra.getVerticalCurvePlacement();
         hash = 31 * hash + Float.floatToIntBits(extra.getRollingOffset());
         return 31 * hash + (extra.getRollAngleMap() == null ? 0 : extra.getRollAngleMap().hashCode());
     }

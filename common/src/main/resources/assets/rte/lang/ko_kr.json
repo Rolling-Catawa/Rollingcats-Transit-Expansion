@@ -1,4 +1,12 @@
 {
+  "gui.rte.brush_edit_rail.vertical_curve_placement": "종곡선 위치",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.both": "양쪽 끝(기본값)",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.low": "낮은 쪽만",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.high": "높은 쪽만",
+  "gui.rte.brush_edit_rail.vertical_curve_open_end_gradient": "종곡선이 없는 끝의 경사도: %s‰",
+  "gui.rte.brush_edit_rail.vertical_curve_radius_bezier": "이 선로는 베지어 곡선이므로 종곡선 반경이 적용되지 않습니다. 노드 피치로 경사를 조정하세요",
+  "gui.rte.rail_edit.too_far": "저장되지 않음: 선로에서 %s블록 이내에서 편집하세요",
+  "gui.rte.rail_edit.not_allowed": "저장되지 않음: 여기서 선로를 편집할 권한이 없습니다",
   "itemGroup.rte.eye_candy": "장식 오브젝트",
   "group.rte.builtin_deco": "RTE Built-in Decorations",
   "eyecandy.rte.bench": "Platform Bench",

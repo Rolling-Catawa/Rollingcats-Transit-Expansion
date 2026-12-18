@@ -17,6 +17,87 @@ public final class LogicChecks {
         namedBlockStateRoundTrip(out);
         useBoxIntersection(out);
         engineOverrideResolution(out);
+        verticalCurvePlacement(out);
+    }
+
+    private static void verticalCurvePlacement(List<TestResult> out) {
+        final org.mtr.core.data.Position low = new org.mtr.core.data.Position(0, 64, 0);
+        final org.mtr.core.data.Position high = new org.mtr.core.data.Position(120, 68, 0);
+        for (final boolean climbing : new boolean[]{true, false}) {
+            for (int placement = 0; placement <= 2; placement++) {
+                for (final float radius : new float[]{0, -1, 700}) {
+                    final String name = "rail/vertical-curve-" + (climbing ? "up" : "down") + "-" + placement + "-" + (int) radius;
+                    try {
+                        final String problem = verticalCurveProblem(climbing ? low : high, climbing ? high : low, placement, radius);
+                        out.add(TestResult.check(name, problem == null, problem == null ? "rail, train path, save and rebuild agree" : problem));
+                    } catch (Throwable e) {
+                        out.add(TestResult.fail(name, e.toString()));
+                    }
+                }
+            }
+        }
+    }
+
+    private static String verticalCurveProblem(org.mtr.core.data.Position start, org.mtr.core.data.Position end, int placement, float radius) {
+        final org.mtr.core.tool.Angle angle = start.getX() < end.getX() ? org.mtr.core.tool.Angle.E : org.mtr.core.tool.Angle.W;
+        final org.mtr.core.data.Rail rail = cn.jstxjf_.rte.compat.RailFactory.newRail(start, angle, end, angle.getOpposite(),
+            org.mtr.core.data.Rail.Shape.QUADRATIC, 0, new org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList<>(),
+            80, 80, false, false, true, false, true, org.mtr.core.data.TransportMode.TRAIN);
+        final cn.jstxjf_.rte.data.RailExtraSupplier extra = (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) rail;
+        extra.setVerticalCurveRadius(radius);
+        extra.setVerticalCurvePlacement(placement);
+        final double length = extra.getLength();
+        if (Math.abs(extra.getPosition(0).y - start.getY()) > 1E-3 || Math.abs(extra.getPosition(length).y - end.getY()) > 1E-3) {
+            return "ends at " + extra.getPosition(0).y + " and " + extra.getPosition(length).y;
+        }
+        final double startSlope = Math.abs(extra.getPosition(0.5).y - extra.getPosition(0).y) * 2;
+        final double endSlope = Math.abs(extra.getPosition(length).y - extra.getPosition(length - 0.5).y) * 2;
+        final boolean lowAtStart = start.getY() < end.getY();
+        final double lowSlope = lowAtStart ? startSlope : endSlope;
+        final double highSlope = lowAtStart ? endSlope : startSlope;
+        if (radius >= 0 && (lowSlope < 0.01) != (placement != 2) || radius >= 0 && (highSlope < 0.01) != (placement != 1)) {
+            return "slopes " + lowSlope + " at the low end and " + highSlope + " at the high end";
+        }
+        final org.mtr.core.data.Rail loaded = new org.mtr.core.data.Rail(new org.mtr.core.serializer.JsonReader(
+            org.mtr.core.tool.Utilities.getJsonObjectFromData(rail)));
+        final cn.jstxjf_.rte.data.RailExtraSupplier loadedExtra = (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) loaded;
+        final cn.jstxjf_.rte.data.RailExtraSupplier rebuiltExtra =
+            (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) cn.jstxjf_.rte.util.RailRebuildHelper.rebuildFromCurrentState(rail);
+        final cn.jstxjf_.rte.data.RailExtraSupplier reversedExtra =
+            (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) extra.getTransposition();
+        final cn.jstxjf_.rte.track.RailTrackPath trackPath = new cn.jstxjf_.rte.track.RailTrackPath(rail);
+        final boolean trackFromStart = extra.railMathStartsAtPosition1();
+        //#if MC<12101
+        final org.mtr.core.data.PathData forward = new org.mtr.core.data.PathData(rail, 0, 0, 0, 0, length, start, angle, end, angle.getOpposite());
+        final org.mtr.core.data.PathData backward = new org.mtr.core.data.PathData(rail, 0, 0, 0, 0, length, end, angle.getOpposite(), start, angle);
+        //#endif
+        for (int i = 0; i <= 24; i++) {
+            final double distance = length * i / 24;
+            final double expected = extra.getPosition(distance).y;
+            if (differs(expected, loadedExtra.getPosition(distance).y)) {
+                return "saved rail differs at " + distance;
+            }
+            if (differs(expected, rebuiltExtra.getPosition(distance).y)) {
+                return "rebuilt rail differs at " + distance;
+            }
+            if (differs(expected, reversedExtra.getPosition(length - distance).y)) {
+                return "reversed rail differs at " + distance;
+            }
+            if (differs(expected, trackPath.sampleByDistance(trackFromStart ? distance : length - distance).position().y)) {
+                return "track tools differ at " + distance;
+            }
+            //#if MC<12101
+            if (differs(expected, forward.getPosition(distance).y()) || differs(expected, backward.getPosition(length - distance).y())) {
+                return "train path differs at " + distance + ": rail " + expected + ", forward " + forward.getPosition(distance).y()
+                    + ", backward " + backward.getPosition(length - distance).y();
+            }
+            //#endif
+        }
+        return null;
+    }
+
+    private static boolean differs(double expected, double actual) {
+        return !(Math.abs(expected - actual) < 1E-3);
     }
 
     private static void sliceSegmentCycle(List<TestResult> out) {

@@ -1,4 +1,12 @@
 {
+  "gui.rte.brush_edit_rail.vertical_curve_placement": "Vertical curve at",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.both": "Both ends (default)",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.low": "Low end only",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.high": "High end only",
+  "gui.rte.brush_edit_rail.vertical_curve_open_end_gradient": "Gradient at the end without a curve: %s‰",
+  "gui.rte.brush_edit_rail.vertical_curve_radius_bezier": "This rail is a Bezier curve, so the vertical curve radius has no effect; set the slope with the node pitch",
+  "gui.rte.rail_edit.too_far": "Not saved: stay within %s blocks of the rail to edit it",
+  "gui.rte.rail_edit.not_allowed": "Not saved: you are not allowed to edit rails here",
   "gui.rte.direct_node.pitch_hint": "0° is level; positive raises along the heading",
   "gui.rte.free_node.unbound": "Heading not set (assigned when a rail is connected)",
   "gui.rte.free_node.title": "Free Node Editor",

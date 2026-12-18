@@ -1,5 +1,7 @@
 from pathlib import Path
 import subprocess, tempfile, shutil, sys, os
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gradle_libs import gson_jar
 repo = Path(__file__).resolve().parents[2]
 main = repo / 'common/src/main/java'
 SOURCES = ['cn/jstxjf_/rte/scripting/ScriptClassPolicy.java',
@@ -7,7 +9,7 @@ SOURCES = ['cn/jstxjf_/rte/scripting/ScriptClassPolicy.java',
            'cn/jstxjf_/rte/scripting/engine/RhinoScriptBackend.java']
 TESTS = ['ScriptClassPolicyTest', 'RhinoProxySandboxTest']
 cache = Path.home() / '.gradle/caches/modules-2/files-2.1'
-gson = next((cache / 'com.google.code.gson/gson').glob('2.10*/*/gson-2.10*.jar'))
+gson = gson_jar()
 rhino = next(p for p in (cache / 'org.mozilla/rhino/1.7.15').glob('*/rhino-1.7.15.jar'))
 here = Path(__file__).parent
 with tempfile.TemporaryDirectory(prefix='rte-script-sandbox-') as tmp:

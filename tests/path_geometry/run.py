@@ -1,8 +1,13 @@
 """Test production path codec/cache against real MTR geometry, with network/game fixtures."""
 from pathlib import Path
-import os, subprocess, tempfile, shutil
+import os, subprocess, sys, tempfile, shutil
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gradle_libs import mtr_jar
 repo=Path(__file__).resolve().parents[2]
-jar=next((repo/'.gradle/loom-cache/remapped_mods/remapped/local/mtr/MTR-fabric-65f153da/4.0.5').glob('*.jar'))
+jar=mtr_jar()
+if not jar.parent.name.startswith('4.0.'):
+    print(f'PathGeometry SKIPPED (fixtures target MTR 4.0, found {jar.parent.name})')
+    sys.exit(0)
 logging=list((Path.home()/'.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j').rglob('*.jar'))
 logging+=list((Path.home()/'.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api').rglob('*.jar'))
 cache=Path.home()/'.gradle/caches/modules-2/files-2.1'
@@ -24,6 +29,6 @@ with tempfile.TemporaryDirectory(prefix='rte-path-test-') as tmp:
     cp=os.pathsep.join(map(str,[root/'out',jar,*logging]))
     args=root/'sources.txt'
     args.write_text('\n'.join('"'+str(s).replace('\\','/')+'"' for s in root.rglob('*.java')),encoding='utf-8')
-    subprocess.run(['javac','--release','17','-encoding','UTF-8','-cp',cp,'-d',str(root/'out'),'@'+str(args)],check=True)
+    subprocess.run(['javac','-proc:none','--release','17','-encoding','UTF-8','-cp',cp,'-d',str(root/'out'),'@'+str(args)],check=True)
     subprocess.run(['java','-cp',cp,'PathGeometryTest'],check=True)
     subprocess.run(['java','-cp',cp,'ConnectionCacheTest'],check=True,cwd=root)

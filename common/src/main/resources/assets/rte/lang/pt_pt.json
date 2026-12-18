@@ -1,4 +1,12 @@
 {
+  "gui.rte.brush_edit_rail.vertical_curve_placement": "Curva vertical em",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.both": "Ambas as extremidades (Padrão)",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.low": "Só na extremidade baixa",
+  "gui.rte.brush_edit_rail.vertical_curve_placement.high": "Só na extremidade alta",
+  "gui.rte.brush_edit_rail.vertical_curve_open_end_gradient": "Inclinação na extremidade sem curva: %s‰",
+  "gui.rte.brush_edit_rail.vertical_curve_radius_bezier": "Este carril é uma curva de Bézier, por isso o raio vertical não tem efeito; ajusta a inclinação no nó",
+  "gui.rte.rail_edit.too_far": "Não guardado: fica a menos de %s blocos do carril para o editar",
+  "gui.rte.rail_edit.not_allowed": "Não guardado: não tens permissão para editar carris aqui",
   "itemGroup.rte.eye_candy": "Objetos Decorativos",
   "group.rte.builtin_deco": "RTE Built-in Decorations",
   "eyecandy.rte.bench": "Platform Bench",

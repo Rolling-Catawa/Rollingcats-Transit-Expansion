@@ -570,8 +570,26 @@ def displacement():
     return f
 
 
+def slope_joint():
+    f = Figure("slope-joint", "两段单侧纵曲线轨道的接头", 260)
+    for left, title, note, matched in ((40, "坡度不同", "接头处有折角", False), (510, "坡度相同", "接头处坡度连续", True)):
+        middle, right = left + 205, left + 410
+        low, joint, high = 190, 140, 76
+        f.text(middle, 38, title, "t")
+        f.text(middle, 240, note)
+        lower, upper = (0.42, 0.42) if matched else (0.3, 0.75)
+        f.curve("r", f"M{left} {low} Q{middle - (low - joint) / lower:.1f} {low} {middle} {joint}")
+        f.curve("u", f"M{middle} {joint} Q{middle + (joint - high) / upper:.1f} {high} {right} {high}")
+        f.circle("n", left, low)
+        f.circle("n", right, high)
+        f.circle("n" if matched else "px", middle, joint)
+        f.text(left + 90, 216, "仅低端")
+        f.text(right - 70, 62, "仅高端")
+    return f
+
+
 FIGURES = [rating, path_modes, vertical_radius, cant, cant_seam, node_angles, rail_chain, parallel_copy, array_along, catenary,
-           collision_boxes, road_markings, slice_section, slice_parameters, segments, mechanisms, interlock, overtaking, displacement]
+           collision_boxes, road_markings, slice_section, slice_parameters, segments, mechanisms, interlock, overtaking, displacement, slope_joint]
 
 
 def main():

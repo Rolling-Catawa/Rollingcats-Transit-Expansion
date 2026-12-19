@@ -17,7 +17,7 @@ import {openDiagram} from './ui/diagram-view.mjs';
 import {createTripPlanner, PREVIEW_COLOR} from './ui/trip.mjs';
 import {createConsole} from './ui/console.mjs';
 import {viewBox, lodForDistance} from './map/scene3d.mjs';
-import {currentTheme, onThemeChange, toggleTheme} from './theme.mjs';
+import {currentPreference, cycleTheme, onThemeChange} from './theme.mjs';
 
 const RAIL_LOAD_DELAY_MS = 60;
 const ZOOM_EASE_MS = 70;
@@ -501,11 +501,16 @@ function scheduleHash() {
 }
 
 function themeToggleButton() {
-    const node = button('', toggleTheme, 'icon theme-toggle');
+    const icons = {auto: '\u25D0\uFE0E', light: '\u2600\uFE0E', dark: '\u263E\uFE0E'};
+    const labels = {auto: 'themeAuto', light: 'themeLight', dark: 'themeDark'};
+    const next = {auto: 'light', light: 'dark', dark: 'auto'};
+    const node = button('', cycleTheme, 'icon theme-toggle');
     const sync = () => {
-        const light = currentTheme() === 'light';
-        node.textContent = light ? '\u263E\uFE0E' : '\u2600\uFE0E';
-        const label = t(light ? 'themeToDark' : 'themeToLight');
+        const mode = currentPreference();
+        node.textContent = icons[mode];
+        const label = t('themeToggleTitle')
+            .replace('%s', t(labels[mode]))
+            .replace('%s', t(labels[next[mode]]));
         node.title = label;
         node.setAttribute('aria-label', label);
     };

@@ -228,6 +228,8 @@
   "action.throw_switch": "扳道岔",
   "result.switch_not_found": "这里没有道岔",
   "result.switch_occupied": "道岔上有车",
-  "themeToLight": "切换到浅色模式",
-  "themeToDark": "切换到深色模式"
+  "themeAuto": "跟随系统",
+  "themeLight": "浅色模式",
+  "themeDark": "深色模式",
+  "themeToggleTitle": "外观：%s（点击切换到%s）"
 }

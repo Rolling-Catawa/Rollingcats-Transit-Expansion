@@ -56,19 +56,25 @@ function systemTheme() {
     return media?.matches ? 'light' : 'dark';
 }
 
+const MODES = ['auto', 'light', 'dark'];
+
 function readStored() {
     try {
         const value = localStorage.getItem(STORAGE_KEY);
-        return value === 'light' || value === 'dark' ? value : null;
+        return value === 'light' || value === 'dark' ? value : 'auto';
     } catch (e) {
-        return null;
+        return 'auto';
     }
 }
 
 let preference = readStored();
 
+export function currentPreference() {
+    return preference;
+}
+
 export function currentTheme() {
-    return preference ?? systemTheme();
+    return preference === 'auto' ? systemTheme() : preference;
 }
 
 export function themePalette() {
@@ -84,40 +90,41 @@ function applyTheme() {
     const theme = currentTheme();
     const root = document.documentElement;
     root.dataset.theme = theme;
+    root.dataset.themeMode = preference;
     root.style.colorScheme = theme;
     for (const listener of listeners) {
         listener(theme);
     }
 }
 
-export function setTheme(theme) {
-    preference = theme === 'light' || theme === 'dark' ? theme : null;
+export function setTheme(mode) {
+    preference = mode === 'light' || mode === 'dark' ? mode : 'auto';
     try {
-        if (preference) {
-            localStorage.setItem(STORAGE_KEY, preference);
-        } else {
+        if (preference === 'auto') {
             localStorage.removeItem(STORAGE_KEY);
+        } else {
+            localStorage.setItem(STORAGE_KEY, preference);
         }
     } catch (e) {
     }
     applyTheme();
-    return currentTheme();
+    return preference;
 }
 
-export function toggleTheme() {
-    return setTheme(currentTheme() === 'light' ? 'dark' : 'light');
+export function cycleTheme() {
+    return setTheme(MODES[(MODES.indexOf(preference) + 1) % MODES.length]);
 }
 
 if (media) {
     if (typeof media.addEventListener === 'function') {
         media.addEventListener('change', () => {
-            if (preference === null) {
+            if (preference === 'auto') {
                 applyTheme();
             }
         });
     } else if (typeof media.addListener === 'function') {
         media.addListener(() => {
-            if (preference === null) {
+            if (preference === 'auto') {
                 applyTheme();
             }
         });

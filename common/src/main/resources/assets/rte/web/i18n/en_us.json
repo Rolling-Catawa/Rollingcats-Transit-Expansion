@@ -228,6 +228,8 @@
   "action.throw_switch": "Throw switch",
   "result.switch_not_found": "no switch here",
   "result.switch_occupied": "a train is on the switch",
-  "themeToLight": "Switch to light mode",
-  "themeToDark": "Switch to dark mode"
+  "themeAuto": "Follow system",
+  "themeLight": "Light mode",
+  "themeDark": "Dark mode",
+  "themeToggleTitle": "Theme: %s (click for %s)"
 }

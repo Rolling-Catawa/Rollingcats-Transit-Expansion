@@ -69,8 +69,9 @@ test('diagram series follow trains of the chosen route', () => {
 test('path length and pinch zoom', () => {
     assert.equal(pathLength([[0, 0], [3, 4], [3, 10]]), 11);
     assert.equal(pathLength([[0, 0]]), 0);
-    assert.equal(pinchFactor(100, 200), 0.5);
+    assert.equal(pinchFactor(100, 200), 2);
     assert.equal(pinchFactor(0, 200), 1);
+    assert.equal(pinchFactor(200, 100), 0.5);
 });
 
 test('replay keeps the whole history and interpolates by time', () => {

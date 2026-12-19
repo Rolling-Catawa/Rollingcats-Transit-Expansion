@@ -1,4 +1,4 @@
-import {element, button, labelled, toast} from './dom.mjs';
+import {element, button, labelled, toast, select, textField, confirmDialog} from './dom.mjs';
 import {sendDispatch} from '../map/api.mjs';
 import {displayName} from '../map/renderer.mjs';
 import {nearestRail} from '../map/hit.mjs';
@@ -132,7 +132,7 @@ export function createTripPlanner(ctx) {
             toast(t(trip.mode === 'platform' ? 'tripNeedTwoStops' : 'tripNoStops'), true);
             return;
         }
-        if (!window.confirm(t('confirmAction').replace('%s', `${t('action.custom_trip')} · ${trip.stops.length} ${t('tripStopsUnit')}`))) {
+        if (!(await confirmDialog(t('confirmAction').replace('%s', `${t('action.custom_trip')} · ${trip.stops.length} ${t('tripStopsUnit')}`), {confirmLabel: t('confirm'), cancelLabel: t('cancel')}))) {
             return;
         }
         const response = await sendDispatch({...body(), action: 'custom_trip', confirm: true});
@@ -157,41 +157,41 @@ export function createTripPlanner(ctx) {
             box.append(element('p', t('tripHelp'), 'muted'), button(t('tripStart'), () => start(depot)));
             return box;
         }
-        const modeSelect = element('select');
-        for (const [value, key] of [['siding', 'modeSiding'], ['platform', 'modePlatform']]) {
-            const option = element('option', t(key));
-            option.value = value;
-            option.selected = trip.mode === value;
-            modeSelect.append(option);
-        }
-        modeSelect.addEventListener('change', () => {
-            trip.mode = modeSelect.value;
-            trip.preview = null;
-            ctx.changed();
+        const modeSelect = select({
+            options: [['siding', 'modeSiding'], ['platform', 'modePlatform']].map(([value, key]) => ({value, label: t(key)})),
+            value: trip.mode,
+            ariaLabel: t('tripMode'),
+            onChange: value => {
+                trip.mode = value;
+                trip.preview = null;
+                ctx.changed();
+            },
         });
-        const sidingSelect = element('select');
-        for (const siding of ctx.areas().sidings.filter(item => item.areaId === depot.id)) {
-            const status = sidingStatus(siding.id);
-            const state = !status ? '' : !status.available ? ` · ${t('sidingNoTrain')}` : status.onRoute > 0 ? ` · ${t('sidingOut').replace('%s', status.onRoute)}` : ` · ${t('sidingIdle')}`;
-            const option = element('option', `${siding.name ? `${t('siding')} ${siding.name}` : siding.id}${state}`);
-            option.value = siding.id;
-            option.selected = siding.id === trip.sidingId;
-            sidingSelect.append(option);
-        }
-        sidingSelect.addEventListener('change', () => {
-            trip.sidingId = sidingSelect.value;
-            trip.preview = null;
-            ctx.changed();
+        const sidingSelect = select({
+            options: ctx.areas().sidings.filter(item => item.areaId === depot.id).map(siding => {
+                const status = sidingStatus(siding.id);
+                const state = !status ? '' : !status.available ? ` · ${t('sidingNoTrain')}` : status.onRoute > 0 ? ` · ${t('sidingOut').replace('%s', status.onRoute)}` : ` · ${t('sidingIdle')}`;
+                return {value: siding.id, label: `${siding.name ? `${t('siding')} ${siding.name}` : siding.id}${state}`};
+            }),
+            value: trip.sidingId,
+            ariaLabel: trip.mode === 'platform' ? t('tripTrainType') : t('siding'),
+            onChange: value => {
+                trip.sidingId = value;
+                trip.preview = null;
+                ctx.changed();
+            },
         });
         const controls = element('div', undefined, 'controls');
         controls.append(labelled(t('tripMode'), modeSelect));
         controls.append(labelled(trip.mode === 'platform' ? t('tripTrainType') : t('siding'), sidingSelect));
-        const labelInput = element('input');
-        labelInput.placeholder = t('optional');
-        labelInput.maxLength = 40;
-        labelInput.value = trip.label;
-        labelInput.addEventListener('input', () => {
-            trip.label = labelInput.value;
+        const labelInput = textField({
+            placeholder: t('optional'),
+            maxLength: 40,
+            value: trip.label,
+            ariaLabel: t('tripLabel'),
+            onInput: value => {
+                trip.label = value;
+            },
         });
         controls.append(labelled(t('tripLabel'), labelInput));
         box.append(controls);

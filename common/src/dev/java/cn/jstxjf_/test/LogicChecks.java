@@ -19,6 +19,98 @@ public final class LogicChecks {
         engineOverrideResolution(out);
         verticalCurvePlacement(out);
         nodeGrades(out);
+        bezierVerticalCurves(out);
+    }
+
+    private static void bezierVerticalCurves(List<TestResult> out) {
+        for (final float radius : new float[]{0, -1, 300, 1E6F}) {
+            for (final double[] pitches : new double[][]{{0, 0}, {2, 0}, {-1, 3}}) {
+                for (final double offset : new double[]{0, 0.4}) {
+                    final String name = "rail/bezier-vertical-" + (int) radius + "-" + pitches[0] + "-" + pitches[1] + "-" + offset;
+                    try {
+                        final String problem = bezierProblem(radius, pitches[0], pitches[1], offset);
+                        out.add(TestResult.check(name, problem == null, problem == null ? "plan, ends, train path, save and rebuild agree" : problem));
+                    } catch (Throwable e) {
+                        out.add(TestResult.fail(name, e.toString()));
+                    }
+                }
+            }
+        }
+    }
+
+    private static String bezierProblem(float radius, double pitch1, double pitch2, double offset) {
+        final org.mtr.core.data.Position start = new org.mtr.core.data.Position(0, 64, 0);
+        final org.mtr.core.data.Position end = new org.mtr.core.data.Position(90, 68, 50);
+        final org.mtr.core.tool.Angle angle1 = org.mtr.core.tool.Angle.E;
+        final org.mtr.core.tool.Angle angle2 = org.mtr.core.tool.Angle.N;
+        final org.mtr.core.data.Rail rail = cn.jstxjf_.rte.compat.RailFactory.newRail(start, angle1, end, angle2,
+            org.mtr.core.data.Rail.Shape.QUADRATIC, 0, new org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList<>(),
+            80, 80, false, false, true, false, true, org.mtr.core.data.TransportMode.TRAIN);
+        final cn.jstxjf_.rte.data.RailExtraSupplier extra = (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) rail;
+        extra.setExtraAngle1Rad(0);
+        extra.setExtraAngle2Rad(-Math.PI / 2);
+        extra.setNodePitch1(pitch1);
+        extra.setNodePitch2(pitch2);
+        extra.setNodeYOffset1(offset);
+        extra.setNodeXOffset2(offset);
+        extra.setPathModeRaw(cn.jstxjf_.rte.data.RailExtraSupplier.PATH_MODE_AUTO_BEZIER);
+        extra.regenerateAutoBezier();
+        final double length = extra.getLength();
+        final net.minecraft.world.phys.Vec3[] original = new net.minecraft.world.phys.Vec3[25];
+        for (int i = 0; i < original.length; i++) {
+            original[i] = extra.getPosition(length * i / 24);
+        }
+        extra.setVerticalCurveRadius(radius);
+        if (differs(length, extra.getLength())) {
+            return "length changed from " + length + " to " + extra.getLength();
+        }
+        if (radius >= 0) {
+            final double leaving1 = cn.jstxjf_.rte.data.RailExtraSupplier.gradeLeavingNode(extra, true);
+            final double leaving2 = cn.jstxjf_.rte.data.RailExtraSupplier.gradeLeavingNode(extra, false);
+            if (Math.abs(leaving1 - Math.tan(Math.toRadians(pitch1))) > 0.005 || Math.abs(leaving2 - Math.tan(Math.toRadians(pitch2))) > 0.005) {
+                return "end grades " + leaving1 + " and " + leaving2;
+            }
+        }
+        final cn.jstxjf_.rte.data.RailExtraSupplier loadedExtra = (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) new org.mtr.core.data.Rail(
+            new org.mtr.core.serializer.JsonReader(org.mtr.core.tool.Utilities.getJsonObjectFromData(rail)));
+        final cn.jstxjf_.rte.data.RailExtraSupplier rebuiltExtra =
+            (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) cn.jstxjf_.rte.util.RailRebuildHelper.rebuildFromCurrentState(rail);
+        final cn.jstxjf_.rte.data.RailExtraSupplier reversedExtra =
+            (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) extra.getTransposition();
+        //#if MC<12101
+        final org.mtr.core.data.PathData forward = new org.mtr.core.data.PathData(rail, 0, 0, 0, 0, length, start, angle1, end, angle2);
+        final org.mtr.core.data.PathData backward = new org.mtr.core.data.PathData(rail, 0, 0, 0, 0, length, end, angle2, start, angle1);
+        //#endif
+        double largestChange = 0;
+        for (int i = 0; i <= 24; i++) {
+            final double distance = length * i / 24;
+            final net.minecraft.world.phys.Vec3 point = extra.getPosition(distance);
+            if (differs(original[i].x, point.x) || differs(original[i].z, point.z)) {
+                return "plan changed at " + distance;
+            }
+            largestChange = Math.max(largestChange, Math.abs(original[i].y - point.y));
+            if ((i == 0 || i == 24) && differs(original[i].y, point.y)) {
+                return "end moved from " + original[i].y + " to " + point.y;
+            }
+            if (differs(point.y, extra.getPositionY(distance))) {
+                return "height query differs at " + distance;
+            }
+            if (differs(point.y, loadedExtra.getPosition(distance).y)) {
+                return "saved rail differs at " + distance;
+            }
+            if (differs(point.y, rebuiltExtra.getPosition(distance).y)) {
+                return "rebuilt rail differs at " + distance;
+            }
+            if (Math.abs(point.y - reversedExtra.getPosition(reversedExtra.getLength() * (24 - i) / 24).y) > 0.02) {
+                return "reversed rail differs at " + distance + ": " + point.y + " and " + reversedExtra.getPosition(reversedExtra.getLength() * (24 - i) / 24).y;
+            }
+            //#if MC<12101
+            if (differs(point.y, forward.getPosition(distance).y()) || differs(point.y, backward.getPosition(length - distance).y())) {
+                return "train path differs at " + distance;
+            }
+            //#endif
+        }
+        return (radius != 0) == (largestChange > 0.01) ? null : "largest height change " + largestChange;
     }
 
     private static void nodeGrades(List<TestResult> out) {

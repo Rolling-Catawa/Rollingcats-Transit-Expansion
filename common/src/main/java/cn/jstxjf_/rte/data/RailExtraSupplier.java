@@ -218,6 +218,8 @@ public interface RailExtraSupplier {
 
     double getBasePositionY(double distanceFromPosition1);
 
+    cn.jstxjf_.rte.util.CurveHeightProfile getCurveHeightProfile();
+
     boolean couldSwitchModeTo(int mode);
 
     void sendUpdateC2S();

@@ -95,15 +95,39 @@
 <div class="tw"><table>
 <thead><tr><th>操作</th><th>效果</th></tr></thead>
 <tbody>
-<tr><td>勾选节点坐标</td><td>指定该节点处的坡度，单位为 ‰；未勾选时由纵曲线设置决定</td></tr>
+<tr><td>勾选节点坐标</td><td>指定该节点处的坡度，可按 ‰ 或角度输入；未勾选时由纵曲线设置决定</td></tr>
 <tr><td>顺接相邻轨道</td><td>本轨道采用相邻轨道在该节点处的坡度</td></tr>
 <tr><td>使相邻轨道顺接本轨道</td><td>相邻轨道采用本轨道在该节点处的坡度</td></tr>
 </tbody></table></div>
 <p>相邻轨道的坡度不同时，通过后两个按钮选择节点坡度以哪一侧为准。两侧坡度一致时，窗口显示“与相邻轨道坡度一致”。节点连接三条及以上轨道时不显示这两个按钮，须手动输入坡度。</p>
 <p class="figure"><img src="img/node-grade.svg" alt="节点坡度的三种情形"></p>
 <p>此后更改其中一条轨道的坡度时，另一条轨道不会自动更新，须重新顺接。指定节点坡度后，窗口不再显示允许的最大半径；半径超出可用范围时，按可用的最大半径处理。纵曲线半径为负数时，节点坡度不生效。</p>
+<h2 id="坡度与角度换算">坡度与角度换算</h2>
+<p>窗口中的坡度同时以 ‰ 和角度显示，输入其中一项，另一项自动换算：</p>
+<div class="tw"><table>
+<thead><tr><th>坡度</th><th>角度</th></tr></thead>
+<tbody>
+<tr><td>5‰</td><td>0°17′11″</td></tr>
+<tr><td>10‰</td><td>0°34′23″</td></tr>
+<tr><td>20‰</td><td>1°8′45″</td></tr>
+<tr><td>30‰</td><td>1°43′6″</td></tr>
+</tbody></table></div>
+<p>直线节点的编辑窗口同样支持以 ‰ 输入俯仰角。俯仰角超过 ±89° 时不显示坡度。</p>
 <h2 id="适用范围">适用范围</h2>
-<p>纵曲线仅适用于<strong>普通节点之间的轨道</strong>。贝塞尔曲线轨道（包括连接自由节点的轨道）不受半径设置影响，窗口中会显示相应提示。此类轨道应通过<a href="nodes.html#直线节点">节点俯仰角</a>调整坡度。节点坡度同样不适用于此类轨道，但可顺接贝塞尔曲线轨道的坡度。</p>
+<div class="tw"><table>
+<thead><tr><th>轨道</th><th>纵曲线半径</th><th>纵曲线位置</th><th>节点坡度</th></tr></thead>
+<tbody>
+<tr><td>普通节点之间的轨道</td><td>支持</td><td>支持</td><td>支持</td></tr>
+<tr><td>贝塞尔曲线（自动），包括连接自由节点的轨道</td><td>支持</td><td>不支持</td><td>不支持，由<a href="nodes.html#直线节点">节点俯仰角</a>决定</td></tr>
+<tr><td>手动贝塞尔、曲线拟合</td><td>不支持，高度由绘制的曲线决定</td><td>不支持</td><td>不支持</td></tr>
+</tbody></table></div>
+<p>自动贝塞尔曲线设置纵曲线半径后，平面走向不变，仅重新计算高度：两端坡度取自节点俯仰角，中间为直线坡，两者之间以指定半径过渡。</p>
+<p class="figure"><img src="img/bezier-vertical.svg" alt="自动贝塞尔曲线的三种纵曲线半径"></p>
+<ul>
+<li>输入 <code>0</code> 时，保持曲线原有的高度。</li>
+<li>输入负数时，整段轨道为直线坡，节点俯仰角不影响高度。</li>
+<li>轨道任意一处坡度超过 2000‰ 时（例如竖直回环），半径设置不生效。</li>
+</ul>
 <div class="pager"><a href="path-modes.html">← 路径模式</a><a href="cant.html">超高 →</a></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
 </main>

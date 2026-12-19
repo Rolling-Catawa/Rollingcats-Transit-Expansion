@@ -363,7 +363,7 @@ public class ImGuiCompoundCreatorScreen extends ImGuiScreenBase {
 
         for (int i = 0; i < rollNodes.size(); i++) {
             final float[] node = rollNodes.get(i);
-            final String label = String.format(Locale.ROOT, "#%d  %.2f m  %.2f°###ccr_roll_node_%d", i + 1, node[0], Math.toDegrees(node[1]), i);
+            final String label = String.format(Locale.ROOT, "#%d  %.2f m  %.2f° / %.1f cm###ccr_roll_node_%d", i + 1, node[0], Math.toDegrees(node[1]), cn.jstxjf_.rte.util.TrackUnits.cantCentimetres(node[1]), i);
             if (ImGui.selectable(label, i == rollSelected)) {
                 rollSelected = i;
             }
@@ -379,6 +379,9 @@ public class ImGuiCompoundCreatorScreen extends ImGuiScreenBase {
             final float[] angleHolder = {(float) Math.toDegrees(node[1])};
             if (ImGui.sliderFloat(t("gui.rte.brush_edit_rail.angle_input") + "###ccr_roll_angle", angleHolder, rotation.min, rotation.max, "%.2f°")) {
                 node[1] = (float) Math.toRadians(angleHolder[0]);
+                pushRollChanges(extra);
+            }
+            if (ImGuiBrushEditRailScreen.drawCantInput("ccr_roll_cant", node, rotation.min, rotation.max)) {
                 pushRollChanges(extra);
             }
         }

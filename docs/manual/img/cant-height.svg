@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" role="img" aria-label="超高与倾斜角度的换算">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="248" rx="10"/>
+<path class="e" d="M250.0 190.0 L739.9 190.0"/>
+<path class="r" d="M250.0 190.0 L699.9 94.4"/>
+<rect class="fr" x="237" y="179" width="26" height="22" rx="4" transform="rotate(-12 250 190)"/>
+<rect class="fr" x="686.948" y="83.3606" width="26" height="22" rx="4" transform="rotate(-12 699.948 94.3606)"/>
+<path class="d" d="M725.9 142.2 L725.9 181.0"/>
+<path class="dh" d="M725.9 190.0 L730.4 181.0 L721.4 181.0Z"/>
+<path class="d" d="M725.9 142.2 L725.9 103.4"/>
+<path class="dh" d="M725.9 94.4 L721.4 103.4 L730.4 103.4Z"/>
+<text class="m" x="737.948" y="148.18" text-anchor="start">超高（cm）</text>
+<text class="m" x="454.974" y="118.18" text-anchor="middle">轨头中心距 150 cm</text>
+<path class="d" d="M380.0 190.0 L380.0 187.3 L379.9 184.6 L379.7 181.8 L379.5 179.1 L379.3 176.4 L379.0 173.7 L378.6 171.0 L378.2 168.3 L377.7 165.6 L377.2 163.0"/>
+<text class="m" x="394" y="182" text-anchor="start">角度</text>
+<text class="s" x="250" y="230" text-anchor="middle">内轨</text>
+<text class="s" x="699.948" y="230" text-anchor="middle">外轨</text>
+</svg>

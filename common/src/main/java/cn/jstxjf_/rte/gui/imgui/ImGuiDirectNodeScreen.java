@@ -108,6 +108,14 @@ public class ImGuiDirectNodeScreen extends net.minecraft.client.gui.screens.Scre
         if (ImGui.dragFloat("##node_pitch", pitchInput, 0.05f, -180f, 180f, "%+.3f°")) {
             applyPitch(pitchInput[0]);
         }
+        final double permille = cn.jstxjf_.rte.util.TrackUnits.permilleFromDegrees(entity.getPitchDegrees());
+        if (Double.isFinite(permille)) {
+            final imgui.type.ImFloat permilleInput = new imgui.type.ImFloat((float) permille);
+            if (ImGui.inputFloat(t("gui.rte.direct_node.pitch_permille") + "###node_pitch_permille", permilleInput, 0, 0, "%.1f") && Float.isFinite(permilleInput.get())) {
+                applyPitch((float) cn.jstxjf_.rte.util.TrackUnits.degreesFromPermille(permilleInput.get()));
+            }
+            ImGui.textDisabled(String.format(Locale.ROOT, "%.1f\u2030 = %s", permille, cn.jstxjf_.rte.util.TrackUnits.degreesMinutesSeconds(entity.getPitchDegrees())));
+        }
         pitchStep(-90f); ImGui.sameLine(); pitchStep(-15f); ImGui.sameLine(); pitchStep(-1f); ImGui.sameLine();
         pitchStep(1f); ImGui.sameLine(); pitchStep(15f); ImGui.sameLine(); pitchStep(90f);
         if (ImGui.button(t("gui.rte.direct_node.reset_pitch") + "###reset_pitch")) {

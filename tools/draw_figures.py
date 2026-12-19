@@ -596,6 +596,60 @@ def node_grade():
     return f
 
 
+def bezier_vertical():
+    f = Figure("bezier-vertical", "自动贝塞尔曲线的三种纵曲线半径", 270)
+    left, right, low, high = 90, 870, 190, 70
+    span, rise = right - left, low - high
+
+    def arcs(length):
+        grade = rise / (span - length)
+
+        def height(x):
+            if x < length:
+                return grade * x * x / (2 * length)
+            if x > span - length:
+                return rise - grade * (span - x) ** 2 / (2 * length)
+            return grade * (x - length / 2)
+        return [(left + x, low - height(x)) for x in range(0, span + 1, 10)]
+
+    def original(step):
+        t = step / 60
+        x = 3 * (1 - t) ** 2 * t * 0.5 + 3 * (1 - t) * t * t * 0.5 + t ** 3
+        return left + span * x, low - rise * (3 * t * t - 2 * t ** 3)
+
+    f.line("g", *[original(i) for i in range(61)])
+    f.line("u", (left, low), (right, high))
+    f.line("r", *arcs(130))
+    for x, y in ((left, low), (right, high)):
+        f.circle("n", x, y)
+    f.text(left, low + 34, "节点", "s")
+    f.text(right, high - 22, "节点", "s")
+    for index, (style, label) in enumerate((("g", "0：保持原有高度"), ("r", "正数：按半径过渡，中间为直线坡"), ("u", "负数：整段为直线坡"))):
+        x = 60 + (0, 230, 590)[index]
+        f.line(style, (x, 246), (x + 30, 246))
+        f.text(x + 40, 252, label, "s", "start")
+    return f
+
+
+def cant_height():
+    f = Figure("cant-height", "超高与倾斜角度的换算", 250)
+    angle = math.radians(12)
+    x0, y0, reach = 250, 190, 460
+    x1, y1 = x0 + reach * math.cos(angle), y0 - reach * math.sin(angle)
+    f.line("e", (x0, y0), (x1 + 40, y0))
+    f.line("r", (x0, y0), (x1, y1))
+    for x, y in ((x0, y0), (x1, y1)):
+        f.rect("fr", x - 13, y - 11, 26, 22, 4, -12)
+    f.dimension((x1 + 26, y0), (x1 + 26, y1), "超高（cm）", dx=12, dy=6, anchor="start")
+    f.text((x0 + x1) / 2 - 20, (y0 + y1) / 2 - 24, "轨头中心距 150 cm", "m")
+    sweep = [(x0 + 130 * math.cos(angle * i / 10), y0 - 130 * math.sin(angle * i / 10)) for i in range(11)]
+    f.line("d", *sweep)
+    f.text(x0 + 144, y0 - 8, "角度", "m", "start")
+    f.text(x0, y0 + 40, "内轨")
+    f.text(x1, y0 + 40, "外轨")
+    return f
+
+
 def speed_protection():
     f = Figure("speed-protection", "超出允许速度时的处理方式", 150)
     for x, width, style, label in ((40, 250, "fr", "正常行驶"), (290, 170, "fg", "报警"), (460, 170, "fo", "常用制动"), (630, 290, "fx", "紧急制动")):
@@ -651,7 +705,7 @@ def slope_joint():
 
 FIGURES = [rating, path_modes, vertical_radius, cant, cant_seam, node_angles, rail_chain, parallel_copy, array_along, catenary,
            collision_boxes, road_markings, slice_section, slice_parameters, segments, mechanisms, interlock, overtaking, displacement,
-           node_grade, speed_protection, coupling, slope_joint]
+           node_grade, bezier_vertical, cant_height, speed_protection, coupling, slope_joint]
 
 
 def main():

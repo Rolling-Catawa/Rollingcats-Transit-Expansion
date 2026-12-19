@@ -119,6 +119,8 @@ public abstract class RailMixin implements RailExtraSupplier {
     @Unique private double rte$nodeGrade2 = Double.NaN;
     @Unique private cn.jstxjf_.rte.util.GradeProfile rte$gradeProfile;
     @Unique private double rte$nodePitch2 = 0;
+    @Unique private cn.jstxjf_.rte.util.CurveHeightProfile rte$curveHeights;
+    @Unique private BezierCurve rte$curveHeightsBezier;
     @Unique private String rte$mechanismGroup = "";
     @Unique private String rte$railScriptId = "";
     @Unique private transient volatile cn.jstxjf_.rte.mechanism.MechanismTransform rte$mechanismTransform = cn.jstxjf_.rte.mechanism.MechanismTransform.IDENTITY;
@@ -347,7 +349,7 @@ public abstract class RailMixin implements RailExtraSupplier {
         final Vec3 center = rte$getBaseCenterPosition(baseValue);
         final double offsetRatio = rte$offsetRatio(baseValue, ratio);
         final double x = center.x + rte$nodeOffsetAt(rte$nodeXOffset1, rte$nodeXOffset2, offsetRatio);
-        final double y = center.y + rte$nodeYOffsetAt(offsetRatio) + rte$rollingYOffset(baseValue);
+        final double y = rte$centerY(baseValue, offsetRatio, center.y) + rte$rollingYOffset(baseValue);
         final double z = center.z + rte$nodeOffsetAt(rte$nodeZOffset1, rte$nodeZOffset2, offsetRatio);
         final cn.jstxjf_.rte.mechanism.MechanismTransform transform = rte$mechanismTransform;
         if (transform.isIdentity() || cn.jstxjf_.rte.mechanism.MechanismTransform.SUPPRESS.get()) {
@@ -416,6 +418,7 @@ public abstract class RailMixin implements RailExtraSupplier {
 
     @Unique
     private void rte$invalidateEffectiveLength() {
+        rte$curveHeights = null;
         rte$effectiveLength = Double.NaN;
         rte$effectiveLengthMath = null;
         rte$effectiveLengthBezier = null;
@@ -671,7 +674,7 @@ public abstract class RailMixin implements RailExtraSupplier {
     @Override
     public boolean isBetween(double x, double y, double z, double radius) {
         if (usesBezierCurve(rte$pathMode) && rte$bezier != null) {
-            if (!hasNodeOffset()) {
+            if (!hasNodeOffset() && rte$verticalCurveRadius == 0) {
                 return rte$bezier.isBetween(x, y, z, radius);
             }
             final double length = getLength();
@@ -825,7 +828,37 @@ public abstract class RailMixin implements RailExtraSupplier {
         final double baseValue = baseLength * ratio;
         final double baseY = usesBezierCurve(rte$pathMode) && rte$bezier != null
                 ? rte$bezier.getPosition(baseValue).y : rte$getPositionYBase(baseValue);
-        return baseY + rte$nodeYOffsetAt(rte$offsetRatio(baseValue, ratio)) + rte$rollingYOffset(baseValue);
+        return rte$centerY(baseValue, rte$offsetRatio(baseValue, ratio), baseY) + rte$rollingYOffset(baseValue);
+    }
+
+    @Unique
+    private double rte$centerY(double baseValue, double offsetRatio, double baseY) {
+        final cn.jstxjf_.rte.util.CurveHeightProfile heights = rte$verticalCurveRadius == 0 ? null : getCurveHeightProfile();
+        return heights != null && heights.applies() ? heights.height(baseValue) : baseY + rte$nodeYOffsetAt(offsetRatio);
+    }
+
+    @Override
+    public cn.jstxjf_.rte.util.CurveHeightProfile getCurveHeightProfile() {
+        final BezierCurve bezier = rte$bezier;
+        if (bezier == null || rte$pathMode != RailExtraSupplier.PATH_MODE_AUTO_BEZIER) {
+            return null;
+        }
+        final cn.jstxjf_.rte.util.CurveHeightProfile cached = rte$curveHeights;
+        if (cached != null && rte$curveHeightsBezier == bezier) {
+            return cached;
+        }
+        final cn.jstxjf_.rte.util.CurveHeightProfile solved = cn.jstxjf_.rte.util.CurveHeightProfile.sample(bezier.getLength(), distance -> {
+            final BezierCurve.Vec3 point = bezier.getPosition(distance);
+            final double ratio = bezier.getParameter(distance);
+            return new double[]{
+                point.x + rte$nodeOffsetAt(rte$nodeXOffset1, rte$nodeXOffset2, ratio),
+                point.y + rte$nodeYOffsetAt(ratio),
+                point.z + rte$nodeOffsetAt(rte$nodeZOffset1, rte$nodeZOffset2, ratio)
+            };
+        }, RailExtraSupplier.MAX_GRADE).withRadius(rte$verticalCurveRadius);
+        rte$curveHeightsBezier = bezier;
+        rte$curveHeights = solved;
+        return solved;
     }
 
     @Unique

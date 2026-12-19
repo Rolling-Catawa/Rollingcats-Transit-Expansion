@@ -8,9 +8,11 @@ import cn.jstxjf_.rte.gui.RailPathEditorScreen;
 import cn.jstxjf_.rte.network.PacketReplaceRailNode;
 import cn.jstxjf_.rte.network.PacketUpdateRail;
 import cn.jstxjf_.rte.util.RailBrushHelper;
+import cn.jstxjf_.rte.util.CurveHeightProfile;
 import cn.jstxjf_.rte.util.RailCollisionManager;
 import cn.jstxjf_.rte.util.RailRebuildHelper;
 import cn.jstxjf_.rte.util.RailVerticalProfile;
+import cn.jstxjf_.rte.util.TrackUnits;
 import imgui.ImGui;
 import imgui.flag.ImGuiCond;
 import imgui.flag.ImGuiWindowFlags;
@@ -51,6 +53,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
     private final ImFloat collisionSideOffset = new ImFloat(0F);
     private final ImString collisionColumns = new ImString(256);
     private final java.util.List<float[]> rollNodes = new java.util.ArrayList<>();
+    private static final double LARGEST_SHOWN_RADIUS = 1E6;
     private final float[] rollOffset = new float[1];
     private int rollSelected = -1;
     private boolean rollLoaded;
@@ -331,7 +334,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             if (ImGui.inputFloat(t("gui.rte.brush_edit_rail.vertical_curve_radius") + "###brush_vcr", verticalCurveRadius)) {
                 rte$updateBrushTag(tag -> tag.putFloat("VerticalCurveRadius", verticalCurveRadius.get()));
             }
-            if (ImGui.combo(t("gui.rte.brush_edit_rail.vertical_curve_placement") + "###brush_vcp", verticalCurvePlacement, verticalPlacementLabels())) {
+            if (!bezierRail() && ImGui.combo(t("gui.rte.brush_edit_rail.vertical_curve_placement") + "###brush_vcp", verticalCurvePlacement, verticalPlacementLabels())) {
                 rte$updateBrushTag(tag -> tag.putInt("VerticalCurvePlacement", verticalCurvePlacement.get()));
             }
             for (final String line : verticalValueLines(verticalCurveRadius.get())) {
@@ -587,8 +590,20 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             if (ImGui.isItemDeactivatedAfterEdit() && Float.isFinite(typed.get())) {
                 applyNodeGrade(current, atP1, Math.max(-RailExtraSupplier.MAX_GRADE, Math.min(RailExtraSupplier.MAX_GRADE, typed.get() / 1000D)));
             }
+            ImGui.sameLine();
+            final ImFloat typedAngle = new ImFloat((float) TrackUnits.degreesFromPermille(requested * 1000));
+            ImGui.setNextItemWidth(ImGui.getFontSize() * 6);
+            ImGui.inputFloat("\u00B0###node_grade_angle_" + id, typedAngle, 0, 0, "%.4f");
+            if (ImGui.isItemDeactivatedAfterEdit()) {
+                final double grade = TrackUnits.permilleFromDegrees(typedAngle.get()) / 1000;
+                if (Double.isFinite(grade)) {
+                    applyNodeGrade(current, atP1, Math.max(-RailExtraSupplier.MAX_GRADE, Math.min(RailExtraSupplier.MAX_GRADE, grade)));
+                }
+            }
+            ImGui.sameLine();
+            ImGui.textDisabled(TrackUnits.degreesMinutesSeconds(typedAngle.get()));
         } else {
-            ImGui.textDisabled(permille(actual));
+            ImGui.textDisabled(permille(actual) + " = " + TrackUnits.degreesMinutesSeconds(TrackUnits.degreesFromPermille(actual * 1000)));
         }
         if (!(RailExtraSupplier.neighborRail(current, atP1) instanceof Rail neighbor) || !(((Object) neighbor) instanceof RailExtraSupplier neighborExtra)) {
             return;
@@ -627,8 +642,8 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         if (railExtra == null) {
             return new String[]{"(???)"};
         }
-        if (RailExtraSupplier.usesBezierCurve(railExtra.getPathMode()) && railExtra.getBezierCurve() != null) {
-            return new String[]{t("gui.rte.brush_edit_rail.vertical_curve_radius_bezier")};
+        if (bezierRail()) {
+            return bezierValueLines(verticalRadius);
         }
         if (((Object) RailRebuildHelper.resolveClientRail(posStart, posEnd, pickedRail)) instanceof RailExtraSupplier current && current.hasNodeGrade()) {
             return new String[0];
@@ -656,6 +671,26 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             t("gui.rte.brush_edit_rail.vertical_curve_radius_values.2", String.format(Locale.ROOT, "%.1f", maxRadius)),
             t("gui.rte.brush_edit_rail.vertical_curve_radius_values.3", String.format(Locale.ROOT, "%.1f", gradient))
         };
+    }
+
+    private boolean bezierRail() {
+        return railExtra != null && usesBezier(railExtra);
+    }
+
+    private String[] bezierValueLines(float verticalRadius) {
+        final CurveHeightProfile heights = railExtra.getCurveHeightProfile();
+        if (heights == null) {
+            return new String[]{t("gui.rte.brush_edit_rail.vertical_curve_radius_bezier")};
+        }
+        if (!heights.isGentle()) {
+            return new String[]{t("gui.rte.brush_edit_rail.vertical_curve_radius_bezier_steep")};
+        }
+        final String ends = t("gui.rte.brush_edit_rail.vertical_curve_radius_bezier_ends");
+        final double largest = heights.largestRadius();
+        final String limit = t("gui.rte.brush_edit_rail.vertical_curve_radius_values.2", largest > LARGEST_SHOWN_RADIUS ? "\u221E" : String.format(Locale.ROOT, "%.1f", largest));
+        return verticalRadius == 0
+            ? new String[]{ends, limit}
+            : new String[]{ends, limit, t("gui.rte.brush_edit_rail.vertical_curve_radius_values.3", String.format(Locale.ROOT, "%.1f", heights.withRadius(verticalRadius).steepestGrade() * 1000))};
     }
 
     private void drawRollEditor() {
@@ -743,7 +778,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
 
         for (int i = 0; i < rollNodes.size(); i++) {
             final float[] node = rollNodes.get(i);
-            final String label = String.format(Locale.ROOT, "#%d  %.2f m  %.2f°###roll_node_%d", i + 1, node[0], Math.toDegrees(node[1]), i);
+            final String label = String.format(Locale.ROOT, "#%d  %.2f m  %.2f° / %.1f cm###roll_node_%d", i + 1, node[0], Math.toDegrees(node[1]), TrackUnits.cantCentimetres(node[1]), i);
             if (ImGui.selectable(label, i == rollSelected)) {
                 rollSelected = i;
             }
@@ -761,8 +796,22 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
                 node[1] = (float) Math.toRadians(angleHolder[0]);
                 pushRollChanges();
             }
+            if (drawCantInput("roll_cant", node, rotation.min, rotation.max)) {
+                pushRollChanges();
+            }
         }
         ImGui.unindent();
+    }
+
+    static boolean drawCantInput(String id, float[] node, float minDegrees, float maxDegrees) {
+        final float lowest = (float) TrackUnits.cantCentimetres(Math.toRadians(Math.max(-90, minDegrees)));
+        final float highest = (float) TrackUnits.cantCentimetres(Math.toRadians(Math.min(90, maxDegrees)));
+        final float[] cantHolder = {(float) TrackUnits.cantCentimetres(node[1])};
+        if (!sliderWithInput(id, t("gui.rte.brush_edit_rail.cant_input"), cantHolder, lowest, highest, "%.1f cm", "%.2f")) {
+            return false;
+        }
+        node[1] = (float) TrackUnits.rollFromCant(cantHolder[0]);
+        return true;
     }
 
     private static boolean sliderWithInput(String id, String label, float[] value, float min, float max, String sliderFormat, String inputFormat) {

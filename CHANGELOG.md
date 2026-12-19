@@ -10,6 +10,9 @@ Release notes for Rollingcats Transit Expansion.
 ### English
 
 - Grade at the nodes: a rail can keep the grade of the rail before it instead of starting level. The rail settings show the grade at both nodes, and when two rails disagree you choose which one the node follows.
+- Vertical curve radius on automatic Bezier rails, including rails between free nodes: the plan of the curve stays, both ends keep the grade of their nodes and the grade changes with the radius you enter. 0 keeps the original height. A radius that was already stored on such a rail had no effect before and now takes effect.
+- Grades can be entered in permille or degrees, for rail ends and for the pitch of straight nodes, and the rail settings show one as the other.
+- Cant can be entered in centimetres as well as degrees, based on 150 cm between the rail heads.
 - The suggested speed of a rail now follows the standard for ordinary railway sections, and when the rail has cant it is calculated from the actual cant at each point. Cant towards the inside of the curve raises it, cant towards the outside lowers it.
 - Live preview for the compound creator: while you hold it and point at a rail, every slice task is shown on that rail with the blocks that will be added, replaced and removed. The preview follows your edits and the direction you are facing. Rail modifier tasks are not previewed.
 - Every option is now in the config screen, sorted into tabs, and hovering over an option shows its configuration key. The server options of a world can be changed there too by the owner of a single-player world or an operator with permission level 4.
@@ -35,6 +38,9 @@ Release notes for Rollingcats Transit Expansion.
 ### 中文
 
 - 节点坡度：轨道可以延续相邻轨道在节点处的坡度，不再一律从平坡开始。轨道设置窗口显示两端节点处的坡度；两侧坡度不同时，可选择以哪一侧为准。
+- 自动贝塞尔曲线轨道（包括连接自由节点的轨道）支持纵曲线半径：平面走向不变，两端保持节点的坡度，中间按输入的半径过渡；输入 0 时保持原有高度。此类轨道上原先保存的半径不起作用，更新后将会生效。
+- 坡度可按 ‰ 或角度输入，适用于轨道两端的坡度和直线节点的俯仰角，轨道设置窗口同时显示两种单位。
+- 超高可按厘米输入，以两侧轨头中心距 150 cm 与角度换算。
 - 建议速度改按铁路一般地段的标准估算；轨道设置超高后，根据各处的实际超高计算。向弯道内侧倾斜时建议速度提高，向外侧倾斜时降低。
 - 复合创建器即时预览：手持复合创建器并指向轨道时，沿该轨道显示全部切片任务的铺设结果，区分新增、替换和清除的方块。预览随编辑内容和视线方向更新。轨道修改器任务不显示预览。
 - 全部配置项已整理至配置界面并分页显示，将指针停留在选项上可查看对应的配置键。单人存档的所有者和具有 4 级权限的管理员还可以在界面中修改存档的服务端选项。

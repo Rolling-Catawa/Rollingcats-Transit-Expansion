@@ -164,6 +164,7 @@
   "stopPicking": "Done picking",
   "pickMiss": "No platform near here",
   "cancel": "Cancel",
+  "confirm": "Confirm",
   "tripNoStops": "Pick at least one stop",
   "tripLength": "Path length",
   "customTrip": "Extra train",

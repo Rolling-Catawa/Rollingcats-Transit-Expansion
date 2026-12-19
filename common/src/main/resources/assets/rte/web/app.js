@@ -11,7 +11,7 @@ import {parseHash, formatHash} from './map/urlstate.mjs';
 import {decodeStatus, statusKey, badges} from './map/status.mjs';
 import {pathLength} from './map/diagram.mjs';
 import {fetchSession, login, logout, fetchDispatchState, search, fetchPlayers, fetchHistory, fetchSwitches} from './map/api.mjs';
-import {element, button, labelled, detailRows, modal, toast, formatClock} from './ui/dom.mjs';
+import {element, button, labelled, detailRows, modal, toast, formatClock, select as selectField, toggle, slider, searchField, textField} from './ui/dom.mjs';
 import {createDispatcher} from './ui/dispatch.mjs';
 import {openDiagram} from './ui/diagram-view.mjs';
 import {createTripPlanner, PREVIEW_COLOR} from './ui/trip.mjs';
@@ -509,64 +509,65 @@ function buildControls() {
     panel.append(element('div', '', 'status'));
 
     const searchBox = element('div', undefined, 'search');
-    const searchInput = element('input');
-    searchInput.type = 'search';
-    searchInput.placeholder = t('searchPlaceholder');
     const results = element('ul', undefined, 'search-results');
     let searchTimer = 0;
-    searchInput.addEventListener('input', () => {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => runSearch(searchInput.value, results), SEARCH_DELAY_MS);
+    const searchInput = searchField({
+        placeholder: t('searchPlaceholder'),
+        ariaLabel: t('searchPlaceholder'),
+        onInput: value => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => runSearch(value, results), SEARCH_DELAY_MS);
+        },
+        onKeydown: event => {
+            if (event.key === 'Enter') {
+                results.firstElementChild?.click();
+            }
+        },
     });
-    searchInput.addEventListener('keydown', event => {
-        if (event.key === 'Enter') {
-            results.firstElementChild?.click();
-        }
-    });
-    searchBox.append(searchInput, results);
+    searchBox.append(searchInput.el, results);
     panel.append(searchBox);
 
     const controls = element('div', undefined, 'controls');
-    const dimensionSelect = element('select');
-    for (const dimension of view.info.dimensions) {
-        const option = element('option', dimension);
-        option.value = dimension;
-        option.selected = dimension === view.dimension;
-        dimensionSelect.append(option);
-    }
-    dimensionSelect.addEventListener('change', () => switchDimension(dimensionSelect.value, true));
+    const dimensionSelect = selectField({
+        options: (view.info.dimensions ?? []).map(dimension => ({value: dimension, label: dimension})),
+        value: view.dimension,
+        ariaLabel: t('dimension'),
+        onChange: value => switchDimension(value, true),
+    });
     controls.append(labelled(t('dimension'), dimensionSelect));
 
-    const colorSelect = element('select');
-    for (const [value, key] of [['type', 'colorType'], ['route', 'colorRoute'], ['speed', 'colorSpeed']]) {
-        const option = element('option', t(key));
-        option.value = value;
-        option.selected = value === view.colorMode;
-        colorSelect.append(option);
-    }
-    colorSelect.addEventListener('change', () => {
-        view.colorMode = colorSelect.value;
-        renderer.setColorMode(view.colorMode);
-        view.mode3d?.api.setRails(view.rails, view.colorMode);
+    const colorSelect = selectField({
+        options: [['type', 'colorType'], ['route', 'colorRoute'], ['speed', 'colorSpeed']].map(([value, key]) => ({value, label: t(key)})),
+        value: view.colorMode,
+        ariaLabel: t('colorMode'),
+        onChange: value => {
+            view.colorMode = value;
+            renderer.setColorMode(view.colorMode);
+            view.mode3d?.api.setRails(view.rails, view.colorMode);
+        },
     });
     controls.append(labelled(t('colorMode'), colorSelect));
 
-    view.filterSelect = element('select');
-    view.filterSelect.addEventListener('change', () => {
-        view.routeFilter = view.filterSelect.value;
+    view.filterSelect = selectField({
+        options: [],
+        value: view.routeFilter,
+        ariaLabel: t('trainFilter'),
+        onChange: value => {
+            view.routeFilter = value;
+        },
     });
     controls.append(labelled(t('trainFilter'), view.filterSelect));
 
     if (view.info.features?.terrain) {
-        controls.append(labelled(t('terrain'), checkbox(view.terrain, value => {
+        controls.append(labelled(t('terrain'), toggle(view.terrain, value => {
             view.terrain = value;
-        })));
+        }, t('terrain'))));
     }
     if (view.info.features?.players) {
-        controls.append(labelled(t('showPlayers'), checkbox(view.showPlayers, value => {
+        controls.append(labelled(t('showPlayers'), toggle(view.showPlayers, value => {
             view.showPlayers = value;
             refreshPlayers();
-        })));
+        }, t('showPlayers'))));
     }
     panel.append(controls);
 
@@ -592,29 +593,15 @@ function buildControls() {
     buildFilterOptions();
 }
 
-function checkbox(checked, onChange) {
-    const input = element('input');
-    input.type = 'checkbox';
-    input.checked = checked;
-    input.addEventListener('change', () => onChange(input.checked));
-    return input;
-}
-
 function buildFilterOptions() {
     if (!view.filterSelect) {
         return;
     }
-    const current = view.routeFilter;
-    view.filterSelect.replaceChildren();
-    const all = element('option', t('allRoutes'));
-    all.value = '';
-    view.filterSelect.append(all);
+    const options = [{value: '', label: t('allRoutes')}];
     for (const route of view.areas?.routes.filter(item => !item.hidden) ?? []) {
-        const option = element('option', displayName(route.name));
-        option.value = route.id;
-        option.selected = route.id === current;
-        view.filterSelect.append(option);
+        options.push({value: route.id, label: displayName(route.name)});
     }
+    view.filterSelect.setOptions(options, view.routeFilter);
 }
 
 function renderAccount() {
@@ -637,10 +624,7 @@ function renderAccount() {
 function openLogin() {
     const dialog = modal(t('login'));
     dialog.body.append(element('p', t('loginHelp')));
-    const input = element('input');
-    input.placeholder = 'XXXX-XXXX';
-    input.maxLength = 12;
-    input.autocomplete = 'one-time-code';
+    const input = textField({placeholder: 'XXXX-XXXX', maxLength: 12, autocomplete: 'one-time-code', ariaLabel: t('login')});
     const message = element('p', '', 'error-text');
     const submit = async () => {
         const response = await login(input.value);
@@ -656,12 +640,12 @@ function openLogin() {
             message.textContent = t(`result.${response.data.error ?? 'error'}`);
         }
     };
-    input.addEventListener('keydown', event => {
+    input.input.addEventListener('keydown', event => {
         if (event.key === 'Enter') {
             submit();
         }
     });
-    dialog.body.append(input, button(t('login'), submit), message);
+    dialog.body.append(input.el, button(t('login'), submit), message);
     input.focus();
 }
 
@@ -1066,28 +1050,31 @@ function showReplayBar() {
         }
         replay.playing = !replay.playing;
     }, 'icon');
-    const slider = element('input');
-    slider.type = 'range';
-    slider.min = '0';
-    slider.max = '1000';
-    slider.addEventListener('input', () => {
-        const replay = view.replay;
-        replay.time = replay.state.start + (replay.state.end - replay.state.start) * Number(slider.value) / 1000;
+    const sliderControl = slider({
+        min: 0,
+        max: 1000,
+        step: 1,
+        value: 0,
+        ariaLabel: t('replay'),
+        onInput: value => {
+            const replay = view.replay;
+            if (replay) {
+                replay.time = replay.state.start + (replay.state.end - replay.state.start) * Number(value) / 1000;
+            }
+        },
     });
-    const speed = element('select');
-    for (const value of [1, 4, 8, 16, 32]) {
-        const option = element('option', `×${value}`);
-        option.value = String(value);
-        option.selected = value === view.replay.speed;
-        speed.append(option);
-    }
-    speed.addEventListener('change', () => {
-        view.replay.speed = Number(speed.value);
+    const speed = selectField({
+        options: [1, 4, 8, 16, 32].map(value => ({value: String(value), label: `×${value}`})),
+        value: String(view.replay.speed),
+        ariaLabel: t('replay'),
+        onChange: value => {
+            view.replay.speed = Number(value);
+        },
     });
     const clock = element('span', '', 'clock');
-    bar.append(element('strong', t('replay')), play, slider, clock, speed, button(t('exitReplay'), stopReplay));
+    bar.append(element('strong', t('replay')), play, sliderControl.el, clock, speed.el, button(t('exitReplay'), stopReplay));
     document.body.append(bar);
-    view.replayBar = {play, slider, clock};
+    view.replayBar = {play, slider: sliderControl, clock};
 }
 
 function updateReplayBar() {
@@ -1098,7 +1085,7 @@ function updateReplayBar() {
     }
     bar.play.textContent = replay.playing ? '⏸' : '▶';
     const span = Math.max(1, replay.state.end - replay.state.start);
-    if (document.activeElement !== bar.slider) {
+    if (document.activeElement !== bar.slider.el) {
         bar.slider.value = String(Math.round((replay.time - replay.state.start) / span * 1000));
     }
     bar.clock.textContent = formatClock(replay.time);
@@ -1116,9 +1103,7 @@ function openShare() {
     const embed = base + formatHash({...state, embed: true});
     const dialog = modal(t('share'));
     const field = (label, value) => {
-        const input = element('input');
-        input.readOnly = true;
-        input.value = value;
+        const input = textField({value, readOnly: true, ariaLabel: label});
         const copy = button(t('copy'), async () => {
             try {
                 await navigator.clipboard.writeText(value);
@@ -1128,7 +1113,7 @@ function openShare() {
             }
         });
         const row = element('div', undefined, 'share-row');
-        row.append(element('span', label), input, copy);
+        row.append(element('span', label), input.el, copy);
         dialog.body.append(row);
     };
     field(t('shareLink'), link);

@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync, readdirSync} from 'node:fs';
+import {installDom} from './support/dom.mjs';
+import {numberInput, select} from '../../../common/src/main/resources/assets/rte/web/ui/components.mjs';
+import {createConsole} from '../../../common/src/main/resources/assets/rte/web/ui/console.mjs';
+
+const webRoot = new URL('../../../common/src/main/resources/assets/rte/web/', import.meta.url);
+const menus = () => document.body.querySelectorAll('.ui-select-menu');
+
+function consoleWithRoute() {
+    const commands = [];
+    const state = {now: 0, trains: [], depots: [], alerts: [], routePriorities: {7: 1}};
+    const dispatchConsole = createConsole({
+        t: key => key,
+        state: () => state,
+        areas: () => ({depots: [], sidings: [], routes: [{id: '7', name: 'Line 7', color: 255, hidden: false}]}),
+        run: (...command) => commands.push(command),
+        locate() {},
+        locateDepot() {}
+    });
+    return {dispatchConsole, commands};
+}
+
+test('the dispatch console opens when there are routes and changes a route priority', () => {
+    const document = installDom();
+    const {dispatchConsole, commands} = consoleWithRoute();
+    dispatchConsole.open();
+    assert.ok(document.body.textContent.includes('worldTime'));
+    const control = document.body.querySelector('.ui-select');
+    assert.equal(control.textContent, 'priority1');
+    control.click();
+    menus()[0].children[2].click();
+    assert.deepEqual(commands, [['route_priority', '7', '2', 'Line 7']]);
+    assert.equal(menus().length, 0);
+});
+
+test('a refresh of the console keeps an open menu usable', () => {
+    const document = installDom();
+    const {dispatchConsole, commands} = consoleWithRoute();
+    dispatchConsole.open();
+    const control = document.body.querySelector('.ui-select');
+    control.click();
+    dispatchConsole.render();
+    assert.ok(control.isConnected);
+    control.fire('keydown', {key: 'Escape'});
+    assert.equal(menus().length, 0);
+    dispatchConsole.render();
+    assert.ok(!control.isConnected);
+    assert.deepEqual(commands, []);
+});
+
+test('closing the console closes its open menu', () => {
+    const document = installDom();
+    const {dispatchConsole} = consoleWithRoute();
+    dispatchConsole.open();
+    document.body.querySelector('.ui-select').click();
+    dispatchConsole.close();
+    assert.equal(menus().length, 0);
+});
+
+test('a menu closes when its control leaves the page', () => {
+    const document = installDom();
+    const control = select({options: ['a', 'b'], value: 'a'});
+    const panel = document.createElement('div');
+    panel.append(control.el);
+    document.body.append(panel);
+    control.el.click();
+    assert.equal(menus().length, 1);
+    panel.replaceChildren();
+    assert.equal(menus().length, 0);
+});
+
+test('an empty or invalid number returns to the last valid value', () => {
+    installDom();
+    const field = numberInput(30, 10, 600);
+    for (const text of ['', '   ', 'abc']) {
+        field.input.value = text;
+        field.input.fire('blur');
+        assert.equal(field.value, '30');
+    }
+    field.input.value = '700';
+    field.input.fire('blur');
+    assert.equal(field.value, '600');
+    field.input.value = '';
+    field.input.fire('blur');
+    assert.equal(field.value, '600');
+});
+
+test('the web interface uses its own controls instead of native ones', () => {
+    const files = ['app.js', ...readdirSync(new URL('ui/', webRoot)).filter(name => name.endsWith('.mjs')).map(name => `ui/${name}`)];
+    for (const file of files) {
+        const source = readFileSync(new URL(file, webRoot), 'utf8');
+        assert.doesNotMatch(source, /window\.confirm|element\('(select|option)'/, file);
+    }
+});

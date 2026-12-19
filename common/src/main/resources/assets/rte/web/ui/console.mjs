@@ -1,4 +1,4 @@
-import {element, button, numberInput, formatDuration, formatClock} from './dom.mjs';
+import {element, button, numberInput, formatDuration, formatClock, select as selectField, searchField} from './dom.mjs';
 import {fetchAudit} from '../map/api.mjs';
 import {decodeStatus, statusKey} from '../map/status.mjs';
 import {displayName} from '../map/renderer.mjs';
@@ -40,6 +40,7 @@ export function createConsole(ctx) {
 
     function close() {
         root.hidden = true;
+        body.replaceChildren();
         document.body.classList.remove('console-open');
     }
 
@@ -112,8 +113,11 @@ export function createConsole(ctx) {
             tabButton.classList.toggle('active', tab === view.tab);
             tabButton.classList.toggle('alerting', tab === 'alerts' && summary.alerts > 0);
         }
+        if (body.querySelector('.ui-select.is-open')) {
+            return;
+        }
         const focused = document.activeElement;
-        const keepFilter = view.tab === 'trains' && focused?.classList.contains('console-filter');
+        const keepFilter = view.tab === 'trains' && Boolean(focused?.closest?.('.console-filter'));
         if (keepFilter) {
             renderTrainRows(state);
             return;
@@ -199,16 +203,14 @@ export function createConsole(ctx) {
             const swatch = element('span', undefined, 'swatch');
             swatch.style.background = cssColor(route.color);
             name.append(swatch, document.createTextNode(` ${displayName(route.name)}`));
-            const select = element('select');
             const current = state.routePriorities?.[route.id] ?? 0;
-            for (let level = 0; level <= 2; level++) {
-                const option = element('option', t(`priority${level}`));
-                option.value = String(level);
-                option.selected = level === current;
-                select.append(option);
-            }
-            select.addEventListener('change', () => ctx.run('route_priority', route.id, select.value, displayName(route.name)));
-            row.append(name, select);
+            const prioritySelect = selectField({
+                options: [0, 1, 2].map(level => ({value: String(level), label: t(`priority${level}`)})),
+                value: String(current),
+                ariaLabel: displayName(route.name),
+                onChange: value => ctx.run('route_priority', route.id, value, displayName(route.name)),
+            });
+            row.append(name, prioritySelect.el);
             priorityList.append(row);
         }
         body.append(priorityList);
@@ -216,7 +218,7 @@ export function createConsole(ctx) {
         body.append(element('h3', t('worldTime')));
         const timeRow = element('div', undefined, 'value-row');
         const hour = numberInput(12, 0, 23.99, 0.5);
-        timeRow.append(hour, element('span', t('hour'), 'unit'), button(t('action.set_time'), () => ctx.run('set_time', undefined, hour.value, `${hour.value}:00`), 'danger'));
+        timeRow.append(hour.el, element('span', t('hour'), 'unit'), button(t('action.set_time'), () => ctx.run('set_time', undefined, hour.value, `${hour.value}:00`), 'danger'));
         body.append(timeRow);
     }
 
@@ -270,13 +272,15 @@ export function createConsole(ctx) {
 
     function renderTrains(state) {
         const toolbar = element('div', undefined, 'console-toolbar');
-        const filter = element('input', undefined, 'console-filter');
-        filter.type = 'search';
-        filter.placeholder = t('filterTrains');
-        filter.value = view.filter;
-        filter.addEventListener('input', () => {
-            view.filter = filter.value;
-            renderTrainRows(ctx.state());
+        const filter = searchField({
+            placeholder: t('filterTrains'),
+            value: view.filter,
+            className: 'console-filter',
+            ariaLabel: t('filterTrains'),
+            onInput: value => {
+                view.filter = value;
+                renderTrainRows(ctx.state());
+            },
         });
         const chips = element('div', undefined, 'segmented');
         for (const [key, label] of [['all', 'filterAll'], ['running', 'running'], ['stopped', 'stopped'], ['dispatched', 'filterDispatched'], ['depot', 'inDepot']]) {
@@ -288,7 +292,7 @@ export function createConsole(ctx) {
             chips.append(chip);
         }
         countLabel = element('span', '', 'muted');
-        toolbar.append(filter, chips, countLabel);
+        toolbar.append(filter.el, chips, countLabel);
         body.append(toolbar);
         const table = element('table', undefined, 'train-table');
         const head = element('tr');

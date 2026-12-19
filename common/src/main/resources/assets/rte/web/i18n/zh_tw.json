@@ -164,6 +164,7 @@
   "stopPicking": "完成選站",
   "pickMiss": "這裡附近沒有月台",
   "cancel": "取消",
+  "confirm": "確定",
   "tripNoStops": "請至少選擇一個停靠站",
   "tripLength": "路徑長度",
   "customTrip": "臨時列車",

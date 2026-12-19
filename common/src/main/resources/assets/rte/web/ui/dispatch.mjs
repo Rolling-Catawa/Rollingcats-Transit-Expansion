@@ -1,4 +1,4 @@
-import {element, button, numberInput, toast} from './dom.mjs';
+import {element, button, numberInput, toast, confirmDialog} from './dom.mjs';
 import {sendDispatch} from '../map/api.mjs';
 import {decodeStatus} from '../map/status.mjs';
 import {displayName} from '../map/renderer.mjs';
@@ -23,7 +23,7 @@ export function createDispatcher(ctx) {
             body.value = number;
         }
         if (DANGEROUS.has(action)) {
-            if (!window.confirm(t('confirmAction').replace('%s', `${actionName(action)} ${label ?? ''}`.trim()))) {
+            if (!(await confirmDialog(t('confirmAction').replace('%s', `${actionName(action)} ${label ?? ''}`.trim()), {confirmLabel: t('confirm'), cancelLabel: t('cancel')}))) {
                 return false;
             }
             body.confirm = true;
@@ -54,7 +54,7 @@ export function createDispatcher(ctx) {
     function valueRow(action, target, label, initial, min, max, unit) {
         const row = element('div', undefined, 'value-row');
         const input = numberInput(initial, min, max);
-        row.append(input, element('span', unit, 'unit'), button(actionName(action), () => run(action, target, input.value, label), DANGEROUS.has(action) ? 'danger' : ''));
+        row.append(input.el, element('span', unit, 'unit'), button(actionName(action), () => run(action, target, input.value, label), DANGEROUS.has(action) ? 'danger' : ''));
         return row;
     }
 

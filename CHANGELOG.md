@@ -5,6 +5,28 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
+## 1.0.0-hotfix.5
+
+### English
+
+- Fixed gangways being stretched across a whole car when a model is left out of some cars of the train, as in the Chongqing AS series pack. (#9)
+- A rail or eye candy model that fails to load no longer keeps the other entries in the same file from loading, and the log now names the resource pack it came from. (#13)
+- Fixed delayed trains jumping to a higher speed in an instant when they run into a section with a higher limit while catching up. They now accelerate normally. (#15)
+- Fixed car bodies of some MTR 3 packs drawn with the wrong texture on Minecraft 1.21.1. (#16)
+- Fixed vehicle lights not being drawn, and the light editor finding no nearby train, on Minecraft 1.21.1. (#17)
+- Fixed the reversed pinch zoom direction on the 2D web map. (#18)
+- The network protocol is unchanged, so 1.0.0-hotfix.2 to 1.0.0-hotfix.4 clients and servers work with 1.0.0-hotfix.5.
+
+### 中文
+
+- 修复部分模型不在某些车厢显示时，连接处被拉长至整节车厢的问题，例如重庆 AS 系列车辆追加。（#9）
+- 某个轨道或装饰物件模型加载失败时，不再连带同一文件中的其他条目无法加载；日志会写明它来自哪个资源包。（#13）
+- 修复晚点列车赶点时，进入限速更高的区段后速度瞬间跳升的问题，现在会正常加速。（#15）
+- 修复 Minecraft 1.21.1 下部分 MTR 3 资源包车身贴图错误的问题。（#16）
+- 修复 Minecraft 1.21.1 下车灯不显示、灯光编辑器检测不到附近列车的问题。（#17）
+- 修复网页地图 2D 模式双指缩放方向相反的问题。（#18）
+- 网络协议没有变化，1.0.0-hotfix.2 至 1.0.0-hotfix.4 的客户端、服务端都可以和 1.0.0-hotfix.5 互通。
+
 ## 1.0.0-hotfix.4
 
 ### English

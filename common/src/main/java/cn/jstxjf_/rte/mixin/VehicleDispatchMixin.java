@@ -1,6 +1,7 @@
 package cn.jstxjf_.rte.mixin;
 
 import cn.jstxjf_.rte.web.DispatchService;
+import cn.jstxjf_.rte.web.core.DelaySpeedRules;
 import cn.jstxjf_.rte.web.core.DispatchState;
 import org.mtr.core.data.PathData;
 import org.mtr.core.data.Siding;
@@ -193,18 +194,12 @@ public abstract class VehicleDispatchMixin {
     @Redirect(method = "simulateMoving", at = @At(value = "INVOKE", target = "Lorg/mtr/core/data/Siding;getUpcomingSlowerSpeed(Lorg/mtr/libraries/it/unimi/dsi/fastutil/objects/ObjectList;IDDD)D"), require = 0)
     private double rte$trainUpcomingSpeed(ObjectList<PathData> path, int index, double railProgress, double speed, double deceleration) {
         final double upcoming = Siding.getUpcomingSlowerSpeed(path, index, railProgress, speed, deceleration);
-        if (isClientside || !DispatchService.hasVehicleOrders()) {
+        if (isClientside) {
             return upcoming;
         }
-        final double limit = DispatchService.STATE.trainLimitMetersPerMillisecond(((Vehicle) (Object) this).getId());
-        if (Double.isNaN(limit)) {
-            return upcoming;
-        }
-        final double scaled = limit / Math.max(1, deviationSpeedAdjustment);
-        if (scaled >= speed) {
-            return upcoming;
-        }
-        return upcoming >= 0 ? Math.min(upcoming, scaled) : scaled;
+        final double limit = DispatchService.hasVehicleOrders()
+            ? DispatchService.STATE.trainLimitMetersPerMillisecond(((Vehicle) (Object) this).getId()) : Double.NaN;
+        return DelaySpeedRules.upcoming(upcoming, limit, deviationSpeedAdjustment, speed);
     }
 
     @Inject(method = "setNextStoppingIndex", at = @At("TAIL"), require = 0)

@@ -6,7 +6,7 @@ Minecraft Transit Railway（MTR）4 的附属模组，提供轨道线形编辑�
 
 | 项目 | 说明 |
 |---|---|
-| 当前版本 | 1.0.0-hotfix.4 |
+| 当前版本 | 1.0.0-hotfix.5 |
 | Minecraft | 1.20.1、1.20.4；1.19.2 与 1.21.1 为测试版 |
 | 加载器 | Fabric、Forge；1.21.1 为 Fabric、NeoForge |
 | 必需前置 | MTR 4.0.5 及以上（1.21.1 需要 4.1.0-beta.2 及以上）、Architectury API；Fabric 另需 Fabric API |

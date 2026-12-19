@@ -2,6 +2,8 @@ package cn.jstxjf_.rte.render;
 
 import cn.jstxjf_.rte.compat.RailFactory;
 
+import cn.jstxjf_.rte.data.RailAngleExtra;
+import cn.jstxjf_.rte.data.RailExtraSupplier;
 import cn.jstxjf_.rte.data.RailGeometryAnalysis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -18,6 +20,7 @@ public final class PreviewMetrics {
 
     private static String cacheKey = "";
     private static RailGeometryAnalysis.Analysis cachedAnalysis;
+    private static double[] cachedStraights;
     private static long lastShownMs;
 
     private PreviewMetrics() {
@@ -38,6 +41,9 @@ public final class PreviewMetrics {
                     Rail.Shape.QUADRATIC, 0, new ObjectArrayList<>(), 20, 20,
                     false, false, true, false, false, transportMode);
                 cachedAnalysis = RailGeometryAnalysis.analyze(preview);
+                final double[] ends = cachedAnalysis == null || cachedAnalysis.minRadiusMeters() == null ? null : RailAngleExtra.straightEnds(preview);
+                cachedStraights = ends == null || RailExtraSupplier.startsAtNode((RailExtraSupplier) (Object) preview, posStart)
+                    ? ends : new double[]{ends[1], ends[0]};
                 lastShownMs = 0;
             }
             if (cachedAnalysis == null || now - lastShownMs < 500) {
@@ -58,6 +64,10 @@ public final class PreviewMetrics {
                 case RailGeometryAnalysis.RATING_YELLOW -> "gui.rte.rail_rating.yellow";
                 default -> "gui.rte.rail_rating.red";
             };
+            final boolean startIsNear = client.player.distanceToSqr(posStart.getX(), posStart.getY(), posStart.getZ())
+                < client.player.distanceToSqr(posEnd.getX(), posEnd.getY(), posEnd.getZ());
+            final Component straights = cachedStraights == null ? Component.empty() : Component.literal(" | ").append(Component.translatable(
+                "gui.rte.rail_straight_ends", metres(cachedStraights[startIsNear ? 0 : 1]), metres(cachedStraights[startIsNear ? 1 : 0])));
             client.player.displayClientMessage(
                 Component.literal("● ").withStyle(ratingColor)
                     .append(Component.translatable(ratingKey).withStyle(ratingColor))
@@ -65,9 +75,14 @@ public final class PreviewMetrics {
                         cachedAnalysis.lengthMeters(),
                         cachedAnalysis.minRadiusMeters() == null ? "∞" : String.format(Locale.ROOT, "%.0f", cachedAnalysis.minRadiusMeters()),
                         cachedAnalysis.maxGradePermille(),
-                        cachedAnalysis.suggestedSpeedKph())).withStyle(ChatFormatting.WHITE)),
+                        cachedAnalysis.suggestedSpeedKph())).withStyle(ChatFormatting.WHITE))
+                    .append(straights),
                 true);
         } catch (Throwable ignored) {
         }
+    }
+
+    public static String metres(double length) {
+        return String.format(Locale.ROOT, "%.1f", length);
     }
 }

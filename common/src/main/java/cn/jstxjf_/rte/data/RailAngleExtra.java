@@ -345,6 +345,20 @@ public class RailAngleExtra {
         }
     }
 
+    public static double[] straightEnds(Rail rail) {
+        if (unsafe == null || rail == null || rail.railMath == null || !(((Object) rail) instanceof RailExtraSupplier extra)
+            || RailExtraSupplier.usesBezierCurve(extra.getPathMode())) {
+            return null;
+        }
+        final RailMath math = rail.railMath;
+        final double[] ends = cn.jstxjf_.rte.util.EndStraights.of(
+            Math.abs(unsafe.getDouble(math, offsetRailMathTEnd1) - unsafe.getDouble(math, offsetRailMathTStart1)),
+            unsafe.getBoolean(math, offsetRailMathIsStraight1),
+            Math.abs(unsafe.getDouble(math, offsetRailMathTEnd2) - unsafe.getDouble(math, offsetRailMathTStart2)),
+            unsafe.getBoolean(math, offsetRailMathIsStraight2));
+        return extra.railMathStartsAtPosition1() ? ends : new double[]{ends[1], ends[0]};
+    }
+
     private static void writeSection(RailMath math, RailCalculator.Section section, boolean second) {
         if (section == null) {
             section = new RailCalculator.Section();

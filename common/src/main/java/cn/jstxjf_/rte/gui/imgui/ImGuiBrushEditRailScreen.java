@@ -7,6 +7,8 @@ import cn.jstxjf_.rte.gui.DirectNodeScreen;
 import cn.jstxjf_.rte.gui.RailPathEditorScreen;
 import cn.jstxjf_.rte.network.PacketReplaceRailNode;
 import cn.jstxjf_.rte.network.PacketUpdateRail;
+import cn.jstxjf_.rte.render.PreviewMetrics;
+import cn.jstxjf_.rte.util.NodeCompromise;
 import cn.jstxjf_.rte.util.RailBrushHelper;
 import cn.jstxjf_.rte.util.CurveHeightProfile;
 import cn.jstxjf_.rte.util.RailCollisionManager;
@@ -54,6 +56,8 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
     private final ImString collisionColumns = new ImString(256);
     private final java.util.List<float[]> rollNodes = new java.util.ArrayList<>();
     private static final double LARGEST_SHOWN_RADIUS = 1E6;
+    private final double[][] compromiseInputs = new double[2][];
+    private final double[] compromiseGrades = new double[2];
     private final float[] rollOffset = new float[1];
     private int rollSelected = -1;
     private boolean rollLoaded;
@@ -206,6 +210,19 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             analysis.lengthMeters(),
             analysis.minRadiusMeters() == null ? "∞" : String.format(Locale.ROOT, "%.0f", analysis.minRadiusMeters()),
             analysis.maxGradePermille(), analysis.suggestedSpeedKph()));
+        final double[] straights = analysis.minRadiusMeters() == null || railExtra == null ? null : cn.jstxjf_.rte.data.RailAngleExtra.straightEnds(pickedRail);
+        if (straights != null) {
+            ImGui.textDisabled(t("gui.rte.rail_straight_nodes",
+                nodeText(railExtra.getExtraPosition1()), PreviewMetrics.metres(straights[0]),
+                nodeText(railExtra.getExtraPosition2()), PreviewMetrics.metres(straights[1])));
+            if (ImGui.isItemHovered()) {
+                ImGui.setTooltip(t("gui.rte.rail_straight_ends.hint"));
+            }
+        }
+    }
+
+    private static String nodeText(org.mtr.core.data.Position node) {
+        return node == null ? "?" : node.getX() + ", " + node.getY() + ", " + node.getZ();
     }
 
     private void drawToolsSection() {
@@ -612,6 +629,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         final double continued = -RailExtraSupplier.gradeLeavingNode(neighborExtra, neighborAtP1);
         if (Math.abs(continued - actual) < 5E-5) {
             ImGui.textDisabled(t("gui.rte.brush_edit_rail.node_grade.continuous"));
+            drawCompromiseGrade(current, extra, atP1, neighbor, neighborExtra, neighborAtP1, actual);
             return;
         }
         if (ImGui.button(t("gui.rte.brush_edit_rail.node_grade.follow", permille(continued)) + "###node_grade_follow_" + id)) {
@@ -622,7 +640,45 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             if (ImGui.button(t("gui.rte.brush_edit_rail.node_grade.lead", permille(actual)) + "###node_grade_lead_" + id)) {
                 applyNodeGrade(neighbor, neighborAtP1, -actual);
             }
+            drawCompromiseGrade(current, extra, atP1, neighbor, neighborExtra, neighborAtP1, Double.NaN);
         }
+    }
+
+    private void drawCompromiseGrade(Rail current, RailExtraSupplier extra, boolean atP1, Rail neighbor, RailExtraSupplier neighborExtra, boolean neighborAtP1, double shared) {
+        if (usesBezier(neighborExtra)) {
+            return;
+        }
+        final double compromise = compromiseGrade(extra, atP1, neighborExtra, neighborAtP1);
+        if (!Double.isFinite(compromise) || Math.abs(compromise - shared) < 5E-5) {
+            return;
+        }
+        ImGui.sameLine();
+        if (ImGui.button(t("gui.rte.brush_edit_rail.node_grade.compromise", permille(compromise)) + "###node_grade_compromise_" + (atP1 ? "1" : "2"))) {
+            applyNodeGrade(current, atP1, compromise);
+            applyNodeGrade(neighbor, neighborAtP1, -compromise);
+        }
+        if (ImGui.isItemHovered()) {
+            ImGui.setTooltip(t("gui.rte.brush_edit_rail.node_grade.compromise.hint"));
+        }
+    }
+
+    private double compromiseGrade(RailExtraSupplier extra, boolean atP1, RailExtraSupplier neighbor, boolean neighborAtP1) {
+        final double[] inputs = {
+            averageGradeLeavingNode(neighbor, neighborAtP1), neighbor.getBaseLength(), RailExtraSupplier.gradeLeavingNode(neighbor, !neighborAtP1),
+            averageGradeLeavingNode(extra, atP1), extra.getBaseLength(), RailExtraSupplier.gradeLeavingNode(extra, !atP1)
+        };
+        final int slot = atP1 ? 0 : 1;
+        if (!java.util.Arrays.equals(inputs, compromiseInputs[slot])) {
+            compromiseInputs[slot] = inputs;
+            compromiseGrades[slot] = inputs[1] > 0 && inputs[4] > 0
+                ? NodeCompromise.grade(-inputs[0], inputs[1], inputs[2], inputs[3], inputs[4], -inputs[5]) : Double.NaN;
+        }
+        return compromiseGrades[slot];
+    }
+
+    private static double averageGradeLeavingNode(RailExtraSupplier rail, boolean atP1) {
+        final double rise = rail.getExtraPosition2().getY() - rail.getExtraPosition1().getY();
+        return (atP1 ? rise : -rise) / rail.getBaseLength();
     }
 
     private static void applyNodeGrade(Rail rail, boolean atP1, double grade) {

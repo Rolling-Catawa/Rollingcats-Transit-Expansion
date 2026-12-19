@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>路径模式 · RTE 操作手册</title>
-<meta name="description" content="在“轨道设置”窗口中点击“编辑路径模式”，或使用“铁轨路径编辑器”物品：">
+<meta name="description" content="由一段圆弧和一段直线组成的轨道，弯道只占用其中一部分长度。RTE 在以下位置显示轨道两端的直线长度，用于判断弯道是否已充分利用：">
 <link rel="stylesheet" href="../js/style.css">
 </head>
 <body>
@@ -60,6 +60,17 @@
 <main>
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 路径模式</div>
 <h1>路径模式</h1>
+<h2 id="两端直线长度">两端直线长度</h2>
+<p>由一段圆弧和一段直线组成的轨道，弯道只占用其中一部分长度。RTE 在以下位置显示轨道两端的直线长度，用于判断弯道是否已充分利用：</p>
+<div class="tw"><table>
+<thead><tr><th>位置</th><th>显示方式</th></tr></thead>
+<tbody>
+<tr><td>连接轨道时的屏幕下方</td><td>按与玩家的距离分为近端和远端</td></tr>
+<tr><td>“轨道设置”窗口的线形评级下方</td><td>按节点坐标显示</td></tr>
+<tr><td>直线节点的编辑窗口</td><td>近端为当前节点一侧，远端为另一侧</td></tr>
+</tbody></table></div>
+<p>一端有直线时，弯道半径受另一端限制。将另一端的节点沿轨道方向外移，或将有直线一端的节点朝向转向弯道内侧，可增大半径；仅将有直线一端的节点移近弯道只会缩短直线，半径不变。两端均为 0 时，弯道已占用整段轨道。没有弯道的轨道，以及贝塞尔曲线和曲线拟合轨道，不显示该项。</p>
+<p class="figure"><img src="img/end-straights.svg" alt="端部直线对弯道半径的影响"></p>
 <h2 id="模式说明">模式说明</h2>
 <div class="tw"><table>
 <thead><tr><th>模式</th><th>特点与用途</th></tr></thead>

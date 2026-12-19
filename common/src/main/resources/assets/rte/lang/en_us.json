@@ -1,4 +1,13 @@
 {
+  "gui.rte.rail_straight_ends": "Straight: near end %s m, far end %s m",
+  "gui.rte.rail_straight_nodes": "Straight: at %s %s m, at %s %s m",
+  "gui.rte.rail_straight_ends.hint": "A straight at one end means the other end limits the curve. Move the other node further out, or turn this one towards the curve, for a larger radius.",
+  "gui.rte.direct_node.compromise": "Compromise",
+  "gui.rte.direct_node.compromise.hint": "Turns the node so that the tightest curve among the connected rails is as wide as possible.",
+  "gui.rte.direct_node.compromise.radii": "Smallest radii:",
+  "gui.rte.direct_node.compromise.none": "No angle suits the connected rails",
+  "gui.rte.brush_edit_rail.node_grade.compromise": "Compromise (%s)",
+  "gui.rte.brush_edit_rail.node_grade.compromise.hint": "Gives both rails the same grade at this node, between their average grades, chosen to keep both vertical curves as gentle as possible.",
   "gui.rte.brush_edit_rail.node_grade": "Grade at the nodes",
   "gui.rte.brush_edit_rail.node_grade.hint": "Positive values climb away from the node. Tick a node to set its grade; otherwise the vertical curve setting decides. A negative vertical curve radius keeps the rail straight and ignores these values.",
   "gui.rte.brush_edit_rail.node_grade.continuous": "Matches the adjacent rail",

@@ -6,6 +6,11 @@ import net.minecraft.client.gui.GuiGraphics;
 //$$ import cn.jstxjf_.rte.compat.GuiGraphics;
 //#endif
 import cn.jstxjf_.rte.block.BlockDirectNode.BlockEntityDirectNode;
+import cn.jstxjf_.rte.data.NodeAngleCompromise;
+import cn.jstxjf_.rte.data.RailAngleExtra;
+import cn.jstxjf_.rte.data.RailExtraSupplier;
+import cn.jstxjf_.rte.data.RailGeometryAnalysis;
+import cn.jstxjf_.rte.render.PreviewMetrics;
 import imgui.ImGui;
 import imgui.flag.ImGuiCond;
 import imgui.flag.ImGuiWindowFlags;
@@ -21,10 +26,13 @@ public class ImGuiDirectNodeScreen extends net.minecraft.client.gui.screens.Scre
         ImGuiWorkspace.open(this);
     }
 
+    private static final double LARGEST_SHOWN_RADIUS = 1E5;
+
     private final BlockEntityDirectNode entity;
     private final net.minecraft.client.gui.screens.Screen parent;
     private final Runnable onAngleChanged;
     private boolean dirty;
+    private String compromiseText = "";
 
     public ImGuiDirectNodeScreen(BlockEntityDirectNode entity, net.minecraft.client.gui.screens.Screen parent, Runnable onAngleChanged) {
         super(Component.translatable("gui.rte.direct_node.title"));
@@ -79,8 +87,8 @@ public class ImGuiDirectNodeScreen extends net.minecraft.client.gui.screens.Scre
         if (bound && ImGui.button(t("gui.rte.direct_node.unbind") + "###unbind")) {
             entity.unbind();
         }
+        drawCompromise();
         if (entity.isFittingNode()) {
-            ImGui.sameLine();
             if (ImGui.button(t("gui.rte.imgui.clear_fitting") + "###clear_fit")) {
                 entity.setFittingNode(false);
                 entity.sendUpdateC2S();
@@ -130,6 +138,60 @@ public class ImGuiDirectNodeScreen extends net.minecraft.client.gui.screens.Scre
         flushIfReleased();
     }
 
+    private void drawCompromise() {
+        final net.minecraft.core.BlockPos pos = entity.getBlockPos();
+        final org.mtr.core.data.Position node = new org.mtr.core.data.Position(pos.getX(), pos.getY(), pos.getZ());
+        final var connected = org.mtr.mod.client.MinecraftClientData.getInstance().positionsToRail.get(node);
+        if (connected == null) {
+            return;
+        }
+        connected.forEach((other, rail) -> drawConnectedRail(node, other, rail));
+        if (connected.values().stream().filter(NodeAngleCompromise::reactsToNode).count() < 2) {
+            return;
+        }
+        if (ImGui.button(t("gui.rte.direct_node.compromise") + "###node_compromise")) {
+            final NodeAngleCompromise.Result result = NodeAngleCompromise.solve(node, entity.getAngleDegrees(), connected.values());
+            if (result == null) {
+                compromiseText = t("gui.rte.direct_node.compromise.none");
+            } else {
+                entity.setAngleLocal(result.angleDegrees());
+                dirty = true;
+                compromiseText = t("gui.rte.direct_node.compromise.radii") + " " + result.radii().stream()
+                    .map(ImGuiDirectNodeScreen::radiusText).collect(java.util.stream.Collectors.joining(" / "));
+            }
+        }
+        if (ImGui.isItemHovered()) {
+            ImGui.setTooltip(t("gui.rte.direct_node.compromise.hint"));
+        }
+        if (!compromiseText.isEmpty()) {
+            ImGui.sameLine();
+            ImGui.textDisabled(compromiseText);
+        }
+    }
+
+    private static void drawConnectedRail(org.mtr.core.data.Position node, org.mtr.core.data.Position other, org.mtr.core.data.Rail rail) {
+        final RailGeometryAnalysis.Analysis analysis = RailGeometryAnalysis.analyze(rail);
+        if (analysis == null) {
+            return;
+        }
+        final StringBuilder text = new StringBuilder("\u2192 ").append(other.getX()).append(", ").append(other.getY()).append(", ").append(other.getZ())
+            .append("  R min ").append(analysis.minRadiusMeters() == null ? "\u221E" : radiusText(analysis.minRadiusMeters()));
+        final double[] straights = analysis.minRadiusMeters() == null ? null : RailAngleExtra.straightEnds(rail);
+        if (straights != null) {
+            final boolean startsHere = RailExtraSupplier.startsAtNode((RailExtraSupplier) (Object) rail, node);
+            text.append(" | ").append(t("gui.rte.rail_straight_ends",
+                PreviewMetrics.metres(straights[startsHere ? 0 : 1]), PreviewMetrics.metres(straights[startsHere ? 1 : 0])));
+        }
+        ImGui.textDisabled(text.toString());
+        if (straights != null && ImGui.isItemHovered()) {
+            ImGui.setTooltip(t("gui.rte.rail_straight_ends.hint"));
+        }
+    }
+
+    private static String radiusText(double radius) {
+        return radius > LARGEST_SHOWN_RADIUS ? "\u221E" : String.format(Locale.ROOT, "%.1f m", radius);
+    }
+
     private void step(float delta) {
         if (ImGui.button(String.format(Locale.ROOT, "%+.1f°###step_%s", delta, String.valueOf(delta)))) {
             applyAngle((float) ((entity.isBound() ? entity.getAngleDegrees() : 0) + delta));
@@ -137,6 +199,7 @@ public class ImGuiDirectNodeScreen extends net.minecraft.client.gui.screens.Scre
     }
 
     private void applyAngle(float degrees) {
+        compromiseText = "";
         double normalized = degrees % 360;
         if (normalized < 0) {
             normalized += 360;
@@ -194,8 +257,8 @@ public class ImGuiDirectNodeScreen extends net.minecraft.client.gui.screens.Scre
         }
     }
 
-    private static String t(String key) {
-        return net.minecraft.client.resources.language.I18n.get(key);
+    private static String t(String key, Object... args) {
+        return net.minecraft.client.resources.language.I18n.get(key, args);
     }
 
     @Override

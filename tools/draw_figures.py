@@ -596,6 +596,45 @@ def node_grade():
     return f
 
 
+def node_compromise():
+    f = Figure("node-compromise", "节点朝向折中前后的曲线", 300)
+
+    def side(start, heading, end, arrival, pull):
+        ax, ay = start[0] + pull * math.cos(heading), start[1] + pull * math.sin(heading)
+        bx, by = end[0] - pull * math.cos(arrival), end[1] - pull * math.sin(arrival)
+        return f"M{start[0]} {start[1]} C{ax:.1f} {ay:.1f} {bx:.1f} {by:.1f} {end[0]} {end[1]}"
+
+    for left, title, heading, notes in (
+            (40, "折中前", math.radians(62), ("较长一段平缓", "较短一段急促")),
+            (530, "折中后", math.radians(46), ("较长一段半径减小", "较短一段半径增大"))):
+        first, node, last = (left, 84), (left + 240, 204), (left + 340, 240)
+        f.text(left + 170, 38, title, "t")
+        f.curve("g", side(first, 0, node, heading, 110))
+        f.curve("r", side(node, heading, last, 0, 42))
+        dx, dy = 46 * math.cos(heading), 46 * math.sin(heading)
+        f.line("d", (node[0] - dx, node[1] - dy), (node[0] + dx, node[1] + dy))
+        for x, y in (first, node, last):
+            f.circle("n", x, y)
+        f.text(left + 190, 100, notes[0], "s", "start")
+        f.text(left + 300, 278, notes[1], "s")
+    return f
+
+
+def end_straights():
+    f = Figure("end-straights", "端部直线对弯道半径的影响", 300)
+    for left, title, radius, note in ((90, "一端有直线", 110, "半径受右侧节点限制"), (560, "将右侧节点外移", 210, "弯道占用整段轨道，半径增大")):
+        begin, corner, bottom = left, left + 210, 60 + radius
+        f.text(left + 130, 34, title, "t")
+        if radius < 210:
+            f.line("g", (begin, 60), (corner - radius, 60))
+            f.dimension((begin, 84), (corner - radius, 84), "直线", dy=24)
+        f.curve("r", f"M{corner - radius} 60 A{radius} {radius} 0 0 1 {corner} {bottom}")
+        for x, y in ((begin, 60), (corner, bottom)):
+            f.circle("n", x, y)
+        f.text(left + (60 if radius == 210 else 130), 230, note, "s")
+    return f
+
+
 def bezier_vertical():
     f = Figure("bezier-vertical", "自动贝塞尔曲线的三种纵曲线半径", 270)
     left, right, low, high = 90, 870, 190, 70
@@ -705,7 +744,7 @@ def slope_joint():
 
 FIGURES = [rating, path_modes, vertical_radius, cant, cant_seam, node_angles, rail_chain, parallel_copy, array_along, catenary,
            collision_boxes, road_markings, slice_section, slice_parameters, segments, mechanisms, interlock, overtaking, displacement,
-           node_grade, bezier_vertical, cant_height, speed_protection, coupling, slope_joint]
+           node_grade, node_compromise, end_straights, bezier_vertical, cant_height, speed_protection, coupling, slope_joint]
 
 
 def main():

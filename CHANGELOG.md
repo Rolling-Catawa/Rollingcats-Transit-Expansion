@@ -10,6 +10,8 @@ Release notes for Rollingcats Transit Expansion.
 ### English
 
 - Grade at the nodes: a rail can keep the grade of the rail before it instead of starting level. The rail settings show the grade at both nodes, and when two rails disagree you choose which one the node follows.
+- Straight lengths at the ends of a rail are shown while connecting, in the rail settings and in the straight node window, so you can see when a curve does not use the whole rail.
+- Compromise buttons: a straight node can turn itself so that the tightest curve among its rails is as wide as possible, and two rails that meet at different grades can be given one grade in between.
 - Vertical curve radius on automatic Bezier rails, including rails between free nodes: the plan of the curve stays, both ends keep the grade of their nodes and the grade changes with the radius you enter. 0 keeps the original height. A radius that was already stored on such a rail had no effect before and now takes effect.
 - Grades can be entered in permille or degrees, for rail ends and for the pitch of straight nodes, and the rail settings show one as the other.
 - Cant can be entered in centimetres as well as degrees, based on 150 cm between the rail heads.
@@ -38,6 +40,8 @@ Release notes for Rollingcats Transit Expansion.
 ### 中文
 
 - 节点坡度：轨道可以延续相邻轨道在节点处的坡度，不再一律从平坡开始。轨道设置窗口显示两端节点处的坡度；两侧坡度不同时，可选择以哪一侧为准。
+- 连接轨道时的屏幕下方、轨道设置窗口和直线节点窗口显示轨道两端的直线长度，便于判断弯道是否充分利用。
+- “折中”按钮：直线节点可自动调整朝向，使相连轨道中最小的曲线半径尽可能大；两段轨道坡度不同时，可统一采用居中的节点坡度。
 - 自动贝塞尔曲线轨道（包括连接自由节点的轨道）支持纵曲线半径：平面走向不变，两端保持节点的坡度，中间按输入的半径过渡；输入 0 时保持原有高度。此类轨道上原先保存的半径不起作用，更新后将会生效。
 - 坡度可按 ‰ 或角度输入，适用于轨道两端的坡度和直线节点的俯仰角，轨道设置窗口同时显示两种单位。
 - 超高可按厘米输入，以两侧轨头中心距 150 cm 与角度换算。

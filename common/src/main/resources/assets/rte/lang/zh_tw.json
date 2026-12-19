@@ -1,4 +1,13 @@
 {
+  "gui.rte.rail_straight_ends": "直線：近端 %s m，遠端 %s m",
+  "gui.rte.rail_straight_nodes": "兩端直線：%s 處 %s m，%s 處 %s m",
+  "gui.rte.rail_straight_ends.hint": "一端有直線時，彎道半徑受另一端限制。將另一端節點外移，或將此端朝向轉向彎道內側，可增大半徑。",
+  "gui.rte.direct_node.compromise": "折衷",
+  "gui.rte.direct_node.compromise.hint": "調整節點角度，使相連軌道中最小的曲線半徑盡可能大。",
+  "gui.rte.direct_node.compromise.radii": "最小半徑：",
+  "gui.rte.direct_node.compromise.none": "沒有適合相連軌道的角度",
+  "gui.rte.brush_edit_rail.node_grade.compromise": "兩側折衷（%s）",
+  "gui.rte.brush_edit_rail.node_grade.compromise.hint": "在兩段軌道的平均坡度之間選取同一坡度，使兩側縱曲線均盡可能平緩。",
   "gui.rte.brush_edit_rail.node_grade": "節點坡度",
   "gui.rte.brush_edit_rail.node_grade.hint": "正值表示離開該節點時上坡。勾選節點可指定坡度；未勾選時由縱曲線設定決定。縱曲線半徑為負數時，整段軌道為直線坡，此處設定不生效。",
   "gui.rte.brush_edit_rail.node_grade.continuous": "與相鄰軌道坡度一致",

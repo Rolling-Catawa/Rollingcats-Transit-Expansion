@@ -260,6 +260,18 @@ def trackUnitsTests = tasks.register('trackUnitsTests', Exec) {
     commandLine rtePython, rootProject.file('tests/track_units/run.py')
 }
 
+def endStraightsTests = tasks.register('endStraightsTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/end_straights/run.py')
+}
+
+def nodeCompromiseTests = tasks.register('nodeCompromiseTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/node_compromise/run.py')
+}
+
 def curveHeightProfileTests = tasks.register('curveHeightProfileTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
@@ -415,7 +427,7 @@ tasks.register('collectJars', Copy) {
 
 tasks.register('verifyDistribution') {
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, gradeProfileTests, suggestedSpeedTests, trackUnitsTests, curveHeightProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, sliceOutlineTests, legacyObjPositionTests, atlasBudgetTests, legacyIdAliasesTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, gradeProfileTests, suggestedSpeedTests, trackUnitsTests, endStraightsTests, nodeCompromiseTests, curveHeightProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, sliceOutlineTests, legacyObjPositionTests, atlasBudgetTests, legacyIdAliasesTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

@@ -20,6 +20,110 @@ public final class LogicChecks {
         verticalCurvePlacement(out);
         nodeGrades(out);
         bezierVerticalCurves(out);
+        nodeAngleCompromise(out);
+        unevenReverseCurves(out);
+        straightEnds(out);
+    }
+
+    private static void unevenReverseCurves(List<TestResult> out) {
+        final org.mtr.core.data.Position first = new org.mtr.core.data.Position(0, 64, 0);
+        for (final int[] shape : new int[][]{{118, 18, 59, 9}, {118, 26, 59, 9}, {118, 12, 59, 9}, {150, 20, 40, 8}, {90, 20, 30, 3}}) {
+            final String name = "rail/node-compromise-reverse-" + shape[0] + "-" + shape[1] + "-" + shape[2] + "-" + shape[3];
+            try {
+                final org.mtr.core.data.Position node = new org.mtr.core.data.Position(shape[0], 64, shape[1]);
+                final org.mtr.core.data.Position last = new org.mtr.core.data.Position(shape[0] + shape[2], 64, shape[1] + shape[3]);
+                final List<org.mtr.core.data.Rail> rails = List.of(
+                    nodeRail(node, first, Math.PI, 0, true, false), nodeRail(node, last, 0, Math.PI, true, false));
+                final cn.jstxjf_.rte.data.NodeAngleCompromise.Result result = cn.jstxjf_.rte.data.NodeAngleCompromise.solve(node, 0, rails);
+                if (result == null) {
+                    out.add(TestResult.fail(name, "no angle"));
+                    continue;
+                }
+                final double chosen = java.util.Collections.min(result.radii());
+                final double longBest = Math.toDegrees(2 * Math.atan2(shape[1], shape[0]));
+                final double shortBest = Math.toDegrees(2 * Math.atan2(shape[3], shape[2]));
+                final List<Double> atLong = cn.jstxjf_.rte.data.NodeAngleCompromise.radii(node, longBest, rails);
+                final List<Double> atShort = cn.jstxjf_.rte.data.NodeAngleCompromise.radii(node, shortBest, rails);
+                final boolean ok = chosen >= java.util.Collections.min(atLong) * 0.99 && chosen >= java.util.Collections.min(atShort) * 0.99;
+                out.add(TestResult.check(name, ok, String.format(java.util.Locale.ROOT, "angle %.2f radii %s; long side alone %.2f %s; short side alone %.2f %s",
+                    result.angleDegrees(), rounded(result.radii()), longBest, rounded(atLong), shortBest, rounded(atShort))));
+            } catch (Throwable e) {
+                out.add(TestResult.fail(name, e.toString()));
+            }
+        }
+    }
+
+    private static String rounded(List<Double> values) {
+        return values.stream().map(value -> String.format(java.util.Locale.ROOT, "%.0f", value)).toList().toString();
+    }
+
+    private static void straightEnds(List<TestResult> out) {
+        final org.mtr.core.data.Position corner = new org.mtr.core.data.Position(0, 64, 0);
+        final org.mtr.core.data.Position far = new org.mtr.core.data.Position(100, 64, 60);
+        for (final boolean storedFromCorner : new boolean[]{true, false}) {
+            final String name = "rail/straight-ends-" + (storedFromCorner ? "forward" : "backward");
+            try {
+                final org.mtr.core.data.Rail rail = nodeRail(corner, far, 0, Math.toRadians(270), storedFromCorner, false);
+                final double[] ends = cn.jstxjf_.rte.data.RailAngleExtra.straightEnds(rail);
+                final boolean cornerFirst = cn.jstxjf_.rte.data.RailExtraSupplier.startsAtNode((cn.jstxjf_.rte.data.RailExtraSupplier) (Object) rail, corner);
+                final double atCorner = ends[cornerFirst ? 0 : 1];
+                final double atFar = ends[cornerFirst ? 1 : 0];
+                out.add(TestResult.check(name, Math.abs(atCorner - 40) < 0.5 && atFar < 0.5, "corner " + atCorner + ", far " + atFar));
+            } catch (Throwable e) {
+                out.add(TestResult.fail(name, e.toString()));
+            }
+        }
+    }
+
+    private static void nodeAngleCompromise(List<TestResult> out) {
+        final org.mtr.core.data.Position node = new org.mtr.core.data.Position(-29, 64, 29);
+        final org.mtr.core.data.Position west = new org.mtr.core.data.Position(-100, 64, 0);
+        final org.mtr.core.data.Position south = new org.mtr.core.data.Position(0, 64, 100);
+        for (final boolean storedFromNode : new boolean[]{true, false}) {
+            for (final boolean bezier : new boolean[]{false, true}) {
+                for (final double current : new double[]{10, 200}) {
+                    final String name = "rail/node-compromise-" + (storedFromNode ? "from" : "to") + "-" + (bezier ? "bezier" : "arc") + "-" + (int) current;
+                    try {
+                        final List<org.mtr.core.data.Rail> rails = List.of(
+                            nodeRail(node, west, Math.toRadians(180), 0, storedFromNode, bezier),
+                            nodeRail(node, south, Math.toRadians(90), Math.toRadians(270), storedFromNode, bezier));
+                        final cn.jstxjf_.rte.data.NodeAngleCompromise.Result result = cn.jstxjf_.rte.data.NodeAngleCompromise.solve(node, current, rails);
+                        final double expected = current == 10 ? 45 : 225;
+                        final boolean ok = result != null && Math.abs(result.angleDegrees() - expected) < 1
+                            && result.radii().size() == 2 && Math.abs(result.radii().get(0) / result.radii().get(1) - 1) < 0.05
+                            && (bezier || Math.abs(result.radii().get(0) - 99) < 2)
+                            && java.util.Collections.min(result.radii()) >= java.util.Collections.min(cn.jstxjf_.rte.data.NodeAngleCompromise.radii(node, expected - 5, rails))
+                            && java.util.Collections.min(result.radii()) >= java.util.Collections.min(cn.jstxjf_.rte.data.NodeAngleCompromise.radii(node, expected + 5, rails));
+                        out.add(TestResult.check(name, ok, String.valueOf(result)));
+                    } catch (Throwable e) {
+                        out.add(TestResult.fail(name, e.toString()));
+                    }
+                }
+            }
+        }
+        try {
+            out.add(TestResult.check("rail/node-compromise-single", cn.jstxjf_.rte.data.NodeAngleCompromise.solve(node, 0,
+                List.of(nodeRail(node, west, Math.PI, 0, true, false))) == null, "one rail has nothing to balance"));
+        } catch (Throwable e) {
+            out.add(TestResult.fail("rail/node-compromise-single", e.toString()));
+        }
+    }
+
+    private static org.mtr.core.data.Rail nodeRail(org.mtr.core.data.Position node, org.mtr.core.data.Position other, double nodeRad, double otherRad, boolean storedFromNode, boolean bezier) {
+        final org.mtr.core.tool.Angle nodeAngle = org.mtr.core.tool.Angle.fromAngle((float) Math.toDegrees(nodeRad));
+        final org.mtr.core.tool.Angle otherAngle = org.mtr.core.tool.Angle.fromAngle((float) Math.toDegrees(otherRad));
+        final org.mtr.core.data.Rail rail = cn.jstxjf_.rte.compat.RailFactory.newRail(storedFromNode ? node : other, storedFromNode ? nodeAngle : otherAngle,
+            storedFromNode ? other : node, storedFromNode ? otherAngle : nodeAngle,
+            org.mtr.core.data.Rail.Shape.QUADRATIC, 0, new org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList<>(),
+            80, 80, false, false, true, false, true, org.mtr.core.data.TransportMode.TRAIN);
+        if (bezier) {
+            final cn.jstxjf_.rte.data.RailExtraSupplier extra = (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) rail;
+            extra.setExtraAngle1Rad(storedFromNode ? nodeRad : otherRad);
+            extra.setExtraAngle2Rad(storedFromNode ? otherRad : nodeRad);
+            extra.setPathModeRaw(cn.jstxjf_.rte.data.RailExtraSupplier.PATH_MODE_AUTO_BEZIER);
+            extra.regenerateAutoBezier();
+        }
+        return rail;
     }
 
     private static void bezierVerticalCurves(List<TestResult> out) {

@@ -2,13 +2,19 @@ import {element, modal, formatClock} from './dom.mjs';
 import {fetchHistory} from '../map/api.mjs';
 import {routeStops, buildSeries} from '../map/diagram.mjs';
 import {cssColor} from '../map/style.mjs';
+import {onThemeChange, themePalette} from '../theme.mjs';
 
 const REFRESH_MS = 5000;
 const PADDING = {right: 24, top: 16, bottom: 32};
 
 export function openDiagram({t, dimension, route, areas, displayName}) {
     let timer = 0;
-    const dialog = modal(`${t('diagram')} · ${displayName(route.name)}`, () => clearInterval(timer));
+    let last = null;
+    let unsubscribe = () => {};
+    const dialog = modal(`${t('diagram')} · ${displayName(route.name)}`, () => {
+        clearInterval(timer);
+        unsubscribe();
+    });
     const stops = routeStops(route, areas.platforms);
     if (stops.length < 2) {
         dialog.body.append(element('p', t('diagramNoStops'), 'muted'));
@@ -24,8 +30,15 @@ export function openDiagram({t, dimension, route, areas, displayName}) {
         if (!response.ok || !canvas.isConnected) {
             return;
         }
-        draw(buildSeries(response.data, route.id, stops), response.data);
+        last = {series: buildSeries(response.data, route.id, stops), history: response.data};
+        draw(last.series, last.history);
     }
+
+    unsubscribe = onThemeChange(() => {
+        if (last) {
+            draw(last.series, last.history);
+        }
+    });
 
     function draw(series, history) {
         const ratio = window.devicePixelRatio || 1;
@@ -34,6 +47,7 @@ export function openDiagram({t, dimension, route, areas, displayName}) {
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
         const context = canvas.getContext('2d');
+        const palette = themePalette();
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
         context.clearRect(0, 0, width, height);
         const times = (history.frames ?? []).map(frame => frame.t);
@@ -54,12 +68,12 @@ export function openDiagram({t, dimension, route, areas, displayName}) {
         context.lineWidth = 1;
         stops.forEach((stop, index) => {
             const y = sy(stop.distance);
-            context.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            context.strokeStyle = palette.diagramGrid;
             context.beginPath();
             context.moveTo(left, y);
             context.lineTo(width - PADDING.right, y);
             context.stroke();
-            context.fillStyle = '#c8ccd4';
+            context.fillStyle = palette.diagramLabel;
             context.textAlign = 'right';
             context.fillText(labels[index], left - 8, y);
         });
@@ -67,12 +81,12 @@ export function openDiagram({t, dimension, route, areas, displayName}) {
         context.textBaseline = 'top';
         for (let i = 0; i <= 5; i++) {
             const time = start + (end - start) * i / 5;
-            context.fillStyle = '#9aa0a8';
+            context.fillStyle = palette.diagramMuted;
             context.fillText(formatClock(time), sx(time), height - PADDING.bottom + 8);
         }
         context.lineWidth = 2;
         for (const line of series) {
-            context.strokeStyle = cssColor(line.color || 0xffffff);
+            context.strokeStyle = cssColor(line.color || palette.diagramFallback);
             context.beginPath();
             let previous = null;
             for (const [time, distance] of line.points) {
@@ -90,7 +104,7 @@ export function openDiagram({t, dimension, route, areas, displayName}) {
             context.stroke();
         }
         if (series.length === 0) {
-            context.fillStyle = '#9aa0a8';
+            context.fillStyle = palette.diagramMuted;
             context.textBaseline = 'middle';
             context.fillText(t('diagramEmpty'), left + plotWidth / 2, PADDING.top + plotHeight / 2);
         }

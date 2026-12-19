@@ -227,5 +227,7 @@
   "view3dUnavailable": "Could not open the 3D view",
   "action.throw_switch": "Throw switch",
   "result.switch_not_found": "no switch here",
-  "result.switch_occupied": "a train is on the switch"
+  "result.switch_occupied": "a train is on the switch",
+  "themeToLight": "Switch to light mode",
+  "themeToDark": "Switch to dark mode"
 }

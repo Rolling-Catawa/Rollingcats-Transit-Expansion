@@ -1,5 +1,6 @@
 import {strokeVertices, rectangleTriangles} from './geometry.mjs';
 import {railColor, areaFill, areaStroke, intColor, cssColor, hexColor} from './style.mjs';
+import {themePalette} from '../theme.mjs';
 import {worldToScreen} from './camera.mjs';
 import {carQuad} from './trains.mjs';
 
@@ -53,8 +54,6 @@ const SAVED_RAIL_PIXELS = 3.2;
 const ROUTE_PIXELS = 5;
 const AREA_STROKE_PIXELS = 1;
 const LABEL_MAX_BLOCKS_PER_PIXEL = 2;
-const SELECTED = [1, 1, 1, 1];
-const TRAIN_OUTLINE = [1, 1, 1, 0.9];
 const TRAIN_DEFAULT = 0xFF6600;
 const TRAIN_OUTLINE_PIXELS = 1.2;
 const TRAIN_SELECTED_PIXELS = 3;
@@ -190,6 +189,7 @@ export function createRenderer(mapCanvas, overlayCanvas) {
     }
 
     function build() {
+        const palette = themePalette();
         const parts = [];
         const stroke = (points, width, color) => {
             const vertices = strokeVertices(points);
@@ -211,7 +211,7 @@ export function createRenderer(mapCanvas, overlayCanvas) {
             for (const area of [...areas.depots, ...areas.stations]) {
                 fill(area.minX, area.minZ, area.maxX + 1, area.maxZ + 1, areaFill(area.color));
                 const outline = [area.minX, 0, area.minZ, area.maxX + 1, 0, area.minZ, area.maxX + 1, 0, area.maxZ + 1, area.minX, 0, area.maxZ + 1, area.minX, 0, area.minZ];
-                stroke(outline, AREA_STROKE_PIXELS, state.selection?.id === area.id ? SELECTED : areaStroke(area.color));
+                stroke(outline, AREA_STROKE_PIXELS, state.selection?.id === area.id ? palette.selection : areaStroke(area.color));
             }
         }
         for (const rail of state.rails) {
@@ -220,7 +220,7 @@ export function createRenderer(mapCanvas, overlayCanvas) {
             if (override && !selected) {
                 stroke(rail.p, RAIL_PIXELS * 3, hexColor(override));
             }
-            stroke(rail.p, selected ? RAIL_PIXELS * 2 : RAIL_PIXELS, selected ? SELECTED : railColor(rail, state.colorMode));
+            stroke(rail.p, selected ? RAIL_PIXELS * 2 : RAIL_PIXELS, selected ? palette.selection : railColor(rail, state.colorMode));
         }
         if (areas) {
             const route = areas.routes.find(item => item.id === state.routeId);
@@ -228,7 +228,7 @@ export function createRenderer(mapCanvas, overlayCanvas) {
             const savedRails = [...areas.platforms.map(saved => [saved, 'PLATFORM']), ...areas.sidings.map(saved => [saved, 'SIDING'])];
             for (const [saved, type] of savedRails) {
                 const highlighted = routePlatforms.has(saved.id);
-                const color = state.selection?.id === saved.id ? SELECTED : highlighted ? intColor(route.color, 1) : railColor({type}, 'type');
+                const color = state.selection?.id === saved.id ? palette.selection : highlighted ? intColor(route.color, 1) : railColor({type}, 'type');
                 stroke(saved.points, highlighted ? ROUTE_PIXELS : SAVED_RAIL_PIXELS, color);
             }
         }
@@ -262,7 +262,8 @@ export function createRenderer(mapCanvas, overlayCanvas) {
             build();
         }
         gl.viewport(0, 0, mapCanvas.width, mapCanvas.height);
-        gl.clearColor(0.106, 0.114, 0.129, 1);
+        const background = themePalette().mapBackground;
+        gl.clearColor(background[0], background[1], background[2], 1);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -298,6 +299,7 @@ export function createRenderer(mapCanvas, overlayCanvas) {
         if (state.trains.length === 0) {
             return;
         }
+        const palette = themePalette();
         const values = [];
         const push = (x, z, nx, nz, width, color) => values.push(x, z, nx, nz, width, color[0], color[1], color[2], color[3]);
         for (const train of state.trains) {
@@ -311,7 +313,7 @@ export function createRenderer(mapCanvas, overlayCanvas) {
                 const outline = [quad[0], 0, quad[1], quad[2], 0, quad[3], quad[4], 0, quad[5], quad[10], 0, quad[11], quad[0], 0, quad[1]];
                 const vertices = strokeVertices(outline);
                 for (let i = 0; i < vertices.length; i += 4) {
-                    push(vertices[i], vertices[i + 1], vertices[i + 2], vertices[i + 3], selected ? TRAIN_SELECTED_PIXELS : TRAIN_OUTLINE_PIXELS, selected ? SELECTED : TRAIN_OUTLINE);
+                    push(vertices[i], vertices[i + 1], vertices[i + 2], vertices[i + 3], selected ? TRAIN_SELECTED_PIXELS : TRAIN_OUTLINE_PIXELS, selected ? palette.selection : palette.trainOutline);
                 }
             }
         }
@@ -336,7 +338,7 @@ export function createRenderer(mapCanvas, overlayCanvas) {
         overlay.textAlign = 'center';
         overlay.textBaseline = 'middle';
         overlay.lineWidth = 3;
-        overlay.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+        overlay.strokeStyle = themePalette().labelStroke;
         for (const area of [...state.areas.depots, ...state.areas.stations]) {
             const [sx, sy] = worldToScreen(cam, (area.minX + area.maxX + 1) / 2, (area.minZ + area.maxZ + 1) / 2, overlayCanvas.clientWidth, overlayCanvas.clientHeight);
             const text = displayName(area.name);
@@ -352,7 +354,7 @@ export function createRenderer(mapCanvas, overlayCanvas) {
         overlay.font = '12px system-ui, "Microsoft YaHei", sans-serif';
         overlay.textBaseline = 'middle';
         for (const marker of state.markers) {
-            overlay.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+            overlay.strokeStyle = themePalette().labelStroke;
             if (marker.kind === 'path') {
                 overlay.lineWidth = 2;
                 overlay.strokeStyle = marker.color;
@@ -392,7 +394,7 @@ export function createRenderer(mapCanvas, overlayCanvas) {
             if (marker.text) {
                 overlay.textAlign = 'left';
                 overlay.lineWidth = 3;
-                overlay.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+                overlay.strokeStyle = themePalette().labelStroke;
                 overlay.fillStyle = marker.color;
                 overlay.strokeText(marker.text, sx + 8, sy - 8);
                 overlay.fillText(marker.text, sx + 8, sy - 8);
@@ -401,7 +403,7 @@ export function createRenderer(mapCanvas, overlayCanvas) {
         overlay.font = '13px system-ui, "Microsoft YaHei", sans-serif';
         overlay.textAlign = 'center';
         overlay.lineWidth = 3;
-        overlay.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+        overlay.strokeStyle = themePalette().labelStroke;
     }
 
     function exportImage(cam) {

@@ -2,7 +2,7 @@
 
 Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway（以下简称 MTR）4 的附属模组，提供轨道线形编辑、隧道与桥梁施工、接触网布置、在线线路图，以及旧版资源包兼容等功能。
 
-本手册适用于 **1.0.0-hotfix.4**，网页版见[在线操作手册](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/)。
+本手册适用于 **1.0.0-hotfix.5**，网页版见[在线操作手册](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/)。
 
 初次使用时，建议先阅读[安装](#安装)和[快速入门](#快速入门)，再按需查阅其他章节。
 
@@ -35,7 +35,7 @@ Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway
 
 使用轨道编辑功能时，**客户端和服务端均须安装 RTE**，并建议使用相同版本。仅客户端安装时，只有画面显示、旧版资源包兼容等本地功能可用，轨道修改、自由节点、轨道碰撞箱和轨道机构均不可用。
 
-1.0.0-hotfix.2、hotfix.3 与 hotfix.4 可以互相联机。[单侧纵曲线](#单侧纵曲线)为 hotfix.4 新增功能，服务端和所有客户端均使用 hotfix.4 时才能正确显示。
+1.0.0-hotfix.2 至 hotfix.5 可以互相联机。[单侧纵曲线](#单侧纵曲线)为 hotfix.4 新增功能，服务端和所有客户端均使用 hotfix.4 时才能正确显示。
 
 ### 安装验证
 

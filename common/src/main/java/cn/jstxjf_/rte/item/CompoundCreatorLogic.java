@@ -252,35 +252,24 @@ public class CompoundCreatorLogic {
                 return false;
             }
 
-            final List<Lump> resized = new ArrayList<>();
-            for (int i = 0; i < width * height; i++) {
-                resized.add(new Lump(null, true));
-            }
-
-            final int newMidX = width / 2;
-            final int newMidY = height / 2;
-            final int oldMidX = this.width / 2;
-            final int oldMidY = this.height / 2;
-            for (int y = -newMidY; y <= newMidY; y++) {
-                final int newY = newMidY + y;
-                final int oldY = oldMidY + y;
-                if (oldY < 0 || oldY >= this.height) {
-                    continue;
-                }
-                for (int x = -newMidX; x <= newMidX; x++) {
-                    final int newX = newMidX + x;
-                    final int oldX = oldMidX + x;
-                    if (oldX < 0 || oldX >= this.width) {
-                        continue;
-                    }
-                    resized.set(newY * width + newX, this.lumps.get(oldY * this.width + oldX));
+            this.lumps = resizeLumps(this.lumps, this.width, this.height, width, height);
+            if (this.segments != null) {
+                for (final Segment segment : this.segments) {
+                    segment.lumps = resizeLumps(segment.lumps, this.width, this.height, width, height);
                 }
             }
-
             this.width = width;
             this.height = height;
-            this.lumps = resized;
             return true;
+        }
+
+        private static List<Lump> resizeLumps(List<Lump> source, int oldWidth, int oldHeight, int width, int height) {
+            final int[] mapping = SliceGrid.resizeMapping(oldWidth, oldHeight, width, height);
+            final List<Lump> resized = new ArrayList<>(mapping.length);
+            for (final int index : mapping) {
+                resized.add(index >= 0 && index < source.size() ? source.get(index) : new Lump(null, true));
+            }
+            return resized;
         }
 
         public void copyFrom(SliceTask other) {
@@ -378,6 +367,9 @@ public class CompoundCreatorLogic {
                     final List<Lump> lumps = Lump.fromByteArray(lumpBytes);
                     while (lumps.size() < expectedLumpCount) {
                         lumps.add(new Lump(null, true));
+                    }
+                    if (lumps.size() > expectedLumpCount) {
+                        lumps.subList(expectedLumpCount, lumps.size()).clear();
                     }
                     segments.add(new Segment(lumps, length));
                 }

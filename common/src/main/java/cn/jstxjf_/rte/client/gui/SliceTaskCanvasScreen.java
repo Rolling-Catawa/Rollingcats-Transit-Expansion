@@ -980,7 +980,8 @@ public class SliceTaskCanvasScreen extends Screen {
             return null;
         }
         final int index = localY * workingTask.width + localX;
-        return new CellHit(index, rte$activeLumps().get(index));
+        final java.util.List<CompoundCreatorLogic.Lump> lumps = rte$activeLumps();
+        return index < lumps.size() ? new CellHit(index, lumps.get(index)) : null;
     }
 
     private Rect getCanvasFrame() {

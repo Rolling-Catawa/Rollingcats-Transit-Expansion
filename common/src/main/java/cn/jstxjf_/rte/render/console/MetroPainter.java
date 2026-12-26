@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.render.console;
 
+import cn.jstxjf_.rte.physics.LineVoltage;
 import cn.jstxjf_.rte.render.DriverDashboard;
 import net.minecraft.client.resources.language.I18n;
 
@@ -18,7 +19,6 @@ public final class MetroPainter {
     private static final int AMBER = 0xFFFFB020;
     private static final int RED = 0xFFFF4D4F;
     private static final int BLUE = 0xFF58A6FF;
-    private static final double LINE_VOLTAGE = 1500;
 
     private MetroPainter() {
     }
@@ -105,7 +105,7 @@ public final class MetroPainter {
         final String doors = left && right ? I18n.get("gui.rte.dash.doors_both") : left ? I18n.get("gui.rte.dash.doors_left") : right ? I18n.get("gui.rte.dash.doors_right") : I18n.get("gui.rte.dash.doors_closed");
         text(g, doors, x + 214, 324, 18, true, left || right ? AMBER : GREEN, 0);
         final boolean live = any(extras.pantograph());
-        text(g, (live ? Math.round(LINE_VOLTAGE) + " V" : "0 V") + "  " + number(current(state, extras, live), " A"), x + 214, 356, 17, true, live ? BRIGHT : RED, 0);
+        text(g, (live ? Math.round(LineVoltage.METRO.voltage(linePower(state, extras))) + " V" : "0 V") + "  " + number(current(LineVoltage.METRO, state, extras, live), " A"), x + 214, 356, 17, true, live ? BRIGHT : RED, 0);
     }
 
     static double effort(DriverDashboard.State state, DriverDashboard.Extras extras) {
@@ -118,11 +118,15 @@ public final class MetroPainter {
         return 0;
     }
 
-    static double current(DriverDashboard.State state, DriverDashboard.Extras extras, boolean live) {
+    static double linePower(DriverDashboard.State state, DriverDashboard.Extras extras) {
+        return LineVoltage.power(extras.tractionN(), extras.brakeN(), state.speedKph());
+    }
+
+    static double current(LineVoltage line, DriverDashboard.State state, DriverDashboard.Extras extras, boolean live) {
         if (!live || !Double.isFinite(extras.tractionN())) {
             return live ? Double.NaN : 0;
         }
-        return extras.tractionN() * Math.abs(state.speedKph()) / 3.6 / LINE_VOLTAGE;
+        return line.current(linePower(state, extras));
     }
 
     static boolean any(boolean[] values) {

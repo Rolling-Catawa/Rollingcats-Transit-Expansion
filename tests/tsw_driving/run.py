@@ -7,6 +7,7 @@ SOURCES = [
     'cn/jstxjf_/rte/physics/HandleState.java',
     'cn/jstxjf_/rte/physics/BrakeCylinder.java',
     'cn/jstxjf_/rte/physics/HandleControl.java',
+    'cn/jstxjf_/rte/physics/LineVoltage.java',
     'cn/jstxjf_/rte/physics/SendThrottle.java',
     'cn/jstxjf_/rte/physics/HudRules.java',
     'cn/jstxjf_/rte/physics/TrainDynamics.java',
@@ -29,6 +30,7 @@ TESTS = [
     'HudRulesTest',
     'PartRulesTest',
     'VehiclePartsTest',
+    'LineVoltageTest',
 ]
 here = Path(__file__).parent
 with tempfile.TemporaryDirectory(prefix='rte-tsw-driving-') as tmp:

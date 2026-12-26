@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.render.console;
 
+import cn.jstxjf_.rte.physics.LineVoltage;
 import cn.jstxjf_.rte.render.DriverDashboard;
 import net.minecraft.client.resources.language.I18n;
 
@@ -21,7 +22,6 @@ public final class DmiPainter {
     private static final int GREEN = 0xFF3DDC97;
     private static final int BLUE = 0xFF58A6FF;
     private static final double MAX = 400;
-    private static final double LINE_VOLTAGE = 27500;
     private static final double PLAN_X = 392;
     private static final double PLAN_W = 170;
     private static final double PLAN_BOTTOM = 330;
@@ -161,7 +161,7 @@ public final class DmiPainter {
 
     private static void pantographs(Graphics2D g, DriverDashboard.State state, DriverDashboard.Extras extras) {
         final boolean live = MetroPainter.any(extras.pantograph());
-        header(g, 118, 104, I18n.get("gui.rte.dash.pantograph"), live ? String.format(java.util.Locale.ROOT, "%.1f kV", LINE_VOLTAGE / 1000) : "0 kV", live ? GREEN : ORANGE);
+        header(g, 118, 104, I18n.get("gui.rte.dash.pantograph"), live ? String.format(java.util.Locale.ROOT, "%.1f kV", LineVoltage.MAINLINE.voltage(MetroPainter.linePower(state, extras)) / 1000) : "0 kV", live ? GREEN : ORANGE);
         cars(g, extras, 150, (i, x, y, w) -> {
             fill(g, x, y + 30, w, 26, CELL);
             text(g, String.valueOf(i + 1), x + w / 2, y + 43, 13, true, GREY, 1);
@@ -184,7 +184,7 @@ public final class DmiPainter {
         fill(g, 576, 228, 216, 164, PANEL);
         text(g, I18n.get("gui.rte.dash.data"), 588, 244, 15, true, GREY, 0);
         final boolean live = MetroPainter.any(extras.pantograph());
-        final double current = live && Double.isFinite(extras.tractionN()) ? extras.tractionN() * Math.abs(state.speedKph()) / 3.6 / LINE_VOLTAGE : live ? Double.NaN : 0;
+        final double current = MetroPainter.current(LineVoltage.MAINLINE, state, extras, live);
         final boolean braking = Double.isFinite(extras.brakeN()) && extras.brakeN() > 0;
         final String[][] items = {
             {I18n.get("gui.rte.dash.traction"), number(extras.tractionN() / 1000, " kN")},

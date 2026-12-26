@@ -36,10 +36,13 @@ import java.util.Map;
 
 public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
 
-    private final Rail pickedRail;
+    private Rail pickedRail;
     private final BlockPos posStart;
     private final BlockPos posEnd;
-    private final RailExtraSupplier railExtra;
+    private RailExtraSupplier railExtra;
+    private final boolean direct;
+    private CompoundTag railTag = new CompoundTag();
+    private boolean railChanged;
     private final org.mtr.mapping.holder.Screen mtrParent;
 
     private final ImInt openingDirection = new ImInt(0);
@@ -62,13 +65,21 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
     private int rollSelected = -1;
     private boolean rollLoaded;
 
-    public ImGuiBrushEditRailScreen(Rail pickedRail, BlockPos posStart, BlockPos posEnd, org.mtr.mapping.holder.Screen mtrParent) {
-        super(Component.translatable("gui.rte.brush_edit_rail.title"), mtrParent == null ? null : mtrParent.data);
+    public ImGuiBrushEditRailScreen(Rail pickedRail, BlockPos posStart, BlockPos posEnd, org.mtr.mapping.holder.Screen mtrParent, boolean direct) {
+        super(Component.translatable(direct ? "gui.rte.rail_edit.title" : "gui.rte.brush_edit_rail.title"), mtrParent == null ? null : mtrParent.data);
         this.pickedRail = pickedRail;
         this.posStart = posStart;
         this.posEnd = posEnd;
         this.railExtra = ((Object) pickedRail) instanceof RailExtraSupplier extra ? extra : null;
         this.mtrParent = mtrParent;
+        this.direct = direct;
+        if (direct) {
+            railTag = readRail(railExtra);
+        }
+        loadInputs();
+    }
+
+    private void loadInputs() {
         final CompoundTag brushTag = brushTag();
         openingDirection.set(brushTag.getInt("OpeningDirection"));
         railType.set(brushTag.contains("RailType") ? brushTag.getString("RailType") : RailRebuildHelper.getStoredOrInferredRailTypeName(pickedRail));
@@ -84,12 +95,54 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         collisionColumns.set(brushTag.contains("CollisionColumns") ? brushTag.getString("CollisionColumns") : RailCollisionManager.getColumns(railExtra));
     }
 
-    private static CompoundTag brushTag() {
-        if (!RailBrushHelper.isHoldingBrush()) {
-            return RailBrushHelper.getDetachedBrushTag();
+    private CompoundTag brushTag() {
+        if (direct) {
+            return railTag;
         }
         final CompoundTag tag = RailBrushHelper.getBrushTag();
         return tag == null ? new CompoundTag() : tag;
+    }
+
+    private void followClientRail() {
+        final Rail current = RailRebuildHelper.resolveClientRail(posStart, posEnd, pickedRail);
+        if (current != pickedRail && ((Object) current) instanceof RailExtraSupplier extra) {
+            pickedRail = current;
+            railExtra = extra;
+            railChanged = true;
+        }
+        if (railChanged && !ImGui.isAnyItemActive()) {
+            railChanged = false;
+            if (direct) {
+                railTag = readRail(railExtra);
+                loadInputs();
+            }
+            if (rollLoaded && !rollMatchesRail()) {
+                rollLoaded = false;
+            }
+        }
+    }
+
+    private boolean rollMatchesRail() {
+        final Map<Double, Float> stored = railExtra.getRollAngleMap();
+        if (stored.size() != rollNodes.size() || Math.abs(rollOffset[0] - railExtra.getRollingOffset()) > 1E-4F) {
+            return false;
+        }
+        for (final Map.Entry<Double, Float> entry : stored.entrySet()) {
+            if (rollNodes.stream().noneMatch(node -> Math.abs(node[0] - entry.getKey()) < 0.01 && Math.abs(node[1] - entry.getValue()) < 1E-4)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean applies(String label, String id, boolean enabled, Runnable toggle) {
+        if (direct) {
+            return true;
+        }
+        if (ImGui.checkbox(t(label) + "###" + id, enabled)) {
+            toggle.run();
+        }
+        return enabled;
     }
 
     @Override
@@ -103,13 +156,14 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
     @Override
     protected void buildWindow() {
         ImGui.setNextWindowSize(RteImGuiHost.scaled(600), RteImGuiHost.scaled(640), ImGuiCond.FirstUseEver);
-        ImGui.begin(title.getString() + "###rte_brush_edit");
+        ImGui.begin(title.getString() + (direct ? "###rte_rail_edit" : "###rte_brush_edit"));
+        followClientRail();
 
         drawNodeSection();
         drawRatingSection();
         drawToolsSection();
         ImGui.separator();
-        ImGui.textDisabled(t("gui.rte.brush_edit_rail.brush_hint"));
+        ImGui.textDisabled(t(direct ? "gui.rte.rail_edit.hint" : "gui.rte.brush_edit_rail.brush_hint"));
         drawBrushSection();
         drawCustomConfigSection();
         drawTrainTriggerSection();
@@ -123,11 +177,25 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             if (ImGui.checkbox(t("gui.rte.brush_edit_rail.mirror_direction") + "###brush_mirror", mirror)) {
                 rte$updateBrushTag(tag -> tag.putBoolean("RenderReversed", mirror.get()));
             }
-            ImGui.sameLine();
-            if (has && ImGui.button(t("gui.rte.brush_edit_rail.reset") + "###brush_mirror_reset")) {
+            if (has && !direct) {
+                ImGui.sameLine();
+            }
+            if (has && !direct && ImGui.button(t("gui.rte.brush_edit_rail.reset") + "###brush_mirror_reset")) {
                 rte$updateBrushTag(tag -> tag.remove("RenderReversed"));
             }
         }
+        if (!direct) {
+            drawBrushButtons();
+        }
+        ImGui.separator();
+        if (ImGui.button(t(direct ? "gui.rte.imgui.back" : "gui.rte.imgui.apply_and_back") + "###brush_apply")) {
+            onClose();
+        }
+        ImGui.end();
+        RailScriptEditorPanel.drawWindow();
+    }
+
+    private void drawBrushButtons() {
         ImGui.separator();
         if (ImGui.button(t("gui.rte.brush_edit_rail.pick_from_rail") + "###brush_pick")) {
             rte$pickFromRail();
@@ -143,12 +211,6 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
                 }
             });
         }
-        ImGui.separator();
-        if (ImGui.button(t("gui.rte.imgui.apply_and_back") + "###brush_apply")) {
-            onClose();
-        }
-        ImGui.end();
-        RailScriptEditorPanel.drawWindow();
     }
 
     private void drawNodeSection() {
@@ -238,7 +300,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
 
         if (railExtra != null) {
             final boolean enabled = brushTag.contains("OpeningDirection");
-            if (ImGui.checkbox(t("gui.rte.brush_edit_rail.enable_opening_direction") + "###brush_od_toggle", enabled)) {
+            if (applies("gui.rte.brush_edit_rail.enable_opening_direction", "brush_od_toggle", enabled, () -> {
                 rte$updateBrushTag(tag -> {
                     if (!enabled) {
                         tag.putInt("OpeningDirection", railExtra.getOpeningDirection());
@@ -247,8 +309,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
                     }
                 });
                 openingDirection.set(railExtra.getOpeningDirection());
-            }
-            if (enabled) {
+            })) {
                 final int[] holder = {openingDirection.get()};
                 if (ImGui.sliderInt(t("gui.rte.brush_edit_rail.opening_direction") + "###brush_od", holder, 0, 3)) {
                     openingDirection.set(holder[0]);
@@ -261,16 +322,14 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         }
 
         final boolean railTypeEnabled = brushTag.contains("RailType");
-        if (ImGui.checkbox(t("gui.rte.brush_edit_rail.enable_rail_type") + "###brush_rt_toggle", railTypeEnabled)) {
+        if (applies("gui.rte.brush_edit_rail.enable_rail_type", "brush_rt_toggle", railTypeEnabled, () ->
             rte$updateBrushTag(tag -> {
                 if (!railTypeEnabled) {
                     tag.putString("RailType", railType.get());
                 } else {
                     tag.remove("RailType");
                 }
-            });
-        }
-        if (railTypeEnabled) {
+            }))) {
             final boolean valid = RailRebuildHelper.isRailTypeValid(railType.get());
             if (!valid) {
                 ImGui.pushStyleColor(imgui.flag.ImGuiCol.Text, 0.95f, 0.35f, 0.3f, 1f);
@@ -286,7 +345,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
 
         final boolean modelKeyEnabled = brushTag.contains("ModelKey") || brushTag.contains("ModelKeys");
         final String modelKey = normalizeModelKey(railExtra != null ? railExtra.getModelKey() : "");
-        if (ImGui.checkbox(t("gui.rte.brush_edit_rail.enable_model_key") + "###brush_mk_toggle", modelKeyEnabled)) {
+        if (applies("gui.rte.brush_edit_rail.enable_model_key", "brush_mk_toggle", modelKeyEnabled, () -> {
             if (!modelKeyEnabled) {
                 final java.util.List<String> railKeys = railExtra != null ? new java.util.ArrayList<>(railExtra.getModelKeys()) : new java.util.ArrayList<>();
                 if (railKeys.isEmpty() && !modelKey.isEmpty()) {
@@ -302,8 +361,10 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
                     tag.remove("ModelKeys");
                 });
             }
-        }
-        if (modelKeyEnabled) {
+        })) {
+            if (direct) {
+                ImGui.text(t("gui.rte.rail_edit.model"));
+            }
             final java.util.List<String> stored = rte$brushModelKeys(brushTag);
 
             if (stored.isEmpty()) {
@@ -336,7 +397,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         }
 
         final boolean vcrEnabled = brushTag.contains("VerticalCurveRadius");
-        if (ImGui.checkbox(t("gui.rte.brush_edit_rail.enable_vertical_curve_radius") + "###brush_vcr_toggle", vcrEnabled)) {
+        if (applies("gui.rte.brush_edit_rail.enable_vertical_curve_radius", "brush_vcr_toggle", vcrEnabled, () ->
             rte$updateBrushTag(tag -> {
                 if (!vcrEnabled) {
                     tag.putFloat("VerticalCurveRadius", verticalCurveRadius.get());
@@ -345,9 +406,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
                     tag.remove("VerticalCurveRadius");
                     tag.remove("VerticalCurvePlacement");
                 }
-            });
-        }
-        if (vcrEnabled) {
+            }))) {
             if (ImGui.inputFloat(t("gui.rte.brush_edit_rail.vertical_curve_radius") + "###brush_vcr", verticalCurveRadius)) {
                 rte$updateBrushTag(tag -> tag.putFloat("VerticalCurveRadius", verticalCurveRadius.get()));
             }
@@ -362,16 +421,14 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
 
         if (railExtra != null) {
             final boolean speedEnabled = brushTag.contains("SpeedLimitKph");
-            if (ImGui.checkbox(t("gui.rte.brush_edit_rail.enable_speed_limit") + "###brush_sl_toggle", speedEnabled)) {
+            if (applies("gui.rte.brush_edit_rail.enable_speed_limit", "brush_sl_toggle", speedEnabled, () ->
                 rte$updateBrushTag(tag -> {
                     if (!speedEnabled) {
                         tag.putInt("SpeedLimitKph", speedLimitKph.get());
                     } else {
                         tag.remove("SpeedLimitKph");
                     }
-                });
-            }
-            if (speedEnabled) {
+                }))) {
                 if (ImGui.inputInt(t("gui.rte.brush_edit_rail.speed_limit_kph") + "###brush_sl", speedLimitKph)) {
                     final int value = Math.max(0, speedLimitKph.get());
                     speedLimitKph.set(value);
@@ -382,7 +439,10 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             drawCollisionEditor(brushTag);
 
             final boolean rollEnabled = brushTag.contains("RollAngleMap");
-            if (ImGui.checkbox(t("gui.rte.brush_edit_rail.enable_roll_angle") + "###brush_ra_toggle", rollEnabled)) {
+            if (direct) {
+                ImGui.text(t("gui.rte.rail_edit.roll"));
+            }
+            final boolean rollShown = applies("gui.rte.brush_edit_rail.enable_roll_angle", "brush_ra_toggle", rollEnabled, () -> {
                 rte$updateBrushTag(tag -> {
                     if (!rollEnabled) {
                         tag.putString("RollAngleMap", cn.jstxjf_.rte.util.DoubleFloatMapSerializer.serializeToString(getNormalizedRollAngleMap()));
@@ -393,7 +453,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
                     }
                 });
                 rollLoaded = false;
-            }
+            });
             ImGui.sameLine();
             if (ImGui.button(t("gui.rte.brush_edit_rail.roll_set_clear") + "###brush_ra_setclear")) {
                 rte$updateBrushTag(tag -> {
@@ -408,7 +468,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             if (ImGui.isItemHovered()) {
                 ImGui.setTooltip(t("gui.rte.brush_edit_rail.roll_set_clear_tooltip"));
             }
-            if (rollEnabled) {
+            if (rollShown) {
                 drawRollEditor();
             }
         }
@@ -502,7 +562,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
 
     private void drawCollisionEditor(CompoundTag brushTag) {
         final boolean apply = brushTag.contains("CollisionEnabled");
-        if (ImGui.checkbox(t("gui.rte.brush_edit_rail.enable_collision") + "###brush_collision_apply", apply)) {
+        if (!applies("gui.rte.brush_edit_rail.enable_collision", "brush_collision_apply", apply, () ->
             rte$updateBrushTag(tag -> {
                 if (apply) {
                     for (final String key : new String[]{"CollisionEnabled", "CollisionWidth", "CollisionHeight",
@@ -519,9 +579,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
                     tag.putFloat("CollisionSideOffset", collisionSideOffset.get());
                     tag.putString("CollisionColumns", collisionColumns.get());
                 }
-            });
-        }
-        if (!apply) {
+            }))) {
             return;
         }
 
@@ -934,7 +992,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
     }
 
     private net.minecraft.client.gui.screens.Screen reopen() {
-        return new ImGuiBrushEditRailScreen(pickedRail, posStart, posEnd, mtrParent);
+        return new ImGuiBrushEditRailScreen(pickedRail, posStart, posEnd, mtrParent, direct);
     }
 
     private java.util.List<String> rte$brushModelKeys(org.mtr.mapping.holder.CompoundTag brushTag) {
@@ -966,7 +1024,17 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
     }
 
     private void rte$updateBrushTag(java.util.function.Consumer<org.mtr.mapping.holder.CompoundTag> modifier, boolean flush) {
-        RailBrushHelper.updateBrushTag(modifier, flush, posStart, posEnd, pickedRail);
+        if (!direct) {
+            RailBrushHelper.updateBrushTag(modifier, flush, posStart, posEnd, pickedRail);
+            return;
+        }
+        final CompoundTag edited = new CompoundTag(railTag.data.copy());
+        modifier.accept(edited);
+        final CompoundTag changes = RailBrushHelper.changedKeys(railTag, edited);
+        railTag = edited;
+        if (!changes.data.isEmpty()) {
+            RailBrushHelper.applyBrushToPickedRail(posStart, posEnd, pickedRail, changes, false);
+        }
     }
 
     private void rte$refreshPreview() {
@@ -1020,56 +1088,72 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         if (!(((Object) resolved) instanceof cn.jstxjf_.rte.data.RailExtraSupplier source)) {
             return;
         }
-        rte$updateBrushTag(tag -> {
-            try {
-                final java.util.List<String> modelKeys = source.getModelKeys();
-                if (modelKeys.isEmpty()) {
-                    tag.remove("ModelKey");
-                    tag.remove("ModelKeys");
-                } else {
-                    tag.putString("ModelKey", modelKeys.get(0));
-                    tag.putString("ModelKeys", RailBrushHelper.joinModelKeys(modelKeys));
-                }
-                tag.putFloat("VerticalCurveRadius", source.getVerticalCurveRadius());
-                tag.putInt("VerticalCurvePlacement", source.getVerticalCurvePlacement());
-                tag.putFloat("RollingOffset", source.getRollingOffset());
-                tag.putInt("OpeningDirection", source.getOpeningDirection());
-                tag.putInt("SpeedLimitKph", source.getSpeedLimitKph());
-                tag.putBoolean("CollisionEnabled", source.isCollisionEnabled());
-                tag.putFloat("CollisionWidth", source.getCollisionWidth());
-                tag.putFloat("CollisionHeight", source.getCollisionHeight());
-                tag.putFloat("CollisionLength", source.getCollisionLength());
-                tag.putFloat("CollisionSpacing", source.getCollisionSpacing());
-                tag.putFloat("CollisionYOffset", source.getCollisionYOffset());
-                tag.putFloat("CollisionSideOffset", source.getCollisionSideOffset());
-                tag.putString("CollisionColumns", RailCollisionManager.getColumns(source));
-                final String railType = source.getRailType();
-                if (railType == null || railType.isEmpty()) {
-                    tag.remove("RailType");
-                } else {
-                    tag.putString("RailType", railType);
-                }
-                final java.util.Map<Double, Float> rollAngleMap = source.getRollAngleMap();
-                final double length = source.getLength();
-                if (rollAngleMap == null || rollAngleMap.isEmpty() || !(length > 0)) {
-                    tag.remove("RollAngleMap");
-                } else {
-                    final java.util.Map<Double, Float> normalized = new java.util.HashMap<>();
-                    for (final java.util.Map.Entry<Double, Float> entry : rollAngleMap.entrySet()) {
-                        normalized.put(entry.getKey() / length, entry.getValue());
-                    }
-                    tag.putString("RollAngleMap",
-                        cn.jstxjf_.rte.util.DoubleFloatMapSerializer.serializeToString(normalized));
-                }
-            } catch (Exception ignored) {
-            }
-        });
+        rte$updateBrushTag(tag -> copyRail(source, tag));
         RailBrushHelper.flushBrushTag();
         rte$openSnapshot = rte$snapshotOfBrush();
     }
 
+    private static void copyRail(RailExtraSupplier source, CompoundTag tag) {
+        try {
+            final java.util.List<String> modelKeys = source.getModelKeys();
+            if (modelKeys.isEmpty()) {
+                tag.remove("ModelKey");
+                tag.remove("ModelKeys");
+            } else {
+                tag.putString("ModelKey", modelKeys.get(0));
+                tag.putString("ModelKeys", RailBrushHelper.joinModelKeys(modelKeys));
+            }
+            tag.putFloat("VerticalCurveRadius", source.getVerticalCurveRadius());
+            tag.putInt("VerticalCurvePlacement", source.getVerticalCurvePlacement());
+            tag.putFloat("RollingOffset", source.getRollingOffset());
+            tag.putInt("OpeningDirection", source.getOpeningDirection());
+            tag.putInt("SpeedLimitKph", source.getSpeedLimitKph());
+            tag.putBoolean("CollisionEnabled", source.isCollisionEnabled());
+            tag.putFloat("CollisionWidth", source.getCollisionWidth());
+            tag.putFloat("CollisionHeight", source.getCollisionHeight());
+            tag.putFloat("CollisionLength", source.getCollisionLength());
+            tag.putFloat("CollisionSpacing", source.getCollisionSpacing());
+            tag.putFloat("CollisionYOffset", source.getCollisionYOffset());
+            tag.putFloat("CollisionSideOffset", source.getCollisionSideOffset());
+            tag.putString("CollisionColumns", RailCollisionManager.getColumns(source));
+            final String railType = source.getRailType();
+            if (railType == null || railType.isEmpty()) {
+                tag.remove("RailType");
+            } else {
+                tag.putString("RailType", railType);
+            }
+            final java.util.Map<Double, Float> rollAngleMap = source.getRollAngleMap();
+            final double length = source.getLength();
+            if (rollAngleMap == null || rollAngleMap.isEmpty() || !(length > 0)) {
+                tag.remove("RollAngleMap");
+            } else {
+                final java.util.Map<Double, Float> normalized = new java.util.HashMap<>();
+                for (final java.util.Map.Entry<Double, Float> entry : rollAngleMap.entrySet()) {
+                    normalized.put(entry.getKey() / length, entry.getValue());
+                }
+                tag.putString("RollAngleMap",
+                    cn.jstxjf_.rte.util.DoubleFloatMapSerializer.serializeToString(normalized));
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private CompoundTag readRail(RailExtraSupplier source) {
+        final CompoundTag tag = new CompoundTag();
+        if (source == null) {
+            return tag;
+        }
+        copyRail(source, tag);
+        tag.putString("ModelKeys", RailBrushHelper.joinModelKeys(source.getModelKeys()));
+        tag.putString("RailType", RailRebuildHelper.getStoredOrInferredRailTypeName(pickedRail));
+        tag.putInt("SpeedLimitKph", RailRebuildHelper.getStoredOrCurrentSpeedLimitKph(pickedRail));
+        tag.putString("RollAngleMap", cn.jstxjf_.rte.util.DoubleFloatMapSerializer.serializeToString(getNormalizedRollAngleMap()));
+        tag.putBoolean("RenderReversed", source.getRenderReversed());
+        return tag;
+    }
+
     private void rte$syncAndFlush() {
-        if (rte$flushed) {
+        if (direct || rte$flushed) {
             return;
         }
         rte$flushed = true;

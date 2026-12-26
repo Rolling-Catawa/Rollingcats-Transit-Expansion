@@ -10,6 +10,9 @@ export function createDispatcher(ctx) {
     const actionName = action => t(`action.${action}`);
 
     async function run(action, target, value, label) {
+        if (ctx.disabled?.()) {
+            return false;
+        }
         const body = {action, dimension: ctx.dimension()};
         if (target !== undefined) {
             body.target = target;
@@ -23,7 +26,8 @@ export function createDispatcher(ctx) {
             body.value = number;
         }
         if (DANGEROUS.has(action)) {
-            if (!(await confirmDialog(t('confirmAction').replace('%s', `${actionName(action)} ${label ?? ''}`.trim()), {confirmLabel: t('confirm'), cancelLabel: t('cancel')}))) {
+            const confirmLabel = t('confirmVerb').replace('%s', actionName(action));
+            if (!(await confirmDialog(t('confirmAction').replace('%s', `${actionName(action)} ${label ?? ''}`.trim()), {confirmLabel, cancelLabel: t('cancel')}))) {
                 return false;
             }
             body.confirm = true;
@@ -53,7 +57,7 @@ export function createDispatcher(ctx) {
 
     function valueRow(action, target, label, initial, min, max, unit) {
         const row = element('div', undefined, 'value-row');
-        const input = numberInput(initial, min, max);
+        const input = numberInput(initial, min, max, 1, {decrease: t('decrease'), increase: t('increase')});
         row.append(input.el, element('span', unit, 'unit'), button(actionName(action), () => run(action, target, input.value, label), DANGEROUS.has(action) ? 'danger' : ''));
         return row;
     }
@@ -81,7 +85,11 @@ export function createDispatcher(ctx) {
         const box = element('div', undefined, 'actions');
         box.append(element('h3', t('dispatchActions')));
         const grid = element('div', undefined, 'button-grid');
-        grid.append(actionButton('depot_generate', depot.id, depot.name), actionButton('depot_deploy', depot.id, depot.name), actionButton('depot_clear', depot.id, depot.name));
+        grid.append(
+            actionButton('depot_generate', depot.id, depot.name),
+            button(actionName('depot_deploy'), () => run('depot_deploy', depot.id, undefined, depot.name), 'primary'),
+            actionButton('depot_clear', depot.id, depot.name)
+        );
         box.append(grid);
         return box;
     }

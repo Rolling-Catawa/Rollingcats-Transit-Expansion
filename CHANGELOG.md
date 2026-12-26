@@ -49,6 +49,7 @@ Release notes for Rollingcats Transit Expansion.
 - Fixed MTR 3 OBJ parts drawn in the wrong place on Minecraft 1.21.1. (#16)
 - Fixed a new rail that the server rejected staying visible until you rejoined.
 - Fixed the time in the web dispatch console being reset while you were entering it.
+- Online map UI polish: map legend, scale bar, zoom and fit controls and hover tooltips; 2D station labels use theme colours with overlap avoidance; the dispatch console overview is now a compact summary with grouped lists; dispatch is disabled during replay; the train diagram shows a legend; light and dark theme markers remain readable; modal focus handling, keyboard-accessible lists and consistent icon and control styling.
 
 ### 中文
 
@@ -92,6 +93,7 @@ Release notes for Rollingcats Transit Expansion.
 - 修复 Minecraft 1.21.1 上 MTR 3 OBJ 车辆部件位置错误。(#16)
 - 修复被服务端拒绝的新建轨道在重新进入前仍然显示。
 - 修复网页调度台的世界时间在输入时被重置。
+- 在线线路图界面整理：新增图例、比例尺、缩放与适应视野按钮及悬停提示；2D 站名改用主题色并避让重叠；调度台概览改为摘要加分组列表；回放期间禁用调度台；运行图显示车次图例；修复浅色主题下标记与站名可读性；补齐弹窗焦点管理、列表键盘操作与统一的图标和控件样式。
 
 ---
 

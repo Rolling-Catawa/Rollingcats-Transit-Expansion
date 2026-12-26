@@ -13,11 +13,27 @@ function iconEl(className) {
     return el('span', className);
 }
 
+export function icon(name) {
+    const node = el('span', `ui-icon icon-${name}`);
+    node.setAttribute('aria-hidden', 'true');
+    return node;
+}
+
 export function button(text, onClick, className) {
     const node = el('button', `ui-button${className ? ` ${className}` : ''}`, text);
     node.type = 'button';
     if (onClick) {
         node.addEventListener('click', onClick);
+    }
+    return node;
+}
+
+export function iconButton(name, label, onClick, className = '') {
+    const node = button('', onClick, `ui-icon-button${className ? ` ${className}` : ''}`);
+    node.append(icon(name));
+    if (label) {
+        node.setAttribute('aria-label', label);
+        node.title = label;
     }
     return node;
 }
@@ -420,7 +436,7 @@ export function slider({min = 0, max = 1, step = 1, value = 0, onInput, classNam
     };
 }
 
-export function numberInput(value, min, max, step = 1) {
+export function numberInput(value, min, max, step = 1, labels = {}) {
     const root = el('span', 'ui-number');
     const input = el('input', 'ui-number-input');
     input.type = 'text';
@@ -429,10 +445,12 @@ export function numberInput(value, min, max, step = 1) {
     input.autocomplete = 'off';
     const dec = el('button', 'ui-number-step', '−');
     dec.type = 'button';
-    dec.setAttribute('aria-label', 'Decrease');
+    dec.setAttribute('aria-label', labels.decrease ?? 'Decrease');
+    dec.title = labels.decrease ?? 'Decrease';
     const inc = el('button', 'ui-number-step', '+');
     inc.type = 'button';
-    inc.setAttribute('aria-label', 'Increase');
+    inc.setAttribute('aria-label', labels.increase ?? 'Increase');
+    inc.title = labels.increase ?? 'Increase';
     const steps = el('span', 'ui-number-steps');
     steps.append(dec, inc);
     root.append(input, steps);
@@ -507,10 +525,10 @@ export function numberInput(value, min, max, step = 1) {
     };
 }
 
-export function searchField({placeholder = '', value = '', className = '', onInput, onKeydown, ariaLabel} = {}) {
+export function searchField({placeholder = '', value = '', className = '', onInput, onKeydown, ariaLabel, clearLabel = 'Clear'} = {}) {
     const root = el('span', `ui-search${className ? ` ${className}` : ''}`);
-    const icon = iconEl('ui-search-icon');
-    icon.setAttribute('aria-hidden', 'true');
+    const iconNode = iconEl('ui-search-icon');
+    iconNode.setAttribute('aria-hidden', 'true');
     const input = el('input', 'ui-search-input');
     input.type = 'text';
     input.setAttribute('role', 'searchbox');
@@ -520,10 +538,12 @@ export function searchField({placeholder = '', value = '', className = '', onInp
     if (ariaLabel) {
         input.setAttribute('aria-label', ariaLabel);
     }
-    const clear = el('button', 'ui-search-clear', '×');
+    const clear = el('button', 'ui-search-clear');
     clear.type = 'button';
-    clear.setAttribute('aria-label', 'Clear');
-    root.append(icon, input, clear);
+    clear.setAttribute('aria-label', clearLabel);
+    clear.title = clearLabel;
+    clear.append(icon('close'));
+    root.append(iconNode, input, clear);
 
     const sync = () => {
         clear.hidden = input.value.length === 0;
@@ -606,6 +626,7 @@ export function textField({placeholder = '', value = '', maxLength, readOnly = f
 
 export function confirmDialog(message, {confirmLabel = 'OK', cancelLabel = 'Cancel'} = {}) {
     return new Promise(resolve => {
+        const previous = typeof document !== 'undefined' ? document.activeElement : null;
         const backdrop = el('div', 'ui-confirm-backdrop');
         const box = el('div', 'ui-confirm');
         box.setAttribute('role', 'alertdialog');
@@ -637,6 +658,7 @@ export function confirmDialog(message, {confirmLabel = 'OK', cancelLabel = 'Canc
         function finish(result) {
             document.removeEventListener('keydown', onKeyDown, true);
             backdrop.remove();
+            previous?.focus?.();
             resolve(result);
         }
 

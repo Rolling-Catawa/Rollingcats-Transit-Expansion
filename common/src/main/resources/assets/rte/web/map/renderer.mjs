@@ -1,6 +1,6 @@
 import {strokeVertices, rectangleTriangles} from './geometry.mjs';
-import {railColor, areaFill, areaStroke, intColor, cssColor, hexColor} from './style.mjs';
-import {themePalette} from '../theme.mjs';
+import {railColor, areaFill, areaStroke, intColor, hexColor} from './style.mjs';
+import {themePalette, UI_FONT_FAMILY} from '../theme.mjs';
 import {worldToScreen} from './camera.mjs';
 import {carQuad} from './trains.mjs';
 
@@ -53,7 +53,9 @@ const RAIL_PIXELS = 1.6;
 const SAVED_RAIL_PIXELS = 3.2;
 const ROUTE_PIXELS = 5;
 const AREA_STROKE_PIXELS = 1;
-const LABEL_MAX_BLOCKS_PER_PIXEL = 2;
+const LABEL_MAX_BLOCKS_PER_PIXEL = 32;
+const LABEL_FONT_SIZE = 13;
+const MARKER_FONT_SIZE = 12;
 const TRAIN_DEFAULT = 0xFF6600;
 const TRAIN_OUTLINE_PIXELS = 1.2;
 const TRAIN_SELECTED_PIXELS = 3;
@@ -330,31 +332,55 @@ export function createRenderer(mapCanvas, overlayCanvas) {
         overlay.setTransform(1, 0, 0, 1, 0, 0);
         overlay.clearRect(0, 0, width, height);
         overlay.setTransform(ratio, 0, 0, ratio, 0, 0);
-        drawMarkers(cam);
+        const palette = themePalette();
+        drawAreaLabels(cam, palette);
+        drawMarkers(cam, palette);
+    }
+
+    function areaSize(area) {
+        return Math.abs(area.maxX - area.minX) * Math.abs(area.maxZ - area.minZ);
+    }
+
+    function drawAreaLabels(cam, palette) {
         if (!state.areas || cam.blocksPerPixel >= LABEL_MAX_BLOCKS_PER_PIXEL) {
             return;
         }
-        overlay.font = '13px system-ui, "Microsoft YaHei", sans-serif';
+        const width = overlayCanvas.clientWidth;
+        const height = overlayCanvas.clientHeight;
+        overlay.font = `${LABEL_FONT_SIZE}px ${UI_FONT_FAMILY}`;
         overlay.textAlign = 'center';
         overlay.textBaseline = 'middle';
         overlay.lineWidth = 3;
-        overlay.strokeStyle = themePalette().labelStroke;
-        for (const area of [...state.areas.depots, ...state.areas.stations]) {
-            const [sx, sy] = worldToScreen(cam, (area.minX + area.maxX + 1) / 2, (area.minZ + area.maxZ + 1) / 2, overlayCanvas.clientWidth, overlayCanvas.clientHeight);
+        overlay.strokeStyle = palette.labelStroke;
+        overlay.fillStyle = palette.labelText;
+        const areas = [...state.areas.depots, ...state.areas.stations].sort((a, b) => areaSize(b) - areaSize(a));
+        const selectedId = state.selection?.id;
+        const ordered = selectedId ? [...areas.filter(area => area.id === selectedId), ...areas.filter(area => area.id !== selectedId)] : areas;
+        const placed = [];
+        for (const area of ordered) {
+            const [sx, sy] = worldToScreen(cam, (area.minX + area.maxX + 1) / 2, (area.minZ + area.maxZ + 1) / 2, width, height);
+            if (sx < -80 || sy < -40 || sx > width + 80 || sy > height + 40) {
+                continue;
+            }
             const text = displayName(area.name);
-            overlay.fillStyle = cssColor(area.color);
+            const half = (overlay.measureText(text).width + 8) / 2;
+            const rect = [sx - half, sy - 9, sx + half, sy + 9];
+            if (placed.some(other => rect[0] < other[2] && rect[2] > other[0] && rect[1] < other[3] && rect[3] > other[1])) {
+                continue;
+            }
+            placed.push(rect);
             overlay.strokeText(text, sx, sy);
             overlay.fillText(text, sx, sy);
         }
     }
 
-    function drawMarkers(cam) {
+    function drawMarkers(cam, palette) {
         const width = overlayCanvas.clientWidth;
         const height = overlayCanvas.clientHeight;
-        overlay.font = '12px system-ui, "Microsoft YaHei", sans-serif';
+        overlay.font = `${MARKER_FONT_SIZE}px ${UI_FONT_FAMILY}`;
         overlay.textBaseline = 'middle';
         for (const marker of state.markers) {
-            overlay.strokeStyle = themePalette().labelStroke;
+            overlay.strokeStyle = palette.labelStroke;
             if (marker.kind === 'path') {
                 overlay.lineWidth = 2;
                 overlay.strokeStyle = marker.color;
@@ -394,16 +420,16 @@ export function createRenderer(mapCanvas, overlayCanvas) {
             if (marker.text) {
                 overlay.textAlign = 'left';
                 overlay.lineWidth = 3;
-                overlay.strokeStyle = themePalette().labelStroke;
+                overlay.strokeStyle = palette.labelStroke;
                 overlay.fillStyle = marker.color;
                 overlay.strokeText(marker.text, sx + 8, sy - 8);
                 overlay.fillText(marker.text, sx + 8, sy - 8);
             }
         }
-        overlay.font = '13px system-ui, "Microsoft YaHei", sans-serif';
+        overlay.font = `${LABEL_FONT_SIZE}px ${UI_FONT_FAMILY}`;
         overlay.textAlign = 'center';
         overlay.lineWidth = 3;
-        overlay.strokeStyle = themePalette().labelStroke;
+        overlay.strokeStyle = palette.labelStroke;
     }
 
     function exportImage(cam) {

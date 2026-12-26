@@ -5,6 +5,7 @@ from gradle_libs import gson_jar
 repo = Path(__file__).resolve().parents[2]
 main = repo / 'common/src/main/java'
 SOURCES = ['cn/jstxjf_/rte/scripting/ScriptClassPolicy.java',
+           'cn/jstxjf_/rte/scripting/ScriptConsole.java',
            'cn/jstxjf_/rte/scripting/engine/ScriptBackend.java',
            'cn/jstxjf_/rte/scripting/engine/RhinoScriptBackend.java']
 TESTS = ['ScriptClassPolicyTest', 'RhinoProxySandboxTest']

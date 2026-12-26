@@ -73,6 +73,7 @@ public class ScriptedCustomTrains {
         SCRIPTED_TRAINS.clear();
         SCRIPT_LOOKUP_CACHE.clear();
         GangwayPolicy.reset();
+        cn.jstxjf_.rte.util.LegacyVisualDoorAdapter.reset();
         LegacyVehicleRegistry.reset();
         LegacyReverseFallback.reset();
         cn.jstxjf_.rte.consist.VehicleParts.reset();

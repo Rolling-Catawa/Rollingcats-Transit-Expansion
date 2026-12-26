@@ -325,6 +325,7 @@ public abstract class ScriptHolderBase {
 
         inject(ScriptResourceUtil.class, "includeScript", "include");
         inject(ScriptResourceUtil.class, "print", "print");
+        eval(ScriptConsole.SOURCE);
         inject(JsFriendlyJavaUtils.class, "asJavaArray", "asJavaArray");
 
         inject(TimingUtil.class, "Timing");

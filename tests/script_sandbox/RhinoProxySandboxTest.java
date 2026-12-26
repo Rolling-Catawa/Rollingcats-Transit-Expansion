@@ -26,6 +26,9 @@ public final class RhinoProxySandboxTest {
             run(ScriptClassPolicy::allowed, "var result = String(new java.io.File('x').exists());") instanceof Exception);
         checkTrue("current policy still blocks reflection through the proxy",
             run(ScriptClassPolicy::allowed, "var result = String(StationData.connectingStations().getClass().getClassLoader());") instanceof Exception);
+        checkTrue("scripts can log through console",
+            "a 1|[error] b".equals(run(ScriptClassPolicy::allowed, "var out = []; var print = function (text) { out.push(text); };"
+                + cn.jstxjf_.rte.scripting.ScriptConsole.SOURCE + "console.log('a', 1); console.error('b'); var result = out.join('|');")));
         if (failures > 0) {
             System.out.println("RhinoProxySandboxTest " + failures + " FAILED");
             System.exit(1);

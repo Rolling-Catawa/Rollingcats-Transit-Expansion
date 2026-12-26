@@ -22,8 +22,11 @@ import net.minecraft.network.chat.Component;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 public interface IScreen {
 
@@ -43,8 +46,47 @@ public interface IScreen {
             throw new UnsupportedOperationException("IScreen.ClothConfig2.newButtonListEntry is not supported by RTE yet");
         }
 
-        static Object newButtonCycleListEntry(Object... arguments) {
-            throw new UnsupportedOperationException("IScreen.ClothConfig2.newButtonCycleListEntry is not supported by RTE yet");
+        static Object newButtonCycleListEntry(Component fieldName, int index, List<?> list, Component resetButtonKey, Supplier<?> defaultValue,
+                                              Consumer<Object> saveConsumer, Supplier<Optional<Component[]>> tooltipSupplier, boolean requiresRestart) {
+            if (list.isEmpty()) {
+                throw new IllegalArgumentException("newButtonCycleListEntry needs at least one choice");
+            }
+            final Integer[] choices = new Integer[list.size()];
+            for (int i = 0; i < choices.length; i++) {
+                choices[i] = i;
+            }
+            try {
+                final Class<?> entryBuilderClass = Class.forName("me.shedaniel.clothconfig2.api.ConfigEntryBuilder");
+                final Object entryBuilder = entryBuilderClass.getMethod("create").invoke(null);
+                if (resetButtonKey != null) {
+                    entryBuilderClass.getMethod("setResetButtonKey", Component.class).invoke(entryBuilder, resetButtonKey);
+                }
+                final Object selector = entryBuilderClass.getMethod("startSelector", Component.class, Object[].class, Object.class)
+                    .invoke(entryBuilder, fieldName, choices, choices[choiceIndex(index, choices.length)]);
+                final Class<?> selectorClass = selector.getClass();
+                final Function<Object, Component> names = choice -> Component.literal(String.valueOf(list.get((Integer) choice)));
+                selectorClass.getMethod("setNameProvider", Function.class).invoke(selector, names);
+                if (defaultValue != null) {
+                    final Supplier<Object> defaultChoice = () -> choices[choiceIndex(defaultValue.get(), choices.length)];
+                    selectorClass.getMethod("setDefaultValue", Supplier.class).invoke(selector, defaultChoice);
+                }
+                if (saveConsumer != null) {
+                    selectorClass.getMethod("setSaveConsumer", Consumer.class).invoke(selector, saveConsumer);
+                }
+                if (tooltipSupplier != null) {
+                    selectorClass.getMethod("setTooltipSupplier", Supplier.class).invoke(selector, tooltipSupplier);
+                }
+                selectorClass.getMethod("requireRestart", boolean.class).invoke(selector, requiresRestart);
+                return selectorClass.getMethod("build").invoke(selector);
+            } catch (ClassNotFoundException e) {
+                throw new IllegalStateException("This resource pack needs Cloth Config for its settings screen; install Cloth Config to use it");
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Cloth Config could not create a choice entry", e);
+            }
+        }
+
+        private static int choiceIndex(Object value, int count) {
+            return value instanceof Number number ? Math.max(0, Math.min(count - 1, number.intValue())) : 0;
         }
     }
 

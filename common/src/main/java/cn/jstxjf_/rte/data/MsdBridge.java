@@ -13,6 +13,10 @@ import java.util.List;
 
 public final class MsdBridge {
 
+    private static final int MAX_POST_HEIGHT = 32;
+    private static final java.util.Set<String> STRUCTURE_BLOCKS = java.util.Set.of(
+        RigidCatenaryLayout.POST, RigidCatenaryLayout.BEAM_END, RigidCatenaryLayout.BEAM);
+
     private static Boolean loaded;
 
     public static boolean isLoaded() {
@@ -69,7 +73,7 @@ public final class MsdBridge {
                 if (!existing.isAir() && !cn.jstxjf_.rte.compat.McCompat.canBeReplaced(existing)) {
                     continue;
                 }
-                level.setBlockAndUpdate(target, sourceState);
+                level.setBlockAndUpdate(target, isRigidNode(sourceState) ? withRigidAngle(sourceState, angleFromLinks(target, links)) : sourceState);
                 final net.minecraft.world.level.block.entity.BlockEntity blockEntity = level.getBlockEntity(target);
                 if (blockEntity instanceof top.mcmtr.mod.blocks.BlockNodeBase.BlockNodeBaseEntity nodeEntity) {
                     try {
@@ -103,6 +107,9 @@ public final class MsdBridge {
                 }
                 final org.mtr.core.data.Position positionA = new org.mtr.core.data.Position(posA.getX(), posA.getY(), posA.getZ());
                 final org.mtr.core.data.Position positionB = new org.mtr.core.data.Position(posB.getX(), posB.getY(), posB.getZ());
+                if (linkRigid(level, serverWorld, posA, posB, catenaryType)) {
+                    continue;
+                }
                 if (!top.mcmtr.core.data.Catenary.verifyPosition(positionA, positionB, offsetA, offsetB)) {
                     continue;
                 }
@@ -133,6 +140,95 @@ public final class MsdBridge {
         }
     }
 
+    public static boolean verifyRigidSpan(int ax, int ay, int az, int angleA, int bx, int by, int bz, int angleB) {
+        if (!isLoaded()) {
+            return true;
+        }
+        try {
+            final top.mcmtr.core.data.RigidCatenary catenary = rigidCatenary(
+                new net.minecraft.core.BlockPos(ax, ay, az), angleA * 22.5F, new net.minecraft.core.BlockPos(bx, by, bz), angleB * 22.5F);
+            return catenary != null && catenary.isValid();
+        } catch (Throwable e) {
+            return true;
+        }
+    }
+
+    public static void serverPlaceStructure(net.minecraft.server.level.ServerLevel level, List<RigidCatenaryLayout.Part> parts) {
+        if (!isLoaded()) {
+            return;
+        }
+        for (final RigidCatenaryLayout.Part part : parts) {
+            if (!STRUCTURE_BLOCKS.contains(part.block())) {
+                continue;
+            }
+            final net.minecraft.world.level.block.state.BlockState state = withFacing(BuiltInRegistries.BLOCK
+                .get(new net.minecraft.resources.ResourceLocation("msd", part.block())).defaultBlockState(), part.facing());
+            final int lowest = part.column() ? Math.max(level.getMinBuildHeight(), part.y() - MAX_POST_HEIGHT) : part.y();
+            for (int y = part.y(); y >= lowest; y--) {
+                final net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(part.x(), y, part.z());
+                final net.minecraft.world.level.block.state.BlockState existing = level.getBlockState(pos);
+                if (!existing.isAir() && !cn.jstxjf_.rte.compat.McCompat.canBeReplaced(existing)) {
+                    break;
+                }
+                level.setBlockAndUpdate(pos, state);
+            }
+        }
+    }
+
+    private static boolean linkRigid(net.minecraft.server.level.ServerLevel level, org.mtr.mapping.holder.ServerWorld serverWorld,
+                                     net.minecraft.core.BlockPos posA, net.minecraft.core.BlockPos posB, top.mcmtr.core.data.CatenaryType type) {
+        final net.minecraft.world.level.block.state.BlockState stateA = level.getBlockState(posA);
+        final net.minecraft.world.level.block.state.BlockState stateB = level.getBlockState(posB);
+        if (type != top.mcmtr.core.data.CatenaryType.RIGID_CATENARY || !isRigidNode(stateA) || !isRigidNode(stateB)) {
+            return false;
+        }
+        final top.mcmtr.core.data.RigidCatenary catenary = rigidCatenary(
+            posA, top.mcmtr.mod.blocks.BlockRigidCatenaryNode.getAngle(new org.mtr.mapping.holder.BlockState(stateA)),
+            posB, top.mcmtr.mod.blocks.BlockRigidCatenaryNode.getAngle(new org.mtr.mapping.holder.BlockState(stateB)));
+        if (catenary != null && catenary.isValid()) {
+            top.mcmtr.mod.packet.MSDPacketUpdateData.sendDirectlyToServerRigidCatenary(serverWorld, catenary);
+            markConnected(level, posA);
+            markConnected(level, posB);
+        }
+        return true;
+    }
+
+    private static top.mcmtr.core.data.RigidCatenary rigidCatenary(net.minecraft.core.BlockPos posA, float angleA, net.minecraft.core.BlockPos posB, float angleB) {
+        final org.mtr.core.data.Position positionA = new org.mtr.core.data.Position(posA.getX(), posA.getY(), posA.getZ());
+        final org.mtr.core.data.Position positionB = new org.mtr.core.data.Position(posB.getX(), posB.getY(), posB.getZ());
+        if (!top.mcmtr.core.data.RigidCatenary.verifyPosition(positionA, positionB)) {
+            return null;
+        }
+        final org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair<org.mtr.core.tool.Angle, org.mtr.core.tool.Angle> angles =
+            top.mcmtr.mod.items.ItemRigidCatenaryConnector.getAngles(new org.mtr.mapping.holder.BlockPos(posA), angleA, new org.mtr.mapping.holder.BlockPos(posB), angleB);
+        return new top.mcmtr.core.data.RigidCatenary(positionA, angles.left(), positionB, angles.right(), top.mcmtr.core.data.RigidCatenary.Shape.QUADRATIC, 0);
+    }
+
+    private static boolean isRigidNode(net.minecraft.world.level.block.state.BlockState state) {
+        return state.getBlock() instanceof top.mcmtr.mod.blocks.BlockRigidCatenaryNode;
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState withRigidAngle(net.minecraft.world.level.block.state.BlockState state, int angleIndex) {
+        final int index = Math.floorMod(angleIndex, 8);
+        return state
+            .setValue(top.mcmtr.mod.blocks.BlockRigidCatenaryNode.FACING.data, index < 4)
+            .setValue(top.mcmtr.mod.blocks.BlockRigidCatenaryNode.IS_45.data, index % 4 >= 2)
+            .setValue(top.mcmtr.mod.blocks.BlockRigidCatenaryNode.IS_22_5.data, index % 2 == 1);
+    }
+
+    private static int angleFromLinks(net.minecraft.core.BlockPos pos, List<long[]> links) {
+        net.minecraft.core.BlockPos from = pos;
+        net.minecraft.core.BlockPos to = pos;
+        for (final long[] link : links) {
+            if (link[1] == pos.asLong()) {
+                from = net.minecraft.core.BlockPos.of(link[0]);
+            } else if (link[0] == pos.asLong()) {
+                to = net.minecraft.core.BlockPos.of(link[1]);
+            }
+        }
+        return RigidCatenaryLayout.angleIndex(to.getX() - from.getX(), to.getZ() - from.getZ());
+    }
+
     public static int serverPlacePlanned(net.minecraft.server.level.ServerLevel level,
                                          List<long[]> placements, List<double[]> offsets,
                                          List<String> blockIds, List<Integer> facings,
@@ -149,7 +245,8 @@ public final class MsdBridge {
                     continue;
                 }
                 net.minecraft.world.level.block.state.BlockState nodeState = block.defaultBlockState();
-                nodeState = withFacing(nodeState, facings.get(i));
+                final boolean rigid = isRigidNode(nodeState) && "RIGID_CATENARY".equals(typeName);
+                nodeState = rigid ? withRigidAngle(nodeState, facings.get(i)) : withFacing(nodeState, facings.get(i));
 
                 final net.minecraft.core.BlockPos target = net.minecraft.core.BlockPos.of(placements.get(i)[0]);
                 final net.minecraft.world.level.block.state.BlockState existing = level.getBlockState(target);
@@ -158,6 +255,8 @@ public final class MsdBridge {
                         continue;
                     }
                     level.setBlockAndUpdate(target, nodeState);
+                } else if (rigid && isRigidNode(existing)) {
+                    level.setBlockAndUpdate(target, withRigidAngle(existing, facings.get(i)));
                 }
                 final net.minecraft.world.level.block.entity.BlockEntity blockEntity = level.getBlockEntity(target);
                 if (blockEntity instanceof top.mcmtr.mod.blocks.BlockNodeBase.BlockNodeBaseEntity nodeEntity) {
@@ -196,6 +295,10 @@ public final class MsdBridge {
                 }
                 final org.mtr.core.data.Position positionA = new org.mtr.core.data.Position(posA.getX(), posA.getY(), posA.getZ());
                 final org.mtr.core.data.Position positionB = new org.mtr.core.data.Position(posB.getX(), posB.getY(), posB.getZ());
+                if (linkRigid(level, serverWorld, posA, posB, catenaryType)) {
+                    linked++;
+                    continue;
+                }
                 if (!top.mcmtr.core.data.Catenary.verifyPosition(positionA, positionB, offsetA, offsetB)) {
                     continue;
                 }

@@ -25,6 +25,13 @@ public final class MsdBridge {
         return false;
     }
 
+    public static boolean verifyRigidSpan(int ax, int ay, int az, int angleA, int bx, int by, int bz, int angleB) {
+        return false;
+    }
+
+    public static void serverPlaceStructure(net.minecraft.server.level.ServerLevel level, List<RigidCatenaryLayout.Part> parts) {
+    }
+
     public static int serverPlacePlanned(net.minecraft.server.level.ServerLevel level,
                                          List<long[]> placements, List<double[]> offsets,
                                          List<String> blockIds, List<Integer> facings,

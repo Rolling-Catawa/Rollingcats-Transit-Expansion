@@ -37,3 +37,8 @@ test('route colours fall back to type colours', () => {
     assert.deepEqual(railColor({speed: 80, type: 'BRICKS', rc: 0x00897B}, 'route'), [0, 0x89 / 255, 0x7B / 255, 1]);
     assert.deepEqual(railColor({speed: 80, type: 'PLATFORM'}, 'route'), hexColor('#FFB000'));
 });
+
+test('unknown or prototype rail types fall back safely', () => {
+    assert.deepEqual(railColor({speed: 80, type: 'toString'}, 'type'), hexColor('#D0D0D0'));
+    assert.deepEqual(railColor({speed: 80, type: '__proto__'}, 'type'), hexColor('#D0D0D0'));
+});

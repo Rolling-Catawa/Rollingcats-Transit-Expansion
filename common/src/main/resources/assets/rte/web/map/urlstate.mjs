@@ -8,8 +8,14 @@ export function parseHash(hash) {
     }
     for (const part of text.split('&')) {
         const index = part.indexOf('=');
-        const key = decodeURIComponent(index < 0 ? part : part.slice(0, index));
-        const value = index < 0 ? '' : decodeURIComponent(part.slice(index + 1));
+        let key;
+        let value;
+        try {
+            key = decodeURIComponent(index < 0 ? part : part.slice(0, index));
+            value = index < 0 ? '' : decodeURIComponent(part.slice(index + 1));
+        } catch (e) {
+            continue;
+        }
         if (NUMBER_KEYS.includes(key)) {
             const number = Number(value);
             if (value !== '' && Number.isFinite(number)) {

@@ -10,7 +10,7 @@ const menus = () => document.body.querySelectorAll('.ui-select-menu');
 
 function consoleWithRoute() {
     const commands = [];
-    const state = {now: 0, trains: [], depots: [], alerts: [], routePriorities: {7: 1}};
+    const state = {now: 0, trains: [], depots: [], alerts: [], holds: [], stops: [], trainLimits: {}, skips: [], sectionLimits: {}, blocked: {}, yielding: [], routePriorities: {7: 1}};
     const dispatchConsole = createConsole({
         t: key => key,
         state: () => state,
@@ -19,7 +19,7 @@ function consoleWithRoute() {
         locate() {},
         locateDepot() {}
     });
-    return {dispatchConsole, commands};
+    return {dispatchConsole, commands, state};
 }
 
 test('the dispatch console opens when there are routes and changes a route priority', () => {
@@ -35,9 +35,9 @@ test('the dispatch console opens when there are routes and changes a route prior
     assert.equal(menus().length, 0);
 });
 
-test('a refresh of the console keeps an open menu usable', () => {
+test('a refresh of the console keeps an open menu usable and skips unchanged DOM', () => {
     const document = installDom();
-    const {dispatchConsole, commands} = consoleWithRoute();
+    const {dispatchConsole, commands, state} = consoleWithRoute();
     dispatchConsole.open();
     const control = document.body.querySelector('.ui-select');
     control.click();
@@ -46,8 +46,82 @@ test('a refresh of the console keeps an open menu usable', () => {
     control.fire('keydown', {key: 'Escape'});
     assert.equal(menus().length, 0);
     dispatchConsole.render();
+    assert.ok(control.isConnected);
+    state.routePriorities[7] = 2;
+    dispatchConsole.render();
     assert.ok(!control.isConnected);
     assert.deepEqual(commands, []);
+});
+
+test('an unchanged refresh keeps the world time input value', () => {
+    installDom();
+    const {dispatchConsole} = consoleWithRoute();
+    dispatchConsole.open();
+    const input = document.body.querySelector('.ui-number-input');
+    input.value = '18.5';
+    dispatchConsole.render();
+    assert.ok(input.isConnected);
+    assert.equal(input.value, '18.5');
+});
+
+test('a summary change while editing keeps the world time input', () => {
+    installDom();
+    const {dispatchConsole, state} = consoleWithRoute();
+    dispatchConsole.open();
+    const input = document.body.querySelector('.ui-number-input');
+    input.focus();
+    input.value = '18.5';
+    state.trains = [{id: 'a', name: 'A', dest: '', next: '', speed: 12, status: 0, depot: '', color: 0xffffff}];
+    dispatchConsole.render();
+    assert.ok(input.isConnected);
+    assert.equal(input.value, '18.5');
+    assert.equal(document.activeElement, input);
+    document.activeElement = document.body;
+    dispatchConsole.render();
+    assert.ok(input.isConnected);
+    assert.equal(input.value, '18.5');
+});
+
+test('focus on a closed select does not freeze console refreshes', () => {
+    installDom();
+    const {dispatchConsole, state} = consoleWithRoute();
+    dispatchConsole.open();
+    const control = document.body.querySelector('.ui-select');
+    control.focus();
+    state.routePriorities[7] = 2;
+    dispatchConsole.render();
+    assert.ok(!control.isConnected);
+});
+
+test('train status filters and header sorting update the table', () => {
+    installDom();
+    const {dispatchConsole, state} = consoleWithRoute();
+    state.trains = [
+        {id: 'a', name: 'A', dest: '', next: '', speed: 10, status: 0, depot: '', color: 0xffffff},
+        {id: 'b', name: 'B', dest: '', next: '', speed: 0, status: 0, depot: '', color: 0xffffff}
+    ];
+    const all = (node, predicate, out = []) => {
+        for (const child of node.children) {
+            if (predicate(child)) {
+                out.push(child);
+            }
+            all(child, predicate, out);
+        }
+        return out;
+    };
+    const headers = () => all(document.body, node => node.tagName === 'TH');
+    const rows = () => all(document.body, node => node.tagName === 'TR' && node.parentNode?.tagName === 'TBODY');
+    dispatchConsole.open();
+    const tabButtons = all(document.body, node => node.tagName === 'BUTTON' && node.parentNode?.classes.has('console-tabs'));
+    tabButtons[1].click();
+    headers()[3].click();
+    assert.ok(rows()[0].textContent.startsWith('B'));
+    headers()[3].click();
+    assert.ok(rows()[0].textContent.startsWith('A'));
+    const stopped = all(document.body, node => node.tagName === 'BUTTON' && node.textContent === 'stopped')[0];
+    stopped.click();
+    assert.equal(rows().length, 1);
+    assert.ok(rows()[0].textContent.startsWith('B'));
 });
 
 test('closing the console closes its open menu', () => {

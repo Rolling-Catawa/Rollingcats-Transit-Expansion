@@ -1,9 +1,8 @@
-import {element, button, labelled, toast, select, textField, confirmDialog} from './dom.mjs';
+import {element, button, iconButton, labelled, toast, select, textField, confirmDialog} from './dom.mjs';
 import {sendDispatch} from '../map/api.mjs';
 import {displayName} from '../map/renderer.mjs';
 import {nearestRail} from '../map/hit.mjs';
-
-export const PREVIEW_COLOR = '#00E5FF';
+import {themePalette} from '../theme.mjs';
 
 export function createTripPlanner(ctx) {
     const t = ctx.t;
@@ -85,7 +84,7 @@ export function createTripPlanner(ctx) {
             }
             const points = platform.points;
             const middle = Math.floor(points.length / 6) * 3;
-            return {kind: 'dot', x: points[middle], z: points[middle + 2], text: `${index + 1}`, color: PREVIEW_COLOR};
+            return {kind: 'dot', x: points[middle], z: points[middle + 2], text: `${index + 1}`, color: themePalette().preview};
         }).filter(Boolean);
     }
 
@@ -132,7 +131,8 @@ export function createTripPlanner(ctx) {
             toast(t(trip.mode === 'platform' ? 'tripNeedTwoStops' : 'tripNoStops'), true);
             return;
         }
-        if (!(await confirmDialog(t('confirmAction').replace('%s', `${t('action.custom_trip')} · ${trip.stops.length} ${t('tripStopsUnit')}`), {confirmLabel: t('confirm'), cancelLabel: t('cancel')}))) {
+        const confirmLabel = t('confirmVerb').replace('%s', t('action.custom_trip'));
+        if (!(await confirmDialog(t('confirmAction').replace('%s', `${t('action.custom_trip')} · ${trip.stops.length} ${t('tripStopsUnit')}`), {confirmLabel, cancelLabel: t('cancel')}))) {
             return;
         }
         const response = await sendDispatch({...body(), action: 'custom_trip', confirm: true});
@@ -201,11 +201,11 @@ export function createTripPlanner(ctx) {
         trip.stops.forEach((id, index) => {
             const item = element('li');
             const platform = platforms.get(id);
-            item.append(element('span', platform ? stationLabel(platform) : id), button('×', () => {
+            item.append(element('span', platform ? stationLabel(platform) : id), iconButton('close', t('remove'), () => {
                 trip.stops.splice(index, 1);
                 trip.preview = null;
                 ctx.changed();
-            }, 'icon'));
+            }, 'mini'));
             list.append(item);
         });
         box.append(element('div', `${t('tripStops')}（${t(trip.mode === 'platform' ? 'tripPlatformNote' : 'tripReturn')}）`, 'muted'));

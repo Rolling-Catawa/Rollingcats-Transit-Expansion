@@ -1,11 +1,10 @@
 import * as THREE from 'three';
 import {OrbitControls} from '../vendor/three/OrbitControls.js';
 import {railColor} from './style.mjs';
-import {themePalette} from '../theme.mjs';
+import {themePalette, UI_FONT_FAMILY} from '../theme.mjs';
 import {displayName} from './renderer.mjs';
-import {baseHeight, railStrip, pillarSpots, stationLevels, carPlacement} from './scene3d.mjs';
+import {baseHeight, railStrip, pillarSpots, stationLevels, carPlacement, sceneY} from './scene3d.mjs';
 
-const MARKER_COLOR = 0xffd54f;
 const TRAIN_DEFAULT = 0x9e9e9e;
 const RAIL_WIDTH = 2.6;
 const RAIL_DEPTH = 1.4;
@@ -20,7 +19,7 @@ const CLICK_PIXELS = 5;
 const INITIAL_POLAR = 0.95;
 
 export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
-    const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
+    const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(themePalette().view3d.background);
@@ -65,12 +64,15 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
     const carMaterial = new THREE.MeshLambertMaterial({color: 0xffffff});
     let trainMesh = null;
     let trainIds = [];
-    const marker = new THREE.Mesh(new THREE.ConeGeometry(3, 8, 16), new THREE.MeshLambertMaterial({color: MARKER_COLOR, emissive: MARKER_COLOR, emissiveIntensity: 0.4}));
+    const markerMaterial = new THREE.MeshLambertMaterial({color: themePalette().view3d.marker, emissive: themePalette().view3d.marker, emissiveIntensity: 0.4});
+    const marker = new THREE.Mesh(new THREE.ConeGeometry(3, 8, 16), markerMaterial);
     marker.rotation.x = Math.PI;
     marker.visible = false;
     scene.add(marker);
+    const selectionMaterial = new THREE.MeshBasicMaterial({color: themePalette().view3d.selection, transparent: true, opacity: 0.28, depthWrite: false});
+    let selectionMesh = null;
 
-    const state = {base: null, rails: [], areas: null, colorMode: 'route', railsKey: null};
+    const state = {base: null, rails: [], areas: null, colorMode: 'route', railsKey: null, selected: null};
     const matrix = new THREE.Matrix4();
     const position = new THREE.Vector3();
     const quaternion = new THREE.Quaternion();
@@ -82,7 +84,7 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
     const pointer = new THREE.Vector2();
 
     function colorOfRail(rail) {
-        return railColor(rail, state.colorMode === 'speed' ? 'speed' : 'route');
+        return railColor(rail, state.colorMode);
     }
 
     function updateBase(rails) {
@@ -193,7 +195,7 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
     }
 
     function label(text) {
-        const font = '600 40px system-ui, "Microsoft YaHei", "PingFang SC", sans-serif';
+        const font = `600 40px ${UI_FONT_FAMILY}`;
         const measure = document.createElement('canvas').getContext('2d');
         measure.font = font;
         const width = Math.ceil(measure.measureText(text).width) + 28;
@@ -334,11 +336,64 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
         if (baseChanged) {
             buildStations();
         }
+        setSelected(state.selected);
+    }
+
+    function selectionBounds() {
+        if (state.selected === null || !state.areas || state.base === null) {
+            return null;
+        }
+        const areas = state.areas;
+        const area = [...(areas.stations ?? []), ...(areas.depots ?? [])].find(item => item.id === state.selected);
+        if (!area) {
+            return null;
+        }
+        const minX = area.minX;
+        const maxX = area.maxX + 1;
+        const minZ = area.minZ;
+        const maxZ = area.maxZ + 1;
+        const bottom = Number.isFinite(area.minY) ? Math.min(sceneY(area.minY, state.base), sceneY(Number.isFinite(area.maxY) ? area.maxY : area.minY, state.base)) : -RAIL_DEPTH;
+        const top = Number.isFinite(area.maxY) ? Math.max(sceneY(area.maxY, state.base), bottom) : bottom;
+        const height = Math.max(8, top - bottom + 8);
+        return {minX, maxX, minZ, maxZ, bottom, height};
+    }
+
+    function setSelected(id) {
+        const next = id ?? null;
+        if (next === state.selected && (next === null || selectionMesh)) {
+            if (selectionMesh) {
+                const bounds = selectionBounds();
+                if (bounds) {
+                    selectionMesh.position.y = bounds.bottom + bounds.height / 2 - 2;
+                }
+            }
+            return;
+        }
+        state.selected = next;
+        if (selectionMesh) {
+            scene.remove(selectionMesh);
+            selectionMesh.geometry.dispose();
+            selectionMesh = null;
+        }
+        const bounds = selectionBounds();
+        if (!bounds) {
+            return;
+        }
+        selectionMesh = new THREE.Mesh(new THREE.BoxGeometry(bounds.maxX - bounds.minX + 4, bounds.height, bounds.maxZ - bounds.minZ + 4), selectionMaterial);
+        selectionMesh.position.set((bounds.minX + bounds.maxX) / 2, bounds.bottom + bounds.height / 2 - 2, (bounds.minZ + bounds.maxZ) / 2);
+        selectionMesh.renderOrder = 3;
+        scene.add(selectionMesh);
     }
 
     function setAreas(areas) {
         state.areas = areas;
         buildStations();
+        if (selectionMesh) {
+            scene.remove(selectionMesh);
+            selectionMesh.geometry.dispose();
+            selectionMesh = null;
+        }
+        setSelected(state.selected);
     }
 
     function setTheme() {
@@ -354,12 +409,17 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
             buildRails();
         }
         buildStations();
+        markerMaterial.color.setHex(theme.marker);
+        markerMaterial.emissive.setHex(theme.marker);
+        selectionMaterial.color.setHex(theme.selection);
+        setSelected(state.selected);
     }
 
     function reset() {
         state.base = null;
         state.rails = [];
         state.railsKey = null;
+        setSelected(null);
         buildRails();
         clearStations();
     }
@@ -414,30 +474,70 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
     }
 
     let down = null;
-    canvas.addEventListener('pointerdown', event => {
+    function onPointerDown(event) {
         down = {x: event.clientX, y: event.clientY, button: event.button};
-    });
-    canvas.addEventListener('pointerup', event => {
+    }
+    function onPointerUp(event) {
         if (down && down.button === 0 && Math.hypot(event.clientX - down.x, event.clientY - down.y) < CLICK_PIXELS) {
             pick(event.clientX, event.clientY);
         }
         down = null;
-    });
-    canvas.addEventListener('contextmenu', event => event.preventDefault());
+    }
+    function onContextMenu(event) {
+        event.preventDefault();
+    }
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('contextmenu', onContextMenu);
 
     function render() {
         controls.update();
         renderer.render(scene, camera);
     }
 
+    function snapshot() {
+        render();
+        return canvas;
+    }
+
     function dispose() {
+        canvas.removeEventListener('pointerdown', onPointerDown);
+        canvas.removeEventListener('pointerup', onPointerUp);
+        canvas.removeEventListener('contextmenu', onContextMenu);
         controls.dispose();
         clearStations();
+        if (selectionMesh) {
+            scene.remove(selectionMesh);
+            selectionMesh.geometry.dispose();
+            selectionMesh = null;
+        }
+        if (grid) {
+            scene.remove(grid);
+            grid.geometry.dispose();
+            if (Array.isArray(grid.material)) {
+                grid.material.forEach(material => material.dispose());
+            } else {
+                grid.material.dispose();
+            }
+            grid = null;
+        }
         disposeMesh(railMesh);
         disposeMesh(pillarMesh);
         disposeMesh(trainMesh);
+        ground.geometry.dispose();
+        marker.geometry.dispose();
+        pillarGeometry.dispose();
+        carGeometry.dispose();
+        selectionMaterial.dispose();
+        markerMaterial.dispose();
+        groundMaterial.dispose();
+        railMaterial.dispose();
+        pillarMaterial.dispose();
+        stationMaterial.dispose();
+        connectorMaterial.dispose();
+        carMaterial.dispose();
         renderer.dispose();
     }
 
-    return {setRails, setAreas, setTrains, setTheme, setView, focus, target, resize, render, reset, dispose};
+    return {setRails, setAreas, setTrains, setTheme, setView, focus, target, resize, render, snapshot, reset, dispose, setSelected};
 }

@@ -74,6 +74,24 @@ export function pathLength(points) {
     return total;
 }
 
+export function timeTickCount(plotWidth, minSpacing = 72) {
+    return Math.max(1, Math.min(6, Math.floor(plotWidth / minSpacing)));
+}
+
+export function truncateLabel(context, text, maxWidth) {
+    if (maxWidth <= 0) {
+        return '';
+    }
+    if (context.measureText(text).width <= maxWidth) {
+        return text;
+    }
+    let result = text;
+    while (result.length > 1 && context.measureText(`${result}…`).width > maxWidth) {
+        result = result.slice(0, -1);
+    }
+    return `${result}…`;
+}
+
 function centerOf(points) {
     let x = 0;
     let z = 0;

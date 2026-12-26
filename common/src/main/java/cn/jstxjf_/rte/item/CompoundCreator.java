@@ -13,7 +13,6 @@ import org.mtr.core.data.TransportMode;
 import org.mtr.core.tool.Angle;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.mapping.holder.*;
-import net.minecraft.world.phys.Vec3;
 import org.mtr.mapping.mapper.TextHelper;
 import org.mtr.mod.Init;
 import org.mtr.mod.data.RailType;
@@ -77,15 +76,16 @@ public class CompoundCreator extends ItemNodeModifierBase {
                         player.sendMessage(new Text(TextHelper.translatable("gui.rte.compound_creator.msg.rail_not_found").data), true);
                         return;
                     }
-                    executeCompoundTasks(world, player, reversedRail, tasks);
+                    executeCompoundTasks(world, player, reversedRail, tasks, posStart);
                 });
                 return;
             }
-            executeCompoundTasks(world, player, rail, tasks);
+            executeCompoundTasks(world, player, rail, tasks, posStart);
         });
     }
     
-    private void executeCompoundTasks(World world, ServerPlayerEntity player, Rail rail, List<CompoundCreatorLogic.Task> tasks) {
+    private void executeCompoundTasks(World world, ServerPlayerEntity player, Rail rail, List<CompoundCreatorLogic.Task> tasks, BlockPos posStart) {
+        final net.minecraft.core.BlockPos firstNode = new net.minecraft.core.BlockPos(posStart.getX(), posStart.getY(), posStart.getZ());
         final ServerWorld serverWorld = new ServerWorld((net.minecraft.server.level.ServerLevel) world.data);
         final boolean[] moduleFound = {false};
         final boolean[] queuedAction = {false};
@@ -95,7 +95,7 @@ public class CompoundCreator extends ItemNodeModifierBase {
             final RailActionModuleAccessor accessor = (RailActionModuleAccessor) railActionModule;
             for (final CompoundCreatorLogic.Task task : tasks) {
                 if (task instanceof CompoundCreatorLogic.SliceTask sliceTask) {
-                    accessor.getRailActions().add(new SliceRailAction(serverWorld, player, rail, sliceTask));
+                    accessor.getRailActions().add(new SliceRailAction(serverWorld, player, rail, sliceTask, firstNode));
                     queuedAction[0] = true;
                 } else if (task instanceof CompoundCreatorLogic.RailModifierTask modTask) {
                     executeRailModifierTask(world, player, rail, modTask);
@@ -109,7 +109,7 @@ public class CompoundCreator extends ItemNodeModifierBase {
         if (!moduleFound[0]) {
             for (final CompoundCreatorLogic.Task task : tasks) {
                 if (task instanceof CompoundCreatorLogic.SliceTask sliceTask) {
-                    executeSliceTask(world, player, rail, sliceTask);
+                    executeSliceTask(serverWorld.data, player, rail, sliceTask, firstNode);
                 } else if (task instanceof CompoundCreatorLogic.RailModifierTask modTask) {
                     executeRailModifierTask(world, player, rail, modTask);
                 }
@@ -121,60 +121,15 @@ public class CompoundCreator extends ItemNodeModifierBase {
     protected void onRemove(World world, BlockPos posStart, BlockPos posEnd, ServerPlayerEntity player) {
     }
     
-    private void executeSliceTask(World world, ServerPlayerEntity player, Rail rail, CompoundCreatorLogic.SliceTask task) {
-        RailExtraSupplier railExtra = (RailExtraSupplier) (Object) rail;
-        double length = railExtra.getLength();
-        double distance = task.start;
-        double endDistance = task.length != null ? task.start + task.length : length;
-        double increment = Math.max(0.1, task.increment);
-        
-        int width = task.width;
-        int height = task.height;
-        
-        while (distance < endDistance && distance < length) {
-            Vec3 pos = railExtra.getPosition(distance);
-            Vec3 nextPos = railExtra.getPosition(Math.min(distance + 0.1, length));
-            
-            float yaw = 0, pitch = 0, roll = 0;
-            if (task.useYaw) {
-                yaw = (float) Math.atan2(nextPos.x - pos.x, nextPos.z - pos.z);
-            }
-            if (task.usePitch) {
-                double dx = nextPos.x - pos.x;
-                double dz = nextPos.z - pos.z;
-                double hDist = Math.sqrt(dx * dx + dz * dz);
-                pitch = (float) Math.atan2(nextPos.y - pos.y, hDist);
-            }
-            if (task.useRoll && ((Object)rail) instanceof RailExtraSupplier) {
-                roll = RailExtraSupplier.getRollAngle(rail, distance);
-            }
-            
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    int idx = y * width + x;
-                    if (idx >= task.lumps.size()) continue;
-                    
-                    CompoundCreatorLogic.Lump lump = task.lumps.get(idx);
-                    if (lump.blockState == null) continue;
-                    
-                    int offsetX = x - width / 2;
-                    int offsetY = y - height / 2;
-                    
-                    double bx = pos.x + offsetX * Math.cos(yaw);
-                    double by = pos.y + offsetY;
-                    double bz = pos.z + offsetX * Math.sin(yaw);
-                    
-                    BlockPos blockPos = new BlockPos((int)Math.floor(bx), (int)Math.floor(by), (int)Math.floor(bz));
-                    
-                    if (!lump.replacement && !world.getBlockState(blockPos).isAir()) continue;
-                    
-                    world.setBlockState(blockPos, lump.blockState, 3);
-                }
-            }
-            
-            distance += increment;
+    private void executeSliceTask(net.minecraft.server.level.ServerLevel level, ServerPlayerEntity player, Rail rail, CompoundCreatorLogic.SliceTask task, net.minecraft.core.BlockPos firstNode) {
+        final boolean reversed = SlicePlan.startsAtFarEnd((RailExtraSupplier) (Object) rail, firstNode);
+        final SlicePlan plan = new SlicePlan(rail, task, reversed, level.getMinBuildHeight());
+        final SliceWorldTarget target = new SliceWorldTarget(level);
+        boolean finished = false;
+        while (!finished) {
+            finished = plan.advance(target);
         }
-        
+
         player.sendMessage(new Text(TextHelper.translatable("gui.rte.compound_creator.msg.slice_done").data), true);
     }
     

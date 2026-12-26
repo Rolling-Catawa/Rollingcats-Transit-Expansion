@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import org.mtr.core.data.Rail;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -33,7 +32,6 @@ public final class SlicePlan {
     private final boolean reversed;
     private final int minBuildHeight;
     private final double railLength;
-    private final double sectionLength;
     private final double increment;
     private final int width;
     private final int height;
@@ -43,6 +41,8 @@ public final class SlicePlan {
     private int startIndex;
     private double distance;
     private Vec3 last;
+    private Vec3 lastStep;
+    private List<CompoundCreatorLogic.Lump> lastLumps;
 
     public SlicePlan(Rail rail, CompoundCreatorLogic.SliceTask task, boolean reversed, int minBuildHeight) {
         this.task = task;
@@ -51,11 +51,10 @@ public final class SlicePlan {
         this.reversed = reversed;
         this.minBuildHeight = minBuildHeight;
         this.railLength = railExtra.getLength();
-        this.sectionLength = task.length == null ? railLength : Math.max(0, task.length);
         this.increment = Math.max(0.1, task.increment);
         this.width = Math.max(1, task.width);
         this.height = Math.max(1, task.height);
-        this.starts = buildStarts(task, railLength);
+        this.starts = SliceStations.starts(task.start, task.length, task.interval, railLength);
         this.distance = starts.length == 0 ? railLength : starts[0];
         this.last = starts.length == 0 ? positionAt(0) : positionAt(distance);
     }
@@ -73,9 +72,12 @@ public final class SlicePlan {
             return true;
         }
 
-        final double sectionStart = starts[startIndex];
-        final double sectionEnd = task.length == null ? railLength : Math.min(railLength, sectionStart + sectionLength);
-        if (distance >= sectionEnd) {
+        final double sectionEnd = SliceStations.end(starts[startIndex], task.length, railLength);
+        if (SliceStations.reached(distance, sectionEnd)) {
+            if (lastStep != null && SliceStations.closesRail(sectionEnd, railLength)) {
+                placeSlice(target, createTransform(last, last.add(lastStep), railLength), lastLumps);
+            }
+            lastStep = null;
             startIndex++;
             if (startIndex >= starts.length) {
                 return true;
@@ -85,34 +87,38 @@ public final class SlicePlan {
             return false;
         }
 
-        distance += increment;
-        if (distance >= railLength - 0.1) {
-            startIndex = starts.length;
-            return true;
-        }
-
+        final double from = distance;
+        distance = SliceStations.next(distance, sectionEnd, increment);
         final Vec3 next = positionAt(distance);
-        final double middle = distance - increment / 2;
-        final Matrix4f matrix = createTransform(last, next, middle);
+        final double middle = (from + distance) / 2;
+        lastLumps = task.lumpsAt(middle - task.start);
+        placeSlice(target, createTransform(last, next, middle), lastLumps);
+        lastStep = next.subtract(last);
         last = next;
 
-        final List<CompoundCreatorLogic.Lump> activeLumps = task.lumpsAt(middle - task.start);
+        if (shouldPlacePier(from, distance)) {
+            placePier(target, next);
+        }
+        return false;
+    }
+
+    private void placeSlice(Target target, Matrix4f matrix, List<CompoundCreatorLogic.Lump> lumps) {
         matrix.translate(width / 2F - 0.5F, height / 2F - 0.5F, 0);
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 final int lumpIndex = y * width + x;
-                if (lumpIndex < activeLumps.size()) {
-                    placeLump(target, activeLumps.get(lumpIndex), matrix);
+                if (lumpIndex < lumps.size()) {
+                    placeLump(target, lumps.get(lumpIndex), matrix);
                 }
                 matrix.translate(-1, 0, 0);
             }
             matrix.translate(width, -1, 0);
         }
+    }
 
-        if (shouldPlacePier(middle)) {
-            placePier(target, next);
-        }
-        return false;
+    public static boolean startsAtFarEnd(RailExtraSupplier railExtra, BlockPos firstNode) {
+        final Vec3 node = Vec3.atBottomCenterOf(firstNode);
+        return node.distanceToSqr(railExtra.getPosition(railExtra.getLength())) < node.distanceToSqr(railExtra.getPosition(0));
     }
 
     public static boolean walksAgainstRail(RailExtraSupplier railExtra, Player player) {
@@ -130,12 +136,11 @@ public final class SlicePlan {
         return SliceDirection.reversed(look.x, look.z, to.x - from.x, to.z - from.z);
     }
 
-    private boolean shouldPlacePier(double along) {
+    private boolean shouldPlacePier(double from, double to) {
         if (task.pierInterval <= 0 || task.pierDepth <= 0) {
             return false;
         }
-        final double previous = along - increment;
-        return Math.floor(along / task.pierInterval) > Math.floor(previous / task.pierInterval);
+        return Math.floor(to / task.pierInterval) > Math.floor(from / task.pierInterval);
     }
 
     private void placePier(Target target, Vec3 position) {
@@ -250,23 +255,5 @@ public final class SlicePlan {
         };
         final Vector3f transformed = matrix.transform3(vector);
         return Direction.fromYRot(Math.toDegrees(Math.atan2(transformed.x(), -transformed.z())));
-    }
-
-    private static double[] buildStarts(CompoundCreatorLogic.SliceTask task, double railLength) {
-        final List<Double> result = new ArrayList<>();
-        if (task.start < railLength) {
-            if (task.interval != null && task.length != null) {
-                final double step = task.length + task.interval;
-                if (step > 0) {
-                    for (double current = task.start; current + step < railLength; current += step) {
-                        result.add(current);
-                    }
-                }
-            }
-            if (result.isEmpty()) {
-                result.add(task.start);
-            }
-        }
-        return result.stream().mapToDouble(Double::doubleValue).toArray();
     }
 }

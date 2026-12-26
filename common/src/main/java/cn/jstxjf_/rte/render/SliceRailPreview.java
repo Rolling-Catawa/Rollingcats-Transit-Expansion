@@ -207,7 +207,10 @@ public final class SliceRailPreview {
             return true;
         }
         final Rail target = targetRail(minecraft, stack);
-        final boolean against = target != null && SlicePlan.walksAgainstRail((RailExtraSupplier) (Object) target, minecraft.player);
+        final BlockPos first = firstNode(stack);
+        final RailExtraSupplier targetExtra = (RailExtraSupplier) (Object) target;
+        final boolean against = target != null && (first == null
+            ? SlicePlan.walksAgainstRail(targetExtra, minecraft.player) : SlicePlan.startsAtFarEnd(targetExtra, first));
         if (target == rail && against == reversed) {
             return false;
         }

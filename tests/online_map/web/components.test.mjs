@@ -94,3 +94,19 @@ test('the web interface uses its own controls instead of native ones', () => {
         assert.doesNotMatch(source, /window\.confirm|element\('(select|option)'/, file);
     }
 });
+
+test('a refresh of the console keeps the world time that was entered', () => {
+    const document = installDom();
+    const {dispatchConsole, commands} = consoleWithRoute();
+    dispatchConsole.open();
+    const input = document.body.querySelector('.ui-number-input');
+    input.focus();
+    input.value = '7.5';
+    dispatchConsole.render();
+    const after = document.body.querySelector('.ui-number-input');
+    assert.equal(after.value, '7.5');
+    assert.equal(document.activeElement, after);
+    after.parentNode.parentNode.children.at(-1).click();
+    assert.equal(commands[0][0], 'set_time');
+    assert.equal(Number(commands[0][2]), 7.5);
+});

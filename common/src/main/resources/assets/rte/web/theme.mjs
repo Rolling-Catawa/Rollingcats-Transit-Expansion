@@ -88,10 +88,12 @@ export function onThemeChange(listener) {
 
 function applyTheme() {
     const theme = currentTheme();
-    const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.dataset.themeMode = preference;
-    root.style.colorScheme = theme;
+    const root = typeof document === 'undefined' ? null : document.documentElement;
+    if (root) {
+        root.dataset.theme = theme;
+        root.dataset.themeMode = preference;
+        root.style.colorScheme = theme;
+    }
     for (const listener of listeners) {
         listener(theme);
     }

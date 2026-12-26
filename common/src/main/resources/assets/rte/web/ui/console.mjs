@@ -24,7 +24,7 @@ export function createConsole(ctx) {
     root.append(header, tabBar, body);
     document.body.append(root);
 
-    const view = {tab: 'overview', filter: '', statusFilter: 'all', sort: 'name', ascending: true, audit: null, auditLoading: false};
+    const view = {tab: 'overview', filter: '', statusFilter: 'all', sort: 'name', ascending: true, audit: null, auditLoading: false, hour: null};
     const tabButtons = new Map();
     for (const tab of TABS) {
         const tabButton = button('', () => select(tab));
@@ -117,6 +117,7 @@ export function createConsole(ctx) {
             return;
         }
         const focused = document.activeElement;
+        const editingHour = Boolean(focused && view.hour?.el.contains?.(focused));
         const keepFilter = view.tab === 'trains' && Boolean(focused?.closest?.('.console-filter'));
         if (keepFilter) {
             renderTrainRows(state);
@@ -135,6 +136,9 @@ export function createConsole(ctx) {
             audit: () => renderAudit()
         };
         renderers[view.tab]();
+        if (editingHour && focused.isConnected) {
+            focused.focus();
+        }
     }
 
     function card(value, label, tone, onClick) {
@@ -217,7 +221,8 @@ export function createConsole(ctx) {
 
         body.append(element('h3', t('worldTime')));
         const timeRow = element('div', undefined, 'value-row');
-        const hour = numberInput(12, 0, 23.99, 0.5);
+        view.hour ??= numberInput(12, 0, 23.99, 0.5);
+        const hour = view.hour;
         timeRow.append(hour.el, element('span', t('hour'), 'unit'), button(t('action.set_time'), () => ctx.run('set_time', undefined, hour.value, `${hour.value}:00`), 'danger'));
         body.append(timeRow);
     }

@@ -500,7 +500,10 @@ function scheduleHash() {
     }, HASH_DELAY_MS);
 }
 
+let unsubscribeThemeToggle = () => {};
+
 function themeToggleButton() {
+    unsubscribeThemeToggle();
     const icons = {auto: '\u25D0\uFE0E', light: '\u2600\uFE0E', dark: '\u263E\uFE0E'};
     const labels = {auto: 'themeAuto', light: 'themeLight', dark: 'themeDark'};
     const next = {auto: 'light', light: 'dark', dark: 'auto'};
@@ -514,7 +517,7 @@ function themeToggleButton() {
         node.title = label;
         node.setAttribute('aria-label', label);
     };
-    onThemeChange(sync);
+    unsubscribeThemeToggle = onThemeChange(sync);
     sync();
     return node;
 }

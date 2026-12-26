@@ -17,6 +17,7 @@ import {openDiagram} from './ui/diagram-view.mjs';
 import {createTripPlanner, PREVIEW_COLOR} from './ui/trip.mjs';
 import {createConsole} from './ui/console.mjs';
 import {viewBox, lodForDistance} from './map/scene3d.mjs';
+import {currentPreference, cycleTheme, onThemeChange} from './theme.mjs';
 
 const RAIL_LOAD_DELAY_MS = 60;
 const ZOOM_EASE_MS = 70;
@@ -499,10 +500,31 @@ function scheduleHash() {
     }, HASH_DELAY_MS);
 }
 
+function themeToggleButton() {
+    const icons = {auto: '\u25D0\uFE0E', light: '\u2600\uFE0E', dark: '\u263E\uFE0E'};
+    const labels = {auto: 'themeAuto', light: 'themeLight', dark: 'themeDark'};
+    const next = {auto: 'light', light: 'dark', dark: 'auto'};
+    const node = button('', cycleTheme, 'icon theme-toggle');
+    const sync = () => {
+        const mode = currentPreference();
+        node.textContent = icons[mode];
+        const label = t('themeToggleTitle')
+            .replace('%s', t(labels[mode]))
+            .replace('%s', t(labels[next[mode]]));
+        node.title = label;
+        node.setAttribute('aria-label', label);
+    };
+    onThemeChange(sync);
+    sync();
+    return node;
+}
+
 function buildControls() {
     panel.replaceChildren();
     const header = element('div', undefined, 'panel-header');
-    header.append(element('h1', t('title')), button('☰', () => panel.classList.toggle('collapsed'), 'icon collapse'));
+    const headerActions = element('div', undefined, 'panel-actions');
+    headerActions.append(themeToggleButton(), button('☰', () => panel.classList.toggle('collapsed'), 'icon collapse'));
+    header.append(element('h1', t('title')), headerActions);
     panel.append(header);
     view.account = element('div', undefined, 'account');
     panel.append(view.account);
@@ -1279,6 +1301,10 @@ async function start() {
         panel.replaceChildren(element('h1', t('title')), element('p', t('webglUnavailable')));
         return;
     }
+    onThemeChange(() => {
+        renderer.setColorMode(view.colorMode);
+        view.mode3d?.api.setTheme();
+    });
     dispatcher = createDispatcher({t, dimension: () => view.dimension, onDone: () => refreshDispatch()});
     dispatchConsole = createConsole({
         t, state: () => view.dispatch, areas: () => view.areas, locate,
@@ -1343,8 +1369,9 @@ async function start() {
 }
 
 function buildLoginGate() {
-    panel.replaceChildren(element('h1', t('title')), element('p', t('loginRequired')));
-    panel.append(button(t('login'), openLogin));
+    const header = element('div', undefined, 'panel-header');
+    header.append(element('h1', t('title')), themeToggleButton());
+    panel.replaceChildren(header, element('p', t('loginRequired')), button(t('login'), openLogin));
     view.gate = true;
 }
 

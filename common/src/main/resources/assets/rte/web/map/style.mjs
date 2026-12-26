@@ -1,5 +1,6 @@
+import {themePalette} from '../theme.mjs';
+
 const TYPE_COLORS = {PLATFORM: '#FFB000', SIDING: '#3FA7FF', TURN_BACK: '#B36BFF'};
-const DEFAULT_RAIL = '#D0D0D0';
 
 export function hexColor(hex) {
     const value = parseInt(hex.slice(1), 16);
@@ -18,7 +19,7 @@ export function railColor(rail, mode) {
     if (mode === 'route' && Number.isFinite(rail.rc)) {
         return intColor(rail.rc, 1);
     }
-    return hexColor(TYPE_COLORS[rail.type] ?? DEFAULT_RAIL);
+    return hexColor(TYPE_COLORS[rail.type] ?? themePalette().defaultRail);
 }
 
 export function areaFill(color) {

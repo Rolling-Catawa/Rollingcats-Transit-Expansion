@@ -5,7 +5,8 @@
   "name": "Rollingcats Transit Expansion",
   "description": "RTE expands MTR 4.0 with advanced track geometry, construction tools, scripted resources, and ImGui interfaces.",
   "authors": [
-    "Rolling-Catawa"
+    "Rolling-Catawa",
+    "XiaoEliot"
   ],
   "contact": {
     "homepage": "https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/",

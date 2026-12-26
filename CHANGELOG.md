@@ -17,7 +17,7 @@ Release notes for Rollingcats Transit Expansion.
 - Grades can be entered in permille or degrees, for rail ends and for the pitch of straight nodes, and the rail settings show one as the other.
 - Cant can be entered in centimetres as well as degrees, based on 150 cm between the rail heads.
 - The suggested speed of a rail now follows the standard for ordinary railway sections, and when the rail has cant it is calculated from the actual cant at each point. Cant towards the inside of the curve raises it, cant towards the outside lowers it.
-- Live preview for the compound creator: while you hold it and point at a rail, every slice task is shown on that rail with the blocks that will be added, replaced and removed. The preview follows your edits and the direction you are facing. Rail modifier tasks are not previewed.
+- Live preview for the compound creator: while you hold it and point at a rail, every slice task is shown on that rail with the blocks that will be added, replaced and removed. The preview follows your edits and starts from the node you clicked first. Rail modifier tasks are not previewed.
 - Every option is now in the config screen, sorted into tabs, and hovering over an option shows its configuration key. The server options of a world can be changed there too by the owner of a single-player world or an operator with permission level 4.
 - Rotated collision boxes, like Create: rail and train collision boxes now follow the actual direction and slope of curved, diagonal and sloped track instead of being enlarged into axis-aligned blocks. You can walk right next to a diagonal train or rail without bumping into invisible corners, slide along diagonal walls, and stand on slopes without creeping downhill. Free consists get the same rotated body boxes: you can stand on the roof and the body blocks you, and the sides open while the consist is stopped so you can step in.
 - Manual driving follows train physics (`realisticManualDriving`, on by default): traction changes with notch and speed, and grades, curves and running resistance all affect speed. Every train parameter can be set per siding with `/rte trainphysics`.
@@ -37,6 +37,18 @@ Release notes for Rollingcats Transit Expansion.
 - Oversized block atlases no longer break resource reloads. When the block and item textures of all packs and mods would not fit, RTE shrinks only the largest textures, one power of two at a time and keeping their proportions, until the atlas fits within `atlasMaxSize` (16384 by default, capped by what the graphics card supports). The log lists which textures were shrunk. Not available on Minecraft 1.19.2, which stitches atlases differently.
 - Worlds from MTR 3 with ANTE keep their straight nodes: `mtrsteamloco:direct_node` blocks, items and block entities load as RTE straight nodes and keep their bound angle. ANTE eye candies are already taken over by MTR 4 itself.
 - ImGui on Android: RTE bundles an arm64 build of the ImGui native library and loads it on Android launchers such as FCL, so the ImGui panels open there instead of falling back to the classic screens.
+- A separate rail window on R: it lists every property of the rail you point at, changes apply at once, and your brush settings are neither read nor changed. The brush keeps its own window. Long rails can be picked and edited again.
+- Rigid catenary in the catenary planner: supports sit above the track nodes and on block centres of straight rails, so the beam follows the track. Portal frames and a truss along the track can be built with it for outdoor lines.
+- The online map has a light theme and follows the system by default. (#21)
+- The line voltage on the driver dashboards drops under traction and rises with regenerative braking.
+- Resource pack scripts can use `console.log` and `IScreen.ClothConfig2.newButtonCycleListEntry`.
+- Fixed the compound creator starting or ending away from the nodes: work starts at the node you click first and covers the whole rail.
+- Fixed a crash when clicking in the slice canvas after the canvas size had changed.
+- Fixed the grade, rating and straight lengths in the rail window not updating until it was reopened.
+- Fixed doors of some MTR 3 vehicles not opening visually when a car is made of several models.
+- Fixed MTR 3 OBJ parts drawn in the wrong place on Minecraft 1.21.1. (#16)
+- Fixed a new rail that the server rejected staying visible until you rejoined.
+- Fixed the time in the web dispatch console being reset while you were entering it.
 
 ### 中文
 
@@ -48,7 +60,7 @@ Release notes for Rollingcats Transit Expansion.
 - 坡度可按 ‰ 或角度输入，适用于轨道两端的坡度和直线节点的俯仰角，轨道设置窗口同时显示两种单位。
 - 超高可按厘米输入，以两侧轨头中心距 150 cm 与角度换算。
 - 建议速度改按铁路一般地段的标准估算；轨道设置超高后，根据各处的实际超高计算。向弯道内侧倾斜时建议速度提高，向外侧倾斜时降低。
-- 复合创建器即时预览：手持复合创建器并指向轨道时，沿该轨道显示全部切片任务的铺设结果，区分新增、替换和清除的方块。预览随编辑内容和视线方向更新。轨道修改器任务不显示预览。
+- 复合创建器即时预览：手持复合创建器并指向轨道时，沿该轨道显示全部切片任务的铺设结果，区分新增、替换和清除的方块。预览随编辑内容更新，并从先点击的节点开始。轨道修改器任务不显示预览。
 - 全部配置项已整理至配置界面并分页显示，将指针停留在选项上可查看对应的配置键。单人存档的所有者和具有 4 级权限的管理员还可以在界面中修改存档的服务端选项。
 - 斜向碰撞箱（类似 Create）：轨道和列车的碰撞箱现在会跟着弯道、斜线和坡道的实际走向与坡度旋转，不再被放大成横平竖直的方块。斜着的列车或轨道旁边可以贴着走，不会被看不见的角挡住；撞到斜墙会顺着墙滑开；站在坡上不会慢慢往下溜。碰撞箱预览也画成旋转后的形状。自由车组也有同样的斜向车身碰撞箱：车顶能站人、车身挡人，停稳时两侧打开可以走进车厢。
 - 手动驾驶按列车物理计算（`realisticManualDriving`，默认打开）：牵引力随档位和速度变化，坡道、曲线和运行阻力都会影响速度。所有列车参数都可以用 `/rte trainphysics` 按存车线单独设置。
@@ -68,6 +80,18 @@ Release notes for Rollingcats Transit Expansion.
 - 方块图集过大时不再导致资源重载失败。所有资源包和模组的方块、物品贴图拼不进图集时，RTE 只缩小最大的那些贴图，每次缩一半并保持原有比例，直到图集能放进 `atlasMaxSize` 之内（默认 16384，同时受显卡上限约束）。日志会列出被缩小的贴图。Minecraft 1.19.2 拼图集的方式不同，不支持这项功能。
 - MTR 3 + ANTE 的老存档保留直线节点：`mtrsteamloco:direct_node` 方块、物品和方块实体会作为 RTE 直线节点加载，已绑定的角度保持不变。ANTE 的装饰物由 MTR 4 自己接管。
 - 安卓上的 ImGui：RTE 附带 arm64 版的 ImGui 原生库，在 FCL 等安卓启动器上自动加载，ImGui 面板可以正常打开，不再退回旧界面。
+- 按 R 打开独立的“轨道编辑”窗口：直接列出所指轨道的全部属性，修改后立即生效，不读取也不改写刷子中的设置；刷子保留原有窗口。较长的轨道恢复可选取和编辑。
+- 接触网规划器支持刚性接触网：支撑点设在轨道节点上方和直线上的方块中心，汇流排与轨道走向一致；室外线路可同时架设门架和纵向桁架。
+- 在线地图新增浅色主题，默认跟随系统。(#21)
+- 司机仪表的网压随负载变化：牵引时下降，再生制动时上升。
+- 资源包脚本可使用 `console.log` 和 `IScreen.ClothConfig2.newButtonCycleListEntry`。
+- 修复复合创建器的起止位置偏离节点：现从先点击的节点开始，铺满整段轨道。
+- 修复画布尺寸改变后，在切片画布中点击导致的崩溃。
+- 修复轨道窗口中的坡度、评级和直线长度须重新打开才更新。
+- 修复部分 MTR 3 车辆的车厢由多个模型组成时，车门没有开启动画。
+- 修复 Minecraft 1.21.1 上 MTR 3 OBJ 车辆部件位置错误。(#16)
+- 修复被服务端拒绝的新建轨道在重新进入前仍然显示。
+- 修复网页调度台的世界时间在输入时被重置。
 
 ---
 

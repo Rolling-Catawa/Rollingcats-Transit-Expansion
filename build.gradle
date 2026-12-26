@@ -320,6 +320,36 @@ def sliceOutlineTests = tasks.register('sliceOutlineTests', Exec) {
     commandLine rtePython, rootProject.file('tests/slice_outline/run.py')
 }
 
+def sliceGridTests = tasks.register('sliceGridTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/slice_grid/run.py')
+}
+
+def sliceStationsTests = tasks.register('sliceStationsTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/slice_stations/run.py')
+}
+
+def curveRayTests = tasks.register('curveRayTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/curve_ray/run.py')
+}
+
+def rigidCatenaryTests = tasks.register('rigidCatenaryTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/rigid_catenary/run.py')
+}
+
+def versionOverlayTests = tasks.register('versionOverlayTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/version_overlays/run.py')
+}
+
 def legacyObjPositionTests = tasks.register('legacyObjPositionTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
@@ -427,7 +457,7 @@ tasks.register('collectJars', Copy) {
 
 tasks.register('verifyDistribution') {
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, gradeProfileTests, suggestedSpeedTests, trackUnitsTests, endStraightsTests, nodeCompromiseTests, curveHeightProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, sliceOutlineTests, legacyObjPositionTests, atlasBudgetTests, legacyIdAliasesTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, gradeProfileTests, suggestedSpeedTests, trackUnitsTests, endStraightsTests, nodeCompromiseTests, curveHeightProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, sliceOutlineTests, sliceGridTests, sliceStationsTests, curveRayTests, rigidCatenaryTests, versionOverlayTests, legacyObjPositionTests, atlasBudgetTests, legacyIdAliasesTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

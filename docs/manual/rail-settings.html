@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>轨道设置 · RTE 操作手册</title>
-<meta name="description" content="可通过以下两种方式打开“轨道设置”窗口：">
+<meta name="description" content="轨道设置分为两个窗口：">
 <link rel="stylesheet" href="../js/style.css">
 </head>
 <body>
@@ -61,11 +61,12 @@
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 轨道设置</div>
 <h1>轨道设置</h1>
 <h2 id="打开窗口">打开窗口</h2>
-<p>可通过以下两种方式打开“轨道设置”窗口：</p>
+<p>轨道设置分为两个窗口：</p>
 <ul>
-<li><strong>按键</strong>：将准星对准轨道的任意位置，按 <code>R</code> 键。</li>
-<li><strong>MTR 的“刷”</strong>：手持“刷”，潜行并右键点击轨道节点。节点连接多段轨道时，选中玩家所面向的一段。</li>
+<li><strong>“轨道编辑”窗口</strong>：将准星对准轨道的任意位置，按 <code>R</code> 键打开。窗口直接列出该轨道的全部属性，修改后立即生效，不读取也不改写刷子中的设置。</li>
+<li><strong>“轨道设置”窗口</strong>：手持 MTR 的“刷”，潜行并右键点击轨道节点打开，用于编辑刷子并将设置应用到其他轨道。节点连接多段轨道时，选中玩家所面向的一段。</li>
 </ul>
+<p>本手册中需要在“轨道设置”窗口勾选“应用……”的步骤，在“轨道编辑”窗口中无需勾选，直接修改对应项目即可。</p>
 <div class="warn">手持“刷”且<strong>未潜行时右键点击节点，会立即将刷子中的设置应用到轨道</strong>。仅需查看设置时，应保持潜行状态。</div>
 <p>修改已有轨道时，玩家与轨道最近点的距离不得超过 128 格，并须具有该位置的建造权限。修改被服务端拒绝时，屏幕上会显示原因，轨道恢复为修改前的状态。</p>
 <h2 id="窗口构成">窗口构成</h2>
@@ -78,7 +79,7 @@
 <li><strong>列车经过时写入</strong>与<strong>轨道脚本</strong>：参见<a href="train-data.html">列车数据写入</a>和<a href="mechanisms.html">轨道机构</a>。</li>
 </ol>
 <h2 id="轨道属性">轨道属性</h2>
-<p>每个项目前均有复选框。<strong>仅勾选的项目会写入轨道</strong>，未勾选的项目保持不变。</p>
+<p>在“轨道设置”窗口中，每个项目前均有复选框，<strong>仅勾选的项目会写入轨道</strong>，未勾选的项目保持不变。“轨道编辑”窗口不显示这些复选框。</p>
 <div class="tw"><table>
 <thead><tr><th>项目</th><th>说明</th></tr></thead>
 <tbody>

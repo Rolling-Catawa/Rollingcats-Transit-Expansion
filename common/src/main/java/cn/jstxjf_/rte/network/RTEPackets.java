@@ -46,6 +46,7 @@ public class RTEPackets {
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketRequestRailScript.class, PacketRequestRailScript::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketRailScriptContent.class, PacketRailScriptContent::new);
         cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketMechanismMessage.class, PacketMechanismMessage::new);
+        cn.jstxjf_.rte.bridge.network.RteNetwork.register(PacketRemoveClientRails.class, PacketRemoveClientRails::new);
         cn.jstxjf_.rte.RTE.REGISTRY.eventRegistry.registerPlayerJoin((minecraftServer, serverPlayerEntity) -> PacketVersionCheck.sendVersionCheckS2C((net.minecraft.server.level.ServerPlayer) serverPlayerEntity.data));
         cn.jstxjf_.rte.RTE.REGISTRY.eventRegistry.registerPlayerJoin((minecraftServer, serverPlayerEntity) -> PacketRailScriptSources.sendAll((net.minecraft.server.level.ServerPlayer) serverPlayerEntity.data));
     }

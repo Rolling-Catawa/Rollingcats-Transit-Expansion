@@ -94,6 +94,10 @@ public final class RailRebuildHelper {
         clientData.sync();
     }
 
+    public static void removeClientRail(String railId) {
+        removeClientRail(MinecraftClientData.getInstance().railIdMap.get(railId));
+    }
+
     public static void removeClientRail(Rail rail) {
         if (rail == null || !(((Object) rail) instanceof RailExtraSupplier extra)) {
             return;

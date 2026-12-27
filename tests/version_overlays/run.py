@@ -22,12 +22,16 @@ print('version overlays OK,', len(empty), 'classes disabled on 1.21.1')
 mixins = json.loads((repo / "common/src/main/resources/rte.mixins.json").read_text(encoding="utf-8"))
 assert "VehicleCarAccessor" in mixins["mixins"] and "VehicleCarAccessor" not in mixins["client"], "VehicleCarAccessor must be available on dedicated servers"
 
-# MTR 4.1.0-beta.2 uses distinct static and instance lambda targets. A wrong
-# alias can invalidate the entire legacy-resource class at transformation time.
-for filename,required,invalid in (
-    ("LegacyEndCarPriorityMixin.java", ("SEGMENT_LAMBDA_1", "PART_LAMBDA_0"), ("SEGMENT_LAMBDA_2", "PART_LAMBDA_4")),
-    ("LegacyObjSegmentReversalMixin.java", ("MODEL_LAMBDA_2",), ("MODEL_LAMBDA_1",)),
-    ("LegacyPlugDoorFixMixin.java", ("PART_LAMBDA_0",), ("PART_LAMBDA_4",)),
+# The Fabric and NeoForge artifacts have different lambda names for the same
+# signatures; every injection must match the descriptor and both loader aliases.
+for filename, pairs in (
+    ("LegacyEndCarPriorityMixin.java", (("SEGMENT_LAMBDA_1", "SEGMENT_LAMBDA_2", "lambda$convert$1", "lambda$convert$2", "SEGMENT_LAMBDA_DESCRIPTOR", 3), ("PART_LAMBDA_0", "PART_LAMBDA_4", "lambda$processModel$0", "lambda$processModel$4", "PART_LAMBDA_DESCRIPTOR", 1))),
+    ("LegacyObjSegmentReversalMixin.java", (("MODEL_LAMBDA_2", "MODEL_LAMBDA_1", "lambda$convert$2", "lambda$convert$1", "MODEL_LAMBDA_DESCRIPTOR", 2),)),
+    ("LegacyPlugDoorFixMixin.java", (("PART_LAMBDA_0", "PART_LAMBDA_4", "lambda$processModel$0", "lambda$processModel$4", "PART_LAMBDA_DESCRIPTOR", 2),)),
 ):
     source = (overlay / "cn/jstxjf_/rte/mixin" / filename).read_text(encoding="utf-8")
-    assert all(name in source for name in required) and all(name not in source for name in invalid), filename
+    for first, second, first_lambda, second_lambda, descriptor, count in pairs:
+        assert f'{first} = "{first_lambda}" + {descriptor};' in source, filename
+        assert f'{second} = "{second_lambda}" + {descriptor};' in source, filename
+        assert source.count("method = {" + first + ", " + second + "}") == count, filename
+print("1.21.1 legacy mixin loader aliases OK")

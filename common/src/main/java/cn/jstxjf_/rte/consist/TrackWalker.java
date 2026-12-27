@@ -76,6 +76,12 @@ public final class TrackWalker {
             final double length = graph.length(segment);
             double nearest = Double.POSITIVE_INFINITY;
             for (final Span span : others.getOrDefault(segment, List.of())) {
+                // Touching an occupied span behind us is not an obstruction when moving away.
+                if (span.to() - span.from() <= EPSILON
+                    || (towardEnd && span.to() <= offset + EPSILON)
+                    || (!towardEnd && span.from() >= offset - EPSILON)) {
+                    continue;
+                }
                 if (span.from() - EPSILON <= offset && offset <= span.to() + EPSILON) {
                     nearest = 0;
                 } else if (towardEnd && span.from() >= offset) {

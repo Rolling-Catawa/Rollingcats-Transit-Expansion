@@ -76,7 +76,7 @@ public final class FreeConsistService {
     public static void tick(ServerLevel level) {
         FreeConsistDrivers.keepAboard(level);
         final Dimension dimension = DIMENSIONS.get(key(level));
-        if (dimension == null || dimension.world.consists().isEmpty()) {
+        if (dimension == null) {
             return;
         }
         final Simulator simulator = simulator(level);
@@ -85,10 +85,12 @@ public final class FreeConsistService {
         }
         final boolean sync = ++dimension.ticks % SYNC_INTERVAL == 0;
         simulator.run(() -> {
-            if (!ensureGraph(dimension, simulator)) {
-                return;
+            if (!dimension.world.consists().isEmpty()) {
+                if (!ensureGraph(dimension, simulator)) {
+                    return;
+                }
+                dimension.world.step(STEP_SECONDS);
             }
-            dimension.world.step(STEP_SECONDS);
             if (sync) {
                 final String snapshot = snapshot(dimension, simulator);
                 level.getServer().execute(() -> {
@@ -181,7 +183,9 @@ public final class FreeConsistService {
             }
             final JsonArray cars = new JsonArray();
             TrackLocation carFront = consist.front();
-            for (final ConsistWorld.Car car : consist.cars()) {
+            for (int index = 0; index < consist.cars().size(); index++) {
+                final ConsistWorld.Car car = consist.cars().get(index);
+                final ConsistWorld.CarIdentity identity = consist.carIdentity(index);
                 final TrackLocation carRear = TrackWalker.advance(dimension.graph, carFront, -car.length()).location();
                 final Vector a = dimension.graph.position(carFront.segment(), carFront.offset());
                 final Vector b = dimension.graph.position(carRear.segment(), carRear.offset());
@@ -198,6 +202,8 @@ public final class FreeConsistService {
                 carJson.add("xyz", points);
                 carJson.addProperty("s", car.sidingId());
                 carJson.addProperty("i", car.carIndex());
+                carJson.addProperty("uid", identity.id());
+                carJson.addProperty("rev", identity.reversed());
                 if (!car.parts().isEmpty()) {
                     final JsonObject parts = new JsonObject();
                     car.parts().forEach(parts::addProperty);
@@ -217,10 +223,10 @@ public final class FreeConsistService {
                 }
                 final JsonArray bogies = new JsonArray();
                 for (final double distance : bogieDistances(simulator, car)) {
-                    final TrackLocation centre = TrackWalker.advance(dimension.graph, carFront, -distance).location();
+                    final TrackLocation centre = TrackWalker.advance(dimension.graph, carFront, -(identity.reversed() ? car.length() - distance : distance)).location();
                     final TrackLocation ahead = TrackWalker.advance(dimension.graph, centre, BOGIE_SPAN).location();
                     final TrackLocation behind = TrackWalker.advance(dimension.graph, centre, -BOGIE_SPAN).location();
-                    for (final TrackLocation point : new TrackLocation[]{ahead, behind}) {
+                    for (final TrackLocation point : identity.reversed() ? new TrackLocation[]{behind, ahead} : new TrackLocation[]{ahead, behind}) {
                         final Vector position = dimension.graph.position(point.segment(), point.offset());
                         bogies.add(position.x());
                         bogies.add(position.y());

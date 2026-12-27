@@ -14,6 +14,24 @@ public final class LegacyObjPositionsTest {
         same("MTR 4.1 mirror lands where NTE puts it", nte(true, 480, -16, 3, 5), stored(true, LegacyObjPositions.ofSingleFlip(480, -16, true, false), 3, 5));
         same("MTR 4.1 plain lands where NTE puts it", nte(false, 160, -16, 3, 5), stored(false, LegacyObjPositions.ofSingleFlip(160, -16, false, false), 3, 5));
         check("MTR 4.1 mirrored part on a reversed car keeps the MTR conversion", LegacyObjPositions.ofSingleFlip(480, -16, true, true) == null);
+        // Non-zero longitudinal position on a middle-only body part. Before the
+        // 4.1 single-flip fix, an unchanged stored z landed on the opposite end.
+        same("longitudinal middle-body offset survives the 4.1 transform",
+            new double[]{3, 229}, stored(false, LegacyObjPositions.ofSingleFlip(0, 224, false, false), 3, 5));
+        same("reversed position remains symmetric in 4.1",
+            new double[]{-3, -229}, stored(true, LegacyObjPositions.ofSingleFlip(0, 224, false, true), 3, 5));
+        for (final String sample : args) {
+            final String[] pair = sample.split(",");
+            final double x = Double.parseDouble(pair[0]);
+            final double z = Double.parseDouble(pair[1]);
+            same("local middle-only part", nte(false, x, z, 3, 5),
+                stored(false, LegacyObjPositions.ofSingleFlip(x, z, false, false), 3, 5));
+            same("local middle-only part reversed", new double[]{-3-x, -5-z},
+                stored(true, LegacyObjPositions.ofSingleFlip(x, z, false, true), 3, 5));
+        }
+        if (args.length > 0) {
+            System.out.println("Verified " + args.length + " local non-mirrored middle-only placements in both orientations");
+        }
         if (failures > 0) {
             System.out.println("LegacyObjPositionsTest " + failures + " FAILED");
             System.exit(1);

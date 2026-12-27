@@ -5,7 +5,7 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
-## 1.1.0（开发中）
+## 1.1.0-beta.1
 
 ### English
 
@@ -31,24 +31,33 @@ Release notes for Rollingcats Transit Expansion.
 - Horn and more parts: drivers sound the horn with H. The default horn is RTE's own two-tone horn, and resource packs can give each vehicle its own horn sound. The driver console can work a part on one car or on the whole train, and vehicles can declare wipers, cab lights, sunblinds and bells as parts.
 - Redrawn driver dashboards: the metro desk and the DMI are drawn in high resolution with Noto Sans and full anti-aliasing. The DMI lays out the speedometer, a planning area with the limits and grade ahead, door and pantograph states for every car and live train data (traction and brake force, brake cylinder, brake pipe, line current, mass, consist and grade) on one screen.
 - Coupling and uncoupling: free consists couple when they meet at up to 5 km/h, head on or from behind, and bounce apart in faster collisions. `/rte consist uncouple` splits a consist between any two cars.
+- Fixed car position interpolation and orientation across coupling and uncoupling, contact at rail junctions, and stale rendering after removing the last free consist.
+- Fixed free-consist vehicle snapshots on dedicated servers. Transferring driving control now revokes the previous driver immediately, and disconnected players, spectators and flying players no longer retain obsolete riding or driving sessions.
+- Beta limitation: free consists do not share occupancy protection with timetable trains; use separate tracks.
 - Unpowered rolling: free consists roll down grades, coast against running resistance and curve resistance, and stop at buffers.
 - Switches for free consists: at each junction a free consist takes the branch the switch is set to (straight on by default). Switches can be thrown with `/rte switch`, by sneak-clicking a junction node with the rail path editor (arrows show the setting while you hold it), by clicking a junction on the online map, or from the cab with the arrow keys or the driver console buttons before reaching it. A switch with a train on it cannot be thrown.
 - JavaScript API for car crowding: scripts can read how full each car is.
 - Oversized block atlases no longer break resource reloads. When the block and item textures of all packs and mods would not fit, RTE shrinks only the largest textures, one power of two at a time and keeping their proportions, until the atlas fits within `atlasMaxSize` (16384 by default, capped by what the graphics card supports). The log lists which textures were shrunk. Not available on Minecraft 1.19.2, which stitches atlases differently.
 - Worlds from MTR 3 with ANTE keep their straight nodes: `mtrsteamloco:direct_node` blocks, items and block entities load as RTE straight nodes and keep their bound angle. ANTE eye candies are already taken over by MTR 4 itself.
-- ImGui on Android: RTE bundles an arm64 build of the ImGui native library and loads it on Android launchers such as FCL, so the ImGui panels open there instead of falling back to the classic screens.
+- ImGui on Android: RTE bundles an arm64 build of the ImGui native library for Android launchers such as FCL. Actual launcher compatibility still needs testing.
 - A separate rail window on R: it lists every property of the rail you point at, changes apply at once, and your brush settings are neither read nor changed. The brush keeps its own window. Long rails can be picked and edited again.
 - Rigid catenary in the catenary planner: supports sit above the track nodes and on block centres of straight rails, so the beam follows the track. Portal frames and a truss along the track can be built with it for outdoor lines.
 - The online map has a light theme and follows the system by default. (#21)
 - The line voltage on the driver dashboards drops under traction and rises with regenerative braking.
-- Resource pack scripts can use `console.log` and `IScreen.ClothConfig2.newButtonCycleListEntry`.
+- Resource pack scripts can use `console.log` and, with Cloth Config installed, `IScreen.ClothConfig2.newButtonListEntry` and `newButtonCycleListEntry`.
+- Refresh the player's position when stepping onto or off a gangway without applying the same movement twice. (#11)
+- Fixed outdated gangway policy caches during resource registration and retained required vehicle metadata when delegating scripts to JCM.
+- Improved compatibility with JCM when several add-ons register scripting objects; unknown objects no longer interrupt detection of supported entries.
+- Fixed MTR 3 vehicle OBJ part placement on Minecraft 1.21.1; specific packs still need player retesting. (#16)
+- Fixed legacy vehicle resource registration failing on MTR 4.1.0-beta.2. Some legacy OBJ rendering and JS callbacks on 1.21.1 still need verification; this build remains experimental.
 - Fixed the compound creator starting or ending away from the nodes: work starts at the node you click first and covers the whole rail.
 - Fixed a crash when clicking in the slice canvas after the canvas size had changed.
 - Fixed the grade, rating and straight lengths in the rail window not updating until it was reopened.
 - Fixed doors of some MTR 3 vehicles not opening visually when a car is made of several models.
-- Fixed MTR 3 OBJ parts drawn in the wrong place on Minecraft 1.21.1. (#16)
 - Fixed a new rail that the server rejected staying visible until you rejoined.
 - Fixed the time in the web dispatch console being reset while you were entering it.
+
+- The network protocol has changed. Update both the client and server; back up your world before upgrading from 1.0.0.
 
 ### 中文
 
@@ -74,24 +83,33 @@ Release notes for Rollingcats Transit Expansion.
 - 鸣笛与更多部件：司机按 H 鸣笛，默认是 RTE 自带的原创双音风笛，资源包可以给每种车单独指定鸣笛声音。司机台可以只操作某一节车，也可以操作整列车；车辆还可以声明雨刷、司机室灯、遮阳帘和电铃等部件。
 - 重新绘制的司机仪表：地铁司机台和 DMI 改为用 Noto Sans 高分辨率绘制，全部抗锯齿。DMI 在一屏内同时显示速度表、带前方限速和坡度的规划区、每节车的车门和受电弓状态，以及实时列车数据（牵引力、制动力、制动缸、列车管、网流、总质量、编组和坡度）。
 - 连挂与摘钩：自由车组以 5 km/h 以内相遇时自动连挂（追尾或迎面都可以），更快相撞时互相弹开；`/rte consist uncouple` 可以在任意两节车厢之间摘开。
+- 修复连挂和摘钩后的车厢插值、朝向、轨道节点处接触以及最后一列自由车组的残影。
+- 修复专用服务端自由车组的车型同步；司机接管时立即撤销原司机的驾驶权，断线、旁观或飞行时不再残留过期的驾驶和乘坐状态。
+- Beta 版限制：自由车组与时刻表列车尚未共享占用防护，请分线运行。
 - 无动力溜行：自由车组会顺坡溜行，惰行时受运行阻力和曲线阻力减速，到车挡停下。
 - 自由车组的道岔：每个岔口按道岔开向通过，默认开直股。可以用 `/rte switch` 扳道，可以拿轨道路径编辑器潜行右键岔心节点（手持时显示开向箭头），可以在在线地图上点岔口，也可以在驾驶室里用方向键或司机台按钮扳前方的道岔。道岔上有车时不能扳动。
 - 车厢拥挤度 JS API：脚本可以读取每节车厢的拥挤程度。
 - 方块图集过大时不再导致资源重载失败。所有资源包和模组的方块、物品贴图拼不进图集时，RTE 只缩小最大的那些贴图，每次缩一半并保持原有比例，直到图集能放进 `atlasMaxSize` 之内（默认 16384，同时受显卡上限约束）。日志会列出被缩小的贴图。Minecraft 1.19.2 拼图集的方式不同，不支持这项功能。
 - MTR 3 + ANTE 的老存档保留直线节点：`mtrsteamloco:direct_node` 方块、物品和方块实体会作为 RTE 直线节点加载，已绑定的角度保持不变。ANTE 的装饰物由 MTR 4 自己接管。
-- 安卓上的 ImGui：RTE 附带 arm64 版的 ImGui 原生库，在 FCL 等安卓启动器上自动加载，ImGui 面板可以正常打开，不再退回旧界面。
+- 安卓上的 ImGui：RTE 附带 arm64 版的 ImGui 原生库，面向 FCL 等安卓启动器。仍待安卓实机确认。
 - 按 R 打开独立的“轨道编辑”窗口：直接列出所指轨道的全部属性，修改后立即生效，不读取也不改写刷子中的设置；刷子保留原有窗口。较长的轨道恢复可选取和编辑。
 - 接触网规划器支持刚性接触网：支撑点设在轨道节点上方和直线上的方块中心，汇流排与轨道走向一致；室外线路可同时架设门架和纵向桁架。
 - 在线地图新增浅色主题，默认跟随系统。(#21)
 - 司机仪表的网压随负载变化：牵引时下降，再生制动时上升。
-- 资源包脚本可使用 `console.log` 和 `IScreen.ClothConfig2.newButtonCycleListEntry`。
+- 资源包脚本可使用 `console.log`，安装 Cloth Config 后还可使用 `IScreen.ClothConfig2.newButtonListEntry` 和 `newButtonCycleListEntry`。
+- 进出贯通道时立即更新玩家位置，避免同一帧重复计算行走距离。（#11）
+- 修复资源注册时风挡判断缓存未刷新的问题；交由 JCM 执行脚本时仍会加载必要的车辆资料。
+- 改善 JCM 与其他附属的脚本兼容性，未知脚本对象不再中断其他受支持对象的检测。
+- 修复 Minecraft 1.21.1 下 MTR 3 OBJ 车辆部件的位置计算，具体资源包仍待玩家复测。（#16）
+- 修复 MTR 4.1.0-beta.2 下旧版车辆资源无法注册的问题。1.21.1 的部分旧版 OBJ 显示和 JS 回调仍待验证，该版本为实验性支持。
 - 修复复合创建器的起止位置偏离节点：现从先点击的节点开始，铺满整段轨道。
 - 修复画布尺寸改变后，在切片画布中点击导致的崩溃。
 - 修复轨道窗口中的坡度、评级和直线长度须重新打开才更新。
 - 修复部分 MTR 3 车辆的车厢由多个模型组成时，车门没有开启动画。
-- 修复 Minecraft 1.21.1 上 MTR 3 OBJ 车辆部件位置错误。(#16)
 - 修复被服务端拒绝的新建轨道在重新进入前仍然显示。
 - 修复网页调度台的世界时间在输入时被重置。
+- 网络协议已更新，客户端与服务端需同时更新；从 1.0.0 升级前请备份存档。
+
 
 ---
 

@@ -17,7 +17,18 @@ public final class FreeConsistDrivers {
     }
 
     public static void drive(ServerPlayer player, long consistId, int cabEnd, HandleState handle) {
-        DRIVERS.values().removeIf(session -> session.consistId == consistId);
+        // Revoke the displaced driver's client HUD/control along with the server lease.
+        for (final Map.Entry<UUID, Session> entry : DRIVERS.entrySet()) {
+            if (entry.getValue().consistId == consistId && !entry.getKey().equals(player.getUUID())
+                    && DRIVERS.remove(entry.getKey(), entry.getValue())) {
+                final net.minecraft.server.MinecraftServer server = player.getServer();
+                final ServerPlayer previous = server == null ? null : server.getPlayerList().getPlayer(entry.getKey());
+                if (previous != null) {
+                    cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(previous,
+                        new PacketConsistControl(PacketConsistControl.DRIVING, 0, 0));
+                }
+            }
+        }
         final int end = cabEnd < 0 ? -1 : 1;
         DRIVERS.put(player.getUUID(), new Session(consistId, end));
         cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, new PacketConsistControl(PacketConsistControl.DRIVING, consistId,
@@ -31,10 +42,20 @@ public final class FreeConsistDrivers {
         cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, new PacketConsistControl(PacketConsistControl.DRIVING, 0, 0));
     }
 
+    // Called on disconnect and login. A new connection must never inherit an old lease.
+    public static void clearSession(ServerPlayer player) {
+        DRIVERS.remove(player.getUUID());
+        RIDERS.remove(player.getUUID());
+    }
+
     public static void keepAboard(net.minecraft.server.level.ServerLevel level) {
         if (DRIVERS.isEmpty() && RIDERS.isEmpty()) {
             return;
         }
+        // A disconnected player cannot retain an authoritative driving or riding session.
+        final net.minecraft.server.players.PlayerList online = level.getServer().getPlayerList();
+        DRIVERS.keySet().removeIf(uuid -> online.getPlayer(uuid) == null);
+        RIDERS.keySet().removeIf(uuid -> online.getPlayer(uuid) == null);
         for (final ServerPlayer player : level.players()) {
             if (DRIVERS.containsKey(player.getUUID()) || RIDERS.containsKey(player.getUUID())) {
                 player.fallDistance = 0;

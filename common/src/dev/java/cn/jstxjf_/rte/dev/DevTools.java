@@ -32,6 +32,10 @@ public final class DevTools implements DevExtensions.Hooks {
             testBuilder.then("deploy", deployBuilder -> deployBuilder.executes(context -> runOnSimulator(context, TestNetwork::deploy)));
             testBuilder.then("physics", physicsBuilder -> physicsBuilder.executes(context -> runOnSimulator(context, PhysicsProbe::run)));
             testBuilder.then("graph", graphBuilder -> graphBuilder.executes(context -> runOnSimulator(context, GraphProbe::run)));
+            testBuilder.then("release", releaseBuilder -> {
+                releaseBuilder.then("prepare", builder -> builder.executes(context -> ReleaseProbe.run(context, false)));
+                releaseBuilder.then("check", builder -> builder.executes(context -> ReleaseProbe.run(context, true)));
+            });
         });
     }
 

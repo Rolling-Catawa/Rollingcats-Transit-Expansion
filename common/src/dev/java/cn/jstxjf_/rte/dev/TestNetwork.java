@@ -483,7 +483,14 @@ public final class TestNetwork {
             }
         }
         if (cars.isEmpty()) {
-            return "no existing siding with a train type to copy";
+            if (!Boolean.getBoolean("rte.releaseProbe")) return "no existing siding with a train type to copy";
+            for (int i = 0; i < 4; i++) {
+                //#if MC>=12101
+                //$$ cars.add(new VehicleCar("rte-probe", 20, 3, 100, -6, 6, 0, 0));
+                //#else
+                cars.add(new VehicleCar("rte-probe", 20, 3, -6, 6, 0, 0));
+                //#endif
+            }
         }
         final UpdateDataRequest railRequest = new UpdateDataRequest(simulator);
         for (final RailSpec spec : rails) {

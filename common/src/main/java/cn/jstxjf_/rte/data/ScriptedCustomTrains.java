@@ -85,14 +85,14 @@ public class ScriptedCustomTrains {
         loadDeclaredParts(officialResources);
         loadDeclaredParts(pendingResources);
 
-        if (cn.jstxjf_.rte.util.JcmCompat.shouldDisableRteJs()) {
-            RTE.LOGGER.info("[ScriptedCustomTrains] RTE JS disabled by user choice (JCM detected), skipping custom train scripts");
-            return;
+        final boolean loadScripts = !cn.jstxjf_.rte.util.JcmCompat.shouldDisableRteJs();
+        if (!loadScripts) {
+            RTE.LOGGER.info("[ScriptedCustomTrains] JCM owns train scripts; retaining legacy vehicle and gangway metadata");
         }
 
         Set<String> loadedTrainIds = new LinkedHashSet<>();
-        loadCustomTrains(resourceManager, officialResources, loadedTrainIds, false);
-        loadCustomTrains(resourceManager, pendingResources, loadedTrainIds, true);
+        loadCustomTrains(resourceManager, officialResources, loadedTrainIds, loadScripts);
+        loadCustomTrains(resourceManager, pendingResources, loadedTrainIds, loadScripts);
 
         GangwayPolicy.report();
         LegacyVehicleRegistry.report();
@@ -252,12 +252,12 @@ public class ScriptedCustomTrains {
         ResourceManager resourceManager,
         List<Map.Entry<ResourceLocation, Resource>> resources,
         Set<String> loadedTrainIds,
-        boolean skipDuplicates
+        boolean loadScripts
     ) {
         for (Map.Entry<ResourceLocation, Resource> entry : resources) {
             try (InputStream is = entry.getValue().open()) {
                 JsonObject root = JsonParser.parseString(IOUtils.toString(is, StandardCharsets.UTF_8)).getAsJsonObject();
-                if (root.has("vehicles") && root.has("vehicleScripts")) {
+                if (loadScripts && root.has("vehicles") && root.has("vehicleScripts")) {
                     loadMtr4VehicleScripts(resourceManager, root, loadedTrainIds);
                 }
                 if (!root.has("custom_trains")) continue;
@@ -274,10 +274,6 @@ public class ScriptedCustomTrains {
                             return;
                         }
 
-                        final String packEngineName = jsonObject.has("engine") ? jsonObject.get("engine").getAsString() : "";
-                        ScriptHolderBase scriptContext = new ScriptHolderClient(
-                            cn.jstxjf_.rte.scripting.engine.ScriptEnginePolicy.resolve(
-                                trainEntry.getKey(), cn.jstxjf_.rte.ClientConfig.scriptEngine, packEngineName));
                         Map<ResourceLocation, String> scripts = new LinkedHashMap<>();
                         if (jsonObject.has("script_texts")) {
                             JsonArray scriptTexts = jsonObject.get("script_texts").getAsJsonArray();
@@ -295,6 +291,17 @@ public class ScriptedCustomTrains {
                             }
                         }
                         GangwayPolicy.recordScriptSources(trainId, scripts.values());
+                        // Discover declarative metadata and connection ownership even
+                        // when the user delegates script execution to JCM.
+                        if (!loadScripts) {
+                            loadedTrainIds.add(trainId);
+                            return;
+                        }
+                        final String packEngineName = jsonObject.has("engine") ? jsonObject.get("engine").getAsString() : "";
+                        ScriptHolderBase scriptContext = new ScriptHolderClient(
+                            cn.jstxjf_.rte.scripting.engine.ScriptEnginePolicy.resolve(
+                                trainEntry.getKey(), cn.jstxjf_.rte.ClientConfig.scriptEngine, packEngineName));
+
                         scriptContext.load("Train " + trainEntry.getKey(), "Train", resourceManager, scripts, jsonObject, trainEntry.getKey(), "create", "render", "dispose", "use");
                         registerScript(trainId, scriptContext);
                         loadedTrainIds.add(trainId);

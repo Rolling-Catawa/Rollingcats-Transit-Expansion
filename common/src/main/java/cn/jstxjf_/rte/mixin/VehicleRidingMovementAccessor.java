@@ -7,6 +7,11 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(value = VehicleRidingMovement.class, remap = false)
 public interface VehicleRidingMovementAccessor {
 
+    @Accessor(value = "isOnGangway", remap = false)
+    static boolean rte$isOnGangway() {
+        throw new AssertionError();
+    }
+
     @Accessor(value = "ridingVehicleId", remap = false)
     static long rte$getRidingVehicleId() {
         throw new AssertionError();

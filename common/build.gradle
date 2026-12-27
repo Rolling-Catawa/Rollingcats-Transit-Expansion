@@ -15,6 +15,9 @@ dependencies {
     
     modCompileOnly "net.fabricmc.fabric-api:fabric-api:${rootProject.rteDeps.fabricApi}"
     modCompileOnly "${rootProject.rteDeps.mtr}"
+    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:${rootProject.rteDeps.clothConfig}") {
+        transitive = false
+    }
     
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     

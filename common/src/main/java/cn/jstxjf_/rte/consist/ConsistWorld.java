@@ -19,6 +19,7 @@ public final class ConsistWorld {
     private TrackGraph graph;
     private final List<FreeConsist> consists = new ArrayList<>();
     private long nextId = 1;
+    private long nextCarId = 1;
 
     public ConsistWorld(TrackGraph graph) {
         this.graph = graph;
@@ -43,6 +44,11 @@ public final class ConsistWorld {
     public FreeConsist add(long id, List<Car> cars, TrackLocation front, double speed, Traits traits) {
         nextId = Math.max(nextId, id + 1);
         final FreeConsist consist = new FreeConsist(id, cars, front, speed, traits);
+        final List<CarIdentity> identities = new ArrayList<>();
+        for (int i = 0; i < cars.size(); i++) {
+            identities.add(new CarIdentity(nextCarId++, false));
+        }
+        consist.identities = List.copyOf(identities);
         consists.add(consist);
         return consist;
     }
@@ -72,8 +78,11 @@ public final class ConsistWorld {
         final List<Car> leading = List.copyOf(consist.cars.subList(0, index));
         final List<Car> trailing = List.copyOf(consist.cars.subList(index, consist.cars.size()));
         final TrackLocation cutFront = TrackWalker.advance(graph, consist.front, -length(leading)).location();
+        final List<CarIdentity> cutIdentities = List.copyOf(consist.identities.subList(index, consist.identities.size()));
+        consist.identities = List.copyOf(consist.identities.subList(0, index));
         consist.cars = leading;
         final FreeConsist cut = new FreeConsist(nextId++, trailing, cutFront, consist.speed, consist.traits);
+        cut.identities = cutIdentities;
         consists.add(cut);
         return cut;
     }
@@ -114,7 +123,7 @@ public final class ConsistWorld {
                 hit = other;
             }
         }
-        if (hit == null || Math.abs(move) <= gap) {
+        if (hit == null || Math.abs(move) < gap) {
             final TrackWalker.Move leading = TrackWalker.advance(graph, lead, Math.abs(move));
             final double allowed = ahead ? leading.travelled() : -leading.travelled();
             final TrackWalker.Move result = TrackWalker.advance(graph, consist.front, allowed);
@@ -125,6 +134,10 @@ public final class ConsistWorld {
         consist.front = TrackWalker.advance(graph, consist.front, ahead ? gap : -gap).location();
         final TrackLocation contact = TrackWalker.advance(graph, lead, gap).location();
         final boolean hitFront = same(contact, hit.front);
+        if (!hitFront && !same(contact, hit.rear(graph))) {
+            consist.speed = 0;
+            return;
+        }
         final boolean sameDirection = !hitFront;
         final double ours = Math.abs(speed);
         final double theirs = sameDirection == ahead ? hit.speed : -hit.speed;
@@ -152,6 +165,27 @@ public final class ConsistWorld {
     private void couple(FreeConsist consist, FreeConsist hit, boolean ahead, boolean hitFront, double sharedSpeed) {
         final List<Car> theirs = new ArrayList<>(hit.cars);
         final List<Car> joined = new ArrayList<>();
+        final List<CarIdentity> theirIdentities = new ArrayList<>(hit.identities);
+        if (ahead == hitFront) {
+            Collections.reverse(theirIdentities);
+            // Door commands are expressed in consist-relative directions; retain the
+            // physical door state when a car is joined facing the opposite way.
+            for (Car car : theirs) {
+                final Double left = car.parts().remove(PartRules.DOOR_LEFT);
+                final Double right = car.parts().remove(PartRules.DOOR_RIGHT);
+                if (left != null) car.parts().put(PartRules.DOOR_RIGHT, left);
+                if (right != null) car.parts().put(PartRules.DOOR_LEFT, right);
+            }
+            theirIdentities.replaceAll(identity -> new CarIdentity(identity.id(), !identity.reversed()));
+        }
+        final List<CarIdentity> joinedIdentities = new ArrayList<>();
+        if (ahead) {
+            joinedIdentities.addAll(theirIdentities);
+            joinedIdentities.addAll(consist.identities);
+        } else {
+            joinedIdentities.addAll(consist.identities);
+            joinedIdentities.addAll(theirIdentities);
+        }
         if (ahead) {
             if (hitFront) {
                 Collections.reverse(theirs);
@@ -170,6 +204,7 @@ public final class ConsistWorld {
         }
         consist.traits = Traits.merge(consist.traits, consist.poweredCars(), hit.traits, hit.poweredCars());
         consist.cars = List.copyOf(joined);
+        consist.identities = List.copyOf(joinedIdentities);
         consists.remove(hit);
     }
 
@@ -181,8 +216,26 @@ public final class ConsistWorld {
         return spans;
     }
 
-    private static boolean same(TrackLocation a, TrackLocation b) {
-        return a.segment().equals(b.segment()) && Math.abs(a.offset() - b.offset()) < MATCH;
+    private boolean same(TrackLocation a, TrackLocation b) {
+        if (a.segment().equals(b.segment())) {
+            return Math.abs(a.offset() - b.offset()) < MATCH;
+        }
+        // A shared node can be represented by either connected segment's endpoint.
+        for (boolean atEnd : new boolean[]{false, true}) {
+            if (Math.abs(a.offset() - (atEnd ? graph.length(a.segment()) : 0)) >= MATCH) {
+                continue;
+            }
+            for (TrackGraph.Link link : graph.links(a.segment(), atEnd)) {
+                if (link.segment().equals(b.segment())
+                    && Math.abs(b.offset() - (link.enterAtStart() ? 0 : graph.length(b.segment()))) < MATCH) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public record CarIdentity(long id, boolean reversed) {
     }
 
     private static double length(List<Car> cars) {
@@ -227,6 +280,7 @@ public final class ConsistWorld {
 
         private final long id;
         private List<Car> cars;
+        private List<CarIdentity> identities;
         private TrackLocation front;
         private double speed;
         private double powerShare;
@@ -250,6 +304,16 @@ public final class ConsistWorld {
 
         public List<Car> cars() {
             return cars;
+        }
+
+        public CarIdentity carIdentity(int index) {
+            return identities.get(index);
+        }
+
+        void restoreCarOrientation(int index, boolean reversed) {
+            final List<CarIdentity> restored = new ArrayList<>(identities);
+            restored.set(index, new CarIdentity(restored.get(index).id(), reversed));
+            identities = List.copyOf(restored);
         }
 
         public TrackLocation front() {

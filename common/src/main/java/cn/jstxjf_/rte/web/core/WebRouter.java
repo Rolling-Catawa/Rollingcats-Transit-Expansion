@@ -9,7 +9,7 @@ public final class WebRouter {
     private static final Map<String, WebRoute.Kind> GLOBAL_ROUTES = Map.of("api/info", WebRoute.Kind.INFO, "api/session", WebRoute.Kind.SESSION,
         "api/login", WebRoute.Kind.LOGIN, "api/logout", WebRoute.Kind.LOGOUT, "api/dispatch", WebRoute.Kind.DISPATCH, "api/audit", WebRoute.Kind.AUDIT);
     private static final Map<String, WebRoute.Kind> DIMENSION_ROUTES = Map.of("dispatch", WebRoute.Kind.DISPATCH_STATE, "search", WebRoute.Kind.SEARCH,
-        "history", WebRoute.Kind.HISTORY, "players", WebRoute.Kind.PLAYERS);
+        "history", WebRoute.Kind.HISTORY, "players", WebRoute.Kind.PLAYERS, "switches", WebRoute.Kind.SWITCHES);
 
     private WebRouter() {
     }

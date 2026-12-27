@@ -68,6 +68,7 @@ public final class WebSnapshotService {
         if (level.getGameTime() % INTERVAL_TICKS != 0) {
             return;
         }
+        cn.jstxjf_.rte.data.FreeConsistService.warmSwitches(level);
         if (!isActive() && !cn.jstxjf_.rte.RTEConfig.crossingInterlock && BUILT.contains(dimensionKey(level))) {
             return;
         }

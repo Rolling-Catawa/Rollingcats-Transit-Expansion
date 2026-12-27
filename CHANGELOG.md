@@ -5,6 +5,114 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
+## 1.1.0-beta.1
+
+### English
+
+- Grade at the nodes: a rail can keep the grade of the rail before it instead of starting level. The rail settings show the grade at both nodes, and when two rails disagree you choose which one the node follows.
+- The online map uses its own drop-down lists, switches, sliders, number fields and confirmation dialogs, so they look and behave the same in every browser. (#20)
+- Straight lengths at the ends of a rail are shown while connecting, in the rail settings and in the straight node window, so you can see when a curve does not use the whole rail.
+- Compromise buttons: a straight node can turn itself so that the tightest curve among its rails is as wide as possible, and two rails that meet at different grades can be given one grade in between.
+- Vertical curve radius on automatic Bezier rails, including rails between free nodes: the plan of the curve stays, both ends keep the grade of their nodes and the grade changes with the radius you enter. 0 keeps the original height. A radius that was already stored on such a rail had no effect before and now takes effect.
+- Grades can be entered in permille or degrees, for rail ends and for the pitch of straight nodes, and the rail settings show one as the other.
+- Cant can be entered in centimetres as well as degrees, based on 150 cm between the rail heads.
+- The suggested speed of a rail now follows the standard for ordinary railway sections, and when the rail has cant it is calculated from the actual cant at each point. Cant towards the inside of the curve raises it, cant towards the outside lowers it.
+- Live preview for the compound creator: while you hold it and point at a rail, every slice task is shown on that rail with the blocks that will be added, replaced and removed. The preview follows your edits and starts from the node you clicked first. Rail modifier tasks are not previewed.
+- Every option is now in the config screen, sorted into tabs, and hovering over an option shows its configuration key. The server options of a world can be changed there too by the owner of a single-player world or an operator with permission level 4.
+- Rotated collision boxes, like Create: rail and train collision boxes now follow the actual direction and slope of curved, diagonal and sloped track instead of being enlarged into axis-aligned blocks. You can walk right next to a diagonal train or rail without bumping into invisible corners, slide along diagonal walls, and stand on slopes without creeping downhill. Free consists get the same rotated body boxes: you can stand on the roof and the body blocks you, and the sides open while the consist is stopped so you can step in.
+- Manual driving follows train physics (`realisticManualDriving`, on by default): traction changes with notch and speed, and grades, curves and running resistance all affect speed. Every train parameter can be set per siding with `/rte trainphysics`.
+- ATP for manual driving: the permitted speed follows the line speed, lower limits ahead and the next point the train must stop at. A few km/h over only warns, more applies the service brake, far over applies the emergency brake.
+- A reverser handle (key N by default): forward, neutral and reverse, changed only at a standstill. Timetabled trains reverse at up to 10 km/h for up to 50 m per move, and not when another train is within 30 m behind.
+- A driver dashboard in two skeuomorphic styles you can switch between, a metro desk and a high-speed DMI: speed with the permitted and target speeds, notch, reverser, ATP state and the switch ahead.
+- A driver console (V by default): drag the master controller handle, click the reverser knob and the switch buttons with the mouse.
+- Free consists: trains that leave the timetable and run anywhere on the track. Spawn one from the MTR siding screen with one click, right-click a car with a driver key to take the cab, and sneak-right-click a car to uncouple or remove. Standing on a car floor or roof carries you along, the sides open at a standstill so you can step on and off, and walking out of the cab stops driving. Server operators can also use `/rte consist` commands. They are drawn with their own vehicle models and play their motor and running sounds, saved with the world and shown to every player.
+- Train Sim World style driving for free consists: holding a key moves the handle smoothly instead of stepping notches, with a short pause at the zero and brake positions. Simple mode uses one combined power and brake handle that brakes at once; expert mode (J at a standstill) splits the power handle from the brake handle (' and ; by default), and the brake builds up and releases over a few seconds like an air brake. A second press at full brake gives the emergency brake. A new HUD in the corner shows speed, the line limit, the next lower limit and how far away it is, the next platform, the grade and both handles with the effort actually applied, and the driver console has continuous sliders.
+- Free consist parts: every car keeps its own door, headlight and pantograph state, saved with the world and following the car through coupling and uncoupling. Drivers open and close the left and right doors with [ and ], switch the headlights with G and raise or lower the pantographs with P; passengers can only step on or off on the side whose doors are open. Train scripts read the states with `train.part(name)` and `train.part(name, car)`.
+- Horn and more parts: drivers sound the horn with H. The default horn is RTE's own two-tone horn, and resource packs can give each vehicle its own horn sound. The driver console can work a part on one car or on the whole train, and vehicles can declare wipers, cab lights, sunblinds and bells as parts.
+- Redrawn driver dashboards: the metro desk and the DMI are drawn in high resolution with Noto Sans and full anti-aliasing. The DMI lays out the speedometer, a planning area with the limits and grade ahead, door and pantograph states for every car and live train data (traction and brake force, brake cylinder, brake pipe, line current, mass, consist and grade) on one screen.
+- Coupling and uncoupling: free consists couple when they meet at up to 5 km/h, head on or from behind, and bounce apart in faster collisions. `/rte consist uncouple` splits a consist between any two cars.
+- Fixed car position interpolation and orientation across coupling and uncoupling, contact at rail junctions, and stale rendering after removing the last free consist.
+- Fixed free-consist vehicle snapshots on dedicated servers. Transferring driving control now revokes the previous driver immediately, and disconnected players, spectators and flying players no longer retain obsolete riding or driving sessions.
+- Beta limitation: free consists do not share occupancy protection with timetable trains; use separate tracks.
+- Unpowered rolling: free consists roll down grades, coast against running resistance and curve resistance, and stop at buffers.
+- Switches for free consists: at each junction a free consist takes the branch the switch is set to (straight on by default). Switches can be thrown with `/rte switch`, by sneak-clicking a junction node with the rail path editor (arrows show the setting while you hold it), by clicking a junction on the online map, or from the cab with the arrow keys or the driver console buttons before reaching it. A switch with a train on it cannot be thrown.
+- JavaScript API for car crowding: scripts can read how full each car is.
+- Oversized block atlases no longer break resource reloads. When the block and item textures of all packs and mods would not fit, RTE shrinks only the largest textures, one power of two at a time and keeping their proportions, until the atlas fits within `atlasMaxSize` (16384 by default, capped by what the graphics card supports). The log lists which textures were shrunk. Not available on Minecraft 1.19.2, which stitches atlases differently.
+- Worlds from MTR 3 with ANTE keep their straight nodes: `mtrsteamloco:direct_node` blocks, items and block entities load as RTE straight nodes and keep their bound angle. ANTE eye candies are already taken over by MTR 4 itself.
+- ImGui on Android: RTE bundles an arm64 build of the ImGui native library for Android launchers such as FCL. Actual launcher compatibility still needs testing.
+- A separate rail window on R: it lists every property of the rail you point at, changes apply at once, and your brush settings are neither read nor changed. The brush keeps its own window. Long rails can be picked and edited again.
+- Rigid catenary in the catenary planner: supports sit above the track nodes and on block centres of straight rails, so the beam follows the track. Portal frames and a truss along the track can be built with it for outdoor lines.
+- The online map has a light theme and follows the system by default. (#21)
+- The line voltage on the driver dashboards drops under traction and rises with regenerative braking.
+- Resource pack scripts can use `console.log` and, with Cloth Config installed, `IScreen.ClothConfig2.newButtonListEntry` and `newButtonCycleListEntry`.
+- Refresh the player's position when stepping onto or off a gangway without applying the same movement twice. (#11)
+- Fixed outdated gangway policy caches during resource registration and retained required vehicle metadata when delegating scripts to JCM.
+- Improved compatibility with JCM when several add-ons register scripting objects; unknown objects no longer interrupt detection of supported entries.
+- Fixed MTR 3 vehicle OBJ part placement on Minecraft 1.21.1; specific packs still need player retesting. (#16)
+- Fixed legacy vehicle resource registration failing on MTR 4.1.0-beta.2. Some legacy OBJ rendering and JS callbacks on 1.21.1 still need verification; this build remains experimental.
+- Fixed the compound creator starting or ending away from the nodes: work starts at the node you click first and covers the whole rail.
+- Fixed a crash when clicking in the slice canvas after the canvas size had changed.
+- Fixed the grade, rating and straight lengths in the rail window not updating until it was reopened.
+- Fixed doors of some MTR 3 vehicles not opening visually when a car is made of several models.
+- Fixed a new rail that the server rejected staying visible until you rejoined.
+- Fixed the time in the web dispatch console being reset while you were entering it.
+
+- The network protocol has changed. Update both the client and server; back up your world before upgrading from 1.0.0.
+
+### 中文
+
+- 节点坡度：轨道可以延续相邻轨道在节点处的坡度，不再一律从平坡开始。轨道设置窗口显示两端节点处的坡度；两侧坡度不同时，可选择以哪一侧为准。
+- 在线地图的下拉列表、开关、滑块、数字框和确认窗口改为自制控件，在各浏览器中外观和操作一致。（#20）
+- 连接轨道时的屏幕下方、轨道设置窗口和直线节点窗口显示轨道两端的直线长度，便于判断弯道是否充分利用。
+- “折中”按钮：直线节点可自动调整朝向，使相连轨道中最小的曲线半径尽可能大；两段轨道坡度不同时，可统一采用居中的节点坡度。
+- 自动贝塞尔曲线轨道（包括连接自由节点的轨道）支持纵曲线半径：平面走向不变，两端保持节点的坡度，中间按输入的半径过渡；输入 0 时保持原有高度。此类轨道上原先保存的半径不起作用，更新后将会生效。
+- 坡度可按 ‰ 或角度输入，适用于轨道两端的坡度和直线节点的俯仰角，轨道设置窗口同时显示两种单位。
+- 超高可按厘米输入，以两侧轨头中心距 150 cm 与角度换算。
+- 建议速度改按铁路一般地段的标准估算；轨道设置超高后，根据各处的实际超高计算。向弯道内侧倾斜时建议速度提高，向外侧倾斜时降低。
+- 复合创建器即时预览：手持复合创建器并指向轨道时，沿该轨道显示全部切片任务的铺设结果，区分新增、替换和清除的方块。预览随编辑内容更新，并从先点击的节点开始。轨道修改器任务不显示预览。
+- 全部配置项已整理至配置界面并分页显示，将指针停留在选项上可查看对应的配置键。单人存档的所有者和具有 4 级权限的管理员还可以在界面中修改存档的服务端选项。
+- 斜向碰撞箱（类似 Create）：轨道和列车的碰撞箱现在会跟着弯道、斜线和坡道的实际走向与坡度旋转，不再被放大成横平竖直的方块。斜着的列车或轨道旁边可以贴着走，不会被看不见的角挡住；撞到斜墙会顺着墙滑开；站在坡上不会慢慢往下溜。碰撞箱预览也画成旋转后的形状。自由车组也有同样的斜向车身碰撞箱：车顶能站人、车身挡人，停稳时两侧打开可以走进车厢。
+- 手动驾驶按列车物理计算（`realisticManualDriving`，默认打开）：牵引力随档位和速度变化，坡道、曲线和运行阻力都会影响速度。所有列车参数都可以用 `/rte trainphysics` 按存车线单独设置。
+- 手动驾驶加入 ATP：允许速度按线路限速、前方更低的限速和前方必须停车的位置计算；超速不多只报警，超得多施加常用制动，超得很多施加紧急制动。
+- 换向手柄（默认 N 键）：前进、中立、后退三挡，只能在停稳时扳动。时刻表列车倒车最快 10 km/h、单次最多 50 米，车尾后方 30 米内有别的列车时不能倒车。
+- 司机仪表：拟物化的地铁司机台和高铁 DMI 两种风格，可以随时切换。显示速度、允许速度和目标速度、档位、换向手柄、ATP 状态和前方道岔。
+- 司机台：按 V 打开，用鼠标拖动司控器手柄、点换向旋钮和道岔按钮来操作。
+- 自由车组：脱离时刻表、可以在任意轨道上运行的车组。在 MTR 存车线设置界面一键生成，手持司机钥匙右键车厢上车驾驶，潜行右键车厢可以摘钩或移除；站在车厢地板或车顶上会随车移动，停稳时两侧打开可以上下车；驾驶时走出驾驶室即停止驾驶。服主也可以用命令控制。自由车组显示各自的车辆模型并播放电机和运行声音，随存档保存，所有玩家都能看到。
+- 自由车组的 TSW 式驾驶：按住按键时手柄连续平滑移动，不再一格一格跳，经过零位和制动起始位时稍作停顿。简单模式是牵引制动合一的单手柄，制动立即生效；专家模式（停车时按 J 切换）牵引手柄和制动手柄分开（制动默认 ' 和 ; 键），制动像空气制动一样在几秒内逐渐建立和缓解。制动满位再按一次进入紧急制动。屏幕角落的新 HUD 显示速度、线路限速、前方更低的限速及距离、前方站台、坡度，以及两根手柄的位置和实际出力；司机台也改成了连续滑杆。
+- 自由车组部件：每节车各自记录车门、头灯和受电弓的状态，随存档保存，连挂和解编时跟着车走。司机用 [ 和 ] 开关左右车门，G 开关头灯，P 升降受电弓；乘客只能从开着门的一侧上下车。列车脚本可以用 `train.part(name)` 和 `train.part(name, car)` 读取这些状态。
+- 鸣笛与更多部件：司机按 H 鸣笛，默认是 RTE 自带的原创双音风笛，资源包可以给每种车单独指定鸣笛声音。司机台可以只操作某一节车，也可以操作整列车；车辆还可以声明雨刷、司机室灯、遮阳帘和电铃等部件。
+- 重新绘制的司机仪表：地铁司机台和 DMI 改为用 Noto Sans 高分辨率绘制，全部抗锯齿。DMI 在一屏内同时显示速度表、带前方限速和坡度的规划区、每节车的车门和受电弓状态，以及实时列车数据（牵引力、制动力、制动缸、列车管、网流、总质量、编组和坡度）。
+- 连挂与摘钩：自由车组以 5 km/h 以内相遇时自动连挂（追尾或迎面都可以），更快相撞时互相弹开；`/rte consist uncouple` 可以在任意两节车厢之间摘开。
+- 修复连挂和摘钩后的车厢插值、朝向、轨道节点处接触以及最后一列自由车组的残影。
+- 修复专用服务端自由车组的车型同步；司机接管时立即撤销原司机的驾驶权，断线、旁观或飞行时不再残留过期的驾驶和乘坐状态。
+- Beta 版限制：自由车组与时刻表列车尚未共享占用防护，请分线运行。
+- 无动力溜行：自由车组会顺坡溜行，惰行时受运行阻力和曲线阻力减速，到车挡停下。
+- 自由车组的道岔：每个岔口按道岔开向通过，默认开直股。可以用 `/rte switch` 扳道，可以拿轨道路径编辑器潜行右键岔心节点（手持时显示开向箭头），可以在在线地图上点岔口，也可以在驾驶室里用方向键或司机台按钮扳前方的道岔。道岔上有车时不能扳动。
+- 车厢拥挤度 JS API：脚本可以读取每节车厢的拥挤程度。
+- 方块图集过大时不再导致资源重载失败。所有资源包和模组的方块、物品贴图拼不进图集时，RTE 只缩小最大的那些贴图，每次缩一半并保持原有比例，直到图集能放进 `atlasMaxSize` 之内（默认 16384，同时受显卡上限约束）。日志会列出被缩小的贴图。Minecraft 1.19.2 拼图集的方式不同，不支持这项功能。
+- MTR 3 + ANTE 的老存档保留直线节点：`mtrsteamloco:direct_node` 方块、物品和方块实体会作为 RTE 直线节点加载，已绑定的角度保持不变。ANTE 的装饰物由 MTR 4 自己接管。
+- 安卓上的 ImGui：RTE 附带 arm64 版的 ImGui 原生库，面向 FCL 等安卓启动器。仍待安卓实机确认。
+- 按 R 打开独立的“轨道编辑”窗口：直接列出所指轨道的全部属性，修改后立即生效，不读取也不改写刷子中的设置；刷子保留原有窗口。较长的轨道恢复可选取和编辑。
+- 接触网规划器支持刚性接触网：支撑点设在轨道节点上方和直线上的方块中心，汇流排与轨道走向一致；室外线路可同时架设门架和纵向桁架。
+- 在线地图新增浅色主题，默认跟随系统。(#21)
+- 司机仪表的网压随负载变化：牵引时下降，再生制动时上升。
+- 资源包脚本可使用 `console.log`，安装 Cloth Config 后还可使用 `IScreen.ClothConfig2.newButtonListEntry` 和 `newButtonCycleListEntry`。
+- 进出贯通道时立即更新玩家位置，避免同一帧重复计算行走距离。（#11）
+- 修复资源注册时风挡判断缓存未刷新的问题；交由 JCM 执行脚本时仍会加载必要的车辆资料。
+- 改善 JCM 与其他附属的脚本兼容性，未知脚本对象不再中断其他受支持对象的检测。
+- 修复 Minecraft 1.21.1 下 MTR 3 OBJ 车辆部件的位置计算，具体资源包仍待玩家复测。（#16）
+- 修复 MTR 4.1.0-beta.2 下旧版车辆资源无法注册的问题。1.21.1 的部分旧版 OBJ 显示和 JS 回调仍待验证，该版本为实验性支持。
+- 修复复合创建器的起止位置偏离节点：现从先点击的节点开始，铺满整段轨道。
+- 修复画布尺寸改变后，在切片画布中点击导致的崩溃。
+- 修复轨道窗口中的坡度、评级和直线长度须重新打开才更新。
+- 修复部分 MTR 3 车辆的车厢由多个模型组成时，车门没有开启动画。
+- 修复被服务端拒绝的新建轨道在重新进入前仍然显示。
+- 修复网页调度台的世界时间在输入时被重置。
+- 网络协议已更新，客户端与服务端需同时更新；从 1.0.0 升级前请备份存档。
+
+
+---
+
 ## 1.0.0-hotfix.5
 
 ### English

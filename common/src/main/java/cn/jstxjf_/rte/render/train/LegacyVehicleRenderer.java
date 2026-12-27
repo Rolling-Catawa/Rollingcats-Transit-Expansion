@@ -185,11 +185,15 @@ public final class LegacyVehicleRenderer {
         }
         if (!models.doors.isEmpty()) {
             final org.mtr.mod.resource.DoorAnimationType animationType = doorAnimationTypeOf(definition);
-            final double doorValue = vehicle.persistentVehicleData.getDoorValue();
+            final long consistId = cn.jstxjf_.rte.render.FakeConsistVehicles.consistOf(vehicle);
+            final double baseDoorValue = vehicle.persistentVehicleData.getDoorValue();
             for (final DoorPiece piece : models.doors) {
                 final Matrix4f doorPose = basePose.copy();
                 try {
                     final boolean leftSide = piece.doorOffset.startsWith("LEFT");
+                    final double doorValue = consistId != 0
+                        ? cn.jstxjf_.rte.render.FakeConsistVehicles.doorValue(consistId, carIndex, leftSide)
+                        : baseDoorValue;
                     final double zSign = piece.doorOffset.endsWith("NEGATIVE") ? -1 : 1;
                     final double dx = animationType.getDoorAnimationX(doorValue, piece.mirror, leftSide ? -1 : 1);
                     final double dz = animationType.getDoorAnimationZ(doorValue, piece.mirror, zSign, false);

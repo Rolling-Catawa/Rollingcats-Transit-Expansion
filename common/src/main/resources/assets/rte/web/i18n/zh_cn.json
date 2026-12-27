@@ -164,6 +164,7 @@
   "stopPicking": "完成选站",
   "pickMiss": "这里附近没有站台",
   "cancel": "取消",
+  "confirm": "确定",
   "tripNoStops": "请至少选择一个停靠站",
   "tripLength": "路径长度",
   "customTrip": "临时列车",
@@ -223,5 +224,12 @@
   "view3d": "3D",
   "view2d": "2D",
   "colorRoute": "按线路",
-  "view3dUnavailable": "无法打开 3D 视图"
+  "view3dUnavailable": "无法打开 3D 视图",
+  "action.throw_switch": "扳道岔",
+  "result.switch_not_found": "这里没有道岔",
+  "result.switch_occupied": "道岔上有车",
+  "themeAuto": "跟随系统",
+  "themeLight": "浅色模式",
+  "themeDark": "深色模式",
+  "themeToggleTitle": "外观：%s（点击切换到%s）"
 }

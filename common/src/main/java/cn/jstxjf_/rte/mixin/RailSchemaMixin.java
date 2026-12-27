@@ -92,6 +92,8 @@ public abstract class RailSchemaMixin {
         reader.unpackDouble("rte_node_z_offset_2", self::setNodeZOffset2);
         reader.unpackDouble("rte_node_pitch_1", self::setNodePitch1);
         reader.unpackDouble("rte_node_pitch_2", self::setNodePitch2);
+        reader.unpackDouble("rte_node_grade_1", self::setNodeGrade1);
+        reader.unpackDouble("rte_node_grade_2", self::setNodeGrade2);
         reader.unpackInt("rte_path_mode", self::setPathModeRaw);
         reader.unpackChild("rte_bezier", value -> self.setBezier(new BezierCurve(value)));
 
@@ -224,6 +226,8 @@ public abstract class RailSchemaMixin {
         writer.writeDouble("rte_node_z_offset_2", self.getNodeZOffset2());
         writer.writeDouble("rte_node_pitch_1", self.getNodePitch1());
         writer.writeDouble("rte_node_pitch_2", self.getNodePitch2());
+        writer.writeDouble("rte_node_grade_1", Double.isFinite(self.getNodeGrade1()) ? self.getNodeGrade1() : RailExtraSupplier.UNSET_GRADE);
+        writer.writeDouble("rte_node_grade_2", Double.isFinite(self.getNodeGrade2()) ? self.getNodeGrade2() : RailExtraSupplier.UNSET_GRADE);
         writer.writeInt("rte_path_mode", self.getPathMode());
         BezierCurve bezier = self.getBezierCurve();
         if (bezier != null) {

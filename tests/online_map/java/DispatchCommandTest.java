@@ -18,6 +18,10 @@ public class DispatchCommandTest {
         check(error("{\"action\":\"speed_limit\",\"dimension\":\"minecraft:overworld\",\"target\":\"1\",\"value\":\"60\"}").equals("bad_value"), "string value");
         check(error("{\"action\":\"speed_limit\",\"dimension\":\"minecraft:overworld\",\"target\":\"1\",\"value\":1}").equals("bad_value"), "too slow");
         check(error("{\"action\":\"speed_limit\",\"dimension\":\"minecraft:overworld\",\"target\":\"1\",\"value\":1000}").equals("bad_value"), "too fast");
+        final DispatchCommand.Result throwSwitch = DispatchCommand.parse("{\"action\":\"throw_switch\",\"dimension\":\"minecraft:overworld\",\"target\":\"21350,-60,-2997\"}");
+        check(throwSwitch.ok() && throwSwitch.command().action() == DispatchCommand.Action.THROW_SWITCH, "a switch is thrown by its node position");
+        check(java.util.Arrays.equals(throwSwitch.command().switchNode(), new long[]{21350, -60, -2997}), "the node position is read back as numbers");
+        check(!DispatchCommand.parse("{\"action\":\"throw_switch\",\"dimension\":\"minecraft:overworld\",\"target\":\"abc\"}").ok(), "a switch target must be a node position");
         check(DispatchCommand.parse("{\"action\":\"speed_limit\",\"dimension\":\"minecraft:overworld\",\"target\":\"1\",\"value\":60}").ok(), "speed limit ok");
         check(error("{\"action\":\"return_depot\",\"dimension\":\"minecraft:overworld\",\"target\":\"1\"}").equals("confirm_required"), "dangerous needs confirm");
         check(error("{\"action\":\"return_depot\",\"dimension\":\"minecraft:overworld\",\"target\":\"1\",\"confirm\":\"true\"}").equals("confirm_required"), "confirm must be boolean");

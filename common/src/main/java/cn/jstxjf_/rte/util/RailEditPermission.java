@@ -66,11 +66,17 @@ public final class RailEditPermission {
         }
         player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
             player.mayBuild() ? "gui.rte.rail_edit.too_far" : "gui.rte.rail_edit.not_allowed", (int) RailEditRules.MAX_EDIT_DISTANCE), true);
+        final java.util.List<String> unknown = new java.util.ArrayList<>();
         for (final String railId : new java.util.LinkedHashSet<>(java.util.Arrays.asList(railIds))) {
             final org.mtr.core.data.Rail rail = serverRail(player, railId);
             if (rail != null) {
                 cn.jstxjf_.rte.bridge.MtrBridge.sendRailToServer(cn.jstxjf_.rte.compat.McCompat.serverLevel(player), rail);
+            } else if (railId != null && !railId.isEmpty()) {
+                unknown.add(railId);
             }
+        }
+        if (!unknown.isEmpty()) {
+            cn.jstxjf_.rte.bridge.network.RteNetwork.sendToPlayer(player, new cn.jstxjf_.rte.network.PacketRemoveClientRails(unknown));
         }
     }
 

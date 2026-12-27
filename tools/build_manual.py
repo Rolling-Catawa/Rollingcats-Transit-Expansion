@@ -16,7 +16,7 @@ GROUPS = [
               ("接触网规划器", "catenary"), ("轨道碰撞箱", "rail-collision"), ("公路标线", "road-markings")]),
     ("施工与线路", [("复合创建器", "compound-creator"), ("路线路径创建器", "route-creator"),
                ("位移工具", "displacement"), ("装饰物件", "decorations"), ("轨道机构", "mechanisms")]),
-    ("列车与运营", [("列车灯光", "train-lights"), ("列车外部碰撞箱", "train-collision"), ("列车数据写入", "train-data"),
+    ("列车与运营", [("手动驾驶", "manual-driving"), ("自由车组", "free-consists"), ("列车灯光", "train-lights"), ("列车外部碰撞箱", "train-collision"), ("列车数据写入", "train-data"),
                ("在线线路图", "web-map"), ("铁路仪表板地图", "dashboard")]),
     ("资源包与配置", [("旧版资源包兼容", "legacy-packs"), ("资源包工作台", "workbench"), ("配置参考", "configuration"),
                 ("常见问题", "faq"), ("资源包开发参考", "developers")]),

@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RTE</title>
+<script>
+(function () {
+    var theme = null;
+    try {
+        theme = localStorage.getItem('rte.theme');
+    } catch (e) {
+        theme = null;
+    }
+    var mode = theme === 'light' || theme === 'dark' ? theme : 'auto';
+    if (mode === 'auto') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    } else {
+        theme = mode;
+    }
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.themeMode = mode;
+    document.documentElement.style.colorScheme = theme;
+})();
+</script>
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports": {"three": "./vendor/three/three.module.min.js"}}</script>
 </head>

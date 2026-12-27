@@ -37,6 +37,8 @@
 <li><a href="mechanisms.html">轨道机构</a></li>
 </ul>
 <div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html">手动驾驶</a></li>
+<li><a href="free-consists.html">自由车组</a></li>
 <li><a href="train-lights.html">列车灯光</a></li>
 <li><a href="train-collision.html">列车外部碰撞箱</a></li>
 <li><a href="train-data.html">列车数据写入</a></li>
@@ -70,11 +72,16 @@
 <tbody>
 <tr><td>水平朝向角</td><td>0° 为东，90° 为南。未设置时，在连接轨道时自动确定</td></tr>
 <tr><td>对齐45°</td><td>将角度取整至最接近的 45° 倍数</td></tr>
+<tr><td>折中</td><td>自动调整朝向，使相连轨道中最小的曲线半径尽可能大</td></tr>
 <tr><td>解除绑定</td><td>清除已设置的朝向，恢复自动确定</td></tr>
 <tr><td>X / Y / Z 轴位移</td><td>节点相对方块中心的偏移，可使用滑块或输入框调整</td></tr>
-<tr><td>节点俯仰角</td><td>0° 为水平，正值为向上</td></tr>
+<tr><td>节点俯仰角</td><td>0° 为水平，正值为向上。也可按坡度（‰）输入</td></tr>
 </tbody></table></div>
 <p class="figure"><img src="img/node-angles.svg" alt="直线节点的水平朝向角和俯仰角"></p>
+<p>窗口列出与该节点相连的轨道，并显示各条轨道的最小半径和<a href="path-modes.html#两端直线长度">两端直线长度</a>。</p>
+<p>节点连接两条及以上轨道时，窗口显示“折中”按钮。点击后，节点朝向调整至使最小半径中的最小值达到最大的角度。例如站场咽喉区在 S 形弯道中间设置节点，且前一段较长、后一段较短时，弯道最急处通常位于较短的一段；折中会减小较长一段的半径，以增大较短一段的半径。受节点位置限制，两段的半径不一定相等。</p>
+<p>手动绘制的贝塞尔曲线和曲线拟合轨道不随节点朝向改变，不参与计算。此后移动节点或重新连接轨道时，朝向不会自动更新，须重新折中。</p>
+<p class="figure"><img src="img/node-compromise.svg" alt="节点朝向折中前后的曲线"></p>
 <h2 id="自由节点">自由节点</h2>
 <p>自由节点可放置在任意坐标，也可附着于墙面或顶面。该节点没有碰撞箱，选中后显示由红、绿、蓝三轴组成的操作手柄。</p>
 <p><strong>放置与连接</strong></p>
@@ -82,7 +89,7 @@
 <li>手持自由节点，右键点击方块表面进行放置。</li>
 <li>手持 MTR 的铁轨连接器，依次右键点击两个节点的中心。</li>
 </ol>
-<p>连接自由节点的轨道为贝塞尔曲线，<a href="vertical-curves.html#适用范围">纵曲线设置</a>对其无效。</p>
+<p>连接自由节点的轨道为自动贝塞尔曲线，可设置<a href="vertical-curves.html#适用范围">纵曲线半径</a>。</p>
 <p><strong>编辑操作</strong>（手持自由节点）</p>
 <div class="tw"><table>
 <thead><tr><th>操作</th><th>功能</th></tr></thead>

@@ -17,6 +17,8 @@ public final class ScriptClassPolicyTest {
         check("file io blocked", !ScriptClassPolicy.allowed("java.io.File"));
         check("lookalike proxy package blocked", !ScriptClassPolicy.allowed("jdk.proxyless.Evil"));
         check("jdk internals blocked", !ScriptClassPolicy.allowed("jdk.internal.misc.Unsafe"));
+        check("cloth config api", ScriptClassPolicy.allowed("me.shedaniel.clothconfig2.api.ConfigBuilder"));
+        check("cloth lookalike blocked", !ScriptClassPolicy.allowed("me.shedaniel.clothconfig2evil.Payload"));
         check("null blocked", !ScriptClassPolicy.allowed(null));
         if (failures > 0) {
             System.out.println("ScriptClassPolicyTest " + failures + " FAILED");

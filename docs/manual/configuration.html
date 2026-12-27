@@ -37,6 +37,8 @@
 <li><a href="mechanisms.html">轨道机构</a></li>
 </ul>
 <div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html">手动驾驶</a></li>
+<li><a href="free-consists.html">自由车组</a></li>
 <li><a href="train-lights.html">列车灯光</a></li>
 <li><a href="train-collision.html">列车外部碰撞箱</a></li>
 <li><a href="train-data.html">列车数据写入</a></li>
@@ -63,10 +65,11 @@
 <div class="tw"><table>
 <thead><tr><th>文件</th><th>作用范围</th><th>修改方式</th></tr></thead>
 <tbody>
-<tr><td><code>config/rte.json</code></td><td>本机的画面、性能和兼容选项</td><td>按 <code>O</code> 键打开配置界面修改；标有“仅配置文件”的配置键，应在关闭游戏后编辑文件</td></tr>
-<tr><td>存档目录中的 <code>rte_config.json</code></td><td>服务端功能</td><td>关闭服务器后编辑文件</td></tr>
+<tr><td><code>config/rte.json</code></td><td>本机的画面、性能和兼容选项</td><td>按 <code>O</code> 键打开配置界面修改，也可在关闭游戏后编辑文件</td></tr>
+<tr><td>存档目录中的 <code>rte_config.json</code></td><td>服务端功能</td><td>在配置界面的<strong>服务端</strong>页修改，须为单人存档的所有者或具有 4 级管理员权限；也可在关闭服务器后编辑文件</td></tr>
 </tbody></table></div>
 <p>配置文件为 JSON 格式。布尔值为 <code>true</code>（开）或 <code>false</code>（关），不加引号；文本值须加英文引号。格式错误时，RTE 使用默认值并覆盖原文件，修改前应备份。</p>
+<p>在配置界面中将指针停留在选项上，可查看对应的配置键。</p>
 <h2 id="画面与声音">画面与声音</h2>
 <div class="tw"><table>
 <thead><tr><th>配置键</th><th>默认值</th><th>取值</th><th>说明</th></tr></thead>
@@ -91,10 +94,11 @@
 <tbody>
 <tr><td><code>rteBrushEditing</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>RTE 刷子编辑</strong>。关闭后，“刷”恢复 MTR 的原有功能</td></tr>
 <tr><td><code>overrideMtrScreens</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td><strong>替换 MTR 的轨道修改器界面</strong>，参见下文说明</td></tr>
+<tr><td><code>sliceRailPreview</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>复合创建器：即时预览</strong>，参见<a href="compound-creator.html#即时预览">即时预览</a></td></tr>
 <tr><td><code>useEditBoxSetRailRolling</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>使用滑块调整姿态</strong>。为兼容旧配置保留，当前版本中不影响功能</td></tr>
 <tr><td><code>railDistanceRendererInterval</code></td><td><code>5</code></td><td>1～120</td><td><strong>距离渲染器：更新间隔</strong>。为兼容旧配置保留，当前版本中不影响功能</td></tr>
 <tr><td><code>railDistanceRendererMaxDistanceSqr</code></td><td><code>256</code></td><td>0～16777216</td><td>轨道标尺最大显示距离的平方。界面中的<strong>最大渲染距离</strong>直接填写距离，默认为 16 格</td></tr>
-<tr><td><code>imguiScale</code></td><td><code>0</code></td><td>0～3</td><td>RTE 窗口的缩放倍数，<code>0</code> 表示自动。仅配置文件</td></tr>
+<tr><td><code>imguiScale</code></td><td><code>0</code></td><td>0～3</td><td>RTE 窗口的缩放倍数，<code>0</code> 表示自动</td></tr>
 </tbody></table></div>
 <p>启用“替换 MTR 的轨道修改器界面”后，手持铁轨连接器右键点击空气可切换<a href="path-modes.html">路径模式</a>，潜行并右键点击空气可<strong>撤销最近一次建造的轨道</strong>。与其他 MTR 附属模组冲突时，应保持关闭。</p>
 <h2 id="渲染性能">渲染性能</h2>
@@ -111,21 +115,22 @@
 <thead><tr><th>配置键</th><th>默认值</th><th>取值</th><th>说明</th></tr></thead>
 <tbody>
 <tr><td><code>maxTextureSize</code></td><td><code>2048</code></td><td><code>0</code>、<code>512</code>、<code>1024</code>、<code>2048</code>、<code>4096</code></td><td><strong>贴图降采样</strong>与<strong>贴图最大边长</strong>。缩小超出尺寸的贴图；<code>0</code> 表示关闭降采样</td></tr>
+<tr><td><code>atlasMaxSize</code></td><td><code>16384</code></td><td><code>0</code>、<code>4096</code>、<code>8192</code>、<code>16384</code>、<code>32768</code></td><td><strong>方块图集最大边长</strong>。图集超出该尺寸时缩小其中最大的贴图；<code>0</code> 表示由显卡决定。不适用于 Minecraft 1.19.2</td></tr>
 <tr><td><code>scriptTextureLimit</code></td><td><code>512</code></td><td>0～4096</td><td><strong>脚本动态贴图上限</strong>。脚本创建的动态贴图超过该数量时，在日志中发出警告；<code>0</code> 表示不限制</td></tr>
-<tr><td><code>scriptTextureHeapBudgetMb</code></td><td>最大内存的 1/16，介于 <code>192</code> 与 <code>384</code></td><td>128～4096</td><td>脚本动态贴图的内存预算，单位为 MB。超出时在日志中发出警告。仅配置文件</td></tr>
-<tr><td><code>asyncVehicleModelLoading</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td>在后台加载车辆模型，减少卡顿。仅配置文件</td></tr>
+<tr><td><code>scriptTextureHeapBudgetMb</code></td><td>最大内存的 1/16，介于 <code>192</code> 与 <code>384</code></td><td>128～4096</td><td>脚本动态贴图的内存预算，单位为 MB。超出时在日志中发出警告</td></tr>
+<tr><td><code>asyncVehicleModelLoading</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td>在后台加载车辆模型，减少卡顿</td></tr>
 <tr><td><code>enableBbModelPreload</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td><strong>BBMODEL 预加载优化</strong>。预先构建车辆模型，减少首次显示时的卡顿，但会增加内存占用</td></tr>
 <tr><td><code>bbModelPreloadLimit</code></td><td><code>24</code></td><td>0～4096</td><td><strong>BBMODEL 预加载车辆数</strong>。每次加载资源时预先构建的车辆数量上限</td></tr>
 <tr><td><code>preloadHeapCeilingPercent</code></td><td><code>35</code></td><td>5～80</td><td><strong>预加载堆占比上限</strong>。内存占用达到该百分比时停止预加载</td></tr>
-<tr><td><code>preloadIdleReleaseMinutes</code></td><td><code>10</code></td><td>0～1440</td><td>预加载的车辆闲置指定分钟数后释放内存；<code>0</code> 表示不释放。仅配置文件</td></tr>
+<tr><td><code>preloadIdleReleaseMinutes</code></td><td><code>10</code></td><td>0～1440</td><td>预加载的车辆闲置指定分钟数后释放内存；<code>0</code> 表示不释放</td></tr>
 <tr><td><code>vehicleMeshDiskCache</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>车型网格硬盘缓存</strong>。将处理后的模型缓存至硬盘，缩短后续加载时间</td></tr>
-<tr><td><code>vehicleMeshCacheMaxMb</code></td><td><code>2048</code></td><td>64～65536</td><td>硬盘缓存的容量上限，单位为 MB。超出时删除最久未使用的缓存。仅配置文件</td></tr>
-<tr><td><code>modelDedupeFaceLimit</code></td><td><code>2000</code></td><td>0～2000000</td><td>RTE 加载的模型超过该面数时跳过顶点去重，以缩短加载时间；<code>0</code> 表示始终去重。仅配置文件</td></tr>
+<tr><td><code>vehicleMeshCacheMaxMb</code></td><td><code>2048</code></td><td>64～65536</td><td>硬盘缓存的容量上限，单位为 MB。超出时删除最久未使用的缓存</td></tr>
+<tr><td><code>modelDedupeFaceLimit</code></td><td><code>2000</code></td><td>0～2000000</td><td>RTE 加载的模型超过该面数时跳过顶点去重，以缩短加载时间；<code>0</code> 表示始终去重</td></tr>
 <tr><td><code>mtrMeshDedupeFaceLimit</code></td><td><code>2000</code></td><td>0～1000000</td><td><strong>MTR 网格去重上限</strong>。作用同上，适用于 MTR 加载的模型；<code>0</code> 表示始终去重</td></tr>
 </tbody></table></div>
 <p>内存不足时，建议关闭 <code>enableBbModelPreload</code>，将 <code>maxTextureSize</code> 降低至 <code>1024</code> 或 <code>512</code>，并停用不需要的车辆资源包。</p>
 <h2 id="旧版车辆兼容选项">旧版车辆兼容选项</h2>
-<p>以下配置键均为仅配置文件。建议使用默认值，仅在车辆显示异常时调整。</p>
+<p>位于配置界面的<strong>旧版车辆</strong>页。建议使用默认值，仅在车辆显示异常时调整。更改后应点击<strong>重新加载资源</strong>。</p>
 <div class="tw"><table>
 <thead><tr><th>配置键</th><th>默认值</th><th>取值</th><th>说明</th></tr></thead>
 <tbody>
@@ -137,6 +142,7 @@
 <tr><td><code>legacyCouplingGap</code></td><td><code>0</code></td><td>0～4</td><td>增加旧版车辆的车厢间距，单位为格</td></tr>
 <tr><td><code>legacyVariationCarFilter</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td>避免头车与中间车的外壳重叠</td></tr>
 <tr><td><code>legacyBogiesAtCarEnds</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td>旧版车辆的转向架位置不正确时设为 <code>false</code></td></tr>
+<tr><td><code>legacyEndCarPriority</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td>头车专用部件与中间车同位部件不再重复绘制</td></tr>
 <tr><td><code>legacyDoorways</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>旧版车辆开门后无法通过车门时设为 <code>true</code></td></tr>
 <tr><td><code>legacyWalkways</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>旧版车辆的车厢缺少地板时设为 <code>true</code></td></tr>
 <tr><td><code>mirrorReversedDoorways</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>反向车厢的门洞位于错误一侧时设为 <code>true</code></td></tr>
@@ -147,7 +153,7 @@
 <tr><td><code>legacyVehicleTakeover</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>实验性功能，由 RTE 直接渲染旧版 OBJ 车辆</td></tr>
 </tbody></table></div>
 <h2 id="脚本与模组兼容">脚本与模组兼容</h2>
-<p>以下配置键均为仅配置文件。</p>
+<p>位于配置界面的<strong>脚本与兼容</strong>页。更改后应点击<strong>重新加载资源</strong>。</p>
 <div class="tw"><table>
 <thead><tr><th>配置键</th><th>默认值</th><th>取值</th><th>说明</th></tr></thead>
 <tbody>
@@ -176,9 +182,9 @@
 <tbody>
 <tr><td><code>enableRenderDiagnostics</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td><strong>渲染诊断</strong>。在日志中记录渲染信息</td></tr>
 <tr><td><code>scriptDebugOverlay</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td><strong>显示 JS 调试信息</strong></td></tr>
-<tr><td><code>traceDoorSides</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>在日志中记录车门侧别的判定过程。仅配置文件</td></tr>
-<tr><td><code>traceStationTiming</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>在日志中记录脚本读取的到站时间。仅配置文件</td></tr>
-<tr><td><code>reportMissingResourcePacks</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>将装饰物件所缺少的资源包列入加载错误界面。仅配置文件</td></tr>
+<tr><td><code>traceDoorSides</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>在日志中记录车门侧别的判定过程</td></tr>
+<tr><td><code>traceStationTiming</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>在日志中记录脚本读取的到站时间</td></tr>
+<tr><td><code>reportMissingResourcePacks</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>将装饰物件所缺少的资源包列入加载错误界面</td></tr>
 </tbody></table></div>
 <h2 id="调整控件的范围">调整控件的范围</h2>
 <p>以下配置键用于设置编辑窗口中各滑块的范围，均可在配置界面中修改。每一项包含 <code>min</code>（最小值）、<code>max</code>（最大值）、<code>step</code>（分段数）和 <code>modes</code>（控件样式，由程序维护）。</p>
@@ -201,6 +207,7 @@
 <tr><td><code>enableRailExtras</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td>为兼容旧配置保留，当前版本中不影响功能</td></tr>
 <tr><td><code>enableAutoTangent</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>新建轨道时自动与相邻轨道对齐，偏差不超过 15° 时生效</td></tr>
 <tr><td><code>manualNotchMultiplier</code></td><td><code>1</code></td><td>1～10</td><td>手动驾驶的档位倍数。数值越大，档位划分越细</td></tr>
+<tr><td><code>realisticManualDriving</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><a href="manual-driving.html">手动驾驶</a>的物理模拟</td></tr>
 <tr><td><code>crossingInterlock</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td><a href="web-map.html#道口互锁">道口互锁</a></td></tr>
 <tr><td><code>allowVehiclePathSync</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td>允许客户端获取列车的完整路径，以提高到站时间的准确性</td></tr>
 <tr><td><code>allowVehicleMarkerSync</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td>在仪表板地图上显示加载范围以外的列车</td></tr>

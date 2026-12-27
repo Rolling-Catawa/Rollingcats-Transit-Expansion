@@ -19,7 +19,7 @@ public class LegacyObjSegmentReversalMixin {
     @Inject(method = "lambda$convert$4", at = @At("HEAD"), require = 0)
     private void rte$beginCarSegments(JsonObject propertiesObject, double doorMax, String id, ResourceProvider resourceProvider,
                                       int currentCar, int totalCars, CallbackInfoReturnable<ObjectArrayList<?>> cir) {
-        LegacyModelSegments.begin(((LegacyVehicleSchemaAccessor) (Object) this).rte$getLegacyModel(), currentCar, totalCars);
+        LegacyModelSegments.begin(((LegacyVehicleSchemaAccessor) (Object) this).rte$getLegacyModel(), propertiesObject, currentCar, totalCars);
     }
 
     @Inject(method = "lambda$convert$4", at = @At("RETURN"), require = 0)

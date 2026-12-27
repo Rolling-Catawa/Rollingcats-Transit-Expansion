@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>轨道设置 · RTE 操作手册</title>
-<meta name="description" content="可通过以下两种方式打开“轨道设置”窗口：">
+<meta name="description" content="轨道设置分为两个窗口：">
 <link rel="stylesheet" href="../js/style.css">
 </head>
 <body>
@@ -37,6 +37,8 @@
 <li><a href="mechanisms.html">轨道机构</a></li>
 </ul>
 <div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html">手动驾驶</a></li>
+<li><a href="free-consists.html">自由车组</a></li>
 <li><a href="train-lights.html">列车灯光</a></li>
 <li><a href="train-collision.html">列车外部碰撞箱</a></li>
 <li><a href="train-data.html">列车数据写入</a></li>
@@ -59,11 +61,12 @@
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 轨道设置</div>
 <h1>轨道设置</h1>
 <h2 id="打开窗口">打开窗口</h2>
-<p>可通过以下两种方式打开“轨道设置”窗口：</p>
+<p>轨道设置分为两个窗口：</p>
 <ul>
-<li><strong>按键</strong>：将准星对准轨道的任意位置，按 <code>R</code> 键。</li>
-<li><strong>MTR 的“刷”</strong>：手持“刷”，潜行并右键点击轨道节点。节点连接多段轨道时，选中玩家所面向的一段。</li>
+<li><strong>“轨道编辑”窗口</strong>：将准星对准轨道的任意位置，按 <code>R</code> 键打开。窗口直接列出该轨道的全部属性，修改后立即生效，不读取也不改写刷子中的设置。</li>
+<li><strong>“轨道设置”窗口</strong>：手持 MTR 的“刷”，潜行并右键点击轨道节点打开，用于编辑刷子并将设置应用到其他轨道。节点连接多段轨道时，选中玩家所面向的一段。</li>
 </ul>
+<p>本手册中需要在“轨道设置”窗口勾选“应用……”的步骤，在“轨道编辑”窗口中无需勾选，直接修改对应项目即可。</p>
 <div class="warn">手持“刷”且<strong>未潜行时右键点击节点，会立即将刷子中的设置应用到轨道</strong>。仅需查看设置时，应保持潜行状态。</div>
 <p>修改已有轨道时，玩家与轨道最近点的距离不得超过 128 格，并须具有该位置的建造权限。修改被服务端拒绝时，屏幕上会显示原因，轨道恢复为修改前的状态。</p>
 <h2 id="窗口构成">窗口构成</h2>
@@ -76,7 +79,7 @@
 <li><strong>列车经过时写入</strong>与<strong>轨道脚本</strong>：参见<a href="train-data.html">列车数据写入</a>和<a href="mechanisms.html">轨道机构</a>。</li>
 </ol>
 <h2 id="轨道属性">轨道属性</h2>
-<p>每个项目前均有复选框。<strong>仅勾选的项目会写入轨道</strong>，未勾选的项目保持不变。</p>
+<p>在“轨道设置”窗口中，每个项目前均有复选框，<strong>仅勾选的项目会写入轨道</strong>，未勾选的项目保持不变。“轨道编辑”窗口不显示这些复选框。</p>
 <div class="tw"><table>
 <thead><tr><th>项目</th><th>说明</th></tr></thead>
 <tbody>
@@ -107,7 +110,11 @@
 <tr><td>红色“过急”</td><td>小于 35 m</td><td>大于 90‰</td></tr>
 </tbody></table></div>
 <p class="figure"><img src="img/rating.svg" alt="线形评级的分界值"></p>
-<p>评级取两项指标中较差的一项。坡度以千分比表示，45‰ 即水平前进 1000 格时升高 45 格。“建议速度”根据弯道半径计算，仅供参考，不会改变轨道限速。</p>
+<p>评级取两项指标中较差的一项。坡度以千分比表示，45‰ 即水平前进 1000 格时升高 45 格。“建议速度”仅供参考，不会改变轨道限速，按以下方式计算：</p>
+<ul>
+<li>轨道未设置超高时，根据弯道半径，按铁路一般地段的标准估算。例如，半径 1200 m 约为 120 km/h，半径 3500 m 约为 200 km/h。</li>
+<li>轨道已设置<a href="cant.html">超高</a>时，根据各处的弯道半径和实际超高计算，并取最低值。向弯道内侧倾斜时建议速度提高，向外侧倾斜时降低。</li>
+</ul>
 <div class="pager"><a href="keys.html">← 键位与命令</a><a href="path-modes.html">路径模式 →</a></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
 </main>

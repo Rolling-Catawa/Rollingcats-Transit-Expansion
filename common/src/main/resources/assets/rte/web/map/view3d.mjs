@@ -1,16 +1,10 @@
 import * as THREE from 'three';
 import {OrbitControls} from '../vendor/three/OrbitControls.js';
 import {railColor} from './style.mjs';
+import {themePalette} from '../theme.mjs';
 import {displayName} from './renderer.mjs';
 import {baseHeight, railStrip, pillarSpots, stationLevels, carPlacement} from './scene3d.mjs';
 
-const BACKGROUND = 0x1b1d21;
-const GROUND = 0x24272c;
-const GRID_MAJOR = 0x3a3e45;
-const GRID_MINOR = 0x2c2f35;
-const PILLAR_COLOR = 0x8d9096;
-const STATION_COLOR = 0xf4f4f4;
-const CONNECTOR_COLOR = 0xb9bcc2;
 const MARKER_COLOR = 0xffd54f;
 const TRAIN_DEFAULT = 0x9e9e9e;
 const RAIL_WIDTH = 2.6;
@@ -29,8 +23,8 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
     const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(BACKGROUND);
-    scene.fog = new THREE.Fog(BACKGROUND, 4000, 16000);
+    scene.background = new THREE.Color(themePalette().view3d.background);
+    scene.fog = new THREE.Fog(themePalette().view3d.background, 4000, 16000);
     const camera = new THREE.PerspectiveCamera(45, 1, 1, 40000);
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
@@ -44,12 +38,14 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
     controls.touches = {ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE};
     controls.addEventListener('change', () => onMove?.());
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3d44, 2.2));
+    const hemisphereLight = new THREE.HemisphereLight(0xffffff, themePalette().view3d.hemisphereGround, 2.2);
+    scene.add(hemisphereLight);
     const sun = new THREE.DirectionalLight(0xffffff, 2.2);
     sun.position.set(0.6, 1, 0.35);
     scene.add(sun);
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({color: GROUND}));
+    const groundMaterial = new THREE.MeshLambertMaterial({color: themePalette().view3d.ground});
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), groundMaterial);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -RAIL_DEPTH;
     scene.add(ground);
@@ -59,12 +55,12 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
     let railMesh = null;
     const pillarGeometry = new THREE.CylinderGeometry(0.8, 1.1, 1, 8);
     pillarGeometry.translate(0, 0.5, 0);
-    const pillarMaterial = new THREE.MeshLambertMaterial({color: PILLAR_COLOR});
+    const pillarMaterial = new THREE.MeshLambertMaterial({color: themePalette().view3d.pillar});
     let pillarMesh = null;
     const stationGroup = new THREE.Group();
     scene.add(stationGroup);
-    const stationMaterial = new THREE.MeshLambertMaterial({color: STATION_COLOR, transparent: true, opacity: 0.6, depthWrite: false});
-    const connectorMaterial = new THREE.MeshLambertMaterial({color: CONNECTOR_COLOR});
+    const stationMaterial = new THREE.MeshLambertMaterial({color: themePalette().view3d.station, transparent: true, opacity: 0.6, depthWrite: false});
+    const connectorMaterial = new THREE.MeshLambertMaterial({color: themePalette().view3d.connector});
     const carGeometry = new THREE.BoxGeometry(1, 1, 1);
     const carMaterial = new THREE.MeshLambertMaterial({color: 0xffffff});
     let trainMesh = null;
@@ -190,7 +186,8 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
         }
         const step = 100;
         const divisions = Math.min(400, Math.ceil(size / step));
-        grid = new THREE.GridHelper(divisions * step, divisions, GRID_MAJOR, GRID_MINOR);
+        const theme = themePalette().view3d;
+        grid = new THREE.GridHelper(divisions * step, divisions, theme.gridMajor, theme.gridMinor);
         grid.position.set(Math.round((minX + maxX) / 2 / step) * step, -RAIL_DEPTH + 0.05, Math.round((minZ + maxZ) / 2 / step) * step);
         scene.add(grid);
     }
@@ -205,7 +202,8 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
         surface.width = width;
         surface.height = height;
         const context = surface.getContext('2d');
-        context.fillStyle = 'rgba(20, 22, 26, 0.78)';
+        const theme = themePalette().view3d;
+        context.fillStyle = theme.labelBackground;
         context.beginPath();
         if (context.roundRect) {
             context.roundRect(0, 0, width, height, 14);
@@ -214,7 +212,7 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
         }
         context.fill();
         context.font = font;
-        context.fillStyle = '#ffffff';
+        context.fillStyle = theme.labelText;
         context.textBaseline = 'middle';
         context.fillText(text, 14, height / 2 + 2);
         const texture = new THREE.CanvasTexture(surface);
@@ -343,6 +341,21 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
         buildStations();
     }
 
+    function setTheme() {
+        const theme = themePalette().view3d;
+        scene.background.setHex(theme.background);
+        scene.fog.color.setHex(theme.background);
+        hemisphereLight.groundColor.setHex(theme.hemisphereGround);
+        groundMaterial.color.setHex(theme.ground);
+        pillarMaterial.color.setHex(theme.pillar);
+        stationMaterial.color.setHex(theme.station);
+        connectorMaterial.color.setHex(theme.connector);
+        if (state.rails.length > 0) {
+            buildRails();
+        }
+        buildStations();
+    }
+
     function reset() {
         state.base = null;
         state.rails = [];
@@ -426,5 +439,5 @@ export function createView3d(canvas, {onPickTrain, onPickStation, onMove}) {
         renderer.dispose();
     }
 
-    return {setRails, setAreas, setTrains, setView, focus, target, resize, render, reset, dispose};
+    return {setRails, setAreas, setTrains, setTheme, setView, focus, target, resize, render, reset, dispose};
 }

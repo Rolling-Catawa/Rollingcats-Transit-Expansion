@@ -5,6 +5,8 @@ import cn.jstxjf_.rte.bridge.network.RtePacketReader;
 import cn.jstxjf_.rte.bridge.network.RtePacketWriter;
 
 import cn.jstxjf_.rte.data.MsdBridge;
+import cn.jstxjf_.rte.data.RigidCatenaryLayout;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -20,6 +22,7 @@ public class PacketPlanCatenary extends RtePacket {
     private final List<Integer> facings;
     private final List<Double> rotations;
     private final List<long[]> links;
+    private final List<RigidCatenaryLayout.Part> structure;
 
     public PacketPlanCatenary(RtePacketReader receiver) {
         typeName = receiver.readString();
@@ -41,11 +44,17 @@ public class PacketPlanCatenary extends RtePacket {
         for (int i = 0; i < linkCount; i++) {
             links.add(new long[]{receiver.readLong(), receiver.readLong()});
         }
+        final int partCount = receiver.readInt();
+        structure = new ArrayList<>();
+        for (int i = 0; i < partCount; i++) {
+            final BlockPos pos = BlockPos.of(receiver.readLong());
+            structure.add(new RigidCatenaryLayout.Part(pos.getX(), pos.getY(), pos.getZ(), receiver.readString(), receiver.readInt(), receiver.readInt() != 0));
+        }
     }
 
     public PacketPlanCatenary(String typeName, List<long[]> placements, List<double[]> offsets,
                               List<String> blockIds, List<Integer> facings, List<Double> rotations,
-                              List<long[]> links) {
+                              List<long[]> links, List<RigidCatenaryLayout.Part> structure) {
         this.typeName = typeName;
         this.placements = placements;
         this.offsets = offsets;
@@ -53,6 +62,7 @@ public class PacketPlanCatenary extends RtePacket {
         this.facings = facings;
         this.rotations = rotations;
         this.links = links;
+        this.structure = structure;
     }
 
     @Override
@@ -74,6 +84,13 @@ public class PacketPlanCatenary extends RtePacket {
             sender.writeLong(link[0]);
             sender.writeLong(link[1]);
         }
+        sender.writeInt(structure.size());
+        for (final RigidCatenaryLayout.Part part : structure) {
+            sender.writeLong(BlockPos.asLong(part.x(), part.y(), part.z()));
+            sender.writeString(part.block());
+            sender.writeInt(part.facing());
+            sender.writeInt(part.column() ? 1 : 0);
+        }
     }
 
     @Override
@@ -82,18 +99,21 @@ public class PacketPlanCatenary extends RtePacket {
             if (player == null || !MsdBridge.isLoaded()) {
                 return;
             }
-            if (!cn.jstxjf_.rte.util.RailEditPermission.allowedAll(player, placements)) {
+            if (!cn.jstxjf_.rte.util.RailEditPermission.allowedAll(player, placements)
+                    || !cn.jstxjf_.rte.util.RailEditPermission.allowedAll(player, structure.stream()
+                        .map(part -> new long[]{BlockPos.asLong(part.x(), part.y(), part.z())}).toList())) {
                 cn.jstxjf_.rte.util.RailEditPermission.logRejected("PacketPlanCatenary", player);
                 return;
             }
             final net.minecraft.server.level.ServerLevel level = cn.jstxjf_.rte.compat.McCompat.serverLevel(player);
             MsdBridge.serverPlacePlanned(level, placements, offsets, blockIds, facings, rotations, links, typeName);
+            MsdBridge.serverPlaceStructure(level, structure);
         });
     }
 
     public static void sendPlanC2S(String typeName, List<long[]> placements, List<double[]> offsets,
                                    List<String> blockIds, List<Integer> facings, List<Double> rotations,
-                              List<long[]> links) {
-        cn.jstxjf_.rte.bridge.network.RteClientNetwork.sendToServer(new PacketPlanCatenary(typeName, placements, offsets, blockIds, facings, rotations, links));
+                              List<long[]> links, List<RigidCatenaryLayout.Part> structure) {
+        cn.jstxjf_.rte.bridge.network.RteClientNetwork.sendToServer(new PacketPlanCatenary(typeName, placements, offsets, blockIds, facings, rotations, links, structure));
     }
 }

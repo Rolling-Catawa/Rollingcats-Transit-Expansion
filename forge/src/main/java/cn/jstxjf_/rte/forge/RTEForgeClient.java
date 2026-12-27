@@ -50,6 +50,20 @@ public final class RTEForgeClient {
         event.register(KeyMappings.DEBUG_KEY);
         event.register(KeyMappings.TRAIN_SCREEN);
         event.register(KeyMappings.CONFIG_SCREEN);
+        event.register(KeyMappings.REVERSER);
+        event.register(KeyMappings.NOTCH_UP);
+        event.register(KeyMappings.NOTCH_DOWN);
+        event.register(KeyMappings.BRAKE_UP);
+        event.register(KeyMappings.BRAKE_DOWN);
+        event.register(KeyMappings.HANDLE_MODE);
+        event.register(KeyMappings.DOOR_LEFT);
+        event.register(KeyMappings.DOOR_RIGHT);
+        event.register(KeyMappings.HEADLIGHT);
+        event.register(KeyMappings.PANTOGRAPH);
+        event.register(KeyMappings.HORN);
+        event.register(KeyMappings.BRANCH_LEFT);
+        event.register(KeyMappings.BRANCH_RIGHT);
+        event.register(KeyMappings.DRIVER_CONSOLE);
     }
 
     //#if MC>=11903

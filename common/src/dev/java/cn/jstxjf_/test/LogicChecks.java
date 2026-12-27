@@ -18,6 +18,221 @@ public final class LogicChecks {
         useBoxIntersection(out);
         engineOverrideResolution(out);
         verticalCurvePlacement(out);
+        nodeGrades(out);
+        bezierVerticalCurves(out);
+        nodeAngleCompromise(out);
+        unevenReverseCurves(out);
+        straightEnds(out);
+    }
+
+    private static void unevenReverseCurves(List<TestResult> out) {
+        final org.mtr.core.data.Position first = new org.mtr.core.data.Position(0, 64, 0);
+        for (final int[] shape : new int[][]{{118, 18, 59, 9}, {118, 26, 59, 9}, {118, 12, 59, 9}, {150, 20, 40, 8}, {90, 20, 30, 3}}) {
+            final String name = "rail/node-compromise-reverse-" + shape[0] + "-" + shape[1] + "-" + shape[2] + "-" + shape[3];
+            try {
+                final org.mtr.core.data.Position node = new org.mtr.core.data.Position(shape[0], 64, shape[1]);
+                final org.mtr.core.data.Position last = new org.mtr.core.data.Position(shape[0] + shape[2], 64, shape[1] + shape[3]);
+                final List<org.mtr.core.data.Rail> rails = List.of(
+                    nodeRail(node, first, Math.PI, 0, true, false), nodeRail(node, last, 0, Math.PI, true, false));
+                final cn.jstxjf_.rte.data.NodeAngleCompromise.Result result = cn.jstxjf_.rte.data.NodeAngleCompromise.solve(node, 0, rails);
+                if (result == null) {
+                    out.add(TestResult.fail(name, "no angle"));
+                    continue;
+                }
+                final double chosen = java.util.Collections.min(result.radii());
+                final double longBest = Math.toDegrees(2 * Math.atan2(shape[1], shape[0]));
+                final double shortBest = Math.toDegrees(2 * Math.atan2(shape[3], shape[2]));
+                final List<Double> atLong = cn.jstxjf_.rte.data.NodeAngleCompromise.radii(node, longBest, rails);
+                final List<Double> atShort = cn.jstxjf_.rte.data.NodeAngleCompromise.radii(node, shortBest, rails);
+                final boolean ok = chosen >= java.util.Collections.min(atLong) * 0.99 && chosen >= java.util.Collections.min(atShort) * 0.99;
+                out.add(TestResult.check(name, ok, String.format(java.util.Locale.ROOT, "angle %.2f radii %s; long side alone %.2f %s; short side alone %.2f %s",
+                    result.angleDegrees(), rounded(result.radii()), longBest, rounded(atLong), shortBest, rounded(atShort))));
+            } catch (Throwable e) {
+                out.add(TestResult.fail(name, e.toString()));
+            }
+        }
+    }
+
+    private static String rounded(List<Double> values) {
+        return values.stream().map(value -> String.format(java.util.Locale.ROOT, "%.0f", value)).toList().toString();
+    }
+
+    private static void straightEnds(List<TestResult> out) {
+        final org.mtr.core.data.Position corner = new org.mtr.core.data.Position(0, 64, 0);
+        final org.mtr.core.data.Position far = new org.mtr.core.data.Position(100, 64, 60);
+        for (final boolean storedFromCorner : new boolean[]{true, false}) {
+            final String name = "rail/straight-ends-" + (storedFromCorner ? "forward" : "backward");
+            try {
+                final org.mtr.core.data.Rail rail = nodeRail(corner, far, 0, Math.toRadians(270), storedFromCorner, false);
+                final double[] ends = cn.jstxjf_.rte.data.RailAngleExtra.straightEnds(rail);
+                final boolean cornerFirst = cn.jstxjf_.rte.data.RailExtraSupplier.startsAtNode((cn.jstxjf_.rte.data.RailExtraSupplier) (Object) rail, corner);
+                final double atCorner = ends[cornerFirst ? 0 : 1];
+                final double atFar = ends[cornerFirst ? 1 : 0];
+                out.add(TestResult.check(name, Math.abs(atCorner - 40) < 0.5 && atFar < 0.5, "corner " + atCorner + ", far " + atFar));
+            } catch (Throwable e) {
+                out.add(TestResult.fail(name, e.toString()));
+            }
+        }
+    }
+
+    private static void nodeAngleCompromise(List<TestResult> out) {
+        final org.mtr.core.data.Position node = new org.mtr.core.data.Position(-29, 64, 29);
+        final org.mtr.core.data.Position west = new org.mtr.core.data.Position(-100, 64, 0);
+        final org.mtr.core.data.Position south = new org.mtr.core.data.Position(0, 64, 100);
+        for (final boolean storedFromNode : new boolean[]{true, false}) {
+            for (final boolean bezier : new boolean[]{false, true}) {
+                for (final double current : new double[]{10, 200}) {
+                    final String name = "rail/node-compromise-" + (storedFromNode ? "from" : "to") + "-" + (bezier ? "bezier" : "arc") + "-" + (int) current;
+                    try {
+                        final List<org.mtr.core.data.Rail> rails = List.of(
+                            nodeRail(node, west, Math.toRadians(180), 0, storedFromNode, bezier),
+                            nodeRail(node, south, Math.toRadians(90), Math.toRadians(270), storedFromNode, bezier));
+                        final cn.jstxjf_.rte.data.NodeAngleCompromise.Result result = cn.jstxjf_.rte.data.NodeAngleCompromise.solve(node, current, rails);
+                        final double expected = current == 10 ? 45 : 225;
+                        final boolean ok = result != null && Math.abs(result.angleDegrees() - expected) < 1
+                            && result.radii().size() == 2 && Math.abs(result.radii().get(0) / result.radii().get(1) - 1) < 0.05
+                            && (bezier || Math.abs(result.radii().get(0) - 99) < 2)
+                            && java.util.Collections.min(result.radii()) >= java.util.Collections.min(cn.jstxjf_.rte.data.NodeAngleCompromise.radii(node, expected - 5, rails))
+                            && java.util.Collections.min(result.radii()) >= java.util.Collections.min(cn.jstxjf_.rte.data.NodeAngleCompromise.radii(node, expected + 5, rails));
+                        out.add(TestResult.check(name, ok, String.valueOf(result)));
+                    } catch (Throwable e) {
+                        out.add(TestResult.fail(name, e.toString()));
+                    }
+                }
+            }
+        }
+        try {
+            out.add(TestResult.check("rail/node-compromise-single", cn.jstxjf_.rte.data.NodeAngleCompromise.solve(node, 0,
+                List.of(nodeRail(node, west, Math.PI, 0, true, false))) == null, "one rail has nothing to balance"));
+        } catch (Throwable e) {
+            out.add(TestResult.fail("rail/node-compromise-single", e.toString()));
+        }
+    }
+
+    private static org.mtr.core.data.Rail nodeRail(org.mtr.core.data.Position node, org.mtr.core.data.Position other, double nodeRad, double otherRad, boolean storedFromNode, boolean bezier) {
+        final org.mtr.core.tool.Angle nodeAngle = org.mtr.core.tool.Angle.fromAngle((float) Math.toDegrees(nodeRad));
+        final org.mtr.core.tool.Angle otherAngle = org.mtr.core.tool.Angle.fromAngle((float) Math.toDegrees(otherRad));
+        final org.mtr.core.data.Rail rail = cn.jstxjf_.rte.compat.RailFactory.newRail(storedFromNode ? node : other, storedFromNode ? nodeAngle : otherAngle,
+            storedFromNode ? other : node, storedFromNode ? otherAngle : nodeAngle,
+            org.mtr.core.data.Rail.Shape.QUADRATIC, 0, new org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList<>(),
+            80, 80, false, false, true, false, true, org.mtr.core.data.TransportMode.TRAIN);
+        if (bezier) {
+            final cn.jstxjf_.rte.data.RailExtraSupplier extra = (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) rail;
+            extra.setExtraAngle1Rad(storedFromNode ? nodeRad : otherRad);
+            extra.setExtraAngle2Rad(storedFromNode ? otherRad : nodeRad);
+            extra.setPathModeRaw(cn.jstxjf_.rte.data.RailExtraSupplier.PATH_MODE_AUTO_BEZIER);
+            extra.regenerateAutoBezier();
+        }
+        return rail;
+    }
+
+    private static void bezierVerticalCurves(List<TestResult> out) {
+        for (final float radius : new float[]{0, -1, 300, 1E6F}) {
+            for (final double[] pitches : new double[][]{{0, 0}, {2, 0}, {-1, 3}}) {
+                for (final double offset : new double[]{0, 0.4}) {
+                    final String name = "rail/bezier-vertical-" + (int) radius + "-" + pitches[0] + "-" + pitches[1] + "-" + offset;
+                    try {
+                        final String problem = bezierProblem(radius, pitches[0], pitches[1], offset);
+                        out.add(TestResult.check(name, problem == null, problem == null ? "plan, ends, train path, save and rebuild agree" : problem));
+                    } catch (Throwable e) {
+                        out.add(TestResult.fail(name, e.toString()));
+                    }
+                }
+            }
+        }
+    }
+
+    private static String bezierProblem(float radius, double pitch1, double pitch2, double offset) {
+        final org.mtr.core.data.Position start = new org.mtr.core.data.Position(0, 64, 0);
+        final org.mtr.core.data.Position end = new org.mtr.core.data.Position(90, 68, 50);
+        final org.mtr.core.tool.Angle angle1 = org.mtr.core.tool.Angle.E;
+        final org.mtr.core.tool.Angle angle2 = org.mtr.core.tool.Angle.N;
+        final org.mtr.core.data.Rail rail = cn.jstxjf_.rte.compat.RailFactory.newRail(start, angle1, end, angle2,
+            org.mtr.core.data.Rail.Shape.QUADRATIC, 0, new org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList<>(),
+            80, 80, false, false, true, false, true, org.mtr.core.data.TransportMode.TRAIN);
+        final cn.jstxjf_.rte.data.RailExtraSupplier extra = (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) rail;
+        extra.setExtraAngle1Rad(0);
+        extra.setExtraAngle2Rad(-Math.PI / 2);
+        extra.setNodePitch1(pitch1);
+        extra.setNodePitch2(pitch2);
+        extra.setNodeYOffset1(offset);
+        extra.setNodeXOffset2(offset);
+        extra.setPathModeRaw(cn.jstxjf_.rte.data.RailExtraSupplier.PATH_MODE_AUTO_BEZIER);
+        extra.regenerateAutoBezier();
+        final double length = extra.getLength();
+        final net.minecraft.world.phys.Vec3[] original = new net.minecraft.world.phys.Vec3[25];
+        for (int i = 0; i < original.length; i++) {
+            original[i] = extra.getPosition(length * i / 24);
+        }
+        extra.setVerticalCurveRadius(radius);
+        if (differs(length, extra.getLength())) {
+            return "length changed from " + length + " to " + extra.getLength();
+        }
+        if (radius >= 0) {
+            final double leaving1 = cn.jstxjf_.rte.data.RailExtraSupplier.gradeLeavingNode(extra, true);
+            final double leaving2 = cn.jstxjf_.rte.data.RailExtraSupplier.gradeLeavingNode(extra, false);
+            if (Math.abs(leaving1 - Math.tan(Math.toRadians(pitch1))) > 0.005 || Math.abs(leaving2 - Math.tan(Math.toRadians(pitch2))) > 0.005) {
+                return "end grades " + leaving1 + " and " + leaving2;
+            }
+        }
+        final cn.jstxjf_.rte.data.RailExtraSupplier loadedExtra = (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) new org.mtr.core.data.Rail(
+            new org.mtr.core.serializer.JsonReader(org.mtr.core.tool.Utilities.getJsonObjectFromData(rail)));
+        final cn.jstxjf_.rte.data.RailExtraSupplier rebuiltExtra =
+            (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) cn.jstxjf_.rte.util.RailRebuildHelper.rebuildFromCurrentState(rail);
+        final cn.jstxjf_.rte.data.RailExtraSupplier reversedExtra =
+            (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) extra.getTransposition();
+        //#if MC<12101
+        final org.mtr.core.data.PathData forward = new org.mtr.core.data.PathData(rail, 0, 0, 0, 0, length, start, angle1, end, angle2);
+        final org.mtr.core.data.PathData backward = new org.mtr.core.data.PathData(rail, 0, 0, 0, 0, length, end, angle2, start, angle1);
+        //#endif
+        double largestChange = 0;
+        for (int i = 0; i <= 24; i++) {
+            final double distance = length * i / 24;
+            final net.minecraft.world.phys.Vec3 point = extra.getPosition(distance);
+            if (differs(original[i].x, point.x) || differs(original[i].z, point.z)) {
+                return "plan changed at " + distance;
+            }
+            largestChange = Math.max(largestChange, Math.abs(original[i].y - point.y));
+            if ((i == 0 || i == 24) && differs(original[i].y, point.y)) {
+                return "end moved from " + original[i].y + " to " + point.y;
+            }
+            if (differs(point.y, extra.getPositionY(distance))) {
+                return "height query differs at " + distance;
+            }
+            if (differs(point.y, loadedExtra.getPosition(distance).y)) {
+                return "saved rail differs at " + distance;
+            }
+            if (differs(point.y, rebuiltExtra.getPosition(distance).y)) {
+                return "rebuilt rail differs at " + distance;
+            }
+            if (Math.abs(point.y - reversedExtra.getPosition(reversedExtra.getLength() * (24 - i) / 24).y) > 0.02) {
+                return "reversed rail differs at " + distance + ": " + point.y + " and " + reversedExtra.getPosition(reversedExtra.getLength() * (24 - i) / 24).y;
+            }
+            //#if MC<12101
+            if (differs(point.y, forward.getPosition(distance).y()) || differs(point.y, backward.getPosition(length - distance).y())) {
+                return "train path differs at " + distance;
+            }
+            //#endif
+        }
+        return (radius != 0) == (largestChange > 0.01) ? null : "largest height change " + largestChange;
+    }
+
+    private static void nodeGrades(List<TestResult> out) {
+        final org.mtr.core.data.Position west = new org.mtr.core.data.Position(0, 64, 0);
+        for (final boolean eastward : new boolean[]{true, false}) {
+            for (final int endY : new int[]{60, 64, 68}) {
+                for (final double[] grades : new double[][]{{-0.04, Double.NaN}, {Double.NaN, 0.05}, {-0.02, 0.03}, {0.04, 0.04}}) {
+                    final String name = "rail/node-grade-" + (eastward ? "east" : "west") + "-" + endY + "-" + grades[0] + "-" + grades[1];
+                    try {
+                        final org.mtr.core.data.Position east = new org.mtr.core.data.Position(120, endY, 0);
+                        final String problem = railProblem(eastward ? west : east, eastward ? east : west, 0, 0, grades[0], grades[1]);
+                        out.add(TestResult.check(name, problem == null, problem == null ? "rail, train path, save and rebuild agree" : problem));
+                    } catch (Throwable e) {
+                        out.add(TestResult.fail(name, e.toString()));
+                    }
+                }
+            }
+        }
     }
 
     private static void verticalCurvePlacement(List<TestResult> out) {
@@ -39,6 +254,10 @@ public final class LogicChecks {
     }
 
     private static String verticalCurveProblem(org.mtr.core.data.Position start, org.mtr.core.data.Position end, int placement, float radius) {
+        return railProblem(start, end, placement, radius, Double.NaN, Double.NaN);
+    }
+
+    private static String railProblem(org.mtr.core.data.Position start, org.mtr.core.data.Position end, int placement, float radius, double grade1, double grade2) {
         final org.mtr.core.tool.Angle angle = start.getX() < end.getX() ? org.mtr.core.tool.Angle.E : org.mtr.core.tool.Angle.W;
         final org.mtr.core.data.Rail rail = cn.jstxjf_.rte.compat.RailFactory.newRail(start, angle, end, angle.getOpposite(),
             org.mtr.core.data.Rail.Shape.QUADRATIC, 0, new org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList<>(),
@@ -46,6 +265,13 @@ public final class LogicChecks {
         final cn.jstxjf_.rte.data.RailExtraSupplier extra = (cn.jstxjf_.rte.data.RailExtraSupplier) (Object) rail;
         extra.setVerticalCurveRadius(radius);
         extra.setVerticalCurvePlacement(placement);
+        extra.setNodeGrade1(grade1);
+        extra.setNodeGrade2(grade2);
+        final double leaving1 = cn.jstxjf_.rte.data.RailExtraSupplier.gradeLeavingNode(extra, true);
+        final double leaving2 = cn.jstxjf_.rte.data.RailExtraSupplier.gradeLeavingNode(extra, false);
+        if (extra.hasNodeGrade() && (differs(Double.isFinite(grade1) ? grade1 : 0, leaving1) || differs(Double.isFinite(grade2) ? -grade2 : 0, leaving2))) {
+            return "node grades " + leaving1 + " and " + leaving2;
+        }
         final double length = extra.getLength();
         if (Math.abs(extra.getPosition(0).y - start.getY()) > 1E-3 || Math.abs(extra.getPosition(length).y - end.getY()) > 1E-3) {
             return "ends at " + extra.getPosition(0).y + " and " + extra.getPosition(length).y;
@@ -55,7 +281,7 @@ public final class LogicChecks {
         final boolean lowAtStart = start.getY() < end.getY();
         final double lowSlope = lowAtStart ? startSlope : endSlope;
         final double highSlope = lowAtStart ? endSlope : startSlope;
-        if (radius >= 0 && (lowSlope < 0.01) != (placement != 2) || radius >= 0 && (highSlope < 0.01) != (placement != 1)) {
+        if (!extra.hasNodeGrade() && radius >= 0 && ((lowSlope < 0.01) != (placement != 2) || (highSlope < 0.01) != (placement != 1))) {
             return "slopes " + lowSlope + " at the low end and " + highSlope + " at the high end";
         }
         final org.mtr.core.data.Rail loaded = new org.mtr.core.data.Rail(new org.mtr.core.serializer.JsonReader(
@@ -70,6 +296,7 @@ public final class LogicChecks {
         //#if MC<12101
         final org.mtr.core.data.PathData forward = new org.mtr.core.data.PathData(rail, 0, 0, 0, 0, length, start, angle, end, angle.getOpposite());
         final org.mtr.core.data.PathData backward = new org.mtr.core.data.PathData(rail, 0, 0, 0, 0, length, end, angle.getOpposite(), start, angle);
+        final org.mtr.core.data.PathData reversedPath = new org.mtr.core.data.PathData((org.mtr.core.data.Rail) (Object) reversedExtra, 0, 0, 0, 0, length, start, angle, end, angle.getOpposite());
         //#endif
         for (int i = 0; i <= 24; i++) {
             final double distance = length * i / 24;
@@ -81,12 +308,20 @@ public final class LogicChecks {
                 return "rebuilt rail differs at " + distance;
             }
             if (differs(expected, reversedExtra.getPosition(length - distance).y)) {
-                return "reversed rail differs at " + distance;
+                return "reversed rail differs at " + distance + ": rail " + expected + ", reversed " + reversedExtra.getPosition(length - distance).y
+                    + ", lengths " + length + " and " + reversedExtra.getLength();
+            }
+            final double expectedX = extra.getPosition(distance).x;
+            if (differs(expectedX, reversedExtra.getPosition(length - distance).x)) {
+                return "reversed rail runs sideways at " + distance + ": rail " + expectedX + ", reversed " + reversedExtra.getPosition(length - distance).x;
             }
             if (differs(expected, trackPath.sampleByDistance(trackFromStart ? distance : length - distance).position().y)) {
                 return "track tools differ at " + distance;
             }
             //#if MC<12101
+            if (differs(expectedX, reversedPath.getPosition(distance).x())) {
+                return "train on the reversed rail is at " + reversedPath.getPosition(distance).x() + " instead of " + expectedX;
+            }
             if (differs(expected, forward.getPosition(distance).y()) || differs(expected, backward.getPosition(length - distance).y())) {
                 return "train path differs at " + distance + ": rail " + expected + ", forward " + forward.getPosition(distance).y()
                     + ", backward " + backward.getPosition(length - distance).y();

@@ -230,6 +230,14 @@ public class RenderRailsMixin {
             final Rail carrier = RailRenderDispatcher.resolveRenderCarrier(rail);
             String modelKey = RailRenderDispatcher.getModelKeyForRender(carrier);
             boolean schedulerReady = RTEClient.drawScheduler != null && RTEClient.drawScheduler.shaderManager != null && RTEClient.drawScheduler.shaderManager.isReady();
+            if (schedulerReady && cn.jstxjf_.rte.render.rail.MechanismRailRenderer.isMechanismRail(carrier)) {
+                if (rte$isHighlightState(renderState) && !rte$hasRteGeometry(carrier)) {
+                    RTE_SKIP_STYLE_MODELS.set(true);
+                } else {
+                    ci.cancel();
+                }
+                return;
+            }
             if (!modelKey.isEmpty() && schedulerReady) {
                 cn.jstxjf_.rte.data.RailModelProperties prop = cn.jstxjf_.rte.data.RailModelRegistry.getProperty(modelKey);
                 if (prop != null && (prop.rawModel != null || prop.script != null)) {

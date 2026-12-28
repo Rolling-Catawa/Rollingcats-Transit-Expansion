@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>上下文与状态 · RTE 脚本手册</title>
-<meta name="description" content="state 用来存脚本自己的数据，ctx 是运行时提供的对象。本页说明两者分别存什么。">
+<meta name="description" content="state 保存脚本实例在各次回调间共享的数据，ctx 提供绘制、交互和配置等运行时接口。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/js/context.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -42,12 +45,12 @@
 <li><a href="../wiki/index.html">物品 Wiki</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">JS 脚本手册</a> / 上下文与状态</div>
 <h1>上下文与状态</h1>
-<p class="lede"><code>state</code> 用来存脚本自己的数据，<code>ctx</code> 是运行时提供的对象。本页说明两者分别存什么。</p>
-<h2><code>state</code> —— 你的存储</h2>
-<p>每个车组一个独立对象（重联列车的每一组各有一份），跨帧保留，<code>create</code> 时为空。放任何你需要跨帧记住的东西：</p>
+<p class="lede"><code>state</code> 保存脚本实例在各次回调间共享的数据，<code>ctx</code> 提供绘制、交互和配置等运行时接口。</p>
+<h2 id="state实例状态"><code>state</code>：实例状态</h2>
+<p>每个车辆单元都有独立的状态对象。该对象在 <code>create</code> 时为空，后续回调可读取此前保存的状态，例如：</p>
 <pre><code><span class="k">function</span> <span class="f">create</span>(ctx, state, train) {
   state.scrollX     = <span class="n">0</span>;
   state.lastStation = <span class="k">null</span>;
@@ -58,15 +61,15 @@
   <span class="k">var</span> now = train.<span class="f">nextStationName</span>();
   <span class="k">if</span> (now !== state.lastStation) {
     state.lastStation = now;
-    state.scrollX = <span class="n">0</span>;      <span class="c">// 换站了，重置滚动</span>
+    state.scrollX = <span class="n">0</span>;
   }
 }
 </code></pre>
 
 <div class="note"><code>state</code> 在按 <code>F7</code> 重载后<strong>清空</strong>。
-不要把它当持久化存储 —— 需要跨会话保存的东西请用车辆自定义配置（见下）。</div>
+状态对象不跨会话保存。如需持久化设置，请使用下文的车辆自定义配置。</div>
 
-<h2>车辆自定义配置</h2>
+<h2 id="车辆自定义配置">车辆自定义配置</h2>
 <p>与 <code>state</code> 不同，这些值会同步到服务端并随存档保留。</p>
 <div class="tw"><table><tr><th>方法</th><th>说明</th></tr><tr><td><code>train.getCustomConfigs()</code></td><td>取全部配置，返回 <code>Map&lt;String,String&gt;</code></td></tr><tr><td><code>train.putCustomConfig(key, value)</code></td><td>写入单项</td></tr><tr><td><code>train.removeCustomConfig(key)</code></td><td>删除单项</td></tr><tr><td><code>train.setCustomConfigs(map)</code></td><td>整体替换</td></tr><tr><td><code>train.sendCustomConfigsUpdateC2S()</code></td><td>把改动发往服务端，<strong>改完必须调用</strong></td></tr></table></div>
 <pre><code><span class="k">var</span> cfg = train.<span class="f">getCustomConfigs</span>();
@@ -76,21 +79,18 @@
 }
 </code></pre>
 
-<div class="warn">写配置<strong>不要放在 <code>render</code> 里无条件执行</strong> ——
-每帧发包会淹掉网络。先比较、有变化才写。</div>
+<div class="warn">写入配置前应先比较新旧值，仅同步发生变化的参数。请勿在 <code>render</code> 中无条件写入配置，以免逐帧发送网络请求。</div>
 
-<h2>配置响应器</h2>
-<p>让玩家能在界面里调你的脚本参数：</p>
+<h2 id="配置响应器">配置响应器</h2>
+<p>通过以下方式向玩家提供可在界面中调整的脚本参数：</p>
 <div class="tw"><table><tr><th>方法</th><th>说明</th></tr><tr><td><code>train.registerCustomConfig(responder)</code></td><td>注册一个可交互配置项</td></tr><tr><td><code>train.getCustomResponders()</code></td><td>取已注册的全部响应器</td></tr><tr><td><code>train.setConfigResponders(map)</code></td><td>整体替换</td></tr></table></div>
 <p>响应器类型通过全局 <code>ConfigResponder</code> 构造。</p>
 
-<h2><code>ctx</code> —— 运行时上下文</h2>
-<p>承载绘制调用缓冲区。日常主要用它提交绘制，见<a href="api-draw.html">绘制 API</a>。</p>
-<p>另有两个只读标志可直接从 <code>train</code> 取：</p>
+<h2 id="ctx--运行时上下文"><code>ctx</code>：运行时上下文</h2>
+<p><code>ctx</code> 管理绘制调用缓冲区。提交模型的方式参见<a href="api-draw.html">绘制 API</a>。</p>
+<p>通过 <code>train</code> 可以读取以下四个状态字段：</p>
 <div class="tw"><table><tr><th>属性</th><th>类型</th><th>说明</th></tr><tr><td><code>train.shouldRender</code></td><td>boolean</td><td>该车当前是否在渲染范围内</td></tr><tr><td><code>train.isInDetailDistance</code></td><td>boolean</td><td>是否在细节渲染距离内</td></tr><tr><td><code>train.previousDoorValue</code></td><td>float</td><td>上一帧门开度</td></tr><tr><td><code>train.currentDoorValue</code></td><td>float</td><td>当前帧门开度</td></tr></table></div>
-<div class="note">这四个是<strong>字段不是方法</strong>，不要写成 <code>train.shouldRender()</code>。
-另有同名方法 <code>train.shouldRender()</code> 与 <code>train.shouldRenderDetail()</code> 也可用，
-两种写法都成立，但别混。</div>
+<div class="note">上表列出的是字段。检查是否需要渲染时，也可调用 <code>train.shouldRender()</code>。判断是否应绘制细节时，请调用 <code>train.shouldRenderDetail()</code>，该方法会一并考虑渲染状态和回放模式。</div>
 <div class="pager"><a href="lifecycle.html">← 生命周期与线程</a><a href="api-train.html">列车 API →</a></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>
 </main>

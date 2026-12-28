@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>手动驾驶 · RTE 操作手册</title>
 <meta name="description" content="手持 MTR 司机钥匙驾驶时刻表列车时，RTE 提供物理模拟、限速防护和司机仪表。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/manual-driving.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="../js/style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -57,21 +60,21 @@
 <li><a href="../js/index.html">JS 脚本手册</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 手动驾驶</div>
 <h1>手动驾驶</h1>
 <p>手持 MTR 司机钥匙驾驶时刻表列车时，RTE 提供物理模拟、限速防护和司机仪表。</p>
 <h2 id="物理模拟">物理模拟</h2>
 <p>启用 <code>realisticManualDriving</code>（默认启用）后，列车速度由牵引力、制动力、坡度、曲线和运行阻力共同决定。每条存车线的列车可单独设置参数，所需权限等级为 2。</p>
 <div class="tw"><table>
-<thead><tr><th>命令</th><th>功能</th></tr></thead>
+<thead><tr><th scope="col">命令</th><th scope="col">功能</th></tr></thead>
 <tbody>
 <tr><td><code>/rte trainphysics "车厂" "存车线" show</code></td><td>显示当前参数</td></tr>
 <tr><td><code>/rte trainphysics "车厂" "存车线" set 参数 数值</code></td><td>设置参数；数值填写 <code>auto</code> 时恢复自动计算</td></tr>
 <tr><td><code>/rte trainphysics "车厂" "存车线" reset</code></td><td>恢复全部参数</td></tr>
 </tbody></table></div>
 <div class="tw"><table>
-<thead><tr><th>参数</th><th>含义</th><th>自动计算方式</th></tr></thead>
+<thead><tr><th scope="col">参数</th><th scope="col">含义</th><th scope="col">自动计算方式</th></tr></thead>
 <tbody>
 <tr><td><code>mass</code></td><td>每节车厢的质量，单位为吨</td><td>每米车长 1.6 吨</td></tr>
 <tr><td><code>powered</code></td><td>动车数量，<code>0</code> 表示无动力</td><td>全部为动车</td></tr>
@@ -89,7 +92,7 @@
 <p>ATP 根据线路限速、前方限速和停车位置计算允许速度。</p>
 <p class="figure"><img src="img/speed-protection.svg" alt="超出允许速度时的处理方式"></p>
 <div class="tw"><table>
-<thead><tr><th>超出允许速度</th><th>处理方式</th></tr></thead>
+<thead><tr><th scope="col">超出允许速度</th><th scope="col">处理方式</th></tr></thead>
 <tbody>
 <tr><td>5 km/h 以内</td><td>报警</td></tr>
 <tr><td>5～10 km/h</td><td>施加常用制动</td></tr>

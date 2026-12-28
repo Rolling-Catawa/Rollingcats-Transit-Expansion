@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>快速入门 · RTE 操作手册</title>
 <meta name="description" content="本节以一段带坡度的弯道为例，介绍轨道编辑的基本流程。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/quickstart.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="../js/style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -57,17 +60,17 @@
 <li><a href="../js/index.html">JS 脚本手册</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 快速入门</div>
 <h1>快速入门</h1>
 <p>本节以一段带坡度的弯道为例，介绍轨道编辑的基本流程。</p>
 <ol>
 <li>放置两个 MTR 轨道节点，并使用铁轨连接器连接。</li>
-<li>将准星对准该轨道，按 <code>R</code> 键打开“轨道设置”窗口。</li>
+<li>将准星对准该轨道，按 <code>R</code> 键打开“轨道编辑”窗口。</li>
 <li>查看窗口上方的线形评级。绿色“舒适”表示弯道半径和坡度均在推荐范围内，黄色和红色表示线形较急。</li>
-<li>勾选“应用滚转”，点击 <code>+</code> 添加控制点，并将角度设为 5° 左右，使弯道产生超高。倾斜方向相反时，将角度改为负值。</li>
-<li>勾选“更改纵曲线半径”并输入半径。输入 <code>0</code> 表示使用允许的最大半径。</li>
-<li>点击“应用并返回”，将设置保存到该轨道。</li>
+<li>在“滚转”区域点击 <code>+</code> 添加控制点，将角度设为 5°，观察弯道的超高变化。若轨道向弯道外侧倾斜，请将角度改为 −5°。</li>
+<li>输入纵曲线半径。原版轨道的 <code>0</code> 表示采用允许的最大半径；自动贝塞尔轨道的 <code>0</code> 表示保持原有高度。</li>
+<li>修改会立即应用到当前轨道。确认线形后，点击“返回”关闭窗口。</li>
 </ol>
 <p>如需将相同设置应用到其他轨道，参见<a href="rail-settings.html#批量应用轨道设置">批量应用轨道设置</a>。</p>
 <div class="pager"><a href="install.html">← 安装</a><a href="keys.html">键位与命令 →</a></div>

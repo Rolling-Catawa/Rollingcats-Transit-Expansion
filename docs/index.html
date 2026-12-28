@@ -2,212 +2,117 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rollingcats Transit Expansion</title>
-<meta name="description" content="面向 Minecraft Transit Railway 4.0 的轨道几何与建轨工具模组。">
-<style>
-:root{
-  --bg:#f7f8f6; --fg:#171a17; --muted:#646a64; --line:#e1e4df;
-  --card:#ffffff; --accent:#2f6f4e; --accent-strong:#245a3f; --accent-soft:#e6f2eb; --code:#f1f3ef;
-  --shadow:0 1px 2px rgba(20,30,20,.05),0 6px 20px rgba(20,30,20,.06);
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#121412; --fg:#e8ebe6; --muted:#9aa19a; --line:#262a26;
-    --card:#191c19; --accent:#7fc0a0; --accent-strong:#95cfb2; --accent-soft:#1b2a22; --code:#1f231f;
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.25);
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#121412; --fg:#e8ebe6; --muted:#9aa19a; --line:#262a26;
-  --card:#191c19; --accent:#7fc0a0; --accent-strong:#95cfb2; --accent-soft:#1b2a22; --code:#1f231f;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.25);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0; background:var(--bg); color:var(--fg);
-  font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  -webkit-font-smoothing:antialiased;
-}
-a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline}
-.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 86%,transparent);
-  backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:20px;height:58px}
-.top .logo{font-weight:700;color:var(--fg);letter-spacing:-.01em}
-.top .logo span{color:var(--accent)}
-.top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-.top nav a{color:var(--muted);font-size:14.5px;padding:6px 11px;border-radius:7px;white-space:nowrap}
-.top nav a:hover{color:var(--fg);background:var(--card);text-decoration:none}
-header{padding:84px 0 72px;border-bottom:1px solid var(--line);
-  background:radial-gradient(900px 380px at 15% -10%,var(--accent-soft),transparent 70%)}
-h1{font-size:clamp(32px,6vw,52px);line-height:1.1;margin:0 0 18px;letter-spacing:-.025em;font-weight:700}
-.tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--accent);background:var(--accent-soft);
-  padding:5px 12px;border-radius:999px;margin-bottom:22px;font-weight:600}
-.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.lead{font-size:clamp(17px,2.2vw,20px);color:var(--muted);margin:0 0 14px;max-width:60ch}
-.meta{font-size:14px;color:var(--muted);margin:0 0 30px}
-.btns{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;padding:11px 20px;border-radius:9px;text-decoration:none;
-  font-size:15px;font-weight:550;border:1px solid var(--line);color:var(--fg);background:var(--card);
-  transition:border-color .15s,transform .15s}
-.btn:hover{border-color:var(--accent);text-decoration:none;transform:translateY(-1px)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-.btn.primary:hover{background:var(--accent-strong)}
-section{padding:72px 0;border-bottom:1px solid var(--line)}
-.eyebrow{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin:0 0 8px;font-weight:700}
-h2{font-size:clamp(24px,3.4vw,30px);line-height:1.25;letter-spacing:-.015em;margin:0 0 30px;font-weight:680}
-h3{font-size:18px;margin:0 0 8px;font-weight:640}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 22px 20px;
-  transition:border-color .15s,box-shadow .15s,transform .15s}
-.item:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:var(--shadow);transform:translateY(-2px)}
-.item p{margin:0;color:var(--muted);font-size:15px}
-.item h3 a{color:var(--fg)}
-.new{display:inline-block;font-size:11.5px;font-weight:650;color:var(--accent);background:var(--accent-soft);
-  border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:3px}
-.stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:0 0 30px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
-.stat b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em;color:var(--fg);font-weight:700;margin-bottom:6px}
-.stat span{color:var(--muted);font-size:14.5px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 22px}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;width:100%;font-size:15px;min-width:420px}
-th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
-tr:last-child td{border-bottom:none}
-th{color:var(--muted);font-weight:650;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
-code{background:var(--code);padding:2px 6px;border-radius:5px;font-size:.9em;
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.note{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));
-  border-radius:12px;padding:16px 20px;font-size:15px;color:var(--muted);margin-top:16px}
-.note strong{color:var(--fg)}
-ul{padding-left:20px;margin:0}
-li{margin-bottom:8px;color:var(--muted);font-size:15.5px}
-li strong{color:var(--fg);font-weight:620}
-footer{padding:40px 0 60px;font-size:14px;color:var(--muted)}
-footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
-footer a{color:var(--muted)}
-@media(max-width:640px){
-  .top nav a.opt{display:none}
-  header{padding:56px 0 48px}
-  section{padding:52px 0}
-}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rollingcats Transit Expansion · RTE 项目与文档</title>
+<meta name="description" content="Minecraft Transit Railway 4 扩展模组。下载 RTE，查阅轨道设计、工程施工、列车驾驶、在线调度与资源包脚本的使用说明。">
+<meta name="theme-color" content="#09253e">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/">
+<meta property="og:title" content="Rollingcats Transit Expansion">
+<meta property="og:description" content="MTR 4 轨道设计、列车驾驶与调度扩展 · 版本下载及使用手册">
+<meta property="og:image" content="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/assets/rte.png">
+<link rel="icon" href="assets/rte.png">
+<link rel="stylesheet" href="js/style.css">
+<link rel="stylesheet" href="assets/home.css">
+<script src="assets/site.js"></script>
 </head>
-<body>
-
-<div class="top"><div class="wrap">
-  <a class="logo" href="#">R<span>T</span>E</a>
-  <nav>
-    <a href="#features">功能</a>
-    <a href="#download">下载</a>
-    <a href="#docs" class="opt">文档</a>
-    <a href="manual/index.html">手册</a>
-    <a href="wiki/index.html">Wiki</a>
-    <a href="js/index.html">JS 手册</a>
-    <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion">GitHub</a>
-  </nav>
-</div></div>
-
-<header><div class="wrap">
-  <div class="tag">1.0.0-hotfix.5 · Minecraft 1.19.2 / 1.20.1 / 1.20.4 / 1.21.1</div>
-  <h1>Rollingcats Transit Expansion</h1>
-  <p class="lead">Minecraft Transit Railway 4 的附属模组，提供轨道线形编辑、隧道与桥梁施工、接触网布置、在线线路图，以及旧版资源包兼容功能。</p>
-  <p class="meta">需要 MTR 4.0.5 及以上版本和 Architectury API。Minecraft 1.21.1 需要 MTR 4.1.0-beta.2 及以上版本。</p>
-  <div class="btns">
-    <a class="btn primary" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases">下载</a>
-    <a class="btn" href="manual/index.html">操作手册</a>
-    <a class="btn" href="wiki/index.html">物品 Wiki</a>
-    <a class="btn" href="js/index.html">JS 脚本手册</a>
-    <a class="btn" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/FEATURES.md">功能列表</a>
-    <a class="btn" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a>
+<body class="home">
+<main id="content">
+<header class="hero">
+  <div class="wrap hero-layout">
+    <div class="intro">
+      <p class="kicker"><span class="signal"></span>Minecraft Transit Railway 4</p>
+      <h1>Rollingcats<br>Transit Expansion</h1>
+      <p class="lead">面向 Minecraft 铁路建设与运营的 MTR 扩展。设计轨道线形，沿线布置工程结构，驾驶列车并在浏览器中调度路网。</p>
+      <div class="actions">
+        <a class="button primary" href="#download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 RTE</a>
+        <a class="button outline" href="manual/quickstart.html">快速入门 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <img class="viaduct" src="assets/viaduct.svg" width="920" height="586" alt="高架双线铁路、接触网与三节编组列车轴测图">
   </div>
-</div></header>
-
-<section id="features"><div class="wrap">
-  <h2>主要功能</h2>
-  <div class="grid">
-    <div class="item"><h3><a href="manual/path-modes.html">轨道线形</a></h3><p>提供四种路径模式。坡道可设置纵曲线，并可仅在一端设置，使长坡道的接头保持连续。</p></div>
-    <div class="item"><h3><a href="manual/cant.html">超高</a></h3><p>弯道可设置沿轨道变化的倾斜角度，列车、视角和车上的玩家同步倾斜。</p></div>
-    <div class="item"><h3><a href="manual/nodes.html">自由节点</a></h3><p>节点可放置在任意坐标，也可附着于墙面和顶面，并通过操作手柄移动和旋转。</p></div>
-    <div class="item"><h3><a href="manual/compound-creator.html">复合创建器</a></h3><p>绘制一次截面，即可沿轨道铺设隧道或桥梁。截面随弯道、坡度和超高变化。</p></div>
-    <div class="item"><h3><a href="manual/alignment-tools.html">轨道线形工具</a></h3><p>支持平行复制、沿线阵列和车厂寻路规则，可对整条轨道链进行操作。</p></div>
-    <div class="item"><h3><a href="manual/catenary.html">接触网规划器</a></h3><p>沿轨道自动布置支柱和导线，并提供实时预览。需要安装 MSD。</p></div>
-    <div class="item"><h3><a href="manual/rail-collision.html">轨道碰撞箱</a></h3><p>使玩家可在轨道上站立和行走，支持多列布置。</p></div>
-    <div class="item"><h3><a href="manual/road-markings.html">公路标线</a></h3><p>提供车道线、停止线和人行横道，标线随地面和台阶起伏。</p></div>
-    <div class="item"><h3><a href="manual/mechanisms.html">轨道机构</a></h3><p>通过脚本控制转车台、移车台和开合桥。机构未对准时，列车停车等待。</p></div>
-    <div class="item"><h3><a href="manual/web-map.html">在线线路图</a></h3><p>通过浏览器查看轨道、车站、地形和列车的实时位置，并支持调度操作。</p></div>
-    <div class="item"><h3><a href="manual/train-lights.html">列车灯光</a></h3><p>提供带光束的前照灯和尾灯，支持光影，可在游戏中调整灯光位置。</p></div>
-    <div class="item"><h3><a href="manual/train-collision.html">列车外部碰撞箱</a></h3><p>玩家可在车顶站立并随列车移动。默认关闭。</p></div>
-    <div class="item"><h3><a href="manual/legacy-packs.html">旧版资源包兼容</a></h3><p>多数为 MTR 3 制作的资源包无需修改即可使用，各项兼容处理均可单独关闭。</p></div>
-    <div class="item"><h3><a href="manual/workbench.html">资源包工作台</a></h3><p>在游戏中查看和修改车辆资源，并导出为资源包。</p></div>
+</header>
+<div class="bulletin">
+  <div class="wrap">
+    <a class="version" href="#download">1.1.0-beta.2 <span>测试版</span></a>
+    <span class="bulletin-text">改进在线线路图与调度台，修复 FCL 启动及 JCM 共用脚本加载问题。</span>
+    <a class="arrowlink" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/tag/v1.1.0-beta.2">版本说明 <span aria-hidden="true">↗</span></a>
   </div>
-</div></section>
-
-<section id="legacy"><div class="wrap">
-  <h2>旧版资源包</h2>
-  <p class="lead">MTR 3 与 MTR 4 的资源格式不同，部分旧版资源包在 MTR 4 中会出现报错或功能缺失。RTE 提供兼容层以处理这些差异。</p>
-  <div class="stats">
-    <div class="stat"><b>322</b><span>个社区资源包参与测试</span></div>
-    <div class="stat"><b>567 → 19</b><span>加载报错条数</span></div>
-    <div class="stat"><b>2</b><span>种脚本引擎</span></div>
+</div>
+<section id="features" class="wrap block">
+  <div class="section-row"><h2>按任务查阅</h2><a class="arrowlink" href="manual/index.html">全部操作手册 <span aria-hidden="true">→</span></a></div>
+  <div class="subjects">
+    <article>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 42V30C11 15 22 6 40 6M21 42V30c0-9 7-14 19-14M7 38h18M7 30h18M10 20l15 6m-8-15 10 11M28 6l4 13"/><circle cx="40" cy="11" r="4"/></svg>
+      <h3><a href="manual/rail-settings.html">轨道线形</a></h3>
+      <p>调整节点方向、平面曲线、坡度和超高，检查相邻轨道的衔接。</p>
+      <ul><li><a href="manual/path-modes.html">选择路径模式</a></li><li><a href="manual/vertical-curves.html">设置坡度与纵曲线</a></li><li><a href="manual/cant.html">对齐弯道超高</a></li></ul>
+    </article>
+    <article>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 18h40v5H4zM7 23v17m6-17v17m22-17v17m6-17v17M4 40h12m16 0h12M13 34c0-15 22-15 22 0M10 18V7h17M10 14l10-7"/><circle cx="29" cy="7" r="3"/></svg>
+      <h3><a href="manual/compound-creator.html">沿线施工</a></h3>
+      <p>沿既有轨道铺设隧道和桥梁截面，按间距布置桥墩与接触网。</p>
+      <ul><li><a href="manual/compound-creator.html">使用复合创建器</a></li><li><a href="manual/alignment-tools.html">平行复制与沿线阵列</a></li><li><a href="manual/catenary.html">规划接触网</a></li></ul>
+    </article>
+    <article>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="5" width="30" height="31" rx="7"/><path d="M10 13h28M9 24h30M24 14v9M15 36l-5 7m23-7 5 7M13 40h22M19 9h10"/><circle cx="16" cy="30" r="2"/><circle cx="32" cy="30" r="2"/></svg>
+      <h3><a href="manual/manual-driving.html">驾驶与编组</a></h3>
+      <p>操作司机台，查看限速防护信息，使用自由车组完成调车作业。</p>
+      <ul><li><a href="manual/manual-driving.html">驾驶与速度防护</a></li><li><a href="manual/free-consists.html#连挂与解编">连挂与解编</a></li><li><a href="manual/free-consists.html#单节车厢控制">控制单节车厢</a></li></ul>
+    </article>
+    <article>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 35h8l19-22h9M6 13h8l19 22h9M24 6v36"/><circle cx="24" cy="24" r="5"/><circle cx="8" cy="13" r="3"/><circle cx="40" cy="35" r="3"/></svg>
+      <h3><a href="manual/web-map.html">路网调度</a></h3>
+      <p>查看列车实时位置与运行图，管理区段限速、临时开行和道岔。</p>
+      <ul><li><a href="manual/web-map.html#访问地址">打开在线线路图</a></li><li><a href="manual/web-map.html#登录与调度">登录与调度权限</a></li><li><a href="manual/web-map.html#道口互锁">启用道口互锁</a></li></ul>
+    </article>
   </div>
-  <ul>
-    <li>支持 Rhino 和 GraalJS 两种脚本引擎，可由资源包指定</li>
-    <li>脚本发生错误时仅暂停该脚本，不影响游戏运行</li>
-    <li>自动换算旧版脚本的时间单位，使到站时间正确显示</li>
-    <li>贴图路径不匹配时，按文件名查找</li>
-    <li>自动补充 MTR 4 所需的车门通道</li>
-    <li>自动缩小超大贴图，降低显存占用</li>
-  </ul>
-  <div class="note">存在已知问题的资源包参见<a href="wiki/compat.html">旧包问题清单</a>。</div>
-</div></section>
-
-<section id="download"><div class="wrap">
-  <h2>下载与安装</h2>
-  <div class="panel tw"><table>
-    <tr><th>Minecraft</th><th>加载器</th><th>状态</th></tr>
-    <tr><td>1.20.1、1.20.4</td><td>Fabric、Forge</td><td>正式支持</td></tr>
-    <tr><td>1.19.2</td><td>Fabric、Forge</td><td>测试版</td></tr>
-    <tr><td>1.21.1</td><td>Fabric、NeoForge</td><td>测试版</td></tr>
-  </table></div>
-  <h3 style="margin-top:28px">前置模组</h3>
-  <div class="panel tw"><table>
-    <tr><th>模组</th><th>要求</th><th>版本</th></tr>
-    <tr><td>Minecraft Transit Railway</td><td>必需</td><td>4.0.5 及以上；1.21.1 需要 4.1.0-beta.2 及以上</td></tr>
-    <tr><td>Architectury API</td><td>必需</td><td>与 Minecraft 版本对应</td></tr>
-    <tr><td>Fabric API</td><td>仅 Fabric 必需</td><td>与 Minecraft 版本对应</td></tr>
-    <tr><td>MTR Station Decoration（MSD）</td><td>可选</td><td>接触网功能需要；不支持 1.21.1</td></tr>
-  </table></div>
-  <div class="note"><strong>使用轨道编辑功能时，客户端和服务端均须安装 RTE。</strong>仅客户端安装时，只有画面显示和旧版资源包兼容等本地功能可用。详细步骤参见<a href="manual/install.html">安装说明</a>。</div>
-</div></section>
-
-<section id="docs"><div class="wrap">
-  <h2>文档</h2>
-  <div class="grid">
-    <div class="item"><h3><a href="manual/index.html">操作手册</a></h3><p>安装、各项功能的操作步骤、配置参考和常见问题。</p></div>
-    <div class="item"><h3><a href="wiki/index.html">物品 Wiki</a></h3><p>按物品查阅主要操作，以及旧版资源包的兼容情况。</p></div>
-    <div class="item"><h3><a href="js/index.html">JS 脚本手册</a></h3><p>面向资源包作者的脚本接口说明。</p></div>
-    <div class="item"><h3><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/CHANGELOG.md">更新日志</a></h3><p>各版本的新增功能和问题修复。</p></div>
+</section>
+<section id="download" class="block tinted">
+  <div class="wrap download-layout">
+    <div class="download-guide">
+      <h2>下载与安装</h2>
+      <p>此处提供 <strong>1.1.0-beta.2</strong> 标准版。按游戏版本和加载器选择一个 JAR，放入实例的 <code>mods</code> 目录。</p>
+      <p>需安装 <a href="https://modrinth.com/mod/minecraft-transit-railway">MTR</a> 与 <a href="https://modrinth.com/mod/architectury-api">Architectury API</a>。Fabric 另需 <a href="https://modrinth.com/mod/fabric-api">Fabric API</a>。升级前请备份存档，并移除旧版 RTE。</p>
+      <p>已安装 Modrinth 专版（<code>-mr</code>）时，请勿同时安装标准版。</p>
+      <a class="arrowlink" href="manual/install.html">完整安装说明 <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="builds">
+      <table>
+        <caption class="sr">按 Minecraft 版本及加载器下载 1.1.0-beta.2</caption>
+        <thead><tr><th scope="col">Minecraft</th><th scope="col">Java</th><th scope="col">MTR 最低版本</th><th scope="col">下载 JAR</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1.20.1</th><td>17</td><td>4.0.5</td><td><div><a aria-label="下载 Fabric 1.20.1 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.20.1.jar">Fabric</a><a aria-label="下载 Forge 1.20.1 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-forge-1.1.0-beta.2%2B1.20.1.jar">Forge</a></div></td></tr>
+          <tr><th scope="row">1.20.4</th><td>17</td><td>4.0.5</td><td><div><a aria-label="下载 Fabric 1.20.4 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.20.4.jar">Fabric</a><a aria-label="下载 Forge 1.20.4 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-forge-1.1.0-beta.2%2B1.20.4.jar">Forge</a></div></td></tr>
+          <tr><th scope="row">1.19.2<small>实验性</small></th><td>17</td><td>4.0.5</td><td><div><a aria-label="下载 Fabric 1.19.2 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.19.2.jar">Fabric</a><a aria-label="下载 Forge 1.19.2 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-forge-1.1.0-beta.2%2B1.19.2.jar">Forge</a></div></td></tr>
+          <tr><th scope="row">1.21.1<small>实验性</small></th><td>21</td><td>4.1.0-beta.2</td><td><div><a aria-label="下载 Fabric 1.21.1 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.21.1.jar">Fabric</a><a aria-label="下载 NeoForge 1.21.1 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-neoforge-1.1.0-beta.2%2B1.21.1.jar">NeoForge</a></div></td></tr>
+        </tbody>
+      </table>
+      <p class="fine">实验性支持的版本可能存在功能差异。<a href="manual/install.html#支持的版本">查看适配范围</a></p>
+      <div class="filelinks"><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/CHECKSUMS.txt">SHA-256 校验值</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/latest">稳定版</a><a href="https://www.curseforge.com/minecraft/mc-mods/rollingcats-transit-expansion/files/all">CurseForge ↗</a></div>
+    </div>
   </div>
-</div></section>
-
-<section id="issues"><div class="wrap">
-  <h2>已知问题</h2>
-  <ul>
-    <li>部分旧版资源包的车辆可能出现车头朝向错误或车厢错位。反馈时应注明车型并附上截图。</li>
-    <li>由 RTE 直接渲染旧版 OBJ 车辆的功能（<code>legacyVehicleTakeover</code>）仍处于实验阶段，默认关闭。</li>
-    <li>1.21.1 版本暂不提供部分功能，参见<a href="manual/install.html#支持的版本">支持的版本</a>。</li>
-  </ul>
-  <div class="note">问题可在 <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">GitHub Issues</a> 中反馈，所需信息参见<a href="manual/faq.html#问题反馈">问题反馈</a>。</div>
-</div></section>
-
-<footer><div class="wrap">
-  <p>Copyright © 2026 Rolling-Catawa · 以 GPL-3.0-or-later 许可发布<br>
-  <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/THIRD-PARTY-NOTICES.md">第三方组件声明</a> · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/LICENSE.txt">许可</a></p>
-</div></footer>
-
+</section>
+<section id="docs" class="wrap block">
+  <div class="section-row"><h2>文档与参考</h2></div>
+  <div class="shelves">
+    <a href="manual/index.html"><strong>操作手册</strong><span>安装、键位、轨道设置、车辆操作与服务器配置</span></a>
+    <a href="wiki/index.html"><strong>物品与方块</strong><span>编辑工具、轨道节点与装饰物件的使用方法</span></a>
+    <a href="js/index.html"><strong>JavaScript 脚本手册</strong><span>脚本声明、生命周期、列车接口与绘制示例</span></a>
+  </div>
+  <div class="resources">
+    <article id="legacy">
+      <h3>资源包与兼容性</h3>
+      <p>检查旧版车辆模型、贴图与脚本的加载情况，或通过资源包工作台预览并导出修改后的车辆。</p>
+      <div class="filelinks"><a href="manual/workbench.html">资源包工作台</a><a href="manual/legacy-packs.html">兼容选项</a><a href="wiki/compat.html">已知问题</a></div>
+    </article>
+    <article id="issues">
+      <h3>故障排查与反馈</h3>
+      <p>反馈时请提供游戏、加载器与模组版本，注明复现步骤，并附上移除个人信息后的日志。</p>
+      <div class="filelinks"><a href="manual/faq.html">常见问题</a><a href="manual/install.html#android-与-fcl">Android 与 FCL</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues/new/choose">提交问题 ↗</a></div>
+    </article>
+  </div>
+</section>
+</main>
+<footer class="sitefoot"><div class="wrap"><span>Rollingcats Transit Expansion</span><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/LICENSE.txt">GPL-3.0-or-later</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/THIRD-PARTY-NOTICES.md">第三方声明</a><a href="#content">返回顶部 ↑</a></div></footer>
 </body>
 </html>

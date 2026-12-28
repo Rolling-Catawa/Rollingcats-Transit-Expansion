@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>轨道设置 · RTE 操作手册</title>
-<meta name="description" content="轨道设置分为两个窗口：">
+<meta name="description" content="按 R 可直接编辑一段轨道；如需向多段轨道写入相同设置，请使用 MTR 的“刷”。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/rail-settings.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="../js/style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -57,11 +60,12 @@
 <li><a href="../js/index.html">JS 脚本手册</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 轨道设置</div>
 <h1>轨道设置</h1>
+<p>按 <code>R</code> 可直接编辑一段轨道；如需向多段轨道写入相同设置，请使用 MTR 的“刷”。</p>
 <h2 id="打开窗口">打开窗口</h2>
-<p>轨道设置分为两个窗口：</p>
+<p>编辑轨道几何参数和其他属性时，两个窗口的保存行为不同：</p>
 <ul>
 <li><strong>“轨道编辑”窗口</strong>：将准星对准轨道的任意位置，按 <code>R</code> 键打开。窗口直接列出该轨道的全部属性，修改后立即生效，不读取也不改写刷子中的设置。</li>
 <li><strong>“轨道设置”窗口</strong>：手持 MTR 的“刷”，潜行并右键点击轨道节点打开，用于编辑刷子并将设置应用到其他轨道。节点连接多段轨道时，选中玩家所面向的一段。</li>
@@ -81,7 +85,7 @@
 <h2 id="轨道属性">轨道属性</h2>
 <p>在“轨道设置”窗口中，每个项目前均有复选框，<strong>仅勾选的项目会写入轨道</strong>，未勾选的项目保持不变。“轨道编辑”窗口不显示这些复选框。</p>
 <div class="tw"><table>
-<thead><tr><th>项目</th><th>说明</th></tr></thead>
+<thead><tr><th scope="col">项目</th><th scope="col">说明</th></tr></thead>
 <tbody>
 <tr><td>应用开门方向</td><td>0 为不开门，1 为左侧，2 为右侧，3 为两侧</td></tr>
 <tr><td>应用轨道类型</td><td>MTR 的轨道类型名称。名称无效时文字显示为红色，且不会应用</td></tr>
@@ -94,7 +98,7 @@
 </tbody></table></div>
 <h2 id="批量应用轨道设置">批量应用轨道设置</h2>
 <ol>
-<li>手持 MTR 的“刷”，打开已完成设置的轨道。</li>
+<li>手持 MTR 的“刷”，对准已完成设置的轨道节点，潜行并右键点击，打开“轨道设置”窗口。</li>
 <li>点击“格式刷提取（吸取当前轨道配置）”，将该轨道的设置存入刷子。</li>
 <li>取消勾选无需复制的项目。</li>
 <li>点击“应用并返回”。</li>
@@ -103,7 +107,7 @@
 <p>如需清除刷子中的设置，在窗口中点击“清空刷子”。</p>
 <h2 id="线形评级">线形评级</h2>
 <div class="tw"><table>
-<thead><tr><th>评级</th><th>最小水平半径</th><th>最大坡度</th></tr></thead>
+<thead><tr><th scope="col">评级</th><th scope="col">最小水平半径</th><th scope="col">最大坡度</th></tr></thead>
 <tbody>
 <tr><td>绿色“舒适”</td><td>不小于 120 m</td><td>不大于 45‰</td></tr>
 <tr><td>黄色“较急”</td><td>35～120 m</td><td>45‰～90‰</td></tr>

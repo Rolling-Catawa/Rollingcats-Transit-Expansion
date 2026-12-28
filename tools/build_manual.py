@@ -59,6 +59,8 @@ class Renderer:
             target = "../" + target[len(SITE):]
             if target.endswith("/"):
                 target += "index.html"
+        if target.startswith("../#"):
+            target = "../index.html" + target[3:]
         return f'<a href="{html.escape(target)}">{label}</a>'
 
     def inline(self, text):
@@ -77,8 +79,13 @@ class Renderer:
 
     def table(self, rows):
         cells = [[cell.strip() for cell in re.split(r"(?<!\\)\|", row.strip().strip("|"))] for row in rows]
-        head = "".join(f"<th>{self.inline(cell)}</th>" for cell in cells[0])
-        body = "".join("<tr>" + "".join(f"<td>{self.inline(cell)}</td>" for cell in row) + "</tr>\n" for row in cells[2:])
+        head = "".join(f'<th scope="col">{self.inline(cell)}</th>' for cell in cells[0])
+        rows = []
+        for row in cells[2:]:
+            key = re.fullmatch(r"`([a-zA-Z][a-zA-Z0-9]+)`", row[0]) if self.page == "configuration" else None
+            anchor = f' id="config-{key[1]}"' if key else ""
+            rows.append(f"<tr{anchor}>" + "".join(f"<td>{self.inline(cell)}</td>" for cell in row) + "</tr>\n")
+        body = "".join(rows)
         return f'<div class="tw"><table>\n<thead><tr>{head}</tr></thead>\n<tbody>\n{body}</tbody></table></div>'
 
     def list(self, lines):
@@ -157,16 +164,19 @@ def document(page, title, body, description, pager):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · RTE 操作手册</title>
+<title>{title + " · " if page != "index" else ""}RTE 操作手册</title>
 <meta name="description" content="{html.escape(description)}">
+<link rel="canonical" href="{SITE}manual/{page}.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="../js/style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
 <nav class="side">
 {navigation(page)}
 </nav>
-<main>
+<main id="content">
 <div class="crumb">{crumb}</div>
 <h1>{title}</h1>
 {body}
@@ -202,22 +212,29 @@ def build():
     intro = [line for line in chapters[0][1] if not line.startswith("# ")]
     intro = [line.replace("，网页版见[在线操作手册](" + SITE + "manual/)", "") for line in intro]
     renderer = Renderer(anchors, "index")
+    leads = {
+        title: next((plain(line) for line in content[title] if line.strip() and not re.match(r"[#|>`!\d-]", line)), title)
+        for title in pages
+    }
     sections = []
     for group, entries in GROUPS:
-        rows = "".join(
-            f'<tr><td><a href="{page}.html">{title}</a></td><td>'
-            + "、".join(renderer.inline(m[1]) for m in (re.match(r"### (.+)", line) for line in content[title]) if m)
-            + "</td></tr>\n" for title, page in entries)
-        sections.append(f'<h2>{group}</h2>\n<div class="tw"><table>\n<thead><tr><th>章节</th><th>内容</th></tr></thead>\n<tbody>\n{rows}</tbody></table></div>')
+        rows = []
+        for title, page in entries:
+            headings = [line[4:] for line in content[title] if line.startswith("### ")]
+            summary = "、".join(
+                f'<a href="{page}.html#{slug(heading)}">{renderer.inline(heading)}</a>' for heading in headings
+            ) or html.escape(leads[title].split("。", 1)[0])
+            rows.append(f'<tr><td><a href="{page}.html">{title}</a></td><td>{summary}</td></tr>\n')
+        rows = "".join(rows)
+        sections.append(f'<h2 id="{slug(group)}">{group}</h2>\n<div class="tw"><table>\n<thead><tr><th>章节</th><th>内容</th></tr></thead>\n<tbody>\n{rows}</tbody></table></div>')
     files["index.html"] = document("index", "操作手册", renderer.render(intro) + "\n" + "\n".join(sections),
-                                   "RTE 的安装、轨道编辑、施工工具、在线线路图和配置说明。", "")
+                                   "RTE 的安装、轨道编辑、工程施工、列车驾驶、路网调度与配置说明。", "")
     for position, (title, page) in enumerate(order):
         previous = order[position - 1] if position else ("手册首页", "index")
         following = order[position + 1] if position + 1 < len(order) else None
         pager = f'<div class="pager"><a href="{previous[1]}.html">← {previous[0]}</a>' \
                 + (f'<a href="{following[1]}.html">{following[0]} →</a>' if following else "<span></span>") + "</div>"
-        lead = next((plain(line) for line in content[title] if line.strip() and not re.match(r"[#|>`!\d-]", line)), title)
-        files[page + ".html"] = document(page, title, Renderer(anchors, page).render(content[title]), lead, pager)
+        files[page + ".html"] = document(page, title, Renderer(anchors, page).render(content[title]), leads[title], pager)
     return files
 
 

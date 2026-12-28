@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>生命周期与线程 · RTE 脚本手册</title>
-<meta name="description" content="四个入口函数及其调用时机。注意：脚本不在主线程运行。">
+<meta name="description" content="列车脚本通过四个入口函数处理初始化、绘制、资源释放和交互。脚本与渲染主线程并发执行。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/js/lifecycle.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -42,11 +45,11 @@
 <li><a href="../wiki/index.html">物品 Wiki</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">JS 脚本手册</a> / 生命周期与线程</div>
 <h1>生命周期与线程</h1>
-<p class="lede">四个入口函数及其调用时机。注意：脚本不在主线程运行。</p>
-<h2>四个入口函数</h2>
+<p class="lede">列车脚本通过四个入口函数处理初始化、绘制、资源释放和交互。脚本与渲染主线程并发执行。</p>
+<h2 id="四个入口函数">四个入口函数</h2>
 <pre><code><span class="k">function</span> <span class="f">create</span>(ctx, state, train) { }
 <span class="k">function</span> <span class="f">render</span>(ctx, state, train) { }
 <span class="k">function</span> <span class="f">dispose</span>(ctx, state, train) { }
@@ -61,55 +64,45 @@
 <tr><td><code>use</code></td><td>玩家右键命中脚本登记的可点击区域时调用。见<a href="api-interaction.html">交互与 use 回调</a>。</td></tr>
 </table></div>
 
-<h3>带后缀的变体</h3>
-<p>列车脚本的上下文类型名是 <code>Train</code>，所以下面这组函数名<strong>同样会被调用</strong>：</p>
+<h3 id="带后缀的变体">带后缀的变体</h3>
+<p>列车脚本还支持以 <code>Train</code> 为后缀的专用入口函数：</p>
 <pre><code><span class="k">function</span> <span class="f">createTrain</span>(ctx, state, train) { }
 <span class="k">function</span> <span class="f">renderTrain</span>(ctx, state, train) { }
 <span class="k">function</span> <span class="f">disposeTrain</span>(ctx, state, train) { }
 <span class="k">function</span> <span class="f">useTrain</span>(ctx, state, train, event) { }
 </code></pre>
-<p>两组都定义时<strong>两组都会执行</strong>（先无后缀、后带后缀）。
-多个脚本文件里定义同名函数时，也是全部按加载顺序依次调用 —— 后者不会覆盖前者。</p>
+<p>同时声明通用入口和专用入口时，先调用通用入口，再调用专用入口。多个脚本文件中定义的同名函数会按加载顺序依次执行，后加载的定义不会覆盖先前的定义。</p>
 
-<h2>参数</h2>
+<h2 id="参数">参数</h2>
 <div class="tw"><table>
 <tr><th>参数</th><th>说明</th></tr>
 <tr><td><code>ctx</code></td><td>脚本上下文。承载绘制调用缓冲区等运行时对象。</td></tr>
-<tr><td><code>state</code></td><td>每辆车独立的空对象，跨帧保留。<strong>放你自己的状态。</strong></td></tr>
+<tr><td><code>state</code></td><td>每辆车独立的空对象，跨帧保留。<strong>用于存储当前实例的运行状态。</strong></td></tr>
 <tr><td><code>train</code></td><td>列车包装对象，见<a href="api-train.html">列车 API</a>。</td></tr>
 </table></div>
 
-<h2>脚本跑在独立线程</h2>
-<div class="warn"><strong>脚本不在渲染主线程执行。</strong>
-它被提交到专用线程池，与渲染并发。这带来两个后果。</div>
+<h2 id="脚本跑在独立线程">线程模型</h2>
+<p>RTE 将脚本任务提交到独立的线程池。访问渲染状态或根据帧间隔更新动画时，应考虑以下两项限制。</p>
 
-<h3>后果一：不能直接碰渲染状态</h3>
-<p>要在主线程做的事，交给 <code>MinecraftClient</code>：</p>
-<pre><code>MinecraftClient.<span class="f">execute</span>(<span class="k">function</span>() {
-  <span class="c">// 这里在主线程</span>
-});
+<h3 id="后果一不能直接碰渲染状态">在主线程修改渲染状态</h3>
+<p>需要在主线程执行的操作应通过 <code>MinecraftClient.execute</code> 提交。仅在渲染阶段执行的任务使用 <code>recordRenderCall</code>。以下示例中，<code>updateClient</code> 和 <code>updateRenderState</code> 由脚本定义。</p>
+<pre><code>MinecraftClient.<span class="f">execute</span>(updateClient);
 
-MinecraftClient.<span class="f">recordRenderCall</span>(<span class="k">function</span>() {
-  <span class="c">// 这里在渲染阶段</span>
-});
+MinecraftClient.<span class="f">recordRenderCall</span>(updateRenderState);
 </code></pre>
 
-<h3>后果二：一帧可能跳过</h3>
-<p>上一帧的脚本还没跑完时，本帧不会重复提交。所以 <code>render</code> 的实际调用频率
-<strong>不等于</strong>帧率。不要用调用次数当计时器 —— 用 <code>Date.now()</code>。</p>
+<h3 id="后果二一帧可能跳过">绘制频率与计时</h3>
+<p>如果前一帧的任务仍在运行，当前帧不会重复提交该任务。因此，<code>render</code> 的实际调用频率可能低于游戏帧率。需要计时时，请根据 <code>Date.now()</code> 计算经过的时间，避免按回调次数累加。</p>
 
-<h2>失败退避</h2>
-<p>脚本抛异常会被捕获并写日志。<strong>同一函数连续失败会被暂停一段时间</strong>，
-避免坏脚本每帧每车抛异常拖垮整局游戏。</p>
-<p>日志里搜 <code>Error in RTE Resource Pack JavaScript</code> 可看到栈。
-修好后按 <code>F7</code> 重载即可恢复。</p>
-<h2>运行上限</h2>
+<h2 id="失败退避">失败退避</h2>
+<p>RTE 会捕获脚本异常并写入日志。同一函数连续执行失败时，系统会暂时停止调用该函数，避免重复报错影响其他任务。</p>
+<p>在日志中搜索 <code>Error in RTE Resource Pack JavaScript</code> 可查看异常堆栈。修复后按 <code>F7</code> 重新加载脚本。</p>
+<h2 id="运行上限">运行上限</h2>
 <div class="tw"><table><tr><th>情况</th><th>处理</th></tr><tr><td>Rhino 引擎下单次调用超过 3 秒（如死循环）</td><td>立即中止，日志写出脚本文件与行号，该函数暂停 30 秒</td></tr><tr><td>单次调用创建超过 512 张 <code>GraphicsTexture</code></td><td>立即中止，避免贴图失控占满内存</td></tr></table></div>
-<p>两种情况都不会拖垮整个游戏，其他列车照常运行。</p>
+<p>上述限制针对异常调用，不会停止其他列车脚本的调度。</p>
 
-<h2>重载</h2>
-<p>按 <code>F7</code> 重载 RTE 客户端资源。脚本会被关闭并重新加载，
-所有 <code>state</code> 清空，下一帧重新走 <code>create</code>。</p>
+<h2 id="重载">重载</h2>
+<p>按 <code>F7</code> 重新加载 RTE 客户端资源时，当前脚本会被关闭，<code>state</code> 会被清空。脚本重新加载后，在下一次初始化时调用 <code>create</code>。</p>
 <div class="pager"><a href="declare.html">← 在资源包中声明</a><a href="context.html">上下文与状态 →</a></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>
 </main>

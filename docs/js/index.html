@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>总览 · RTE 脚本手册</title>
-<meta name="description" content="RTE 内置两套 JavaScript 引擎，资源包可以用脚本驱动列车显示、动态贴图、声音和粒子。">
+<meta name="description" content="RTE 支持 Rhino 和 GraalJS。资源包可通过 JavaScript 控制车辆显示、动态贴图、声音与粒子，并为轨道、机构和装饰物件定义行为。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/js/index.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -42,31 +45,30 @@
 <li><a href="../wiki/index.html">物品 Wiki</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">JS 脚本手册</a> / 总览</div>
-<h1>总览</h1>
-<p class="lede">RTE 内置两套 JavaScript 引擎，资源包可以用脚本驱动列车显示、动态贴图、声音和粒子。</p>
-<h2>这套脚本能做什么</h2>
-<p>资源包可以为车辆挂载 JS 脚本，在客户端每帧运行，用来：</p>
+<h1>JavaScript 脚本手册</h1>
+<p class="lede">RTE 支持 Rhino 和 GraalJS。资源包可通过 JavaScript 控制车辆显示、动态贴图、声音与粒子，并为轨道、机构和装饰物件定义行为。</p>
+<div class="note">首次使用请从<a href="quickstart.html">第一个脚本</a>开始。迁移旧版脚本时可查阅<a href="compat.html">兼容与迁移</a>；开发自由车组部件时参见<a href="api-train.html#parts">车厢部件接口</a>。</div>
+<h2 id="适用场景">适用场景</h2>
+<p>列车脚本通过客户端渲染回调读取车辆状态并提交绘制请求。常见用途包括：</p>
 <ul>
-<li>读取列车状态 —— 速度、门、线路、下一站、到站距离</li>
-<li>把内容画到动态贴图上 —— 车内 LCD、线路图、到站显示</li>
-<li>提交自绘模型的绘制调用</li>
-<li>播放声音、发射粒子</li>
-<li>接收玩家右键 —— 按钮、驾驶台、手动开关门</li>
+<li>读取车速、车门开度、所属线路、下一站与到站距离。</li>
+<li>通过动态贴图绘制车内 LCD、线路图与到站信息。</li>
+<li>绘制自定义模型。</li>
+<li>播放声音并生成粒子效果。</li>
+<li>响应玩家的右键操作，例如点击司机台按钮或控制车门。</li>
 </ul>
 
-<h2>两套引擎</h2>
+<h2 id="两套引擎">脚本引擎</h2>
 <div class="tw"><table>
 <tr><th>引擎</th><th>说明</th></tr>
-<tr><td><code>rhino</code></td><td>Mozilla Rhino，MTR 3.x 时代资源包使用的引擎。兼容性最好。</td></tr>
-<tr><td><code>graal</code></td><td>GraalVM JavaScript，语法更新（支持 ES6+），性能通常更好。</td></tr>
+<tr><td><code>rhino</code></td><td>Mozilla Rhino。迁移 MTR 3.x 资源包时建议优先使用。</td></tr>
+<tr><td><code>graal</code></td><td>GraalVM JavaScript。适用于使用较新 ECMAScript 特性的脚本。</td></tr>
 <tr><td><code>auto</code></td><td>采用资源包指定的引擎；未指定时由 RTE 自动选择。</td></tr>
 </table></div>
-<p>默认值为 <code>auto</code>，即优先采用资源包指定的引擎，未指定时由 RTE 自动选择。优先级为
-<strong>按车辆/资源包覆盖 &gt; 客户端配置 <code>scriptEngine</code>（设为具体引擎时） &gt; 资源包自带的 <code>engine</code> 字段</strong>。</p>
-<p>客户端配置项 <code>scriptEngineOverrides</code> 可为单个车辆或一批车辆单独指定引擎，
-键支持 <code>*</code> 后缀通配，多个模式命中时取最长前缀：</p>
+<p>默认使用 <code>auto</code>。选择引擎时，RTE 依次检查单独设置的覆盖规则、客户端全局配置 <code>scriptEngine</code> 和资源包中的 <code>engine</code> 字段。未指定具体引擎时，由 RTE 自动选择。</p>
+<p>在客户端配置项 <code>scriptEngineOverrides</code> 中，可以为单个车型或一组车型指定引擎。精确匹配优先于末尾含 <code>*</code> 的通配规则；多条通配规则同时命中时，采用前缀最长的一条。</p>
 <pre><code>{
   <span class="s">"scriptEngine"</span>: <span class="s">"auto"</span>,
   <span class="s">"scriptEngineOverrides"</span>: {
@@ -75,18 +77,13 @@
   }
 }
 </code></pre>
-<p>重脚本（TCMS、复杂 LCD）单独走 <code>graal</code>、其余留在 <code>rhino</code>，
-不必全局二选一。</p>
+<p>此示例为 <code>mtr_custom_train_njmtr_s4</code> 以及所有以 <code>mtr_custom_train_wh_</code> 开头的车型指定 GraalJS。其他车型仍按 <code>auto</code> 处理。</p>
 
-<div class="warn"><strong>Java 22 及以上无法使用 GraalJS。</strong>
-内置的 GraalJS 依赖一个在 JDK 22 中被移除的内部方法，RTE 会在这类 JVM 上
-直接改用 Rhino，不再尝试 Graal。Rhino 在 JDK 17 / 21 / 24 上均可用。</div>
+<div class="warn">当前版本在 Java 22 及以上环境中使用 Rhino，不加载内置的 GraalJS。各 Minecraft 版本的 Java 要求见<a href="../manual/install.html#支持的版本">安装说明</a>。</div>
 
-<div class="note">Rhino 与 GraalJS 的 Java 互操作语义<strong>不完全一致</strong>。
-为 Rhino 写的脚本在 GraalJS 下可能需要调整，反之亦然。
-若脚本原本面向 MTR 3.x，先用 <code>rhino</code>。</div>
+<div class="note">Rhino 与 GraalJS 调用 Java 接口的方式存在差异。切换引擎后，请重新检查脚本加载、类型转换和渲染结果。</div>
 
-<h2>一个最小例子</h2>
+<h2 id="一个最小例子">最小脚本示例</h2>
 <pre><code><span class="k">function</span> <span class="f">create</span>(ctx, state, train) {
   state.tick = <span class="n">0</span>;
 }
@@ -98,11 +95,10 @@
   }
 }
 </code></pre>
-<p>四个入口函数 <code>create</code> / <code>render</code> / <code>dispose</code> / <code>use</code>。
-详见<a href="lifecycle.html">生命周期与线程</a>与<a href="api-interaction.html">交互与 use 回调</a>。</p>
+<p>脚本可定义 <code>create</code>、<code>render</code>、<code>dispose</code> 和 <code>use</code> 四个入口函数。具体参数与调用时机见<a href="lifecycle.html">生命周期与线程</a>、<a href="api-interaction.html">交互与 use 回调</a>。</p>
 
-<h2>版本与反馈</h2>
-<p>本手册对应 RTE <code>1.0.0-hotfix.5</code>。发现内容和实际不符，请到 <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">Issue</a> 反馈。</p>
+<h2 id="版本与反馈">版本与反馈</h2>
+<p>本手册适用于 RTE <code>1.1.0-beta.2</code>。若接口行为与文档不一致，请通过 <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">GitHub Issues</a> 反馈。</p>
 <div class="pager"><span></span><a href="quickstart.html">第一个脚本 →</a></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>
 </main>

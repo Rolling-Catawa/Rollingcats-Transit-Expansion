@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>交互与 use 回调 · RTE 脚本手册</title>
-<meta name="description" content="给车厢和装饰物件划出可点击区域，玩家右键时脚本会收到点击位置，可用来做按钮、驾驶台、开关门。">
+<meta name="description" content="在车厢或装饰物件上定义交互区域。玩家右键点击区域后，脚本可根据命中位置处理按钮、车门或司机台操作。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/js/api-interaction.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -42,13 +45,13 @@
 <li><a href="../wiki/index.html">物品 Wiki</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">JS 脚本手册</a> / 交互与 use 回调</div>
 <h1>交互与 use 回调</h1>
-<p class="lede">给车厢和装饰物件划出可点击区域，玩家右键时脚本会收到点击位置，可用来做按钮、驾驶台、开关门。</p>
+<p class="lede">在车厢或装饰物件上定义交互区域。玩家右键点击区域后，脚本可根据命中位置处理按钮、车门或司机台操作。</p>
 
-<h2>两步</h2>
-<p>先在 <code>create</code> 里声明区域，再在 <code>use</code> 里处理命中。</p>
+<h2 id="处理流程">处理流程</h2>
+<p>在 <code>create</code> 中声明区域，在 <code>use</code> 中处理点击事件。</p>
 <pre><code><span class="k">function</span> <span class="f">create</span>(ctx, state, train) {
   ctx.<span class="f">addUseBox</span>(<span class="s">"door_left"</span>, <span class="n">0</span>, <span class="n">-1.4</span>, <span class="n">1.0</span>, <span class="n">-1.2</span>, <span class="n">-1.2</span>, <span class="n">1.4</span>, <span class="n">-0.8</span>);
   ctx.<span class="f">addUseBox</span>(<span class="s">"horn"</span>, <span class="n">0</span>, <span class="n">0.30</span>, <span class="n">1.05</span>, <span class="n">-2.10</span>, <span class="n">0.45</span>, <span class="n">1.15</span>, <span class="n">-2.00</span>);
@@ -63,14 +66,14 @@
 }
 </code></pre>
 
-<div class="note"><strong>坐标和你画模型用的是同一套。</strong>
-不需要做任何换算 —— 按钮在模型里的位置，直接就是 <code>addUseBox</code> 的参数。</div>
+<div class="note"><strong>交互区域使用模型坐标系。</strong>
+按钮在模型中的位置可直接作为 <code>addUseBox</code> 的参数。</div>
 
-<h2>声明区域</h2>
+<h2 id="声明区域">声明区域</h2>
 <div class="tw"><table>
 <tr><th>方法</th><th>说明</th></tr>
 <tr><td><code>ctx.addUseBox(id, car, x1, y1, z1, x2, y2, z2)</code></td>
-    <td>登记一个长方体区域。<code>id</code> 是你自己起的名字，<code>car</code> 是车厢序号（从 0 起）。同名会覆盖。</td></tr>
+    <td>登记一个长方体区域。<code>id</code> 由脚本自行定义，<code>car</code> 是车厢序号（从 0 起）。同名会覆盖。</td></tr>
 <tr><td><code>ctx.addUseBox(id, x1, y1, z1, x2, y2, z2)</code></td>
     <td>不带 <code>car</code> 的重载，等价于 <code>car = 0</code>。装饰物件用这个。</td></tr>
 <tr><td><code>ctx.removeUseBox(id)</code></td><td>移除一个区域。</td></tr>
@@ -78,9 +81,9 @@
 <tr><td><code>ctx.useBoxCount()</code></td><td>当前区域数量，调试用。</td></tr>
 </table></div>
 
-<p>两个角点的顺序无所谓，内部会自动取最小/最大。</p>
+<p>两个对角点的顺序不限。系统按各坐标轴的最小值与最大值确定区域边界。</p>
 
-<h2>event 有什么</h2>
+<h2 id="事件对象-event">事件对象 event</h2>
 <div class="tw"><table>
 <tr><th>字段</th><th>说明</th></tr>
 <tr><td><code>box</code></td><td>命中的区域 <code>id</code>。</td></tr>
@@ -90,30 +93,26 @@
 <tr><td><code>dirX</code> <code>dirY</code> <code>dirZ</code></td><td>视线方向的单位向量，已变换到局部坐标系。</td></tr>
 <tr><td><code>player</code></td><td>玩家包装对象。</td></tr>
 <tr><td><code>item</code></td><td>主手物品 id，空手为 <code>minecraft:air</code>。</td></tr>
-<tr><td><code>offhandItem</code></td><td>副手物品 id。</td></tr>
+<tr><td><code>offhandItem</code></td><td>副手物品 ID。</td></tr>
 <tr><td><code>sneaking</code></td><td>是否正在潜行。</td></tr>
 </table></div>
 
-<p>有了 <code>x/y/z</code>，一个大区域也能当多个按钮用 —— 比如整块驾驶台声明成一个 box，
-再按命中点的 X 判断按的是哪个键。</p>
+<p>可根据命中点的 <code>x</code>、<code>y</code> 和 <code>z</code> 坐标区分同一区域内的多个控件。例如，可以将整块司机台定义为一个区域，再根据横向坐标判断玩家点击的按钮。</p>
 
-<h2>触发条件</h2>
+<h2 id="触发条件">触发条件</h2>
 <div class="tw"><table>
-<tr><th></th><th>条件</th></tr>
+<tr><th>交互对象</th><th>触发条件</th></tr>
 <tr><td>车厢</td><td>玩家<strong>正在乘车</strong>，且右键命中已登记的区域。最大距离 5 格。</td></tr>
 <tr><td>装饰物件</td><td>右键该方块。未命中任何区域时 <code>event</code> 为 <code>null</code>。</td></tr>
 </table></div>
 
-<div class="warn"><strong>没登记区域就完全不介入。</strong>
-不写 <code>addUseBox</code> 的脚本，右键行为和以前一模一样 —— 不会莫名其妙吃掉玩家的操作。</div>
+<div class="note">未通过 <code>addUseBox</code> 注册交互区域时，RTE 不拦截原有的右键操作。</div>
 
-<h3>为什么是「先声明、后回调」</h3>
-<p>脚本跑在<a href="lifecycle.html">独立线程</a>，主线程不可能等它返回再决定要不要拦下这次右键。
-所以反过来：区域由脚本预先登记，主线程自己做射线命中，命中了才拦截原版右键，
-然后把事件异步派发给脚本。</p>
+<h3 id="为什么是先声明后回调">区域注册与事件分发</h3>
+<p>脚本运行在<a href="lifecycle.html">独立线程</a>中。主线程根据预先注册的区域执行射线检测，命中时才拦截右键操作，并将事件异步发送给脚本。</p>
 
-<h2>装饰物件的写法</h2>
-<p>装饰物件的 <code>use</code> 多一个 <code>player</code> 参数，<code>event</code> 在最后：</p>
+<h2 id="装饰物件的写法">装饰物件回调</h2>
+<p>与列车脚本相比，装饰物件的 <code>use</code> 回调在 <code>event</code> 前增加了 <code>player</code> 参数：</p>
 <pre><code><span class="k">function</span> <span class="f">create</span>(ctx, state, block) {
   ctx.<span class="f">addUseBox</span>(<span class="s">"switch"</span>, <span class="n">-0.2</span>, <span class="n">0.9</span>, <span class="n">-0.5</span>, <span class="n">0.2</span>, <span class="n">1.1</span>, <span class="n">-0.4</span>);
 }
@@ -124,11 +123,10 @@
   }
 }
 </code></pre>
-<p>老脚本的 <code>use(ctx, state, block, player)</code> 照常工作 —— <code>event</code> 是追加在末尾的，
-不写它不影响任何已有代码。</p>
+<p><code>event</code> 是可选的末尾参数。原有的 <code>use(ctx, state, block, player)</code> 函数仍可使用。</p>
 
-<h2>带后缀的变体</h2>
-<p>和其他入口一样，<code>useTrain</code> / <code>useBlock</code> 同样会被调用，两组都定义则都执行。</p>
+<h2 id="带后缀的变体">带后缀的变体</h2>
+<p>列车与装饰物件分别支持 <code>useTrain</code> 和 <code>useBlock</code>。同时定义通用回调和对应的专用回调时，两者均会执行。</p>
 
 <div class="pager"><a href="api-graphics.html">← 动态贴图与 LCD</a><a href="api-resource.html">资源与字体 →</a></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>

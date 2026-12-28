@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-100 -12 920 586" fill="none" role="img" aria-labelledby="title">
+<title id="title">双线高架铁路与三节列车的轴测示意图</title>
+<defs>
+  <linearGradient id="beam" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#397296"/><stop offset="1" stop-color="#113355"/>
+  </linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#144265"/><stop offset="1" stop-color="#071e39"/>
+  </linearGradient>
+  <linearGradient id="roof" x1="0" y1="0" x2=".14" y2="1">
+    <stop stop-color="#fffefa"/><stop offset="1" stop-color="#cadbe5"/>
+  </linearGradient>
+  <pattern id="ties" width="10" height="84" patternUnits="userSpaceOnUse">
+    <path d="M4 0V27 M4 57V84" stroke="#99b7c7" stroke-width="4"/>
+  </pattern>
+  <pattern id="grip" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M1 0V5" stroke="#7394ab" stroke-width="1.6"/></pattern>
+  <g id="pier">
+    <path d="m-42 113 37-16 47 22-38 16z" fill="#163951" stroke="#427493"/>
+    <path d="M-26 12v91l26 12V25" fill="#346489"/>
+    <path d="m0 25 26-11v90L0 115" fill="#153954" stroke="#3b6d8c"/>
+    <path d="m-52-19 7 42 45 23V3" fill="#4f809d"/>
+    <path d="M0 3v43l46-20 8-42" fill="#214767"/>
+    <path d="m-52-19 53 23 53-20M0 4v42m0 0-45-23" stroke="#81a6bb"/>
+    <path d="m-19 37 13 6v64l-13-6z" stroke="#5887a3"/>
+  </g>
+  <g id="track">
+    <path d="M-40 0H678" stroke="#517994" stroke-width="61"/>
+    <rect x="-40" y="-31" width="718" height="62" fill="url(#ties)"/>
+    <path d="M-40 -15H678M-40 15H678" stroke="#183952" stroke-width="6"/>
+    <path d="M-40 -16H678M-40 14H678" stroke="#e3f3f6" stroke-width="2.6"/>
+    <path d="M-40 0H678" stroke="#fab13c" stroke-width="1.4" stroke-dasharray="12 5 2 5"/>
+  </g>
+  <g id="window">
+    <rect x="0" y="0" width="24" height="19" rx="2.8" fill="url(#glass)"/>
+    <path d="m5 18 8-17h6l-8 17z" fill="#81adbe" opacity=".24"/>
+    <path d="M1 5h22" stroke="#49738d" stroke-width="1"/>
+  </g>
+  <g id="door">
+    <rect width="24" height="43" rx="2" fill="#83a7bc" stroke="#416782"/>
+    <rect x="1" y="1" width="10.5" height="40" rx="1" fill="#c5d6df"/>
+    <rect x="12.5" y="1" width="10.5" height="40" rx="1" fill="#c5d6df"/>
+    <path d="M1 28h22" stroke="#ed932e" stroke-width="3"/>
+    <rect x="3" y="5" width="7" height="16" rx="1.7" fill="#123453"/>
+    <rect x="14" y="5" width="7" height="16" rx="1.7" fill="#123453"/>
+    <path d="M12 0v42" stroke="#5c7d94"/>
+  </g>
+  <g id="bogie">
+    <rect x="-2" y="-5" width="35" height="12" rx="4" fill="#09223d"/>
+    <g fill="#234864" stroke="#6091a7" stroke-width="1.5"><circle r="6" cx="4" cy="7"/><circle r="6" cx="27" cy="7"/></g>
+    <path d="M4 7h23" stroke="#7190a1" stroke-width="3"/>
+  </g>
+  <g id="car">
+    <g transform="matrix(1 -.42 0 1 25 -5)">
+      <use xlink:href="#bogie" x="16" y="-3"/><use xlink:href="#bogie" x="102" y="-3"/>
+      <rect x="55" y="-11" width="42" height="13" rx="2" fill="#204561"/>
+      <rect x="0" y="-66" width="148" height="57" rx="4" fill="#e8f0f1" stroke="#9dbdce"/>
+      <path d="M0-62h148v7H0z" fill="#7695ad"/>
+      <path d="M0-32h148v14H0z" fill="#b2cbd7"/>
+      <path d="M0-32h148" stroke="#f69f2d" stroke-width="4"/>
+      <path d="M0-14h148v5H0z" fill="#54768c"/>
+      <use xlink:href="#window" x="7" y="-54"/>
+      <use xlink:href="#window" x="62" y="-54"/>
+      <use xlink:href="#window" x="117" y="-54"/>
+      <use xlink:href="#door" x="35" y="-59"/>
+      <use xlink:href="#door" x="89" y="-59"/>
+      <path d="M64-21h18m-18-3h12" stroke="#6a8897"/>
+    </g>
+    <g transform="matrix(1 -.42 1 .47 0 -83)">
+      <rect x="0" y="-25" width="148" height="50" rx="5" fill="url(#roof)" stroke="#c2d7dc"/>
+      <path d="M5-19h138M5 19h138M5 16h138M5-16h138" stroke="#a7bec9" stroke-width="1"/>
+      <rect x="19" y="-12" width="35" height="24" rx="3" fill="#90aebf"/>
+      <rect x="17" y="-14" width="35" height="24" rx="3" fill="#f9fbf9"/>
+      <rect x="20" y="-12" width="29" height="20" fill="url(#grip)"/>
+      <rect x="94" y="-12" width="35" height="24" rx="3" fill="#8aa8bd"/>
+      <rect x="92" y="-14" width="35" height="24" rx="3" fill="#f9fbf9"/>
+      <rect x="95" y="-12" width="29" height="20" fill="url(#grip)"/>
+      <rect x="59" y="-8" width="25" height="16" rx="2" fill="#bcced8"/>
+    </g>
+  </g>
+  <g id="joint">
+    <path d="m-24-87 49 23v54l-49-23z" fill="#0e2f49"/>
+    <path d="m-24-87 8-3 49 23-8 3z" fill="#6d8ea3"/>
+    <path d="M25-64l8-3v54l-8 3z" fill="#081e36"/>
+  </g>
+  <g id="mast">
+    <path d="M0 0v-119l81 38" stroke="#8fb8c7" stroke-width="4"/>
+    <path d="M0-88l50-7M42-99v14" stroke="#7ba1b7" stroke-width="2"/>
+    <path d="M0 1v-12" stroke="#b2cbd4" stroke-width="8"/>
+    <path d="M3-114v103" stroke="#315f80" stroke-width="2"/>
+    <path d="M0-119l5-2" stroke="#d4e3df" stroke-width="3"/>
+  </g>
+</defs>
+<g stroke="#45789a" opacity=".64" stroke-width="1">
+  <path d="M-5 393 726 86M13 470 790 144M14 364l381 179M75 322l343 161M215 253l411 193M335 208l366 172M469 150l317 148M596 96l199 94" stroke-dasharray="8 5 1 5"/>
+  <path d="M70 300v-97l354-149h154M683 212l-24 11v60l-203 85v33" stroke-dasharray="2 5"/>
+  <path d="M54 211h38m-24-11v24M439 404h32m-15-14v28M666 277l-13 13m6-13v12"/>
+</g>
+<g transform="translate(37 397)">
+  <g opacity=".75" stroke="#35688d" stroke-width="1">
+    <path d="M-20 118 712-189M0 158 740-153M50 192 789-119"/>
+    <path d="M-20 77 100 133l56 1 197-83 72 5 270-115" stroke-dasharray="7 6"/>
+  </g>
+  <use xlink:href="#pier" x="553" y="-208"/>
+  <use xlink:href="#pier" x="369" y="-130"/>
+  <use xlink:href="#pier" x="185" y="-53"/>
+  <g transform="matrix(1 -.42 0 1 82 38.54)">
+    <path d="M-40 0h718l-7 24H-32z" fill="url(#beam)" stroke="#5686a3"/>
+    <path d="M-39 4h716M-31 19h701" stroke="#70a4bc" stroke-width="1.5"/>
+    <path d="M-20 12H677" stroke="#7ca4bd" stroke-width="11" stroke-dasharray="3 26" opacity=".46"/>
+  </g>
+  <g transform="matrix(1 -.42 1 .47 0 0)">
+    <path d="M-40-82H678V82H-40z" fill="#295375" stroke="#689db9"/>
+    <path d="M-40-82H678M-40 82H678" stroke="#91bfd1" stroke-width="5"/>
+    <use xlink:href="#track" y="-39"/><use xlink:href="#track" y="39"/>
+    <path d="M-40-71H678M-40 71H678M-40 0H678" stroke="#7595a8" stroke-width="2"/>
+  </g>
+  <path d="M-122-22 42 55l8 21-166-78Z" fill="#183958" stroke="#5383a3"/>
+  <use xlink:href="#mast" x="22" y="-78"/>
+  <use xlink:href="#mast" x="226" y="-164"/>
+  <use xlink:href="#mast" x="430" y="-250"/>
+  <path d="M-28-154 572-406M-12-144 588-396" stroke="#79adbd" opacity=".8"/>
+  <path d="M102 12l482-202 64 32-482 202z" fill="#051b31" opacity=".54"/>
+  <g transform="translate(39 18.33)">
+    <use xlink:href="#car" x="457" y="-191.94"/>
+    <use xlink:href="#joint" x="449" y="-188.58"/>
+    <use xlink:href="#car" x="301" y="-126.42"/>
+    <use xlink:href="#joint" x="293" y="-123.06"/>
+    <use xlink:href="#car" x="145" y="-60.9"/>
+    <g transform="matrix(1 .47 0 1 145 -144)">
+      <rect x="-26" y="0" width="52" height="63" rx="7" fill="#f6f3e8"/>
+      <rect x="-23" y="4" width="46" height="39" rx="6" fill="url(#glass)"/>
+      <path d="M-21 16h42M0 16v24" stroke="#7496a7" stroke-width="1.4"/>
+      <path d="M-16 38-5 18h5l-11 20zM5 37l10-19h4L9 37z" fill="#80b2bf" opacity=".24"/>
+      <rect x="-12" y="8" width="24" height="3.8" rx="1" fill="#ffb640"/>
+      <path d="m-25 41 17 6H8l17-6v5L8 51H-8l-17-5z" fill="#f19a29"/>
+      <path d="M-23 53h46l-5 13h-36z" fill="#4e7995"/>
+      <path d="M-21 51h8m26 0h8" stroke="#ffefba" stroke-width="4"/>
+      <path d="M-7 59H7v6H-7z" fill="#071e37"/>
+    </g>
+  </g>
+  <path d="M19 72 647-192" stroke="#ffae38" stroke-width="2"/>
+  <g fill="#ffb344" stroke="#0d2b45" stroke-width="2">
+    <circle cx="104" cy="36" r="6"/><circle cx="344" cy="-64.5" r="6"/><circle cx="584" cy="-165" r="6"/>
+  </g>
+  <g stroke="#f5af50" stroke-width="1.2">
+    <path d="M104 42v50H51m293-150v102h72M584-159v86h74"/>
+  </g>
+</g>
+<g font-family="Consolas,monospace" font-size="15" letter-spacing="1.5" fill="#f7b955">
+  <text x="41" y="494">K0</text><text x="464" y="446">K1</text><text x="705" y="329">K2</text>
+</g>
+</svg>

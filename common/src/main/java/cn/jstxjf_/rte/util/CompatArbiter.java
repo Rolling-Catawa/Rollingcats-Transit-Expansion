@@ -42,26 +42,34 @@ public final class CompatArbiter {
     }
 
     private static final EnumMap<Domain, String> OWNERS = new EnumMap<>(Domain.class);
-    private static final Map<String, Boolean> LOADED = new LinkedHashMap<>();
+    private static final Map<String, Boolean> LOADED = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<String, String> PER_MOD = new LinkedHashMap<>();
 
     private CompatArbiter() {
     }
 
     public static boolean isModLoaded(String modId) {
+        if (MOD_JCM.equals(modId)) {
+            return isExactModLoaded(MOD_JCM) || isExactModLoaded("joban") || isExactModLoaded("jcm");
+        }
+        return isExactModLoaded(modId);
+    }
+
+    private static boolean isExactModLoaded(String modId) {
         final Boolean cached = LOADED.get(modId);
         if (cached != null) {
             return cached;
         }
-        boolean present;
         try {
             final Class<?> platform = Class.forName("dev.architectury.platform.Platform");
-            present = (Boolean) platform.getMethod("isModLoaded", String.class).invoke(null, modId);
-        } catch (Throwable e) {
-            present = false;
+            final Object loaded = platform.getMethod("isModLoaded", String.class).invoke(null, modId);
+            if (loaded instanceof Boolean present) {
+                LOADED.put(modId, present);
+                return present;
+            }
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
         }
-        LOADED.put(modId, present);
-        return present;
+        return false;
     }
 
     public static boolean hasRival(Domain domain) {

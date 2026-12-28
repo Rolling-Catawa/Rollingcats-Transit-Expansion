@@ -18,11 +18,11 @@ public final class JcmCompat {
 
     private static final String SCRIPTING_CLASS = "com.lx862.mtrscripting.mod.impl.mtr.MTRContentScripting";
 
-    private static Boolean jcmLoaded;
     private static Method getScriptManager;
     private static Method getInstanceManager;
     private static Method getInstances;
-    private static Field uniqueKeyObjs;
+    private static final Map<Class<?>, Field> KEY_FIELDS = new java.util.HashMap<>();
+    private static final Set<Class<?>> UNREADABLE_KEY_CLASSES = new HashSet<>();
     private static boolean bridgeResolved;
     private static boolean bridgeUsable;
     private static boolean bridgeFailureLogged;
@@ -37,10 +37,7 @@ public final class JcmCompat {
     }
 
     public static boolean isJcmLoaded() {
-        if (jcmLoaded == null) {
-            jcmLoaded = checkModLoaded("jsblock") || checkModLoaded("joban") || checkModLoaded("jcm");
-        }
-        return jcmLoaded;
+        return CompatArbiter.isModLoaded(CompatArbiter.MOD_JCM);
     }
 
     public static boolean shouldDisableRteJs() {
@@ -121,15 +118,8 @@ public final class JcmCompat {
                 if (key == null) {
                     continue;
                 }
-                if (!rte$instanceIsHealthy(instanceEntry.getValue())) {
-                    continue;
-                }
-                if (uniqueKeyObjs == null) {
-                    uniqueKeyObjs = key.getClass().getDeclaredField("objs");
-                    uniqueKeyObjs.setAccessible(true);
-                }
-                final Object value = uniqueKeyObjs.get(key);
-                if (!(value instanceof Object[] parts) || parts.length < 2) {
+                final Object value = keyParts(key);
+                if (!(value instanceof Object[] parts) || parts.length < 2 || !rte$instanceIsHealthy(instanceEntry.getValue())) {
                     continue;
                 }
                 if ("vehicle".equals(parts[0]) && parts[1] != null) {
@@ -143,6 +133,37 @@ public final class JcmCompat {
         } catch (Throwable e) {
             bridgeUsable = false;
             reportBridgeFailure(e);
+        }
+    }
+
+    private static Object keyParts(Object key) {
+        final Class<?> type = key.getClass();
+        if (UNREADABLE_KEY_CLASSES.contains(type)) {
+            return null;
+        }
+        try {
+            Field field = KEY_FIELDS.get(type);
+            if (field == null) {
+                Class<?> owner = type;
+                while (owner != null) {
+                    try {
+                        field = owner.getDeclaredField("objs");
+                        break;
+                    } catch (NoSuchFieldException ignored) {
+                        owner = owner.getSuperclass();
+                    }
+                }
+                if (field == null) {
+                    UNREADABLE_KEY_CLASSES.add(type);
+                    return null;
+                }
+                field.setAccessible(true);
+                KEY_FIELDS.put(type, field);
+            }
+            return field.get(key);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            UNREADABLE_KEY_CLASSES.add(type);
+            return null;
         }
     }
 
@@ -186,7 +207,8 @@ public final class JcmCompat {
         getScriptManager = null;
         getInstanceManager = null;
         getInstances = null;
-        uniqueKeyObjs = null;
+        KEY_FIELDS.clear();
+        UNREADABLE_KEY_CLASSES.clear();
         HEALTH_PROBES.clear();
         FAILED_HEALTH_PROBES.clear();
         REPORTED_UNHEALTHY.clear();
@@ -261,12 +283,4 @@ public final class JcmCompat {
         RTE.LOGGER.warn("[JcmCompat] auto dedupe unavailable, falling back to coexist: {}", String.valueOf(e));
     }
 
-    private static boolean checkModLoaded(String modId) {
-        try {
-            final Class<?> platform = Class.forName("dev.architectury.platform.Platform");
-            return (Boolean) platform.getMethod("isModLoaded", String.class).invoke(null, modId);
-        } catch (Throwable e) {
-            return false;
-        }
-    }
 }

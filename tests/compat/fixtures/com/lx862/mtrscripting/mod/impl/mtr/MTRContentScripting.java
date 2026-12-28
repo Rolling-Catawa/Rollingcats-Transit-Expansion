@@ -22,6 +22,10 @@ public class MTRContentScripting {
         private final Object[] objs;
         public Key(Object... values) { objs = values; }
     }
+    public static class AlternateKey {
+        private final Object[] objs;
+        public AlternateKey(Object... values) { objs = values; }
+    }
     public static class Script {
         public boolean cooling;
         public Object error;

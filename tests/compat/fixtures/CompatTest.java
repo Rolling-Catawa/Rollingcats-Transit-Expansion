@@ -19,6 +19,21 @@ public class CompatTest {
     }
     public static void main(String[] args) throws Exception {
         Platform.present = !args[0].equals("absent");
+        if (args[0].equals("transient")) {
+            Platform.fail = true;
+            check("discovery/early-failure-safe", !JcmCompat.isJcmLoaded());
+            Platform.fail = false;
+            check("discovery/retry-after-loader-ready", JcmCompat.isJcmLoaded());
+            check("discovery/rival-recovers", CompatArbiter.hasRival(CompatArbiter.Domain.SCRIPT_VEHICLE));
+            System.out.println("TOTAL " + count); return;
+        }
+        if (args[0].equals("alias")) {
+            Platform.onlyId = "joban";
+            check("alias/legacy-jcm-detected", JcmCompat.isJcmLoaded());
+            check("alias/rival-consistent", CompatArbiter.hasRival(CompatArbiter.Domain.SCRIPT_VEHICLE));
+            check("alias/prompt-visible", CompatArbiter.anyRivalPresent());
+            System.out.println("TOTAL " + count); return;
+        }
         if (!Platform.present) {
             CompatArbiter.restore(Map.of("scriptVehicle", "other", "scriptEyecandy", "other", "nodePlacement", "other"));
             check("absent/vehicle-enabled", !JcmCompat.shouldDisableRteJs());
@@ -55,6 +70,14 @@ public class CompatTest {
         check("eyecandy/key", JcmCompat.isEyeCandyTakenByJcm("model", 1, 2, 3));
         check("eyecandy/wrong-position", !JcmCompat.isEyeCandyTakenByJcm("model", 2, 2, 3));
         check("frame/single-scan", calls == MTRContentScripting.calls);
+        values.put(new Object(), instance);
+        values.put(null, instance);
+        values.put(new AlternateKey("vehicle", "v2"), instance);
+        values.put(new AlternateKey("vehicle", "v3") {}, instance);
+        check("bridge/mixed-key-keeps-first", vehicle());
+        check("bridge/mixed-key-recognizes-second", JcmCompat.isVehicleTakenByJcm("v2"));
+        check("bridge/inherited-key-recognized", JcmCompat.isVehicleTakenByJcm("v3"));
+        values.entrySet().removeIf(entry -> !(entry.getKey() instanceof Key));
         instance.script.cooling = true;
         check("health/cooldown", !vehicle());
         instance.script.cooling = false; instance.script.error = "broken";

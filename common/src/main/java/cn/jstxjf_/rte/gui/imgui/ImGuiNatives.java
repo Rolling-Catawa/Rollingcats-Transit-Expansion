@@ -16,6 +16,8 @@ public final class ImGuiNatives {
     public static final String LIBRARY_PATH_PROPERTY = "imgui.library.path";
     public static final String LIBRARY_FILE = "libimgui-java64.so";
 
+    static final boolean ANDROID = isAndroid(System.getenv(), path -> Files.exists(Path.of(path)));
+
     private ImGuiNatives() {
     }
 
@@ -46,8 +48,7 @@ public final class ImGuiNatives {
         if (System.getProperty(LIBRARY_PATH_PROPERTY) != null) {
             return null;
         }
-        final boolean android = isAndroid(System.getenv(), path -> Files.exists(Path.of(path)));
-        final String resource = bundledResource(System.getProperty("os.name"), System.getProperty("os.arch"), android);
+        final String resource = bundledResource(System.getProperty("os.name"), System.getProperty("os.arch"), ANDROID);
         if (resource == null) {
             return null;
         }

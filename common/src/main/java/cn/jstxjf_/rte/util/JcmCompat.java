@@ -1,6 +1,8 @@
 package cn.jstxjf_.rte.util;
 
 import cn.jstxjf_.rte.RTE;
+import cn.jstxjf_.rte.data.GangwayPolicy;
+import cn.jstxjf_.rte.data.ScriptedCustomTrains;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -43,6 +45,11 @@ public final class JcmCompat {
     public static boolean shouldDisableRteJs() {
         return isJcmLoaded() && CompatArbiter.OWNER_OTHER.equals(
             CompatArbiter.ownerOf(CompatArbiter.Domain.SCRIPT_VEHICLE, CompatArbiter.MOD_JCM));
+    }
+
+    public static boolean rteOwnsLegacyScript(String vehicleId) {
+        return GangwayPolicy.isLegacyFormat(vehicleId) && !shouldDisableRteJs()
+            && ScriptedCustomTrains.getScript(vehicleId) != null;
     }
 
     public static boolean shouldAutoDedupe() {

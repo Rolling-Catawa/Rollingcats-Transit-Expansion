@@ -218,6 +218,12 @@ def lightStageDepthTests = tasks.register('lightStageDepthTests', Exec) {
     commandLine rtePython, rootProject.file('tests/light_stage_depth/simulate.py')
 }
 
+def endCarPriorityTests = tasks.register('endCarPriorityTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/end_car_priority/run.py')
+}
+
 def gangwayPolicyTests = tasks.register('gangwayPolicyTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
@@ -343,7 +349,7 @@ tasks.register('collectJars', Copy) {
 
 tasks.register('verifyDistribution') {
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, sliceDirectionTests, legacyObjPositionTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, endCarPriorityTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, sliceDirectionTests, legacyObjPositionTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

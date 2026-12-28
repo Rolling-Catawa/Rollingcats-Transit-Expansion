@@ -1,13 +1,23 @@
-import re, subprocess, sys, tempfile, zipfile
+import re, subprocess, sys, zipfile
+from functools import lru_cache
 from pathlib import Path
 
 repo = Path(__file__).resolve().parents[2]
-jars = sorted({p for p in (Path.home() / '.gradle').glob('**/remapped_mods/**/MTR-*.jar')}, key=str)
+sys.path.insert(0, str(repo / 'tests'))
+from gradle_libs import REMAPPED
+
+cache = repo / '.gradle'
+artifacts = {}
+for root in (cache, *sorted(cache.glob('matrix-cache-*'))):
+    for p in (root / REMAPPED).glob('MTR-*/*/*.jar'):
+        if not p.name.endswith('-sources.jar'):
+            artifacts.setdefault(p.name, p)
+jars = sorted(artifacts.values())
 if not jars:
     print('MixinLambdaTargets SKIPPED (no remapped MTR jars in the gradle cache)')
     sys.exit(0)
-tmp = Path(tempfile.mkdtemp(prefix='rte-mixin-lambda-'))
 
+@lru_cache(None)
 def mixin_sources(minecraft):
     roots = [repo / 'common/src/main/java']
     if minecraft == '1.21.1':
@@ -18,16 +28,15 @@ def mixin_sources(minecraft):
             files[f.relative_to(root)] = f
     return files
 
+@lru_cache(None)
 def class_methods(jar, cls):
     entry = cls.replace('.', '/') + '.class'
     with zipfile.ZipFile(jar) as z:
-        if entry not in z.namelist():
+        if entry not in z.NameToInfo:
             return None
-        out = tmp / jar.stem / entry
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_bytes(z.read(entry))
     simple = cls.split('.')[-1]
-    text = subprocess.run(['javap', '-p', '-s', '-c', str(out)], capture_output=True, text=True).stdout
+    text = subprocess.run(['javap', '-p', '-s', '-c', '-classpath', str(jar), cls],
+                          capture_output=True, encoding='utf-8', errors='replace', check=True).stdout
     result, current = {}, None
     for line in text.splitlines():
         header = re.match(r'  \S.*? ([\w$]+)\((.*)\);$', line)

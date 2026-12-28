@@ -910,6 +910,7 @@ RTE 内置以下脚本：
 | `legacyCouplingGap` | `0` | 0～4 | 增加旧版车辆的车厢间距，单位为格 |
 | `legacyVariationCarFilter` | `true` | `true`、`false` | 避免头车与中间车的外壳重叠 |
 | `legacyBogiesAtCarEnds` | `true` | `true`、`false` | 旧版车辆的转向架位置不正确时设为 `false` |
+| `legacyEndCarPriority` | `true` | `true`、`false` | 短编组中正数和倒数车号重合时，优先使用头尾车专用部件 |
 | `legacyDoorways` | `false` | `true`、`false` | 旧版车辆开门后无法通过车门时设为 `true` |
 | `legacyWalkways` | `false` | `true`、`false` | 旧版车辆的车厢缺少地板时设为 `true` |
 | `mirrorReversedDoorways` | `false` | `true`、`false` | 反向车厢的门洞位于错误一侧时设为 `true` |

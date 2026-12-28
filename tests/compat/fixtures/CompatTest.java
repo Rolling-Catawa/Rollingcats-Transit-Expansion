@@ -1,6 +1,7 @@
 import cn.jstxjf_.rte.util.*;
 import cn.jstxjf_.rte.ClientConfig;
 import cn.jstxjf_.rte.RTE;
+import cn.jstxjf_.rte.data.ScriptedCustomTrains;
 import com.lx862.mtrscripting.mod.impl.mtr.MTRContentScripting;
 import com.lx862.mtrscripting.mod.impl.mtr.MTRContentScripting.*;
 import dev.architectury.platform.Platform;
@@ -55,12 +56,24 @@ public class CompatTest {
         check("modern/preserved", JcmCompat.shouldDisableRteJs());
         check("modern/legacy-mirror", ClientConfig.jcmJsChoice == 1);
         check("modern/eyecandy-override", JcmCompat.shouldDisableRteEyeCandyJs());
+        String cab = "mtr_custom_train_a9_cab_1";
+        ScriptedCustomTrains.scripts.put(cab, new Object());
+        check("handoff/respect-jcm-owner", !JcmCompat.rteOwnsLegacyScript(cab));
         var saved = CompatArbiter.snapshot();
         CompatArbiter.restore(saved);
         check("modern/round-trip", saved.equals(CompatArbiter.snapshot()));
         CompatArbiter.setOwner(CompatArbiter.Domain.SCRIPT_VEHICLE, "dedupe");
         check("modern/clear-override", !CompatArbiter.hasPerModChoice(CompatArbiter.Domain.SCRIPT_VEHICLE));
         CompatArbiter.restore(Map.of("scriptVehicle", "dedupe", "scriptEyecandy@jsblock", "dedupe"));
+        check("handoff/bound-inline-script", JcmCompat.rteOwnsLegacyScript(cab));
+        ScriptedCustomTrains.scripts.clear();
+        for (String suffix : new String[]{"cab_1", "cab_2", "cab_3", "trailer"}) {
+            check("handoff/keep-jcm-id-" + suffix, !JcmCompat.rteOwnsLegacyScript("mtr_custom_train_a9_" + suffix));
+        }
+        ScriptedCustomTrains.scripts.put("modern", new Object());
+        check("handoff/modern-unchanged", !JcmCompat.rteOwnsLegacyScript("modern"));
+        check("handoff/null-id", !JcmCompat.rteOwnsLegacyScript(null));
+        ScriptedCustomTrains.scripts.clear();
         var values = MTRContentScripting.manager.instances.values;
         var instance = new Instance();
         values.put(new Key("vehicle", "v1"), instance);

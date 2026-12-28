@@ -1,6 +1,5 @@
 package cn.jstxjf_.rte.mixin;
 
-import cn.jstxjf_.rte.data.GangwayPolicy;
 import cn.jstxjf_.rte.util.JcmCompat;
 import cn.jstxjf_.rte.util.LegacyScriptHandoff;
 import com.google.gson.JsonObject;
@@ -24,7 +23,7 @@ public abstract class JcmVehicleResourceProviderMixin {
 
     @Inject(method = "getVehicleScriptEntryId", at = @At("HEAD"), cancellable = true, require = 0)
     private void rte$preferRteForLegacyVehicle(String vehicleId, CallbackInfoReturnable<String> cir) {
-        if (!JcmCompat.shouldDisableRteJs() && GangwayPolicy.isLegacyFormat(vehicleId)) {
+        if (JcmCompat.rteOwnsLegacyScript(vehicleId)) {
             cir.setReturnValue(null);
         }
     }

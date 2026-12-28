@@ -266,6 +266,12 @@ def legacyObjPositionTests = tasks.register('legacyObjPositionTests', Exec) {
     commandLine rtePython, rootProject.file('tests/legacy_obj_positions/run.py')
 }
 
+def imguiNativesTests = tasks.register('imguiNativesTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/imgui_natives/run.py')
+}
+
 def legacyTextureNamesTests = tasks.register('legacyTextureNamesTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
@@ -350,7 +356,7 @@ tasks.register('collectJars', Copy) {
 tasks.register('verifyDistribution') {
     dependsOn ':common:windowHookTests'
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, endCarPriorityTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, sliceDirectionTests, legacyObjPositionTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, endCarPriorityTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, sliceDirectionTests, legacyObjPositionTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

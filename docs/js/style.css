@@ -214,6 +214,30 @@ mark{color:var(--ink);background:#efa03860;border-radius:2px}
  .figure img{min-width:0}
  tr,.figure,pre{break-inside:avoid}
 }
+@media screen and (prefers-reduced-motion:no-preference){
+ :root{--ease:cubic-bezier(.22,.72,.18,1)}
+ @keyframes arrive{from{opacity:0;transform:translateY(9px)}}
+ @keyframes fade-in{from{opacity:0}to{opacity:1}}
+ @keyframes fade-out{from{opacity:1}to{opacity:0}}
+ @keyframes draw-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ @keyframes drawer-in{from{transform:translateX(-24px);opacity:0}}
+ .layout main{animation:fade-in .26s ease-out}
+ .side li a,.outline-nav a,.icon-btn,.open-search,.pager a,.copy-code,.tw tbody tr{transition:color .18s,background-color .18s,border-color .18s}
+ .heading-link{transition:opacity .16s}
+ .theme svg{transition:transform .42s var(--ease)}
+ .theme:hover svg{transform:rotate(-18deg)}
+ .finder[open]{animation:arrive .24s var(--ease)}
+ .finder[open]::backdrop,.drawer .shade,.chapters-open .shade{animation:fade-in .2s}
+ .drawer .globalnav,.chapters-open .side{animation:drawer-in .28s var(--ease)}
+ @media(min-width:821px){
+  .globalnav a{transition:color .18s}
+  .globalnav a:not([aria-current])::after{content:"";position:absolute;inset:auto 0 -1px;background:var(--link);height:2px;transform:scaleX(0);transform-origin:right;transition:transform .28s var(--ease)}
+  .globalnav a:not([aria-current]):is(:hover,:focus-visible)::after{transform:scaleX(1);transform-origin:left}
+ }
+ @supports (animation-timeline:scroll()){
+  body:not(.home) .topbar::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--link);transform:scaleX(0);transform-origin:left;animation:draw-line linear;animation-timeline:scroll(root block)}
+ }
+}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .tool-entry{display:inline-flex;align-items:center;gap:10px}
 .tool-entry img{flex:none;image-rendering:pixelated}

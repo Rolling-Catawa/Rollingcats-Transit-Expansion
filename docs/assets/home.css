@@ -12,11 +12,12 @@
 .frames figure>a{display:block;cursor:zoom-in;background:var(--bg)}
 .frames figcaption{text-wrap:pretty;font-size:14px;line-height:1.65;padding:12px 0;color:var(--muted)}
 .frames figcaption a{color:var(--ink);font-weight:650;margin-right:12px}
-.strip:not([hidden]){display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.strip{position:relative;--gap:8px;--index:0;--thumb:calc((100% + var(--gap)) / var(--count) - var(--gap))}
+.strip::after{content:"";position:absolute;left:0;bottom:-6px;height:3px;width:var(--thumb);background:var(--link);transform:translateX(calc(var(--index) * (100% + var(--gap))));pointer-events:none}
+.strip:not([hidden]){display:grid;grid-template-columns:repeat(var(--count),1fr);gap:var(--gap)}
 .strip img{display:block;width:100%;height:auto}
 .strip button{position:relative;opacity:.84}
 .strip button:hover,.strip button:focus-visible,.strip button[aria-pressed=true]{opacity:1}
-.strip button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 -6px;height:3px;background:var(--link)}
 .home section h2{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-top:2px solid var(--ink);padding-top:14px;font-size:22px;line-height:1.35;margin-bottom:14px}
 .home h2 .more{font-weight:450;font-size:14px}
 .home h2 span{font-size:14px;font-weight:600;color:var(--link)}
@@ -81,7 +82,7 @@
  .mast p{font-size:14px}
  .frames figcaption{font-size:13px;padding:9px 0;min-height:4.7em}
  .frames figcaption a{display:block}
- .strip:not([hidden]){gap:4px}
+ .strip{--gap:4px}
  .home section h2{font-size:20px}
  .home main,#download table{font-size:14px}
  #download th,#download td{padding-inline:4px}
@@ -99,7 +100,54 @@
  #download tbody a{padding:3px 0}
  #download thead th:last-child{text-align:left;white-space:normal;line-height:1.3}
 }
+.frames figure>a,.view-shot{position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
+.frames img.outgoing,.view-shot img.outgoing{position:absolute;inset:0;pointer-events:none}
+#download tbody tr:is(:hover,:focus-within){background:var(--hover)}
+body:has(.viewer[open]){overflow:hidden}
+.viewer{padding:0;border:none;margin:auto;width:min(94vw,calc((100dvh - 92px) * 16 / 9),1920px);max-width:none;max-height:none;overflow:visible;color:white;background:transparent}
+.viewer::backdrop{background:rgb(12 11 14 / .95)}
+.view-shot{transform-origin:top left;cursor:zoom-out;aspect-ratio:16/9}
+.view-shot img{width:100%;height:auto;display:block}
+.view-controls{display:flex;align-items:center;min-height:52px;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.view-controls span{margin-right:auto}
+.view-controls a,.view-controls button{color:inherit;display:grid;place-items:center;width:44px;height:44px}
+.view-controls a{margin-right:12px}
+.view-controls button:hover{background:#ffffff17}
+.view-controls svg{width:20px;height:20px}
+.view-controls :focus-visible{outline:2px solid white;outline-offset:-4px}
+@media(max-width:399px){
+ .view-controls{font-size:12px}
+ .view-controls a{margin-right:0}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ .mast h1,.mast p,.photos,#download{animation:arrive .56s var(--ease) backwards}
+ .mast p{animation-delay:45ms}
+ .photos{animation-delay:75ms}
+ #download{animation-delay:115ms}
+ .strip::after{transition:transform .4s var(--ease)}
+ .strip button{transition:opacity .25s ease,transform .22s var(--ease)}
+ .strip button:active{transform:scale(.97)}
+ #download tbody tr{transition:background-color .18s}
+ .home dd a,.sitefoot a{background:linear-gradient(currentColor,currentColor) left bottom / 0 1px no-repeat;transition:background-size .26s var(--ease)}
+ .home dd a:hover,.sitefoot a:hover{background-size:100% 1px;text-decoration:none}
+ .viewer[open]::backdrop,.viewer[open] .view-controls{animation:fade-in .28s ease-out}
+ .viewer.closing::backdrop,.viewer.closing .view-controls{animation:fade-out .24s ease-in forwards}
+ .view-controls button{transition:background-color .16s}
+ .view-controls button svg{transition:transform .25s var(--ease)}
+ .view-controls button:first-of-type:hover svg{transform:translateX(-3px)}
+ .view-controls button:nth-of-type(2):hover svg{transform:translateX(3px)}
+ @supports (animation-timeline:view()){
+  .home :is(#docs,#changes,#issues) h2{position:relative;border-color:transparent}
+  .home :is(#docs,#changes,#issues) h2::before{content:"";position:absolute;inset:-2px 0 auto;height:2px;background:var(--ink);transform-origin:left;animation:draw-line linear both;animation-timeline:view();animation-range:entry 0% cover 12%}
+  .home #issues h2::before{top:-1px;height:1px;background:var(--line)}
+ }
+}
+@media screen and (prefers-reduced-motion:no-preference) and (hover:hover){
+ .frames img:first-child{transition:scale .65s var(--ease)}
+ .frames figure>a:hover img:first-child{scale:1.025}
+}
 @media print{
+ .viewer[open]{display:none}
  .strip:not([hidden]){display:none}
  .home .spread{display:block}
  .home section{break-inside:avoid;margin-top:20px}

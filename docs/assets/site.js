@@ -30,9 +30,9 @@
   function navigation() {
     const nav = el('header','topbar');
     const shortcut = /Mac/.test(navigator.platform)?'⌘ K':'Ctrl K';
-    const links = [['manual','操作手册'],['wiki','物品与方块'],['js','脚本 API'],['#download','版本下载']];
+    const links = [['manual','操作手册'],['wiki','物品与方块'],['js','脚本 API'],['#download','下载 RTE']];
     nav.innerHTML = `<div class="top-inner">
-      <a class="logotype" href="${link('index.html')}" aria-label="RTE 项目首页"><img src="${link('assets/rte.png')}" alt="" width="40" height="40">RTE</a>
+      <a class="logotype" href="${link('index.html')}" aria-label="RTE 项目首页"><img src="${link('assets/rte.png')}" alt="" width="40" height="40"></a>
       <nav class="globalnav" id="global" aria-label="站点导航">${links.map(([p,t]) => '<a href="'+link(p.startsWith('#')?'index.html'+p:p+'/index.html')+'"'+(p===here?' aria-current="location"':'')+'>'+t+'</a>').join('')}</nav>
       <div class="utilities">
         <button class="open-search" aria-label="搜索文档 ${shortcut}" aria-keyshortcuts="Control+k Meta+k /" aria-haspopup="dialog">${icon('search')}<span>搜索文档</span><kbd aria-hidden="true">${shortcut}</kbd></button>

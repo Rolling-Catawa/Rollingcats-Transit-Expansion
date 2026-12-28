@@ -6,6 +6,7 @@ import cn.jstxjf_.rte.render.integration.MtrModelRegistryUtil;
 import cn.jstxjf_.rte.scripting.ScriptHolderBase;
 import cn.jstxjf_.rte.scripting.ScriptHolderClient;
 import cn.jstxjf_.rte.gfxext.util.ResourceUtil;
+import cn.jstxjf_.rte.util.LegacyScriptHandoff;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -127,6 +128,23 @@ public class ScriptedCustomTrains {
                 );
             });
         return resources;
+    }
+
+    public static Set<String> sharedLegacyScripts(ResourceManager resourceManager) {
+        final Set<String> shared = new HashSet<>();
+        for (String path : List.of(CUSTOM_RESOURCES, CUSTOM_RESOURCES_PENDING_MIGRATION)) {
+            for (Resource resource : resourceManager.getResourceStack(McCompat.id("mtr", path))) {
+                try (var reader = resource.openAsReader()) {
+                    final JsonElement root = JsonParser.parseReader(reader);
+                    if (root.isJsonObject()) {
+                        shared.addAll(LegacyScriptHandoff.references(root.getAsJsonObject()));
+                    }
+                } catch (Exception e) {
+                    RTE.LOGGER.debug("[ScriptedCustomTrains] Cannot read script references in {}", path, e);
+                }
+            }
+        }
+        return shared;
     }
 
     private static void loadMtr4VehicleScripts(ResourceManager resourceManager, JsonObject root, Set<String> loadedTrainIds) {

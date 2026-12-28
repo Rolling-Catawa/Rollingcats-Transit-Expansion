@@ -11,10 +11,10 @@
 <meta property="og:image" content="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/assets/screens/platform.webp">
 <meta property="og:image:alt" content="RTE 实机截图，列车停靠站台">
 <link rel="icon" href="assets/rte.png">
-<link rel="stylesheet" href="js/style.css?v=2">
-<link rel="stylesheet" href="assets/home.css?v=2">
-<script src="assets/site.js?v=2"></script>
-<script src="assets/screens.js" defer></script>
+<link rel="stylesheet" href="js/style.css?v=3">
+<link rel="stylesheet" href="assets/home.css?v=3">
+<script src="assets/site.js?v=3"></script>
+<script src="assets/screens.js?v=3" defer></script>
 </head>
 <body class="home">
 <main id="content" class="wrap">
@@ -99,5 +99,15 @@
   </section>
 </main>
 <footer class="sitefoot wrap"><span>© 2026 Rolling-Catawa</span><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion">GitHub</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/LICENSE.txt">GPL-3.0-or-later</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/THIRD-PARTY-NOTICES.md">第三方声明</a></footer>
+<dialog class="viewer" aria-label="实机截图大图">
+  <div class="view-shot"></div>
+  <div class="view-controls">
+    <span aria-live="polite" aria-atomic="true"></span>
+    <a target="_blank" rel="noopener">原图</a>
+    <button type="button" aria-label="上一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" aria-label="下一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" aria-label="关闭大图" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button>
+  </div>
+</dialog>
 </body>
 </html>

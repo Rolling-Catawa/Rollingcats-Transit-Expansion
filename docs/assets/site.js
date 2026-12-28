@@ -227,7 +227,7 @@
       if (e.clientY<box.top||e.clientY>box.bottom||e.clientX<box.left||e.clientX>box.right) dialog.close();
     });
     document.addEventListener('keydown',e=>{
-      if (dialog.open||e.isComposing||e.altKey||e.target.closest('input,textarea,[contenteditable]')) return;
+      if (document.querySelector('dialog[open]')||e.isComposing||e.altKey||e.target.closest('input,textarea,[contenteditable]')) return;
       if ((e.key==='/'&&!e.ctrlKey&&!e.metaKey)||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')) {
         e.preventDefault();
         open();

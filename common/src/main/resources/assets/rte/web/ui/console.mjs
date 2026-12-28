@@ -1,4 +1,4 @@
-import {element, button, numberInput, formatDuration, formatClock, select as selectField, searchField} from './dom.mjs';
+import {element, button, iconButton, activate, numberInput, formatDuration, formatClock, formatDateTime, select as selectField, searchField} from './dom.mjs';
 import {fetchAudit} from '../map/api.mjs';
 import {decodeStatus, statusKey} from '../map/status.mjs';
 import {displayName} from '../map/renderer.mjs';
@@ -15,14 +15,17 @@ export function createConsole(ctx) {
     const root = element('aside');
     root.id = 'console';
     root.hidden = true;
+    const backdrop = element('div', undefined, 'console-backdrop');
+    backdrop.hidden = true;
+    backdrop.addEventListener('click', () => close());
     const header = element('div', undefined, 'console-header');
     const title = element('h2', t('dispatchPanel'));
     const clock = element('span', '', 'console-clock');
-    header.append(title, clock, button('×', close, 'icon'));
+    header.append(title, clock, iconButton('close', t('close'), close));
     const tabBar = element('div', undefined, 'console-tabs');
     const body = element('div', undefined, 'console-body');
     root.append(header, tabBar, body);
-    document.body.append(root);
+    document.body.append(backdrop, root);
 
     const view = {tab: 'overview', filter: '', statusFilter: 'all', sort: 'name', ascending: true, audit: null, auditLoading: false, hour: null};
     const tabButtons = new Map();
@@ -34,13 +37,17 @@ export function createConsole(ctx) {
 
     function open() {
         root.hidden = false;
+        backdrop.hidden = false;
         document.body.classList.add('console-open');
+        view.lastRender = null;
         render();
     }
 
     function close() {
         root.hidden = true;
+        backdrop.hidden = true;
         body.replaceChildren();
+        view.lastRender = null;
         document.body.classList.remove('console-open');
     }
 
@@ -68,9 +75,12 @@ export function createConsole(ctx) {
         try {
             const response = await fetchAudit(200);
             view.audit = response.ok ? response.data.entries ?? [] : [];
+        } catch (e) {
+            view.audit = [];
         } finally {
             view.auditLoading = false;
         }
+        view.lastRender = null;
         if (view.tab === 'audit') {
             render();
         }
@@ -97,6 +107,35 @@ export function createConsole(ctx) {
         };
     }
 
+    function signature(tab, state, summary) {
+        const areas = ctx.areas();
+        switch (tab) {
+            case 'overview':
+                return JSON.stringify([
+                    summary, state.depots, state.routePriorities,
+                    (state.trains ?? []).map(train => [train.id, train.depot]),
+                    (areas?.routes ?? []).map(route => [route.id, route.name, route.color, route.hidden]),
+                    (areas?.sidings ?? []).map(siding => [siding.id, siding.name, siding.areaId])
+                ]);
+            case 'trains':
+                return JSON.stringify([
+                    state.trains ?? [],
+                    view.filter, view.statusFilter, view.sort, view.ascending
+                ]);
+            case 'alerts':
+                return JSON.stringify(state.alerts ?? []);
+            case 'orders':
+                return JSON.stringify([
+                    state.now, state.holds, state.stops, state.trainLimits, state.skips, state.sectionLimits, state.blocked, state.yielding,
+                    (state.trains ?? []).map(train => [train.id, train.name, train.dest, train.status, train.speed])
+                ]);
+            case 'audit':
+                return JSON.stringify(view.audit ?? null);
+            default:
+                return '';
+        }
+    }
+
     function render() {
         if (root.hidden) {
             return;
@@ -116,18 +155,34 @@ export function createConsole(ctx) {
         if (body.querySelector('.ui-select.is-open')) {
             return;
         }
+        if (!state) {
+            if (view.lastRender?.tab === 'loading') {
+                return;
+            }
+            body.replaceChildren(element('p', t('loading'), 'muted'));
+            view.lastRender = {tab: 'loading', signature: ''};
+            return;
+        }
         const focused = document.activeElement;
         const editingHour = Boolean(focused && view.hour?.el.contains?.(focused));
         const keepFilter = view.tab === 'trains' && Boolean(focused?.closest?.('.console-filter'));
         if (keepFilter) {
             renderTrainRows(state);
+            view.lastRender = {tab: view.tab, signature: signature(view.tab, state, summary)};
             return;
         }
+        const editing = Boolean(focused && body.contains(focused) && (
+            focused.tagName === 'INPUT' || focused.tagName === 'TEXTAREA'
+        ));
+        if (editing && view.lastRender && view.lastRender.tab === view.tab) {
+            return;
+        }
+        const currentSignature = signature(view.tab, state, summary);
+        if (view.lastRender && view.lastRender.tab === view.tab && view.lastRender.signature === currentSignature) {
+            return;
+        }
+        view.lastRender = {tab: view.tab, signature: currentSignature};
         body.replaceChildren();
-        if (!state) {
-            body.append(element('p', t('loading'), 'muted'));
-            return;
-        }
         const renderers = {
             overview: () => renderOverview(state, summary),
             trains: () => renderTrains(state),
@@ -141,30 +196,28 @@ export function createConsole(ctx) {
         }
     }
 
-    function card(value, label, tone, onClick) {
-        const node = element('div', undefined, `kpi ${tone ?? ''}`);
-        node.append(element('strong', String(value)), element('span', label));
+    function summaryItem(value, label, tone, onClick) {
+        const node = element(onClick ? 'button' : 'div', undefined, `summary-item${tone ? ` tone-${tone}` : ''}${onClick ? ' clickable' : ''}`);
         if (onClick) {
-            node.classList.add('clickable');
+            node.type = 'button';
             node.addEventListener('click', onClick);
         }
+        node.append(element('strong', String(value)), element('span', label));
         return node;
     }
 
     function renderOverview(state, summary) {
-        const grid = element('div', undefined, 'kpi-grid');
-        grid.append(
-            card(summary.trains, t('kpiTrains'), '', () => select('trains')),
-            card(summary.inDepot, t('kpiInDepot'), ''),
-            card(summary.running, t('running'), 'ok'),
-            card(summary.held + summary.stopped, t('kpiHeld'), summary.held + summary.stopped > 0 ? 'notice' : '', () => select('orders')),
-            card(summary.yielding, t('yielding'), summary.yielding > 0 ? 'info' : ''),
-            card(summary.alerts, t('alerts'), summary.alerts > 0 ? 'danger' : 'ok', () => select('alerts')),
-            card(summary.blocked, t('blockedSection'), summary.blocked > 0 ? 'danger' : ''),
-            card(summary.limited, t('sectionLimit'), summary.limited > 0 ? 'notice' : ''),
-            card(summary.dwelling, t('dwelling'), '')
+        const card = element('div', undefined, 'summary-card');
+        card.append(
+            summaryItem(summary.trains, t('kpiTrains'), '', () => select('trains')),
+            summaryItem(summary.running, t('running'), 'ok'),
+            summaryItem(summary.held + summary.stopped, t('kpiHeld'), summary.held + summary.stopped > 0 ? 'notice' : '', () => select('orders')),
+            summaryItem(summary.alerts, t('alerts'), summary.alerts > 0 ? 'danger' : 'ok', () => select('alerts')),
+            summaryItem(summary.yielding, t('yielding'), summary.yielding > 0 ? 'info' : ''),
+            summaryItem(summary.blocked, t('blockedSection'), summary.blocked > 0 ? 'danger' : '')
         );
-        body.append(grid);
+        body.append(card);
+        body.append(element('p', `${t('kpiInDepot')} ${summary.inDepot} · ${t('dwelling')} ${summary.dwelling} · ${t('sectionLimit')} ${summary.limited}`, 'summary-meta'));
 
         body.append(element('h3', t('depots')));
         const areas = ctx.areas();
@@ -173,16 +226,22 @@ export function createConsole(ctx) {
             const box = element('div', undefined, 'depot-card');
             const head = element('div', undefined, 'depot-head');
             const name = element('strong', depot ? displayName(depot.name) : depotState.id);
-            const chip = element('span', t(`generation.${depotState.status}`), `chip ${depotState.status === 'SUCCESSFUL' ? 'ok' : 'danger'}`);
-            head.append(name, chip);
+            const status = element('span', t(`generation.${depotState.status}`), `depot-status ${depotState.status === 'SUCCESSFUL' ? 'ok' : 'danger'}`);
+            head.append(name, status);
             box.append(head);
             const trainsHere = (state.trains ?? []).filter(train => train.depot === depotState.id).length;
-            box.append(element('div', `${t('trainCount')} ${trainsHere}${depotState.generatedAt > 0 ? ` · ${t('generatedAt')} ${new Date(depotState.generatedAt).toLocaleString()}` : ''}`, 'muted'));
-            const sidingList = element('div', undefined, 'siding-chips');
+            const meta = [`${t('trainCount')} ${trainsHere}`];
+            if (depotState.generatedAt > 0) {
+                meta.push(`${t('generatedAt')} ${formatDateTime(depotState.generatedAt)}`);
+            }
+            box.append(element('div', meta.join(' · '), 'depot-meta'));
+            const sidingList = element('div', undefined, 'siding-list');
             (depotState.sidings ?? []).forEach((siding, index) => {
                 const label = areas?.sidings.find(item => item.id === siding.id)?.name || `${index + 1}`;
                 const state = !siding.available ? ['sidingNoTrain', 'muted'] : siding.onRoute > 0 ? ['sidingOut', 'notice'] : ['sidingIdle', 'ok'];
-                sidingList.append(element('span', `${t('siding')} ${label} · ${t(state[0]).replace('%s', siding.onRoute)}`, `chip ${state[1]}`));
+                const item = element('span', undefined, `siding-item ${state[1]}`);
+                item.append(element('span', undefined, `siding-dot ${state[1]}`), `${t('siding')} ${label} · ${t(state[0]).replace('%s', siding.onRoute)}`);
+                sidingList.append(item);
             });
             box.append(sidingList);
             const actions = element('div', undefined, 'button-row');
@@ -191,7 +250,7 @@ export function createConsole(ctx) {
             }
             actions.append(
                 button(t('action.depot_generate'), () => ctx.run('depot_generate', depotState.id, undefined, depot ? displayName(depot.name) : '')),
-                button(t('action.depot_deploy'), () => ctx.run('depot_deploy', depotState.id, undefined, depot ? displayName(depot.name) : ''), 'danger'),
+                button(t('action.depot_deploy'), () => ctx.run('depot_deploy', depotState.id, undefined, depot ? displayName(depot.name) : ''), 'primary'),
                 button(t('action.depot_clear'), () => ctx.run('depot_clear', depotState.id, undefined, depot ? displayName(depot.name) : ''), 'danger')
             );
             box.append(actions);
@@ -221,7 +280,7 @@ export function createConsole(ctx) {
 
         body.append(element('h3', t('worldTime')));
         const timeRow = element('div', undefined, 'value-row');
-        view.hour ??= numberInput(12, 0, 23.99, 0.5);
+        view.hour ??= numberInput(12, 0, 23.99, 0.5, {decrease: t('decrease'), increase: t('increase')});
         const hour = view.hour;
         timeRow.append(hour.el, element('span', t('hour'), 'unit'), button(t('action.set_time'), () => ctx.run('set_time', undefined, hour.value, `${hour.value}:00`), 'danger'));
         body.append(timeRow);
@@ -282,6 +341,7 @@ export function createConsole(ctx) {
             value: view.filter,
             className: 'console-filter',
             ariaLabel: t('filterTrains'),
+            clearLabel: t('clear'),
             onInput: value => {
                 view.filter = value;
                 renderTrainRows(ctx.state());
@@ -302,11 +362,23 @@ export function createConsole(ctx) {
         const table = element('table', undefined, 'train-table');
         const head = element('tr');
         for (const [key, label] of COLUMNS) {
-            const cell = element('th', `${t(label)}${view.sort === key ? (view.ascending ? ' ▲' : ' ▼') : ''}`);
-            cell.addEventListener('click', () => {
+            const title = key === 'speed' ? `${t(label)} (km/h)` : t(label);
+            const cell = element('th', `${title}${view.sort === key ? (view.ascending ? ' ▲' : ' ▼') : ''}`);
+            cell.tabIndex = 0;
+            cell.setAttribute('role', 'button');
+            cell.setAttribute('aria-sort', view.sort === key ? (view.ascending ? 'ascending' : 'descending') : 'none');
+            const applySort = () => {
                 view.ascending = view.sort === key ? !view.ascending : true;
                 view.sort = key;
+                view.lastRender = null;
                 render();
+            };
+            cell.addEventListener('click', applySort);
+            cell.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    applySort();
+                }
             });
             head.append(cell);
         }
@@ -315,7 +387,9 @@ export function createConsole(ctx) {
         thead.append(head);
         tableBody = element('tbody');
         table.append(thead, tableBody);
-        body.append(table);
+        const scroll = element('div', undefined, 'table-scroll');
+        scroll.append(table);
+        body.append(scroll);
         renderTrainRows(state);
     }
 
@@ -337,33 +411,49 @@ export function createConsole(ctx) {
             const statusCell = element('td');
             statusCell.append(element('span', t(key), `chip ${key}`));
             if (Number.isFinite(train.limit)) {
-                statusCell.append(element('span', `≤${train.limit}`, 'chip notice'));
+                const limitChip = element('span', `≤${train.limit}`, 'chip notice');
+                limitChip.title = t('tempLimit');
+                statusCell.append(limitChip);
             }
             if (status.skip) {
-                statusCell.append(element('span', '»', 'chip info'));
+                const skipChip = element('span', '»', 'chip info');
+                skipChip.title = t('skipPending');
+                statusCell.append(skipChip);
             }
             const actions = element('td', undefined, 'row-actions');
             actions.append(status.held
-                ? button('▶', event => {
+                ? iconButton('play', t('action.release'), event => {
                     event.stopPropagation();
                     ctx.run('release', train.id, undefined, trainLabel(train));
                 }, 'mini')
-                : button('⏸', event => {
+                : iconButton('pause', t('action.hold'), event => {
                     event.stopPropagation();
                     ctx.run('hold', train.id, undefined, trainLabel(train));
                 }, 'mini'));
             actions.append(status.stopped
-                ? button('↺', event => {
+                ? iconButton('resume', t('action.resume'), event => {
                     event.stopPropagation();
                     ctx.run('resume', train.id, undefined, trainLabel(train));
                 }, 'mini')
-                : button('■', event => {
+                : iconButton('stop', t('action.stop'), event => {
                     event.stopPropagation();
                     ctx.run('stop', train.id, undefined, trainLabel(train));
                 }, 'mini danger'));
-            row.append(nameCell, element('td', displayName(train.dest ?? '') || '-'), element('td', displayName(train.next ?? '') || '-'),
+            const dest = displayName(train.dest ?? '') || '-';
+            const next = displayName(train.next ?? '') || '-';
+            const destCell = element('td', dest);
+            const nextCell = element('td', next);
+            destCell.title = dest;
+            nextCell.title = next;
+            row.append(nameCell, destCell, nextCell,
                 element('td', `${train.speed}`, 'number'), statusCell, actions);
+            row.tabIndex = 0;
             row.addEventListener('click', () => ctx.locate({train: train.id}));
+            row.addEventListener('keydown', event => {
+                if (event.key === 'Enter' && event.target === row) {
+                    ctx.locate({train: train.id});
+                }
+            });
             tableBody.append(row);
         }
         if (trains.length === 0) {
@@ -417,7 +507,7 @@ export function createConsole(ctx) {
             for (const item of items) {
                 const row = element('div', undefined, 'order-row');
                 const text = element('span', item.text);
-                text.addEventListener('click', () => ctx.locate(item.locate));
+                activate(text, () => ctx.locate(item.locate));
                 row.append(text);
                 if (item.action) {
                     row.append(button(t(`action.${item.action}`), () => ctx.run(item.action, item.target, undefined, item.text), item.action === 'return_depot' ? 'danger' : ''));

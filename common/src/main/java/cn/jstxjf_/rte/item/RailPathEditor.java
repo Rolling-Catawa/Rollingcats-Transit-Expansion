@@ -47,6 +47,11 @@ public class RailPathEditor extends ItemExtension {
         if (player == null) {
             return ActionResult.SUCCESS;
         }
+        if (((net.minecraft.world.entity.player.Player) player.data).isShiftKeyDown()) {
+            final BlockPos clicked = context.getBlockPos();
+            cn.jstxjf_.rte.bridge.network.RteClientNetwork.sendToServer(new cn.jstxjf_.rte.network.PacketSwitchThrow(clicked.getX(), clicked.getY(), clicked.getZ()));
+            return ActionResult.SUCCESS;
+        }
 
         final RailSelection railSelection = findRail(context.getBlockPos(), ((net.minecraft.world.entity.player.Player) player.data).getYRot());
         if (railSelection == null) {

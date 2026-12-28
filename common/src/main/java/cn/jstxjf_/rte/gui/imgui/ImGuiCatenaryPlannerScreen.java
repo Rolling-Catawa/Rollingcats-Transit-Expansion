@@ -36,6 +36,9 @@ public class ImGuiCatenaryPlannerScreen extends net.minecraft.client.gui.screens
     private static final float[] blockVertical = {0f};
     private static final float[] blockLongitudinal = {0f};
     private static final float[] yawOffset = {0f};
+    private static final float[] rigidSpan = {8f};
+    private static final int[] postLeft = {3};
+    private static final int[] postRight = {3};
 
     private final BlockPos posStart;
     private final BlockPos posEnd;
@@ -58,7 +61,9 @@ public class ImGuiCatenaryPlannerScreen extends net.minecraft.client.gui.screens
     private void rebuild() {
         params.nodeBlockIndex = nodeBlockIndex.get();
         params.catenaryTypeIndex = catenaryTypeIndex.get();
-        params.span = span[0];
+        params.span = params.rigid() ? rigidSpan[0] : span[0];
+        params.postLeft = postLeft[0];
+        params.postRight = postRight[0];
         params.stagger = stagger[0];
         params.height = height[0];
         params.lateral = lateral[0];
@@ -108,6 +113,10 @@ public class ImGuiCatenaryPlannerScreen extends net.minecraft.client.gui.screens
 
     private void drawParams() {
         boolean dirty = false;
+        if (params.rigid()) {
+            drawRigidParams();
+            return;
+        }
         ImGui.setNextItemWidth(200);
         if (ImGui.combo(t("gui.rte.catenary_planner.node_block"), nodeBlockIndex, CatenaryPlan.NODE_BLOCKS)) {
             dirty = true;
@@ -194,6 +203,40 @@ public class ImGuiCatenaryPlannerScreen extends net.minecraft.client.gui.screens
             dirty = true;
         }
 
+        if (dirty) {
+            rebuild();
+        }
+    }
+
+    private void drawRigidParams() {
+        boolean dirty = false;
+        ImGui.setNextItemWidth(180);
+        dirty |= ImGui.combo(t("gui.rte.imgui.catenary_type"), catenaryTypeIndex, CatenaryPlan.CATENARY_TYPES);
+        ImGui.textDisabled(t("gui.rte.catenary_planner.rigid_hint"));
+        ImGui.setNextItemWidth(240);
+        dirty |= ImGui.sliderFloat(t("gui.rte.catenary_planner.span") + "###rigid_span", rigidSpan, 4f, 40f, "%.0f m");
+        ImGui.sameLine();
+        ImGui.setNextItemWidth(240);
+        dirty |= ImGui.sliderFloat(t("gui.rte.catenary_planner.height") + "###rigid_height", height, 3f, 12f, "%.0f m");
+        if (ImGui.checkbox(t("gui.rte.catenary_planner.portal"), params.portal)) {
+            params.portal = !params.portal;
+            dirty = true;
+        }
+        if (params.portal) {
+            ImGui.sameLine();
+            if (ImGui.checkbox(t("gui.rte.catenary_planner.truss"), params.truss)) {
+                params.truss = !params.truss;
+                dirty = true;
+            }
+            ImGui.setNextItemWidth(240);
+            dirty |= ImGui.sliderInt(t("gui.rte.catenary_planner.post_left"), postLeft, 2, 16);
+            ImGui.sameLine();
+            ImGui.setNextItemWidth(240);
+            dirty |= ImGui.sliderInt(t("gui.rte.catenary_planner.post_right"), postRight, 2, 16);
+            if (plan != null && plan.skippedPortals > 0) {
+                ImGui.textColored(0.95f, 0.85f, 0.3f, 1f, t("gui.rte.catenary_planner.portal_skipped").replace("%s", String.valueOf(plan.skippedPortals)));
+            }
+        }
         if (dirty) {
             rebuild();
         }
@@ -294,6 +337,13 @@ public class ImGuiCatenaryPlannerScreen extends net.minecraft.client.gui.screens
             }
             prevX = px;
             prevY = py;
+        }
+
+        for (final cn.jstxjf_.rte.data.RigidCatenaryLayout.Part part : plan.structure) {
+            final float px = (float) (screenCenterX + (part.x() + 0.5 - centerX) * scale);
+            final float py = (float) (screenCenterY + (part.z() + 0.5 - centerZ) * scale);
+            final float half = Math.max(1f, (float) scale * (part.column() ? 0.45f : 0.2f));
+            drawList.addRectFilled(px - half, py - half, px + half, py + half, part.column() ? 0xFFC0C0C0 : 0x80A0A0A0);
         }
 
         drawList.popClipRect();

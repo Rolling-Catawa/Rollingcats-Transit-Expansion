@@ -18,7 +18,7 @@ public class MinecraftVehicleUseMixin {
         if (rightClickDelay > 0) {
             return;
         }
-        if (VehicleInteraction.tryUse()) {
+        if (cn.jstxjf_.rte.render.FreeConsistInteraction.tryUse() || VehicleInteraction.tryUse()) {
             rightClickDelay = 4;
             ci.cancel();
         }

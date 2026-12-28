@@ -40,6 +40,14 @@ public final class CatenaryPlan {
         public double blockVertical = 0;
         public double blockLongitudinal = 0;
         public double yawOffset = 0;
+        public boolean portal = false;
+        public boolean truss = false;
+        public int postLeft = 3;
+        public int postRight = 3;
+
+        public boolean rigid() {
+            return "RIGID_CATENARY".equals(CATENARY_TYPES[clamp(catenaryTypeIndex, CATENARY_TYPES.length)]);
+        }
     }
 
     public static final class Node {
@@ -84,6 +92,8 @@ public final class CatenaryPlan {
     public static final class Plan {
         public final List<Node> nodes = new ArrayList<>();
         public final List<double[]> centerLine = new ArrayList<>();
+        public final List<RigidCatenaryLayout.Part> structure = new ArrayList<>();
+        public int skippedPortals;
         public double totalLength;
         public int invalidSpans;
         public String failure;
@@ -122,6 +132,11 @@ public final class CatenaryPlan {
         }
         if (plan.centerLine.isEmpty()) {
             plan.failure = "no_chain";
+            return plan;
+        }
+
+        if (params.rigid()) {
+            buildRigid(plan, geometry, params);
             return plan;
         }
 
@@ -164,6 +179,95 @@ public final class CatenaryPlan {
             }
         }
         return plan;
+    }
+
+    private static void buildRigid(Plan plan, TracksidePlacer.ChainGeometry geometry, Params params) {
+        for (final double[] segment : geometry.segmentInfos()) {
+            final double from = segment[0];
+            final double to = segment[0] + segment[1];
+            addRigidNode(plan, geometry, params, from, null);
+            final TracksidePlacer.ChainPose start = TracksidePlacer.poseAt(geometry, from);
+            final TracksidePlacer.ChainPose end = TracksidePlacer.poseAt(geometry, to);
+            if (start != null && end != null && isStraight(geometry, from, to, start, end)) {
+                final int startX = (int) Math.floor(start.position().x);
+                final int startZ = (int) Math.floor(start.position().z);
+                final int dx = (int) Math.floor(end.position().x) - startX;
+                final int dz = (int) Math.floor(end.position().z) - startZ;
+                for (final int[] offset : RigidCatenaryLayout.supportsBetween(dx, dz, params.span)) {
+                    final double ratio = Math.hypot(offset[0], offset[1]) / Math.hypot(dx, dz);
+                    addRigidNode(plan, geometry, params, from + (to - from) * ratio, new int[]{startX + offset[0], startZ + offset[1]});
+                }
+            }
+            addRigidNode(plan, geometry, params, to, null);
+        }
+        for (int i = 0; i + 1 < plan.nodes.size(); i++) {
+            final Node a = plan.nodes.get(i);
+            final Node b = plan.nodes.get(i + 1);
+            a.spanToNext = b.chainS - a.chainS;
+            a.valid = MsdBridge.verifyRigidSpan(a.blockX, a.blockY, a.blockZ, a.facing, b.blockX, b.blockY, b.blockZ, b.facing);
+            if (!a.valid) {
+                plan.invalidSpans++;
+            }
+        }
+        if (params.portal) {
+            addPortals(plan, params);
+        }
+    }
+
+    private static boolean isStraight(TracksidePlacer.ChainGeometry geometry, double from, double to,
+                                      TracksidePlacer.ChainPose start, TracksidePlacer.ChainPose end) {
+        final double dx = end.position().x - start.position().x;
+        final double dz = end.position().z - start.position().z;
+        final double length = Math.hypot(dx, dz);
+        if (length < 1) {
+            return false;
+        }
+        for (int i = 1; i < 8; i++) {
+            final TracksidePlacer.ChainPose pose = TracksidePlacer.poseAt(geometry, from + (to - from) * i / 8);
+            if (pose == null || Math.abs((pose.position().x - start.position().x) * dz - (pose.position().z - start.position().z) * dx) / length > 0.05) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void addRigidNode(Plan plan, TracksidePlacer.ChainGeometry geometry, Params params, double chainS, int[] column) {
+        final TracksidePlacer.ChainPose pose = TracksidePlacer.poseAt(geometry, chainS);
+        if (pose == null) {
+            return;
+        }
+        final double wireY = pose.position().y + Math.round(params.height);
+        final int blockY = (int) Math.round(wireY);
+        if (column != null && Math.abs(wireY - blockY) > 0.1) {
+            return;
+        }
+        final int blockX = column == null ? (int) Math.floor(pose.position().x) : column[0];
+        final int blockZ = column == null ? (int) Math.floor(pose.position().z) : column[1];
+        final Node previous = plan.nodes.isEmpty() ? null : plan.nodes.get(plan.nodes.size() - 1);
+        if (previous != null && previous.blockX == blockX && previous.blockY == blockY && previous.blockZ == blockZ) {
+            return;
+        }
+        plan.nodes.add(new Node(chainS, blockX, blockY, blockZ, blockX + 0.5, blockY, blockZ + 0.5, 0, 0, 0, true,
+            RigidCatenaryLayout.NODE, RigidCatenaryLayout.angleIndex(pose.tangent()[0], pose.tangent()[1]), 0));
+    }
+
+    private static void addPortals(Plan plan, Params params) {
+        final int beamOffset = params.truss ? 2 : 1;
+        for (int i = 0; i < plan.nodes.size(); i++) {
+            final Node node = plan.nodes.get(i);
+            final List<RigidCatenaryLayout.Part> portal = RigidCatenaryLayout.portal(
+                node.blockX, node.blockY + beamOffset, node.blockZ, node.facing, params.postLeft, params.postRight);
+            if (portal.isEmpty()) {
+                plan.skippedPortals++;
+            }
+            plan.structure.addAll(portal);
+            if (params.truss && i + 1 < plan.nodes.size()) {
+                final Node next = plan.nodes.get(i + 1);
+                if (next.blockY == node.blockY && next.facing == node.facing && RigidCatenaryLayout.axisAligned(node.facing)) {
+                    plan.structure.addAll(RigidCatenaryLayout.truss(node.blockX, node.blockZ, next.blockX, next.blockZ, node.blockY + 1));
+                }
+            }
+        }
     }
 
     private static Node makeNode(TracksidePlacer.ChainPose pose, double chainS, boolean positive, Params params) {
@@ -263,7 +367,7 @@ public final class CatenaryPlan {
         }
         cn.jstxjf_.rte.network.PacketPlanCatenary.sendPlanC2S(
             CATENARY_TYPES[clamp(params.catenaryTypeIndex, CATENARY_TYPES.length)],
-            placements, offsets, blockIds, facings, rotations, links);
+            placements, offsets, blockIds, facings, rotations, links, plan.structure);
     }
 
     private static int clamp(int value, int size) {

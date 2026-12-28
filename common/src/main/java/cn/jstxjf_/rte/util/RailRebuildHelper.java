@@ -94,6 +94,10 @@ public final class RailRebuildHelper {
         clientData.sync();
     }
 
+    public static void removeClientRail(String railId) {
+        removeClientRail(MinecraftClientData.getInstance().railIdMap.get(railId));
+    }
+
     public static void removeClientRail(Rail rail) {
         if (rail == null || !(((Object) rail) instanceof RailExtraSupplier extra)) {
             return;
@@ -485,6 +489,8 @@ public final class RailRebuildHelper {
             targetExtra.setNodeZOffset2(sourceExtra.getNodeZOffset1());
             targetExtra.setNodePitch1(sourceExtra.getNodePitch2());
             targetExtra.setNodePitch2(sourceExtra.getNodePitch1());
+            targetExtra.setNodeGrade1(-sourceExtra.getNodeGrade2());
+            targetExtra.setNodeGrade2(-sourceExtra.getNodeGrade1());
             targetExtra.setCollisionSideOffset(-sourceExtra.getCollisionSideOffset());
             final java.util.Map<String, String> configs = new java.util.HashMap<>(targetExtra.getCustomConfigs());
             if (configs.containsKey(RailCollisionManager.CONFIG_COLUMNS)) {

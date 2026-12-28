@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-label="节点朝向折中前后的曲线">
+<style>
+.b{fill:#fff;stroke:#e6e6e2}text{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.t{font-size:21px;font-weight:600;fill:#1a1a18}.s{font-size:17px;fill:#5f5f5a}.m{font-size:17px;fill:#9a5518}
+.r{fill:none;stroke:#2f6f4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.o{fill:none;stroke:#c9762b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.u{fill:none;stroke:#2f6fb3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.x{fill:none;stroke:#c6453c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{fill:none;stroke:#1f9aa8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{fill:none;stroke:#9a9a93;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.e{fill:none;stroke:#9a9a93;stroke-width:2.5;stroke-dasharray:6 6}
+.d{fill:none;stroke:#9a5518;stroke-width:1.8}.dh{fill:#9a5518}
+.n{fill:#fff;stroke:#2f6f4e;stroke-width:3}
+.fr{fill:#dcebe2;stroke:#2f6f4e;stroke-width:2}.fo{fill:#f6e3d0;stroke:#c9762b;stroke-width:2}
+.fu{fill:#d9e6f4;stroke:#2f6fb3;stroke-width:2}.fx{fill:#f6d9d6;stroke:#c6453c;stroke-width:2}
+.fg{fill:#ecece8;stroke:#9a9a93;stroke-width:2}.gd{fill:#e9e4d8;stroke:none}
+.pr{fill:#2f6f4e}.po{fill:#c9762b}.pu{fill:#2f6fb3}.px{fill:#c6453c}.pg{fill:#9a9a93}.pc{fill:#1f9aa8}
+.road{fill:#4a4b4d}.mw{fill:#fff}.my{fill:#f2b92c}
+@media (prefers-color-scheme:dark){
+.b{fill:#1b1d1a;stroke:#2a2c28}.t{fill:#e8e8e4}.s{fill:#a8a8a1}.m,.dh{fill:#e0a06a}.d{stroke:#e0a06a}
+.r,.n{stroke:#7fc0a0}.n{fill:#1b1d1a}.o{stroke:#e0a06a}.u{stroke:#7fb0e8}.x{stroke:#e8857c}.c{stroke:#5fc7d4}
+.fr{fill:#22332a;stroke:#7fc0a0}.fo{fill:#3a2c1e;stroke:#e0a06a}.fu{fill:#1f2d3d;stroke:#7fb0e8}.fx{fill:#3d2422;stroke:#e8857c}
+.fg{fill:#2a2c28;stroke:#8a8a83}.gd{fill:#2b2820}
+.pr{fill:#7fc0a0}.po{fill:#e0a06a}.pu{fill:#7fb0e8}.px{fill:#e8857c}.pc{fill:#5fc7d4}}
+</style>
+<rect class="b" x="1" y="1" width="958" height="298" rx="10"/>
+<text class="t" x="210" y="38" text-anchor="middle">折中前</text>
+<path class="g" d="M40 84 C150.0 84.0 228.4 106.9 280 204"/>
+<path class="r" d="M280 204 C299.7 241.1 338.0 240.0 380 240"/>
+<path class="d" d="M258.4 163.4 L301.6 244.6"/>
+<circle class="n" cx="40" cy="84" r="6"/>
+<circle class="n" cx="280" cy="204" r="6"/>
+<circle class="n" cx="380" cy="240" r="6"/>
+<text class="s" x="230" y="100" text-anchor="start">较长一段平缓</text>
+<text class="s" x="340" y="278" text-anchor="middle">较短一段急促</text>
+<text class="t" x="700" y="38" text-anchor="middle">折中后</text>
+<path class="g" d="M530 84 C640.0 84.0 693.6 124.9 770 204"/>
+<path class="r" d="M770 204 C799.2 234.2 828.0 240.0 870 240"/>
+<path class="d" d="M738.0 170.9 L802.0 237.1"/>
+<circle class="n" cx="530" cy="84" r="6"/>
+<circle class="n" cx="770" cy="204" r="6"/>
+<circle class="n" cx="870" cy="240" r="6"/>
+<text class="s" x="720" y="100" text-anchor="start">较长一段半径减小</text>
+<text class="s" x="830" y="278" text-anchor="middle">较短一段半径增大</text>
+</svg>

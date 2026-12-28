@@ -101,7 +101,18 @@ public class MinecraftClientUtil {
         return LevelRenderer.getLightColor(l, new BlockPos((int) pos.x(), (int) pos.y(), (int) pos.z()));
     }
 
-    public static void setScreen(Screen screen) { Minecraft.getInstance().setScreen(screen); }
+    public static void setScreen(Screen screen) {
+        if (screen != null) {
+            final cn.jstxjf_.rte.scripting.util.ScriptScreenGate gate = cn.jstxjf_.rte.scripting.util.ScriptScreenGate.CLIENT;
+            if (!gate.mayOpen(System.currentTimeMillis())) {
+                cn.jstxjf_.rte.RTE.LOGGER.warn("[IScreen] {} tried to open a screen without a player interaction; refused",
+                    cn.jstxjf_.rte.scripting.ScriptHolderBase.currentScriptName());
+                return;
+            }
+            gate.consume();
+        }
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(screen));
+    }
     public static Screen getPresentScreen() { return Minecraft.getInstance().screen; }
 
     public static void reloadResourcePacks() { Minecraft.getInstance().reloadResourcePacks(); }

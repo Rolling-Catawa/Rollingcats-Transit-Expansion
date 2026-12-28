@@ -86,20 +86,22 @@ public final class GangwayPolicyTest {
     }
 
     private static void skippedModelGroupCannotBridgeTwoCars() {
+        // Model-group counts vary 2 -> 1 -> 2; group zero must keep its
+        // adjacent connection while group one must not bridge car 0 to car 2.
         int[] last = {GangwayPolicy.NO_CAR, GangwayPolicy.NO_CAR};
         int[] groups = {2, 1, 2};
         int[] edges = new int[3];
-        for (int car = 0; car < groups.length; car++) {
-            for (int group = 0; group < groups[car]; group++) {
-                if (last[group] != GangwayPolicy.NO_CAR && !GangwayPolicy.isStaleConnection(last[group], car)) {
+        for (int car=0;car<groups.length;car++) {
+            for (int group=0;group<groups[car];group++) {
+                if (last[group] != GangwayPolicy.NO_CAR && !GangwayPolicy.isStaleConnection(last[group],car)) {
                     edges[car]++;
                 }
-                last[group] = car;
+                last[group]=car;
             }
         }
-        checkTrue("first adjacent edge drawn once", edges[1] == 1);
-        checkTrue("second edge ignores stale model group", edges[2] == 1);
-        checkTrue("revisiting the same car cannot reuse its own previous end", GangwayPolicy.isStaleConnection(2, 2));
+        checkTrue("first adjacent edge drawn once", edges[1]==1);
+        checkTrue("second edge ignores stale model group", edges[2]==1);
+        checkTrue("revisiting the same car cannot reuse its own previous end", GangwayPolicy.isStaleConnection(2,2));
     }
 
     private static void checkTrue(String name, boolean value) {

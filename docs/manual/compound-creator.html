@@ -37,6 +37,8 @@
 <li><a href="mechanisms.html">轨道机构</a></li>
 </ul>
 <div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html">手动驾驶</a></li>
+<li><a href="free-consists.html">自由车组</a></li>
 <li><a href="train-lights.html">列车灯光</a></li>
 <li><a href="train-collision.html">列车外部碰撞箱</a></li>
 <li><a href="train-data.html">列车数据写入</a></li>
@@ -69,7 +71,7 @@
 <li>手持“复合创建器”，<strong>依次右键点击轨道两端的节点</strong>，开始施工。施工进度显示在屏幕上。</li>
 </ol>
 <div class="warn"><strong>施工操作无法撤销。</strong> 应先在较短的轨道上测试；对重要存档施工前，应先备份。</div>
-<p>截面的左右方向以玩家朝向为准，开始施工时应面向轨道的前进方向。</p>
+<p>施工从先点击的节点开始，到后点击的节点结束，截面的左右方向以该行进方向为准。截面铺满整段轨道，最后不足一个步长的部分同样会铺设。</p>
 <h2 id="画布操作">画布操作</h2>
 <div class="tw"><table>
 <thead><tr><th>操作</th><th>功能</th></tr></thead>
@@ -84,6 +86,17 @@
 <tr><td><code>Ctrl</code>+<code>S</code></td><td>保存并退出</td></tr>
 </tbody></table></div>
 <p>如需清空隧道内部空间，应在对应单元格填充“空气”并启用“替换”。未填充的单元格不会修改世界中的方块。</p>
+<h2 id="即时预览">即时预览</h2>
+<p>手持复合创建器并指向轨道或轨道节点时，RTE 沿该轨道显示全部切片任务的铺设结果。选定第一个节点后，预览对应即将铺设的轨道。编辑切片时，预览随修改更新。</p>
+<div class="tw"><table>
+<thead><tr><th>边框颜色</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>绿色</td><td>新增方块</td></tr>
+<tr><td>橙色</td><td>替换现有方块</td></tr>
+<tr><td>红色</td><td>清除现有方块</td></tr>
+</tbody></table></div>
+<p>任务列表窗口显示各类方块的数量，并可关闭预览。已与铺设结果一致的方块不显示。轨道过长或部分区块尚未加载时，仅显示部分结果。轨道修改器任务不显示预览。</p>
+<p>选定第一个节点后，预览按从该节点出发的方向显示，与实际铺设一致；尚未选定节点时，按视线方向显示。铺设前应通过预览确认方向。</p>
 <h2 id="辅助功能">辅助功能</h2>
 <div class="tw"><table>
 <thead><tr><th>功能</th><th>说明</th></tr></thead>

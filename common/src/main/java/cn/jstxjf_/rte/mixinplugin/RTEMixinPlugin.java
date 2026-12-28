@@ -69,6 +69,9 @@ public class RTEMixinPlugin implements IMixinConfigPlugin {
         if (isClassPresent("com.oracle.truffle.runtime.hotspot.HotSpotTruffleRuntimeAccess")) {
             mixins.add("FQHotSpotTruffleRuntimeAccess");
         }
+        if (isClassPresent("net.minecraftforge.registries.ForgeRegistry")) {
+            mixins.add("ForgeRegistryAliasMixin");
+        }
         return mixins;
     }
 

@@ -236,6 +236,7 @@ public class RenderVehiclesMixin {
         RTE_CAR_FRAME_STATE.set(new RenderVehicleCarFrameState(vehicle, carNumber,
             offsetVector, offsetRotation, ridingCarPositionAndRotation, cameraShakeOffset, absolutePositionAndRotation));
         RTE_CAR_RESOURCE.set(vehicleResourcePair != null && vehicleResourcePair.left() instanceof VehicleResource resource ? resource : null);
+        cn.jstxjf_.rte.render.FakeConsistVehicles.beginCarDoor(vehicle, carNumber);
         RidingRollTransform.begin(vehicle, carNumber);
     }
 
@@ -252,6 +253,11 @@ public class RenderVehiclesMixin {
         final RenderVehicleCarFrameState state = RTE_CAR_FRAME_STATE.get();
         if (state == null || state.vehicle == null) {
             return org.mtr.mod.render.RenderVehicleHelper.canOpenDoors(doorway, positionAndRotation, doorValue);
+        }
+        final long consistId = cn.jstxjf_.rte.render.FakeConsistVehicles.consistOf(state.vehicle);
+        if (consistId != 0) {
+            final boolean left = doorway.getMinXMapped() + doorway.getMaxXMapped() < 0;
+            return cn.jstxjf_.rte.render.FakeConsistVehicles.doorValue(consistId, state.carNumber, left) > 0;
         }
         final long key = (state.vehicle.getId() * 31 + state.carNumber) * 31 + System.identityHashCode(doorway);
         final double[] previous = RTE_LAST_DOOR_CHECK.get(key);
@@ -284,6 +290,7 @@ public class RenderVehiclesMixin {
             ObjectArrayList<?> previousBarrierPositionsList, MinecraftClient minecraftClient,
             ClientWorld clientWorld, long millisElapsed, @Coerce Object previousGangwayMovementPositions,
             ObjectBooleanImmutablePair<?> vehicleResourcePair, CallbackInfo ci) {
+        cn.jstxjf_.rte.render.FakeConsistVehicles.endCarDoor(vehicle);
         RTE_CAR_FRAME_STATE.remove();
         RTE_CAR_RESOURCE.remove();
         RidingRollTransform.end();

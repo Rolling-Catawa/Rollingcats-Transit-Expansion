@@ -570,6 +570,160 @@ def displacement():
     return f
 
 
+def node_grade():
+    f = Figure("node-grade", "节点坡度的三种情形", 250)
+    for index, (title, note) in enumerate((("未设置", "接头处有折角"), ("顺接相邻轨道", "以相邻轨道的坡度为准"), ("使相邻轨道顺接本轨道", "以本轨道的坡度为准"))):
+        left = 30 + index * 310
+        middle, right = left + 140, left + 280
+        low, joint, high = 180, 146, 78
+        f.text(middle, 38, title, "t")
+        f.text(middle, 226, note)
+        if index == 0:
+            f.line("g", (left, low), (middle, joint))
+            f.line("r", (middle, joint), (right, high))
+        elif index == 1:
+            f.line("g", (left, low), (middle, joint))
+            f.curve("r", f"M{middle} {joint} C{middle + 50} {joint - 12.1:.1f} {right - 50} {high + 24.3:.1f} {right} {high}")
+        else:
+            f.curve("g", f"M{left} {low} C{left + 50} {low - 12.1:.1f} {middle - 50} {joint + 24.3:.1f} {middle} {joint}")
+            f.line("r", (middle, joint), (right, high))
+        for x, y in ((left, low), (middle, joint), (right, high)):
+            f.circle("n", x, y)
+    f.line("g", (44, 72), (70, 72))
+    f.text(78, 78, "相邻轨道", "s", "start")
+    f.line("r", (44, 98), (70, 98))
+    f.text(78, 104, "本轨道", "s", "start")
+    return f
+
+
+def node_compromise():
+    f = Figure("node-compromise", "节点朝向折中前后的曲线", 300)
+
+    def side(start, heading, end, arrival, pull):
+        ax, ay = start[0] + pull * math.cos(heading), start[1] + pull * math.sin(heading)
+        bx, by = end[0] - pull * math.cos(arrival), end[1] - pull * math.sin(arrival)
+        return f"M{start[0]} {start[1]} C{ax:.1f} {ay:.1f} {bx:.1f} {by:.1f} {end[0]} {end[1]}"
+
+    for left, title, heading, notes in (
+            (40, "折中前", math.radians(62), ("较长一段平缓", "较短一段急促")),
+            (530, "折中后", math.radians(46), ("较长一段半径减小", "较短一段半径增大"))):
+        first, node, last = (left, 84), (left + 240, 204), (left + 340, 240)
+        f.text(left + 170, 38, title, "t")
+        f.curve("g", side(first, 0, node, heading, 110))
+        f.curve("r", side(node, heading, last, 0, 42))
+        dx, dy = 46 * math.cos(heading), 46 * math.sin(heading)
+        f.line("d", (node[0] - dx, node[1] - dy), (node[0] + dx, node[1] + dy))
+        for x, y in (first, node, last):
+            f.circle("n", x, y)
+        f.text(left + 190, 100, notes[0], "s", "start")
+        f.text(left + 300, 278, notes[1], "s")
+    return f
+
+
+def end_straights():
+    f = Figure("end-straights", "端部直线对弯道半径的影响", 300)
+    for left, title, radius, note in ((90, "一端有直线", 110, "半径受右侧节点限制"), (560, "将右侧节点外移", 210, "弯道占用整段轨道，半径增大")):
+        begin, corner, bottom = left, left + 210, 60 + radius
+        f.text(left + 130, 34, title, "t")
+        if radius < 210:
+            f.line("g", (begin, 60), (corner - radius, 60))
+            f.dimension((begin, 84), (corner - radius, 84), "直线", dy=24)
+        f.curve("r", f"M{corner - radius} 60 A{radius} {radius} 0 0 1 {corner} {bottom}")
+        for x, y in ((begin, 60), (corner, bottom)):
+            f.circle("n", x, y)
+        f.text(left + (60 if radius == 210 else 130), 230, note, "s")
+    return f
+
+
+def bezier_vertical():
+    f = Figure("bezier-vertical", "自动贝塞尔曲线的三种纵曲线半径", 270)
+    left, right, low, high = 90, 870, 190, 70
+    span, rise = right - left, low - high
+
+    def arcs(length):
+        grade = rise / (span - length)
+
+        def height(x):
+            if x < length:
+                return grade * x * x / (2 * length)
+            if x > span - length:
+                return rise - grade * (span - x) ** 2 / (2 * length)
+            return grade * (x - length / 2)
+        return [(left + x, low - height(x)) for x in range(0, span + 1, 10)]
+
+    def original(step):
+        t = step / 60
+        x = 3 * (1 - t) ** 2 * t * 0.5 + 3 * (1 - t) * t * t * 0.5 + t ** 3
+        return left + span * x, low - rise * (3 * t * t - 2 * t ** 3)
+
+    f.line("g", *[original(i) for i in range(61)])
+    f.line("u", (left, low), (right, high))
+    f.line("r", *arcs(130))
+    for x, y in ((left, low), (right, high)):
+        f.circle("n", x, y)
+    f.text(left, low + 34, "节点", "s")
+    f.text(right, high - 22, "节点", "s")
+    for index, (style, label) in enumerate((("g", "0：保持原有高度"), ("r", "正数：按半径过渡，中间为直线坡"), ("u", "负数：整段为直线坡"))):
+        x = 60 + (0, 230, 590)[index]
+        f.line(style, (x, 246), (x + 30, 246))
+        f.text(x + 40, 252, label, "s", "start")
+    return f
+
+
+def cant_height():
+    f = Figure("cant-height", "超高与倾斜角度的换算", 250)
+    angle = math.radians(12)
+    x0, y0, reach = 250, 190, 460
+    x1, y1 = x0 + reach * math.cos(angle), y0 - reach * math.sin(angle)
+    f.line("e", (x0, y0), (x1 + 40, y0))
+    f.line("r", (x0, y0), (x1, y1))
+    for x, y in ((x0, y0), (x1, y1)):
+        f.rect("fr", x - 13, y - 11, 26, 22, 4, -12)
+    f.dimension((x1 + 26, y0), (x1 + 26, y1), "超高（cm）", dx=12, dy=6, anchor="start")
+    f.text((x0 + x1) / 2 - 20, (y0 + y1) / 2 - 24, "轨头中心距 150 cm", "m")
+    sweep = [(x0 + 130 * math.cos(angle * i / 10), y0 - 130 * math.sin(angle * i / 10)) for i in range(11)]
+    f.line("d", *sweep)
+    f.text(x0 + 144, y0 - 8, "角度", "m", "start")
+    f.text(x0, y0 + 40, "内轨")
+    f.text(x1, y0 + 40, "外轨")
+    return f
+
+
+def speed_protection():
+    f = Figure("speed-protection", "超出允许速度时的处理方式", 150)
+    for x, width, style, label in ((40, 250, "fr", "正常行驶"), (290, 170, "fg", "报警"), (460, 170, "fo", "常用制动"), (630, 290, "fx", "紧急制动")):
+        f.rect(style, x, 56, width, 40)
+        f.text(x + width / 2, 82, label)
+    f.text(40, 40, "速度较低", "s", "start")
+    f.text(920, 40, "速度较高", "s", "end")
+    for x, label in ((290, "允许速度"), (460, "超出 5 km/h"), (630, "超出 10 km/h")):
+        f.text(x, 124, label, "m")
+    return f
+
+
+def coupling():
+    f = Figure("coupling", "自由车组的连挂与解编", 220)
+    for left, title in ((30, "连挂"), (500, "解编")):
+        f.text(left + 215, 38, title, "t")
+        f.line("g", (left, 134), (left + 430, 134))
+    for x in (80, 156):
+        f.train(x, 120, "fu", 0, 70)
+    for x in (326, 402):
+        f.train(x, 120, "fo", 0, 70)
+    f.arrow("u", "pu", (204, 120), (276, 120))
+    f.text(245, 176, "以不超过 5 km/h 的速度接触时自动连挂")
+    f.text(245, 202, "速度较高时相互弹开")
+    for x in (572, 648):
+        f.train(x, 120, "fu", 0, 70)
+    for x in (782, 858):
+        f.train(x, 120, "fo", 0, 70)
+    f.line("x", (706, 98), (724, 142))
+    f.text(715, 84, "解钩位置", "m")
+    f.text(715, 176, "潜行并右键点击车厢")
+    f.text(715, 202, "选择在该车厢前方或后方解钩")
+    return f
+
+
 def slope_joint():
     f = Figure("slope-joint", "两段单侧纵曲线轨道的接头", 260)
     for left, title, note, matched in ((40, "坡度不同", "接头处有折角", False), (510, "坡度相同", "接头处坡度连续", True)):
@@ -589,7 +743,8 @@ def slope_joint():
 
 
 FIGURES = [rating, path_modes, vertical_radius, cant, cant_seam, node_angles, rail_chain, parallel_copy, array_along, catenary,
-           collision_boxes, road_markings, slice_section, slice_parameters, segments, mechanisms, interlock, overtaking, displacement, slope_joint]
+           collision_boxes, road_markings, slice_section, slice_parameters, segments, mechanisms, interlock, overtaking, displacement,
+           node_grade, node_compromise, end_straights, bezier_vertical, cant_height, speed_protection, coupling, slope_joint]
 
 
 def main():

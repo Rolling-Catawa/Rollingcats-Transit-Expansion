@@ -115,7 +115,12 @@ public abstract class RailMixin implements RailExtraSupplier {
     @Unique private double rte$nodeYOffset2 = 0;
     @Unique private double rte$nodeZOffset2 = 0;
     @Unique private double rte$nodePitch1 = 0;
+    @Unique private double rte$nodeGrade1 = Double.NaN;
+    @Unique private double rte$nodeGrade2 = Double.NaN;
+    @Unique private cn.jstxjf_.rte.util.GradeProfile rte$gradeProfile;
     @Unique private double rte$nodePitch2 = 0;
+    @Unique private cn.jstxjf_.rte.util.CurveHeightProfile rte$curveHeights;
+    @Unique private BezierCurve rte$curveHeightsBezier;
     @Unique private String rte$mechanismGroup = "";
     @Unique private String rte$railScriptId = "";
     @Unique private transient volatile cn.jstxjf_.rte.mechanism.MechanismTransform rte$mechanismTransform = cn.jstxjf_.rte.mechanism.MechanismTransform.IDENTITY;
@@ -159,9 +164,9 @@ public abstract class RailMixin implements RailExtraSupplier {
     @Override public boolean getRenderReversed() { return rte$isSecondaryDir; }
     @Override public void setRenderReversed(boolean value) { this.rte$isSecondaryDir = value; }
     @Override public float getVerticalCurveRadius() { return rte$verticalCurveRadius; }
-    @Override public void setVerticalCurveRadius(float value) { this.rte$verticalCurveRadius = value; this.rte$vTheta = 0; rte$invalidateEffectiveLength(); rte$markCollisionDirty(); }
+    @Override public void setVerticalCurveRadius(float value) { this.rte$verticalCurveRadius = value; this.rte$vTheta = 0; this.rte$gradeProfile = null; rte$invalidateEffectiveLength(); rte$markCollisionDirty(); }
     @Override public int getVerticalCurvePlacement() { return rte$verticalCurvePlacement; }
-    @Override public void setVerticalCurvePlacement(int value) { this.rte$verticalCurvePlacement = RailVerticalProfile.sanitize(value); rte$invalidateEffectiveLength(); rte$markCollisionDirty(); }
+    @Override public void setVerticalCurvePlacement(int value) { this.rte$verticalCurvePlacement = RailVerticalProfile.sanitize(value); this.rte$gradeProfile = null; rte$invalidateEffectiveLength(); rte$markCollisionDirty(); }
 
     @Unique
     private RailAccessor rte$accessor() { return (RailAccessor)(Object)this; }
@@ -236,6 +241,10 @@ public abstract class RailMixin implements RailExtraSupplier {
     @Override public void setNodePitch1(double value) { rte$nodePitch1 = rte$sanitizePitch(value); rte$invalidateEffectiveLength(); rte$markCollisionDirty(); }
     @Override public double getNodePitch2() { return rte$nodePitch2; }
     @Override public void setNodePitch2(double value) { rte$nodePitch2 = rte$sanitizePitch(value); rte$invalidateEffectiveLength(); rte$markCollisionDirty(); }
+    @Override public double getNodeGrade1() { return rte$nodeGrade1; }
+    @Override public void setNodeGrade1(double value) { rte$nodeGrade1 = rte$sanitizeGrade(value); rte$gradeChanged(); }
+    @Override public double getNodeGrade2() { return rte$nodeGrade2; }
+    @Override public void setNodeGrade2(double value) { rte$nodeGrade2 = rte$sanitizeGrade(value); rte$gradeChanged(); }
     @Override public String getMechanismGroup() { return rte$mechanismGroup; }
     @Override public void setMechanismGroup(String group) { rte$mechanismGroup = group == null ? "" : group; }
     @Override public String getRailScriptId() { return rte$railScriptId; }
@@ -340,7 +349,7 @@ public abstract class RailMixin implements RailExtraSupplier {
         final Vec3 center = rte$getBaseCenterPosition(baseValue);
         final double offsetRatio = rte$offsetRatio(baseValue, ratio);
         final double x = center.x + rte$nodeOffsetAt(rte$nodeXOffset1, rte$nodeXOffset2, offsetRatio);
-        final double y = center.y + rte$nodeYOffsetAt(offsetRatio) + rte$rollingYOffset(baseValue);
+        final double y = rte$centerY(baseValue, offsetRatio, center.y) + rte$rollingYOffset(baseValue);
         final double z = center.z + rte$nodeOffsetAt(rte$nodeZOffset1, rte$nodeZOffset2, offsetRatio);
         final cn.jstxjf_.rte.mechanism.MechanismTransform transform = rte$mechanismTransform;
         if (transform.isIdentity() || cn.jstxjf_.rte.mechanism.MechanismTransform.SUPPRESS.get()) {
@@ -363,7 +372,7 @@ public abstract class RailMixin implements RailExtraSupplier {
             return new Vec3(vec.x + 0.5, vec.y, vec.z + 0.5);
         }
         final org.mtr.core.tool.Vector vec = railMathPositionFromP1(baseValue);
-        final double y = rte$verticalCurveRadius == 0 && rte$verticalCurvePlacement == RailVerticalProfile.BOTH_ENDS ? vec.y() : rte$getPositionYBase(baseValue);
+        final double y = !hasNodeGrade() && rte$verticalCurveRadius == 0 && rte$verticalCurvePlacement == RailVerticalProfile.BOTH_ENDS ? vec.y() : rte$getPositionYBase(baseValue);
         return new Vec3(vec.x(), y, vec.z());
     }
 
@@ -409,6 +418,7 @@ public abstract class RailMixin implements RailExtraSupplier {
 
     @Unique
     private void rte$invalidateEffectiveLength() {
+        rte$curveHeights = null;
         rte$effectiveLength = Double.NaN;
         rte$effectiveLengthMath = null;
         rte$effectiveLengthBezier = null;
@@ -664,7 +674,7 @@ public abstract class RailMixin implements RailExtraSupplier {
     @Override
     public boolean isBetween(double x, double y, double z, double radius) {
         if (usesBezierCurve(rte$pathMode) && rte$bezier != null) {
-            if (!hasNodeOffset()) {
+            if (!hasNodeOffset() && rte$verticalCurveRadius == 0) {
                 return rte$bezier.isBetween(x, y, z, radius);
             }
             final double length = getLength();
@@ -726,6 +736,8 @@ public abstract class RailMixin implements RailExtraSupplier {
         setNodeZOffset2(oth.getNodeZOffset2());
         setNodePitch1(oth.getNodePitch1());
         setNodePitch2(oth.getNodePitch2());
+        setNodeGrade1(oth.getNodeGrade1());
+        setNodeGrade2(oth.getNodeGrade2());
 
         double length0 = oth.getLength();
         double length1 = this.getLength();
@@ -816,7 +828,37 @@ public abstract class RailMixin implements RailExtraSupplier {
         final double baseValue = baseLength * ratio;
         final double baseY = usesBezierCurve(rte$pathMode) && rte$bezier != null
                 ? rte$bezier.getPosition(baseValue).y : rte$getPositionYBase(baseValue);
-        return baseY + rte$nodeYOffsetAt(rte$offsetRatio(baseValue, ratio)) + rte$rollingYOffset(baseValue);
+        return rte$centerY(baseValue, rte$offsetRatio(baseValue, ratio), baseY) + rte$rollingYOffset(baseValue);
+    }
+
+    @Unique
+    private double rte$centerY(double baseValue, double offsetRatio, double baseY) {
+        final cn.jstxjf_.rte.util.CurveHeightProfile heights = rte$verticalCurveRadius == 0 ? null : getCurveHeightProfile();
+        return heights != null && heights.applies() ? heights.height(baseValue) : baseY + rte$nodeYOffsetAt(offsetRatio);
+    }
+
+    @Override
+    public cn.jstxjf_.rte.util.CurveHeightProfile getCurveHeightProfile() {
+        final BezierCurve bezier = rte$bezier;
+        if (bezier == null || rte$pathMode != RailExtraSupplier.PATH_MODE_AUTO_BEZIER) {
+            return null;
+        }
+        final cn.jstxjf_.rte.util.CurveHeightProfile cached = rte$curveHeights;
+        if (cached != null && rte$curveHeightsBezier == bezier) {
+            return cached;
+        }
+        final cn.jstxjf_.rte.util.CurveHeightProfile solved = cn.jstxjf_.rte.util.CurveHeightProfile.sample(bezier.getLength(), distance -> {
+            final BezierCurve.Vec3 point = bezier.getPosition(distance);
+            final double ratio = bezier.getParameter(distance);
+            return new double[]{
+                point.x + rte$nodeOffsetAt(rte$nodeXOffset1, rte$nodeXOffset2, ratio),
+                point.y + rte$nodeYOffsetAt(ratio),
+                point.z + rte$nodeOffsetAt(rte$nodeZOffset1, rte$nodeZOffset2, ratio)
+            };
+        }, RailExtraSupplier.MAX_GRADE).withRadius(rte$verticalCurveRadius);
+        rte$curveHeightsBezier = bezier;
+        rte$curveHeights = solved;
+        return solved;
     }
 
     @Unique
@@ -831,6 +873,40 @@ public abstract class RailMixin implements RailExtraSupplier {
     }
 
     @Unique
+    private static double rte$sanitizeGrade(double value) {
+        return Math.abs(value) <= RailExtraSupplier.MAX_GRADE ? value : Double.NaN;
+    }
+
+    @Unique
+    private void rte$gradeChanged() {
+        rte$gradeProfile = null;
+        rte$invalidateEffectiveLength();
+        rte$markCollisionDirty();
+    }
+
+    @Unique
+    private double rte$defaultGrade(boolean atStart, int startY, int endY) {
+        if (rte$verticalCurvePlacement == RailVerticalProfile.BOTH_ENDS || startY == endY) {
+            return 0;
+        }
+        final boolean lowEnd = atStart == (startY < endY);
+        return lowEnd == (rte$verticalCurvePlacement == RailVerticalProfile.LOW_END) ? 0 : Double.NaN;
+    }
+
+    @Unique
+    private cn.jstxjf_.rte.util.GradeProfile rte$gradeProfile(int startY, int endY, double length) {
+        final cn.jstxjf_.rte.util.GradeProfile cached = rte$gradeProfile;
+        if (cached != null && cached.length() == length) {
+            return cached;
+        }
+        final double first = Double.isFinite(rte$nodeGrade1) ? rte$nodeGrade1 : rte$defaultGrade(true, startY, endY);
+        final double last = Double.isFinite(rte$nodeGrade2) ? rte$nodeGrade2 : rte$defaultGrade(false, startY, endY);
+        final cn.jstxjf_.rte.util.GradeProfile solved = cn.jstxjf_.rte.util.GradeProfile.solve(startY, endY, length, first, last, rte$verticalCurveRadius);
+        rte$gradeProfile = solved;
+        return solved;
+    }
+
+    @Unique
     private double rte$getPositionYBase(double rawValue) {
         double length = rte$getBaseLength();
         if (length == 0) return 0;
@@ -839,6 +915,9 @@ public abstract class RailMixin implements RailExtraSupplier {
         if (p1 == null || p2 == null) return 0;
         int yStart = (int)p1.getY();
         int yEnd = (int)p2.getY();
+        if (hasNodeGrade()) {
+            return rte$gradeProfile(yStart, yEnd, length).height(rawValue);
+        }
         if (rte$verticalCurvePlacement != RailVerticalProfile.BOTH_ENDS) {
             return RailVerticalProfile.height(rte$verticalCurvePlacement, yStart, yEnd, length, rte$verticalCurveRadius, rawValue);
         }

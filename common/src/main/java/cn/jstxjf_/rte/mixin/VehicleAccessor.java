@@ -12,6 +12,9 @@ public interface VehicleAccessor {
     @Accessor(value = "railProgress", remap = false)
     double getRailProgress();
 
+    @Accessor(value = "railProgress", remap = false)
+    void rte$setRailProgress(double value);
+
     @Accessor(value = "speed", remap = false)
     double getSpeed();
 

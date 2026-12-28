@@ -56,7 +56,11 @@ final class DevClientTools {
         try {
             for (final String line : Files.readAllLines(AUTOTEST_COMMANDS)) {
                 if (line.startsWith("cmd ")) {
+                    //#if MC>=11903
                     client.player.connection.sendCommand(line.substring(4).trim());
+                    //#else
+                    //$$ client.player.commandUnsigned(line.substring(4).trim());
+                    //#endif
                 }
             }
             Files.delete(AUTOTEST_COMMANDS);

@@ -28,9 +28,14 @@ public class RTEConfig {
     public static boolean webMapShowPlayers = false;
     public static boolean webDispatchBroadcast = false;
     public static boolean crossingInterlock = false;
+    public static boolean realisticManualDriving = true;
 
     public static void load(MinecraftServer server) {
         loadFile(server);
+        cn.jstxjf_.rte.data.TrainPhysicsStore.bindStorage(
+            server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("rte_train_physics.json"), realisticManualDriving);
+        cn.jstxjf_.rte.data.FreeConsistService.bindStorage(
+            server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("rte_free_consists.json"));
         cn.jstxjf_.rte.web.WebStorage.onServerStarted(server);
     }
 
@@ -69,8 +74,9 @@ public class RTEConfig {
             webMapShowPlayers = readBoolean(configObject, "webMapShowPlayers", false);
             webDispatchBroadcast = readBoolean(configObject, "webDispatchBroadcast", false);
             crossingInterlock = readBoolean(configObject, "crossingInterlock", false);
+            realisticManualDriving = readBoolean(configObject, "realisticManualDriving", true);
             if (java.util.stream.Stream.of("webMapEnabled", "webMapPublic", "webMapTerrain", "terrainChunksPerTick", "webMapRequireLogin",
-                "webDispatchOpLevel", "webMapShowPlayers", "terrainScanChunksPerTick", "webDispatchBroadcast", "crossingInterlock").anyMatch(key -> !configObject.has(key))) {
+                "webDispatchOpLevel", "webMapShowPlayers", "terrainScanChunksPerTick", "webDispatchBroadcast", "crossingInterlock", "realisticManualDriving").anyMatch(key -> !configObject.has(key))) {
                 save();
             }
         } catch (Exception ex) {
@@ -100,6 +106,7 @@ public class RTEConfig {
             configObject.addProperty("webMapShowPlayers", webMapShowPlayers);
             configObject.addProperty("webDispatchBroadcast", webDispatchBroadcast);
             configObject.addProperty("crossingInterlock", crossingInterlock);
+            configObject.addProperty("realisticManualDriving", realisticManualDriving);
             cn.jstxjf_.rte.util.AtomicFileWriter.writeString(path,
                 new GsonBuilder().setPrettyPrinting().create().toJson(configObject));
         } catch (Exception ex) {

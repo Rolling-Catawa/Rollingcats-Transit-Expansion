@@ -42,6 +42,7 @@ public class ClientConfig {
     public static boolean traceDoorSides = false;
     public static boolean traceStationTiming = false;
     public static int maxTextureSize = 2048;
+    public static int atlasMaxSize = 16384;
     public static boolean asyncVehicleModelLoading = true;
     public static int scriptTextureHeapBudgetMb = defaultTextureHeapBudgetMb();
 
@@ -85,6 +86,7 @@ public class ClientConfig {
     public static double trainCollisionHeight = 4.0;
     public static boolean vehicleLights = true;
     public static boolean vehicleLightsAuto = true;
+    public static boolean sliceRailPreview = true;
 
     public static final EyecandyScreenGroup eyecandyScreenGroup = new EyecandyScreenGroup();
     public static final RollAnglesListEntryGroup rollAnglesListEntryGroup = new RollAnglesListEntryGroup();
@@ -122,6 +124,7 @@ public class ClientConfig {
             traceDoorSides = getOrDefault(configObject, "traceDoorSides", JsonElement::getAsBoolean, false);
             traceStationTiming = getOrDefault(configObject, "traceStationTiming", JsonElement::getAsBoolean, false);
             maxTextureSize = getOrDefault(configObject, "maxTextureSize", JsonElement::getAsInt, 2048);
+            atlasMaxSize = getOrDefault(configObject, "atlasMaxSize", JsonElement::getAsInt, 16384);
             asyncVehicleModelLoading = getOrDefault(configObject, "asyncVehicleModelLoading", JsonElement::getAsBoolean, true);
             scriptTextureHeapBudgetMb = clamp(getOrDefault(configObject, "scriptTextureHeapBudgetMb", JsonElement::getAsInt, defaultTextureHeapBudgetMb()), 128, 4096);
             acceptLegacyPackFormats = getOrDefault(configObject, "acceptLegacyPackFormats", JsonElement::getAsBoolean, true);
@@ -181,6 +184,7 @@ public class ClientConfig {
             trainCollisionHeight = clamp(getOrDefault(configObject, "trainCollisionHeight", JsonElement::getAsDouble, 4.0), 1.0, 8.0);
             vehicleLights = getOrDefault(configObject, "vehicleLights", JsonElement::getAsBoolean, true);
             vehicleLightsAuto = getOrDefault(configObject, "vehicleLightsAuto", JsonElement::getAsBoolean, true);
+            sliceRailPreview = getOrDefault(configObject, "sliceRailPreview", JsonElement::getAsBoolean, true);
 
             eyecandyScreenGroup.init(configObject);
             directNodeScreenGroup.init(configObject);
@@ -192,21 +196,25 @@ public class ClientConfig {
                     customConfigs.put(entry.getKey(), entry.getValue().getAsString());
                 }
             }
-            if (vanillaVehicleMode) {
-                builtinGangway = false;
-                forceGangwayOnAllCars = false;
-                mirrorReversedDoorways = false;
-                legacyDoorways = false;
-                closeCouplingGap = false;
-                legacyBogiesAtCarEnds = false;
-                legacyEndCarPriority = false;
-                legacyVariationCarFilter = false;
-                legacyWalkways = false;
-                RTE.LOGGER.info("[Config] vanillaVehicleMode is on: builtinGangway / mirrorReversedDoorways / closeCouplingGap / legacyVariationCarFilter forced off");
-            }
+            applyVanillaVehicleMode();
         } catch (Exception ex) {
             RTE.LOGGER.warn("Failed loading client config:", ex);
             save();
+        }
+    }
+
+    public static void applyVanillaVehicleMode() {
+        if (vanillaVehicleMode) {
+            builtinGangway = false;
+            forceGangwayOnAllCars = false;
+            mirrorReversedDoorways = false;
+            legacyDoorways = false;
+            closeCouplingGap = false;
+            legacyBogiesAtCarEnds = false;
+            legacyEndCarPriority = false;
+            legacyVariationCarFilter = false;
+            legacyWalkways = false;
+            RTE.LOGGER.info("[Config] vanillaVehicleMode is on: builtinGangway / mirrorReversedDoorways / closeCouplingGap / legacyVariationCarFilter forced off");
         }
     }
 
@@ -302,6 +310,7 @@ public class ClientConfig {
             configObject.addProperty("traceDoorSides", traceDoorSides);
             configObject.addProperty("traceStationTiming", traceStationTiming);
             configObject.addProperty("maxTextureSize", maxTextureSize);
+            configObject.addProperty("atlasMaxSize", atlasMaxSize);
             configObject.addProperty("asyncVehicleModelLoading", asyncVehicleModelLoading);
             configObject.addProperty("scriptTextureHeapBudgetMb", scriptTextureHeapBudgetMb);
             configObject.addProperty("acceptLegacyPackFormats", acceptLegacyPackFormats);
@@ -347,6 +356,7 @@ public class ClientConfig {
             configObject.addProperty("trainCollisionHeight", trainCollisionHeight);
             configObject.addProperty("vehicleLights", vehicleLights);
             configObject.addProperty("vehicleLightsAuto", vehicleLightsAuto);
+            configObject.addProperty("sliceRailPreview", sliceRailPreview);
             eyecandyScreenGroup.save(configObject);
             directNodeScreenGroup.save(configObject);
             rollAnglesListEntryGroup.save(configObject);

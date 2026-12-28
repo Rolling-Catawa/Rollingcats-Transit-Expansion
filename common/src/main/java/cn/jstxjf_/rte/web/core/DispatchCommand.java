@@ -19,9 +19,10 @@ public record DispatchCommand(Action action, String dimension, String target, do
     public static final int MAX_LABEL_LENGTH = 40;
     private static final Pattern VEHICLE_ID = Pattern.compile("[0-9a-fA-F]{1,16}");
     private static final Pattern RAIL_ID = Pattern.compile("[0-9A-Za-z_:.\\-]{1,160}");
+    private static final Pattern SWITCH_NODE = Pattern.compile("-?[0-9]{1,8},-?[0-9]{1,4},-?[0-9]{1,8}");
     private static final Pattern DIMENSION = Pattern.compile("[a-z0-9_.\\-]+:[a-z0-9_./\\-]+");
 
-    public enum Scope {VEHICLE, DEPOT, RAIL, WORLD, SIDING, ROUTE}
+    public enum Scope {VEHICLE, DEPOT, RAIL, WORLD, SIDING, ROUTE, SWITCH}
 
     public enum Action {
         HOLD(Scope.VEHICLE, false, false),
@@ -44,7 +45,8 @@ public record DispatchCommand(Action action, String dimension, String target, do
         SET_TIME(Scope.WORLD, true, true),
         PLAN_TRIP(Scope.SIDING, false, false),
         CUSTOM_TRIP(Scope.SIDING, false, true),
-        ROUTE_PRIORITY(Scope.ROUTE, true, false);
+        ROUTE_PRIORITY(Scope.ROUTE, true, false),
+        THROW_SWITCH(Scope.SWITCH, false, false);
 
         public final Scope scope;
         public final boolean needsValue;
@@ -96,6 +98,7 @@ public record DispatchCommand(Action action, String dimension, String target, do
         final Pattern pattern = switch (action.scope) {
             case VEHICLE, DEPOT, SIDING, ROUTE -> VEHICLE_ID;
             case RAIL -> RAIL_ID;
+            case SWITCH -> SWITCH_NODE;
             case WORLD -> null;
         };
         if (pattern != null && (target == null || !pattern.matcher(target).matches())) {
@@ -198,6 +201,11 @@ public record DispatchCommand(Action action, String dimension, String target, do
             return null;
         }
         return root.get(key).getAsString();
+    }
+
+    public long[] switchNode() {
+        final String[] parts = target.split(",");
+        return new long[]{Long.parseLong(parts[0]), Long.parseLong(parts[1]), Long.parseLong(parts[2])};
     }
 
     public record Result(DispatchCommand command, String error) {

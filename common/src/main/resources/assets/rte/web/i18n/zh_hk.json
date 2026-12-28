@@ -164,6 +164,7 @@
   "stopPicking": "完成選站",
   "pickMiss": "這裡附近沒有月台",
   "cancel": "取消",
+  "confirm": "確定",
   "tripNoStops": "請至少選擇一個停靠站",
   "tripLength": "路徑長度",
   "customTrip": "臨時列車",
@@ -223,5 +224,12 @@
   "view3d": "3D",
   "view2d": "2D",
   "colorRoute": "依路線",
-  "view3dUnavailable": "無法開啟 3D 檢視"
+  "view3dUnavailable": "無法開啟 3D 檢視",
+  "action.throw_switch": "扳道岔",
+  "result.switch_not_found": "這裡沒有道岔",
+  "result.switch_occupied": "道岔上有車",
+  "themeAuto": "跟隨系統",
+  "themeLight": "淺色模式",
+  "themeDark": "深色模式",
+  "themeToggleTitle": "外觀：%s（點擊切換到%s）"
 }

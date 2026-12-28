@@ -122,11 +122,10 @@ public class RTEClient {
                     continue;
                 }
                 if (cn.jstxjf_.rte.render.RailPicker.pickAlongLookRay()) {
-                    final org.mtr.mapping.holder.Screen screen = cn.jstxjf_.rte.gui.BrushEditRailScreen.createScreen(
+                    final org.mtr.mapping.holder.Screen screen = cn.jstxjf_.rte.gui.BrushEditRailScreen.createDirectScreen(
                         cn.jstxjf_.rte.render.RailPicker.pickedRail,
                         cn.jstxjf_.rte.render.RailPicker.pickedPosStart,
-                        cn.jstxjf_.rte.render.RailPicker.pickedPosEnd,
-                        null);
+                        cn.jstxjf_.rte.render.RailPicker.pickedPosEnd);
                     if (screen != null) {
                         client.setScreen(screen.data);
                     }

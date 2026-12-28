@@ -10,13 +10,14 @@ import {levelFor, visibleTiles, tileKey} from './map/tiles.mjs';
 import {parseHash, formatHash} from './map/urlstate.mjs';
 import {decodeStatus, statusKey, badges} from './map/status.mjs';
 import {pathLength} from './map/diagram.mjs';
-import {fetchSession, login, logout, fetchDispatchState, search, fetchPlayers, fetchHistory} from './map/api.mjs';
-import {element, button, labelled, detailRows, modal, toast, formatClock} from './ui/dom.mjs';
+import {fetchSession, login, logout, fetchDispatchState, search, fetchPlayers, fetchHistory, fetchSwitches} from './map/api.mjs';
+import {element, button, labelled, detailRows, modal, toast, formatClock, select as selectField, toggle, slider, searchField, textField} from './ui/dom.mjs';
 import {createDispatcher} from './ui/dispatch.mjs';
 import {openDiagram} from './ui/diagram-view.mjs';
 import {createTripPlanner, PREVIEW_COLOR} from './ui/trip.mjs';
 import {createConsole} from './ui/console.mjs';
 import {viewBox, lodForDistance} from './map/scene3d.mjs';
+import {currentPreference, cycleTheme, onThemeChange} from './theme.mjs';
 
 const RAIL_LOAD_DELAY_MS = 60;
 const ZOOM_EASE_MS = 70;
@@ -30,6 +31,8 @@ const TILE_MISSING_RETRY_MS = 30000;
 const MAX_TILE_LOADS = 6;
 const DISPATCH_REFRESH_MS = 3000;
 const PLAYER_REFRESH_MS = 2000;
+const SWITCH_REFRESH_MS = 5000;
+const SWITCH_ARROW = 8;
 const FOLLOW_REFRESH_MS = 1000;
 const HASH_DELAY_MS = 400;
 const SEARCH_DELAY_MS = 200;
@@ -37,6 +40,7 @@ const BLOCKED_COLOR = '#E53935';
 const SECTION_LIMIT_COLOR = '#FB8C00';
 const MEASURE_COLOR = '#80DEEA';
 const PLAYER_COLOR = '#4FC3F7';
+const SWITCH_COLOR = '#FFD54F';
 const BADGE_COLOR = '#FFD54F';
 const VIEW3D_DATA_DELAY_MS = 250;
 const VIEW3D_MIN_DISTANCE = 150;
@@ -51,7 +55,7 @@ const camera = createCamera({centerX: 0, centerZ: 0, blocksPerPixel: 1});
 const view = {
     dimension: '', areas: null, rails: [], strings: {}, railTimer: 0, railRequest: 0, selection: null, trainState: createTrainState(), stream: null,
     trains: [], tiles: new Map(), tileLoads: 0, terrain: true, zoomTarget: null, lastFrame: 0, session: {loggedIn: false, canDispatch: false},
-    dispatch: null, routeFilter: '', follow: null, followRefresh: 0, measure: null, replay: null, players: [], showPlayers: false,
+    dispatch: null, routeFilter: '', follow: null, followRefresh: 0, measure: null, replay: null, players: [], showPlayers: false, switches: [],
     hashTimer: 0, embed: false, colorMode: 'type', mode3d: null
 };
 let renderer;
@@ -224,6 +228,14 @@ function markers() {
         for (const player of view.players) {
             result.push({kind: 'dot', x: player.x, z: player.z, text: player.name, color: PLAYER_COLOR});
         }
+    }
+    for (const junction of view.switches) {
+        const x = junction.x + 0.5;
+        const z = junction.z + 0.5;
+        const dx = junction.d[junction.s * 2] ?? 0;
+        const dz = junction.d[junction.s * 2 + 1] ?? 0;
+        result.push({kind: 'path', points: [[x, z], [x + dx * SWITCH_ARROW, z + dz * SWITCH_ARROW]], color: SWITCH_COLOR});
+        result.push({kind: 'dot', x, z, text: '', color: SWITCH_COLOR});
     }
     result.push(...(tripPlanner?.markers() ?? []));
     if (view.measure && view.measure.points.length > 0) {
@@ -488,74 +500,99 @@ function scheduleHash() {
     }, HASH_DELAY_MS);
 }
 
+let unsubscribeThemeToggle = () => {};
+
+function themeToggleButton() {
+    unsubscribeThemeToggle();
+    const icons = {auto: '\u25D0\uFE0E', light: '\u2600\uFE0E', dark: '\u263E\uFE0E'};
+    const labels = {auto: 'themeAuto', light: 'themeLight', dark: 'themeDark'};
+    const next = {auto: 'light', light: 'dark', dark: 'auto'};
+    const node = button('', cycleTheme, 'icon theme-toggle');
+    const sync = () => {
+        const mode = currentPreference();
+        node.textContent = icons[mode];
+        const label = t('themeToggleTitle')
+            .replace('%s', t(labels[mode]))
+            .replace('%s', t(labels[next[mode]]));
+        node.title = label;
+        node.setAttribute('aria-label', label);
+    };
+    unsubscribeThemeToggle = onThemeChange(sync);
+    sync();
+    return node;
+}
+
 function buildControls() {
     panel.replaceChildren();
     const header = element('div', undefined, 'panel-header');
-    header.append(element('h1', t('title')), button('☰', () => panel.classList.toggle('collapsed'), 'icon collapse'));
+    const headerActions = element('div', undefined, 'panel-actions');
+    headerActions.append(themeToggleButton(), button('☰', () => panel.classList.toggle('collapsed'), 'icon collapse'));
+    header.append(element('h1', t('title')), headerActions);
     panel.append(header);
     view.account = element('div', undefined, 'account');
     panel.append(view.account);
     panel.append(element('div', '', 'status'));
 
     const searchBox = element('div', undefined, 'search');
-    const searchInput = element('input');
-    searchInput.type = 'search';
-    searchInput.placeholder = t('searchPlaceholder');
     const results = element('ul', undefined, 'search-results');
     let searchTimer = 0;
-    searchInput.addEventListener('input', () => {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => runSearch(searchInput.value, results), SEARCH_DELAY_MS);
+    const searchInput = searchField({
+        placeholder: t('searchPlaceholder'),
+        ariaLabel: t('searchPlaceholder'),
+        onInput: value => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => runSearch(value, results), SEARCH_DELAY_MS);
+        },
+        onKeydown: event => {
+            if (event.key === 'Enter') {
+                results.firstElementChild?.click();
+            }
+        },
     });
-    searchInput.addEventListener('keydown', event => {
-        if (event.key === 'Enter') {
-            results.firstElementChild?.click();
-        }
-    });
-    searchBox.append(searchInput, results);
+    searchBox.append(searchInput.el, results);
     panel.append(searchBox);
 
     const controls = element('div', undefined, 'controls');
-    const dimensionSelect = element('select');
-    for (const dimension of view.info.dimensions) {
-        const option = element('option', dimension);
-        option.value = dimension;
-        option.selected = dimension === view.dimension;
-        dimensionSelect.append(option);
-    }
-    dimensionSelect.addEventListener('change', () => switchDimension(dimensionSelect.value, true));
+    const dimensionSelect = selectField({
+        options: (view.info.dimensions ?? []).map(dimension => ({value: dimension, label: dimension})),
+        value: view.dimension,
+        ariaLabel: t('dimension'),
+        onChange: value => switchDimension(value, true),
+    });
     controls.append(labelled(t('dimension'), dimensionSelect));
 
-    const colorSelect = element('select');
-    for (const [value, key] of [['type', 'colorType'], ['route', 'colorRoute'], ['speed', 'colorSpeed']]) {
-        const option = element('option', t(key));
-        option.value = value;
-        option.selected = value === view.colorMode;
-        colorSelect.append(option);
-    }
-    colorSelect.addEventListener('change', () => {
-        view.colorMode = colorSelect.value;
-        renderer.setColorMode(view.colorMode);
-        view.mode3d?.api.setRails(view.rails, view.colorMode);
+    const colorSelect = selectField({
+        options: [['type', 'colorType'], ['route', 'colorRoute'], ['speed', 'colorSpeed']].map(([value, key]) => ({value, label: t(key)})),
+        value: view.colorMode,
+        ariaLabel: t('colorMode'),
+        onChange: value => {
+            view.colorMode = value;
+            renderer.setColorMode(view.colorMode);
+            view.mode3d?.api.setRails(view.rails, view.colorMode);
+        },
     });
     controls.append(labelled(t('colorMode'), colorSelect));
 
-    view.filterSelect = element('select');
-    view.filterSelect.addEventListener('change', () => {
-        view.routeFilter = view.filterSelect.value;
+    view.filterSelect = selectField({
+        options: [],
+        value: view.routeFilter,
+        ariaLabel: t('trainFilter'),
+        onChange: value => {
+            view.routeFilter = value;
+        },
     });
     controls.append(labelled(t('trainFilter'), view.filterSelect));
 
     if (view.info.features?.terrain) {
-        controls.append(labelled(t('terrain'), checkbox(view.terrain, value => {
+        controls.append(labelled(t('terrain'), toggle(view.terrain, value => {
             view.terrain = value;
-        })));
+        }, t('terrain'))));
     }
     if (view.info.features?.players) {
-        controls.append(labelled(t('showPlayers'), checkbox(view.showPlayers, value => {
+        controls.append(labelled(t('showPlayers'), toggle(view.showPlayers, value => {
             view.showPlayers = value;
             refreshPlayers();
-        })));
+        }, t('showPlayers'))));
     }
     panel.append(controls);
 
@@ -581,29 +618,15 @@ function buildControls() {
     buildFilterOptions();
 }
 
-function checkbox(checked, onChange) {
-    const input = element('input');
-    input.type = 'checkbox';
-    input.checked = checked;
-    input.addEventListener('change', () => onChange(input.checked));
-    return input;
-}
-
 function buildFilterOptions() {
     if (!view.filterSelect) {
         return;
     }
-    const current = view.routeFilter;
-    view.filterSelect.replaceChildren();
-    const all = element('option', t('allRoutes'));
-    all.value = '';
-    view.filterSelect.append(all);
+    const options = [{value: '', label: t('allRoutes')}];
     for (const route of view.areas?.routes.filter(item => !item.hidden) ?? []) {
-        const option = element('option', displayName(route.name));
-        option.value = route.id;
-        option.selected = route.id === current;
-        view.filterSelect.append(option);
+        options.push({value: route.id, label: displayName(route.name)});
     }
+    view.filterSelect.setOptions(options, view.routeFilter);
 }
 
 function renderAccount() {
@@ -626,10 +649,7 @@ function renderAccount() {
 function openLogin() {
     const dialog = modal(t('login'));
     dialog.body.append(element('p', t('loginHelp')));
-    const input = element('input');
-    input.placeholder = 'XXXX-XXXX';
-    input.maxLength = 12;
-    input.autocomplete = 'one-time-code';
+    const input = textField({placeholder: 'XXXX-XXXX', maxLength: 12, autocomplete: 'one-time-code', ariaLabel: t('login')});
     const message = element('p', '', 'error-text');
     const submit = async () => {
         const response = await login(input.value);
@@ -645,12 +665,12 @@ function openLogin() {
             message.textContent = t(`result.${response.data.error ?? 'error'}`);
         }
     };
-    input.addEventListener('keydown', event => {
+    input.input.addEventListener('keydown', event => {
         if (event.key === 'Enter') {
             submit();
         }
     });
-    dialog.body.append(input, button(t('login'), submit), message);
+    dialog.body.append(input.el, button(t('login'), submit), message);
     input.focus();
 }
 
@@ -715,6 +735,32 @@ function applyOverrides() {
         merged.set(rail, PREVIEW_COLOR);
     }
     renderer?.setRailOverrides(merged);
+}
+
+async function refreshSwitches() {
+    if (!view.dimension) {
+        view.switches = [];
+        return;
+    }
+    try {
+        const response = await fetchSwitches(view.dimension);
+        view.switches = response.ok && Array.isArray(response.data) ? response.data : [];
+    } catch (e) {
+        view.switches = [];
+    }
+}
+
+function switchAt(x, z, radius) {
+    let best = null;
+    let bestDistance = radius;
+    for (const junction of view.switches) {
+        const distance = Math.hypot(junction.x + 0.5 - x, junction.z + 0.5 - z);
+        if (distance <= bestDistance) {
+            best = junction;
+            bestDistance = distance;
+        }
+    }
+    return best;
 }
 
 async function refreshPlayers() {
@@ -954,6 +1000,13 @@ function select(sx, sy) {
         setStatus(`${t('measure')}: ${pathLength(view.measure.points).toFixed(1)} m`);
         return;
     }
+    if (view.session.canDispatch && dispatcher) {
+        const junction = switchAt(x, z, HIT_PIXELS * camera.blocksPerPixel);
+        if (junction) {
+            dispatcher.run('throw_switch', `${junction.x},${junction.y},${junction.z}`).then(() => refreshSwitches());
+            return;
+        }
+    }
     const train = trainAt(view.trains, x, z, HIT_PIXELS * camera.blocksPerPixel);
     if (train) {
         selectTrain(train.id);
@@ -1022,28 +1075,31 @@ function showReplayBar() {
         }
         replay.playing = !replay.playing;
     }, 'icon');
-    const slider = element('input');
-    slider.type = 'range';
-    slider.min = '0';
-    slider.max = '1000';
-    slider.addEventListener('input', () => {
-        const replay = view.replay;
-        replay.time = replay.state.start + (replay.state.end - replay.state.start) * Number(slider.value) / 1000;
+    const sliderControl = slider({
+        min: 0,
+        max: 1000,
+        step: 1,
+        value: 0,
+        ariaLabel: t('replay'),
+        onInput: value => {
+            const replay = view.replay;
+            if (replay) {
+                replay.time = replay.state.start + (replay.state.end - replay.state.start) * Number(value) / 1000;
+            }
+        },
     });
-    const speed = element('select');
-    for (const value of [1, 4, 8, 16, 32]) {
-        const option = element('option', `×${value}`);
-        option.value = String(value);
-        option.selected = value === view.replay.speed;
-        speed.append(option);
-    }
-    speed.addEventListener('change', () => {
-        view.replay.speed = Number(speed.value);
+    const speed = selectField({
+        options: [1, 4, 8, 16, 32].map(value => ({value: String(value), label: `×${value}`})),
+        value: String(view.replay.speed),
+        ariaLabel: t('replay'),
+        onChange: value => {
+            view.replay.speed = Number(value);
+        },
     });
     const clock = element('span', '', 'clock');
-    bar.append(element('strong', t('replay')), play, slider, clock, speed, button(t('exitReplay'), stopReplay));
+    bar.append(element('strong', t('replay')), play, sliderControl.el, clock, speed.el, button(t('exitReplay'), stopReplay));
     document.body.append(bar);
-    view.replayBar = {play, slider, clock};
+    view.replayBar = {play, slider: sliderControl, clock};
 }
 
 function updateReplayBar() {
@@ -1054,7 +1110,7 @@ function updateReplayBar() {
     }
     bar.play.textContent = replay.playing ? '⏸' : '▶';
     const span = Math.max(1, replay.state.end - replay.state.start);
-    if (document.activeElement !== bar.slider) {
+    if (document.activeElement !== bar.slider.el) {
         bar.slider.value = String(Math.round((replay.time - replay.state.start) / span * 1000));
     }
     bar.clock.textContent = formatClock(replay.time);
@@ -1072,9 +1128,7 @@ function openShare() {
     const embed = base + formatHash({...state, embed: true});
     const dialog = modal(t('share'));
     const field = (label, value) => {
-        const input = element('input');
-        input.readOnly = true;
-        input.value = value;
+        const input = textField({value, readOnly: true, ariaLabel: label});
         const copy = button(t('copy'), async () => {
             try {
                 await navigator.clipboard.writeText(value);
@@ -1084,7 +1138,7 @@ function openShare() {
             }
         });
         const row = element('div', undefined, 'share-row');
-        row.append(element('span', label), input, copy);
+        row.append(element('span', label), input.el, copy);
         dialog.body.append(row);
     };
     field(t('shareLink'), link);
@@ -1250,6 +1304,10 @@ async function start() {
         panel.replaceChildren(element('h1', t('title')), element('p', t('webglUnavailable')));
         return;
     }
+    onThemeChange(() => {
+        renderer.setColorMode(view.colorMode);
+        view.mode3d?.api.setTheme();
+    });
     dispatcher = createDispatcher({t, dimension: () => view.dimension, onDone: () => refreshDispatch()});
     dispatchConsole = createConsole({
         t, state: () => view.dispatch, areas: () => view.areas, locate,
@@ -1304,6 +1362,8 @@ async function start() {
     setInterval(refreshRails, RAIL_REFRESH_MS);
     setInterval(refreshDispatch, DISPATCH_REFRESH_MS);
     setInterval(refreshPlayers, PLAYER_REFRESH_MS);
+    setInterval(refreshSwitches, SWITCH_REFRESH_MS);
+    refreshSwitches();
     setInterval(() => {
         if (view.selection?.kind === 'train' && !document.querySelector('#panel input:focus') && !panel.matches(':hover')) {
             renderPanel();
@@ -1312,8 +1372,9 @@ async function start() {
 }
 
 function buildLoginGate() {
-    panel.replaceChildren(element('h1', t('title')), element('p', t('loginRequired')));
-    panel.append(button(t('login'), openLogin));
+    const header = element('div', undefined, 'panel-header');
+    header.append(element('h1', t('title')), themeToggleButton());
+    panel.replaceChildren(header, element('p', t('loginRequired')), button(t('login'), openLogin));
     view.gate = true;
 }
 

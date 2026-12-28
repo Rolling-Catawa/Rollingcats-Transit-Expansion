@@ -188,6 +188,18 @@ def onlineMapTests = tasks.register('onlineMapTests', Exec) {
     commandLine rtePython, rootProject.file('tests/online_map/run.py')
 }
 
+def endCarPriorityTests = tasks.register('endCarPriorityTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/end_car_priority/run.py')
+}
+
+def tswDrivingTests = tasks.register('tswDrivingTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/tsw_driving/run.py')
+}
+
 def scriptSandboxTests = tasks.register('scriptSandboxTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
@@ -218,22 +230,65 @@ def lightStageDepthTests = tasks.register('lightStageDepthTests', Exec) {
     commandLine rtePython, rootProject.file('tests/light_stage_depth/simulate.py')
 }
 
-def endCarPriorityTests = tasks.register('endCarPriorityTests', Exec) {
-    group = 'verification'
-    workingDir rootProject.projectDir
-    commandLine rtePython, rootProject.file('tests/end_car_priority/run.py')
-}
-
 def gangwayPolicyTests = tasks.register('gangwayPolicyTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
     commandLine rtePython, rootProject.file('tests/gangway_policy/run.py')
 }
 
+def gangwayMovementTargets = tasks.register('gangwayMovementTargets', Exec) {
+    group = 'verification'
+    dependsOn bootstrapDependencies
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/gangway_policy/check_movement_targets.py')
+}
+
+def clothButtonEntryTests = tasks.register('clothButtonEntryTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/cloth_button_entry/run.py')
+}
+
 def verticalProfileTests = tasks.register('verticalProfileTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
     commandLine rtePython, rootProject.file('tests/vertical_profile/run.py')
+}
+
+def gradeProfileTests = tasks.register('gradeProfileTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/grade_profile/run.py')
+}
+
+def suggestedSpeedTests = tasks.register('suggestedSpeedTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/suggested_speed/run.py')
+}
+
+def trackUnitsTests = tasks.register('trackUnitsTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/track_units/run.py')
+}
+
+def endStraightsTests = tasks.register('endStraightsTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/end_straights/run.py')
+}
+
+def nodeCompromiseTests = tasks.register('nodeCompromiseTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/node_compromise/run.py')
+}
+
+def curveHeightProfileTests = tasks.register('curveHeightProfileTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/curve_height_profile/run.py')
 }
 
 def mixinLambdaTargetTests = tasks.register('mixinLambdaTargetTests', Exec) {
@@ -254,16 +309,76 @@ def legacyFloorTests = tasks.register('legacyFloorTests', Exec) {
     commandLine rtePython, rootProject.file('tests/legacy_floor/run.py')
 }
 
+def doorMotionTests = tasks.register('doorMotionTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/door_motion/run.py')
+}
+
+def scriptScreenGateTests = tasks.register('scriptScreenGateTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/script_screen_gate/run.py')
+}
+
 def sliceDirectionTests = tasks.register('sliceDirectionTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
     commandLine rtePython, rootProject.file('tests/slice_direction/run.py')
 }
 
+def sliceOutlineTests = tasks.register('sliceOutlineTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/slice_outline/run.py')
+}
+
+def sliceGridTests = tasks.register('sliceGridTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/slice_grid/run.py')
+}
+
+def sliceStationsTests = tasks.register('sliceStationsTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/slice_stations/run.py')
+}
+
+def curveRayTests = tasks.register('curveRayTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/curve_ray/run.py')
+}
+
+def rigidCatenaryTests = tasks.register('rigidCatenaryTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/rigid_catenary/run.py')
+}
+
+def versionOverlayTests = tasks.register('versionOverlayTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/version_overlays/run.py')
+}
+
 def legacyObjPositionTests = tasks.register('legacyObjPositionTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
     commandLine rtePython, rootProject.file('tests/legacy_obj_positions/run.py')
+}
+
+def atlasBudgetTests = tasks.register('atlasBudgetTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/atlas_budget/run.py')
+}
+
+def legacyIdAliasesTests = tasks.register('legacyIdAliasesTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/legacy_id_aliases/run.py')
 }
 
 def imguiNativesTests = tasks.register('imguiNativesTests', Exec) {
@@ -356,7 +471,7 @@ tasks.register('collectJars', Copy) {
 tasks.register('verifyDistribution') {
     dependsOn ':common:windowHookTests'
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, endCarPriorityTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, sliceDirectionTests, legacyObjPositionTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, gangwayMovementTargets, clothButtonEntryTests, verticalProfileTests, gradeProfileTests, suggestedSpeedTests, trackUnitsTests, endStraightsTests, nodeCompromiseTests, curveHeightProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, sliceOutlineTests, sliceGridTests, sliceStationsTests, curveRayTests, rigidCatenaryTests, versionOverlayTests, legacyObjPositionTests, atlasBudgetTests, legacyIdAliasesTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

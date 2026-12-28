@@ -4,8 +4,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from gradle_libs import gson_jar
 repo = Path(__file__).resolve().parents[2]
 main = repo / 'common/src/main/java'
-SOURCES = ['cn/jstxjf_/rte/data/GangwayPolicy.java']
-TESTS = ['GangwayPolicyTest']
+SOURCES = ['cn/jstxjf_/rte/data/GangwayPolicy.java', 'cn/jstxjf_/rte/data/GangwayMovementFrame.java']
+TESTS = ['GangwayPolicyTest', 'GangwayMovementFrameTest']
 gson = gson_jar()
 here = Path(__file__).parent
 override = os.environ.get('RTE_GANGWAY_POLICY_SOURCE')
@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory(prefix='rte-gangway-policy-') as tmp:
     for source in SOURCES:
         target = root / source
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(Path(override) if override else main / source, target)
+        shutil.copyfile(Path(override) if override and target.name == 'GangwayPolicy.java' else main / source, target)
         files.append(str(target))
     for stub in (here / 'stubs').rglob('*.java'):
         target = root / stub.relative_to(here / 'stubs')

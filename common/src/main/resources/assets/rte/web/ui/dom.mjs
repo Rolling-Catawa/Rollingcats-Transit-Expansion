@@ -1,3 +1,7 @@
+import {button} from './components.mjs';
+
+export {button, select, toggle, slider, numberInput, searchField, textField, confirmDialog} from './components.mjs';
+
 export function element(tag, text, className) {
     const node = document.createElement(tag);
     if (text !== undefined && text !== null) {
@@ -9,16 +13,21 @@ export function element(tag, text, className) {
     return node;
 }
 
-export function button(text, onClick, className) {
-    const node = element('button', text, className);
-    node.type = 'button';
-    node.addEventListener('click', onClick);
-    return node;
-}
-
 export function labelled(text, control) {
+    const node = control && control.el ? control.el : control;
     const label = element('label');
-    label.append(element('span', text), control);
+    const caption = element('span', text);
+    label.append(caption, node);
+    label.addEventListener('click', event => {
+        if (event.target !== caption) {
+            return;
+        }
+        if (control && typeof control.focus === 'function') {
+            control.focus();
+        } else if (node && typeof node.focus === 'function') {
+            node.focus();
+        }
+    });
     return label;
 }
 
@@ -33,31 +42,37 @@ export function detailRows(title, rows) {
     return box;
 }
 
-export function numberInput(value, min, max, step = 1) {
-    const input = element('input');
-    input.type = 'number';
-    input.min = String(min);
-    input.max = String(max);
-    input.step = String(step);
-    input.value = String(value);
-    return input;
-}
-
 export function modal(title, onClose) {
     const backdrop = element('div', undefined, 'modal-backdrop');
     const box = element('div', undefined, 'modal');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', title);
     const header = element('div', undefined, 'modal-header');
     header.append(element('h2', title), button('×', () => close(), 'icon'));
     const body = element('div', undefined, 'modal-body');
     box.append(header, body);
     backdrop.append(box);
+    let closed = false;
+    const onKeyDown = event => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            close();
+        }
+    };
     backdrop.addEventListener('click', event => {
         if (event.target === backdrop) {
             close();
         }
     });
+    document.addEventListener('keydown', onKeyDown);
     document.body.append(backdrop);
     function close() {
+        if (closed) {
+            return;
+        }
+        closed = true;
+        document.removeEventListener('keydown', onKeyDown);
         backdrop.remove();
         onClose?.();
     }
@@ -71,6 +86,7 @@ export function toast(text, error = false) {
     if (!node) {
         node = element('div');
         node.id = 'toast';
+        node.setAttribute('role', 'status');
         document.body.append(node);
     }
     node.textContent = text;

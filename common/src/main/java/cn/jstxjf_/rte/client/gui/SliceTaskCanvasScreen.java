@@ -100,6 +100,7 @@ public class SliceTaskCanvasScreen extends Screen {
 
         clearWidgets();
         clampPan();
+        cn.jstxjf_.rte.render.SliceRailPreview.edit(workingTask);
     }
 
     @Override
@@ -214,6 +215,8 @@ public class SliceTaskCanvasScreen extends Screen {
             }
         }
 
+        imgui.ImGui.separator();
+        cn.jstxjf_.rte.gui.imgui.ImGuiWidgets.drawSlicePreview("slice");
         rte$buildSegmentPanel();
         rte$buildRangePanel();
         rte$buildPreviewPanel();
@@ -977,7 +980,8 @@ public class SliceTaskCanvasScreen extends Screen {
             return null;
         }
         final int index = localY * workingTask.width + localX;
-        return new CellHit(index, rte$activeLumps().get(index));
+        final java.util.List<CompoundCreatorLogic.Lump> lumps = rte$activeLumps();
+        return index < lumps.size() ? new CellHit(index, lumps.get(index)) : null;
     }
 
     private Rect getCanvasFrame() {
@@ -1060,6 +1064,7 @@ public class SliceTaskCanvasScreen extends Screen {
             return;
         }
         closed = true;
+        cn.jstxjf_.rte.render.SliceRailPreview.edit(null);
         onCommit.accept(workingTask);
         onBack.run();
     }

@@ -25,6 +25,12 @@ package cn.jstxjf_.rte.compat;
         //$$ return pose;
     //$$ }
 
+    //$$ public void blit(net.minecraft.resources.ResourceLocation texture, int x, int y, int width, int height, float u, float v, int regionWidth, int regionHeight, int textureWidth, int textureHeight) {
+        //$$ RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexShader);
+        //$$ RenderSystem.setShaderTexture(0, texture);
+        //$$ GuiComponent.blit(pose, x, y, width, height, u, v, regionWidth, regionHeight, textureWidth, textureHeight);
+    //$$ }
+
     //$$ public void fill(int x1, int y1, int x2, int y2, int color) {
         //$$ GuiComponent.fill(pose, x1, y1, x2, y2, color);
     //$$ }

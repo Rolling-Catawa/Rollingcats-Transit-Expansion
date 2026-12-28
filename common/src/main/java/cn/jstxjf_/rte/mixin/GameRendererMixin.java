@@ -21,6 +21,11 @@ public class GameRendererMixin {
     @Shadow @Final Minecraft minecraft;
     @Unique private Boolean hideGuiOptionCache = null;
 
+    @Inject(method = "renderLevel", at = @At("HEAD"), require = 0)
+    private void rte$followFreeConsistCab(CallbackInfo ci) {
+        cn.jstxjf_.rte.render.FreeConsistRiding.frame();
+    }
+
     @Inject(method = "getProjectionMatrix", at = @At("TAIL"), cancellable = true)
     //#if MC>=11903
     void getProjectionMatrixTail(double fov, CallbackInfoReturnable<Matrix4f> cir) {

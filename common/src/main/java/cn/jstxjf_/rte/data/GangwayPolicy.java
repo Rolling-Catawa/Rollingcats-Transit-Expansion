@@ -55,9 +55,9 @@ public final class GangwayPolicy {
         if (trainId == null || vehicle == null) {
             return;
         }
-        if (LEGACY_FORMAT.add(trainId.toLowerCase(Locale.ROOT))) {
-            LEGACY_CACHE.clear();
-        }
+        LEGACY_FORMAT.add(trainId.toLowerCase(Locale.ROOT));
+        // Pack registration can occur after an early lookup during resource reload.
+        LEGACY_CACHE.clear();
         rte$recordConnectionId(trainId, vehicle);
         if (rte$declaresNoGangway(vehicle)) {
             NO_GANGWAY.add(trainId.toLowerCase(Locale.ROOT));
@@ -65,9 +65,8 @@ public final class GangwayPolicy {
         if (!declaresOwnGangway(vehicle)) {
             return;
         }
-        if (SELF_HANDLED.add(trainId.toLowerCase(Locale.ROOT))) {
-            LOOKUP_CACHE.clear();
-        }
+        SELF_HANDLED.add(trainId.toLowerCase(Locale.ROOT));
+        LOOKUP_CACHE.clear();
     }
 
     private static void rte$recordConnectionId(String trainId, JsonObject vehicle) {

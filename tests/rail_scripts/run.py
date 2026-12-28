@@ -8,6 +8,25 @@ SOURCES = [
     'util/RailSampling',
     'util/LightFallback',
     'util/MarkerInterpolation',
+    'util/CrowdingModel',
+    'util/OrientedBox',
+    'util/OrientedCollider',
+    'physics/TrainDynamics',
+    'physics/HandleState',
+    'physics/BrakeCylinder',
+    'physics/TrackGeometry',
+    'physics/TrainPhysicsProfile',
+    'physics/AtpSupervisor',
+    'physics/Reverser',
+    'physics/DashboardModel',
+    'consist/TrackGraph',
+    'consist/TrackLocation',
+    'consist/TrackWalker',
+    'consist/ConsistWorld',
+    'consist/SwitchStates',
+    'consist/ConsistCodec',
+    'consist/PartRules',
+    'render/FreeConsistClient',
     'mechanism/RailPose',
     'mechanism/MechanismTransform',
     'mechanism/RailScriptStore',
@@ -42,3 +61,17 @@ with tempfile.TemporaryDirectory(prefix='rte-rail-scripts-') as tmp:
     subprocess.run([java, '-cp', cp, 'RailScriptsTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'LightFallbackTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'MarkerInterpolationTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'CrowdingModelTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'OrientedColliderTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'TrainDynamicsTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'TrackGeometryTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'TrainPhysicsProfileTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'AtpSupervisorTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'TrackWalkerTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'ConsistWorldTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'SwitchStatesTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'ReverserTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'ConsistCodecTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'DashboardModelTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'FreeConsistTopologyTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'FreeConsistClientTest'], check=True, cwd=root)

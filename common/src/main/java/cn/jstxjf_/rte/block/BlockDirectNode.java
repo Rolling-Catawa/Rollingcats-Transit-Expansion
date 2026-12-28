@@ -627,7 +627,7 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
             return Math.abs(diff) <= ANGLE_EPSILON;
         }
 
-        private static Rail rebuildRail(Rail source, double rad1, double rad2) {
+        public static Rail rebuildRail(Rail source, double rad1, double rad2) {
             if (!Double.isFinite(rad1) || !Double.isFinite(rad2)) {
                 return null;
             }

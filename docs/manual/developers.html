@@ -37,6 +37,8 @@
 <li><a href="mechanisms.html">轨道机构</a></li>
 </ul>
 <div class="grp">列车与运营</div><ul>
+<li><a href="manual-driving.html">手动驾驶</a></li>
+<li><a href="free-consists.html">自由车组</a></li>
 <li><a href="train-lights.html">列车灯光</a></li>
 <li><a href="train-collision.html">列车外部碰撞箱</a></li>
 <li><a href="train-data.html">列车数据写入</a></li>
@@ -206,6 +208,18 @@ TrainCollision.clearCarLayout(train, 0);</code></pre>
 <li>车型 ID 就是资源包 <code>mtr_custom_resources.json</code>（或 MTR 4 车辆 JSON）里的 ID，大小写和资源包里一致。不确定时，可在 <code>create</code> 里用 <code>for (let i = 0; i &lt; train.trainCars(); i++) print(i + ": " + train.carTypeId(i));</code> 输出查看，启用 <code>enableRenderDiagnostics</code> 时会写入日志。<code>carTypeIds()</code> 返回的是 Java 数组，能用 <code>length</code> 和 <code>[i]</code>，但没有 <code>join</code>、<code>map</code> 这些 JS 数组方法。</li>
 <li>编写循环时，不应使用 <code>t = t + train.trainCars() - 1</code> 这类步长：车组只有 1 节车时步长是 0，将形成死循环。处理首节和末节车厢时，应直接使用 <code>0</code> 和 <code>train.trainCars() - 1</code>。</li>
 </ul>
+<h2 id="读取车厢拥挤度">读取车厢拥挤度</h2>
+<div class="tw"><table>
+<thead><tr><th>方法</th><th>返回值</th></tr></thead>
+<tbody>
+<tr><td><code>train.crowding(car)</code></td><td>车厢满载率：<code>0</code> 为空车，<code>1</code> 为额定载客，最大为 <code>1.2</code></td></tr>
+<tr><td><code>train.crowdings()</code></td><td>编组中各车厢的满载率</td></tr>
+<tr><td><code>train.crowdingLevel(car)</code></td><td>拥挤等级：<code>0</code> 宽松，<code>1</code> 适中，<code>2</code> 较拥挤，<code>3</code> 拥挤</td></tr>
+<tr><td><code>train.ridingPlayers(car)</code></td><td>车厢内的玩家数量</td></tr>
+</tbody></table></div>
+<p>拥挤度为模拟数据，随时段、车厢位置和停站变化，并计入实际乘车的玩家。所有玩家读取的数值一致。</p>
+<h2 id="读取自由车组部件">读取自由车组部件</h2>
+<p><code>train.part(name)</code> 和 <code>train.part(name, car)</code> 返回车门、头灯、受电弓等部件的状态。</p>
 <h2 id="自定义车辆灯光">自定义车辆灯光</h2>
 <p>在资源包中创建 <code>assets/&lt;命名空间&gt;/rte_vehicle_lights.json</code>，已定义灯光的车辆不再自动识别车灯：</p>
 <pre><code>{

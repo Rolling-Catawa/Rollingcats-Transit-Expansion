@@ -268,6 +268,25 @@ public final class RailBrushHelper {
         }
     }
 
+    public static CompoundTag changedKeys(CompoundTag before, CompoundTag after) {
+        final CompoundTag changes = new CompoundTag();
+        boolean collisionChanged = false;
+        for (final String key : after.data.getAllKeys()) {
+            if (!Objects.equals(before.data.get(key), after.data.get(key))) {
+                changes.data.put(key, after.data.get(key).copy());
+                collisionChanged |= key.startsWith("Collision");
+            }
+        }
+        if (collisionChanged) {
+            for (final String key : after.data.getAllKeys()) {
+                if (key.startsWith("Collision")) {
+                    changes.data.put(key, after.data.get(key).copy());
+                }
+            }
+        }
+        return changes;
+    }
+
     public static String joinModelKeys(java.util.List<String> keys) {
         return keys == null || keys.isEmpty() ? "" : String.join("", keys);
     }

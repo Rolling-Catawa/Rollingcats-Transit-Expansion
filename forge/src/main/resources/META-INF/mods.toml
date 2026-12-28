@@ -7,7 +7,7 @@ license = "GPL-3.0-or-later"
 modId = "rte"
 version = "${version}"
 displayName = "Rollingcats Transit Expansion"
-authors = "Rolling-Catawa"
+authors = "Rolling-Catawa, XiaoEliot"
 displayURL = "https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/"
 description = '''
 RTE expands MTR 4.0 with advanced track geometry, construction tools,

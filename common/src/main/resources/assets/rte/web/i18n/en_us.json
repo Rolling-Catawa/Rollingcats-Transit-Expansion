@@ -164,6 +164,7 @@
   "stopPicking": "Done picking",
   "pickMiss": "No platform near here",
   "cancel": "Cancel",
+  "confirm": "Confirm",
   "tripNoStops": "Pick at least one stop",
   "tripLength": "Path length",
   "customTrip": "Extra train",
@@ -223,5 +224,12 @@
   "view3d": "3D",
   "view2d": "2D",
   "colorRoute": "By route",
-  "view3dUnavailable": "Could not open the 3D view"
+  "view3dUnavailable": "Could not open the 3D view",
+  "action.throw_switch": "Throw switch",
+  "result.switch_not_found": "no switch here",
+  "result.switch_occupied": "a train is on the switch",
+  "themeAuto": "Follow system",
+  "themeLight": "Light mode",
+  "themeDark": "Dark mode",
+  "themeToggleTitle": "Theme: %s (click for %s)"
 }

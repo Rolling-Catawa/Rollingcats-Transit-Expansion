@@ -390,6 +390,10 @@ public final class WebEndpoints {
         writeJson(response, HttpServletResponse.SC_OK, WebSnapshotService.players(dimension));
     }
 
+    static void switches(String dimension, HttpServletResponse response) throws IOException {
+        writeJson(response, HttpServletResponse.SC_OK, cn.jstxjf_.rte.data.FreeConsistService.cachedSwitches(dimension));
+    }
+
     private static boolean requireDispatcher(WebAuthStore.Session session, HttpServletResponse response) throws IOException {
         if (session == null) {
             writeJson(response, HttpServletResponse.SC_UNAUTHORIZED, MapJson.error("login_required"));

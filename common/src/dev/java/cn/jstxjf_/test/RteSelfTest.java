@@ -18,7 +18,11 @@ public final class RteSelfTest {
     public static List<TestResult> runAll() {
         final List<TestResult> results = TestResult.newList();
         safely(results, "logic", () -> LogicChecks.run(results));
-        safely(results, "runtime", () -> RuntimeChecks.run(results));
+        if (dev.architectury.platform.Platform.getEnvironment() == dev.architectury.utils.Env.CLIENT) {
+            safely(results, "runtime", () -> RuntimeChecks.run(results));
+        } else {
+            results.add(TestResult.skip("runtime/client", "requires a Minecraft client"));
+        }
         safely(results, "mechanism", () -> mechanismChecks(results));
         return results;
     }

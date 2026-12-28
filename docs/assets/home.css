@@ -127,12 +127,32 @@ body:has(.viewer[open]){overflow:hidden}
  .strip::after{transition:transform .4s var(--ease)}
  .strip button{transition:opacity .25s ease,transform .22s var(--ease)}
  .strip button:active{transform:scale(.97)}
- #download tbody tr{transition:background-color .18s}
- .home dd a,.sitefoot a{background:linear-gradient(currentColor,currentColor) left bottom / 0 1px no-repeat;transition:background-size .26s var(--ease)}
- .home dd a:hover,.sitefoot a:hover{background-size:100% 1px;text-decoration:none}
+ #download tbody tr{transition:background-color .2s}
+ #download tbody th{position:relative;transition:color .2s}
+ #download tbody th::before{content:"";position:absolute;left:-14px;top:calc(50% - 7px);width:12px;height:14px;background:var(--link);clip-path:polygon(42% 0,58% 0,58% 65%,88% 40%,100% 51%,50% 94%,0 51%,12% 40%,42% 65%);transform:translateY(-8px);opacity:0;transition:transform .28s var(--ease),opacity .2s}
+ #download tr:has(a:is(:hover,:focus-visible,:active)) th{color:var(--link)}
+ #download tr:has(a:is(:hover,:focus-visible,:active)) th::before{transform:none;opacity:1}
+ #download tbody a{background:linear-gradient(var(--link),var(--link)) bottom center / 0 2px no-repeat;transition:color .18s,background-size .26s var(--ease),background-color .2s,scale .18s var(--ease)}
+ #download tbody a:is(:hover,:focus-visible){background-size:100% 2px;background-color:var(--active);text-decoration:none}
+ #download tbody a:active{background-size:100% 100%;color:var(--paper);scale:.95}
+ .home :is(dd,.refs) a,.home .more,.sitefoot a,.view-controls a{background:linear-gradient(currentColor,currentColor) left bottom / 0 1px no-repeat;transition:background-size .26s var(--ease),translate .24s var(--ease),scale .18s}
+ .home :is(dd,.refs) a:is(:hover,:focus-visible),.home .more:is(:hover,:focus-visible),.sitefoot a:is(:hover,:focus-visible),.view-controls a:is(:hover,:focus-visible){background-size:100% 1px;text-decoration:none;translate:0 -2px}
+ .home :is(dd,.refs) a:active,.home .more:active,.sitefoot a:active{translate:0;scale:.94}
+ .home .more{position:relative}
+ .home .more::before{content:"";position:absolute;right:100%;top:calc(50% - 3px);width:7px;height:7px;rotate:45deg;border-right:1px solid;border-top:1px solid;margin-right:8px;opacity:0;translate:-6px 0;transition:translate .3s var(--ease),opacity .25s}
+ .home .more:is(:hover,:focus-visible)::before{translate:0;opacity:1}
+ .home dt{transition:color .2s}
+ .home dt:has(+dd a:is(:hover,:focus-visible,:active)){color:var(--link)}
+ @media(min-width:561px){.home .frames figcaption a{display:inline-block}}
+ .home :is(.frames figcaption,.date) a{transition:color .2s,translate .25s var(--ease)}
+ .home :is(.frames figcaption,.date) a:is(:hover,:focus-visible){color:var(--link);translate:3px 0}
+ .home .strip button{overflow:hidden}
+ .strip img{transition:transform .42s var(--ease)}
+ .strip button:is(:hover,:focus-visible) img{transform:scale(1.09)}
+ .view-controls button:last-child:is(:hover,:focus-visible) svg{transform:rotate(90deg)}
  .viewer[open]::backdrop,.viewer[open] .view-controls{animation:fade-in .28s ease-out}
  .viewer.closing::backdrop,.viewer.closing .view-controls{animation:fade-out .24s ease-in forwards}
- .view-controls button{transition:background-color .16s}
+ .view-controls button{transition:background-color .16s,scale .16s}
  .view-controls button svg{transition:transform .25s var(--ease)}
  .view-controls button:first-of-type:hover svg{transform:translateX(-3px)}
  .view-controls button:nth-of-type(2):hover svg{transform:translateX(3px)}

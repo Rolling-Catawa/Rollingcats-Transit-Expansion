@@ -8,7 +8,8 @@
   const narrow = matchMedia('(max-width:820px)');
   const html = document.documentElement;
   const icons = {
-    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
+    check: '<path pathLength="1" d="m4 12 5 5L20 6"/>',
     close: '<path d="m6 6 12 12M6 18 18 6"/>',
     search: '<circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/>',
     day: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
@@ -53,10 +54,20 @@
     }
     paintTheme();
     toggle.onclick = () => {
-      saved = html.dataset.theme==='dark'?'light':'dark';
-      html.dataset.theme = saved;
-      try { localStorage.setItem(themeKey,saved); } catch {}
-      paintTheme();
+      saved = (saved || html.dataset.theme)==='dark'?'light':'dark';
+      const apply = () => {
+        html.dataset.theme = saved;
+        try { localStorage.setItem(themeKey,saved); } catch {}
+        paintTheme();
+      };
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+      const rect = toggle.getBoundingClientRect();
+      const x = rect.left + rect.width/2;
+      const y = rect.top + rect.height/2;
+      const radius = Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+      html.style.setProperty('--theme-origin',x+'px '+y+'px');
+      html.style.setProperty('--theme-radius',Math.ceil(radius)+'px');
+      document.startViewTransition(apply);
     };
     preference.addEventListener('change', e => {
       if (saved) return;
@@ -87,7 +98,6 @@
       document.body.classList.toggle('drawer',isMenu);
       document.body.classList.toggle('chapters-open',Boolean(opened && !isMenu));
       document.body.classList.toggle('locked',Boolean(opened));
-      menu.innerHTML=icon(opened?'close':'menu');
       menu.setAttribute('aria-label',opened?'关闭菜单':'站点导航');
       menu.setAttribute('aria-expanded',String(isMenu));
       chapters?.setAttribute('aria-expanded',String(Boolean(opened && !isMenu)));
@@ -145,7 +155,7 @@
       document.body.classList.add('locked');
       state.textContent='正在载入文档索引…';
       if (!index) await load();
-      render();
+      if (dialog.open) render();
     }
     function choose(i) {
       const entries=results.children;
@@ -210,7 +220,10 @@
     input.addEventListener('input',render);
     input.addEventListener('keydown',e=>{
       if (e.isComposing) return;
-      if (e.key==='ArrowUp'||e.key==='ArrowDown') {
+      if (e.key==='Escape') {
+        e.preventDefault();
+        dialog.close();
+      } else if (e.key==='ArrowUp'||e.key==='ArrowDown') {
         e.preventDefault();
         choose(selected+(e.key==='ArrowUp'?-1:1));
       } else if (e.key==='Enter') {
@@ -268,6 +281,12 @@
       outline.append(el('strong',null,'本页内容'),list,top);
       main.after(outline);
       let active=-1,scheduled=false;
+      function positionMarker(){
+        const item=links[active];
+        if (!item || !item.offsetHeight) return;
+        list.style.setProperty('--marker-top',item.offsetTop+'px');
+        list.style.setProperty('--marker-height',item.offsetHeight+'px');
+      }
       function highlight(){
         scheduled=false;
         let i=0;
@@ -276,13 +295,15 @@
         links[active]?.classList.remove('current');
         active=i;
         links[i].classList.add('current');
-        const y=links[i].offsetTop;
+        positionMarker();
+        const y=list.offsetTop+links[i].offsetTop;
         if(y<outline.scrollTop||y+34>outline.scrollTop+outline.clientHeight) outline.scrollTop=y-outline.clientHeight/2;
       }
       window.addEventListener('scroll',()=>{
         if(!scheduled&&!narrow.matches){scheduled=true;requestAnimationFrame(highlight)}
       },{passive:true});
       highlight();
+      if ('ResizeObserver' in window) new ResizeObserver(positionMarker).observe(list);
     }
     const active=document.querySelector('.side .on');
     if(active&&!narrow.matches){
@@ -295,10 +316,13 @@
       const copy=el('button','copy-code','复制');
       copy.type='button';
       copy.setAttribute('aria-label','复制示例代码');
+      copy.setAttribute('aria-live','polite');
+      let reset;
       copy.onclick=async()=>{
+        clearTimeout(reset);
         try {
           await navigator.clipboard.writeText(pre.textContent.trimEnd());
-          copy.textContent='已复制';
+          copy.innerHTML=icon('check')+'已复制';
         } catch {
           const range=document.createRange();
           range.selectNodeContents(pre);
@@ -307,7 +331,13 @@
           s.addRange(range);
           copy.textContent='已选中，请复制';
         }
-        setTimeout(()=>copy.textContent='复制',1800);
+        copy.classList.add('responded');
+        copy.setAttribute('aria-label',copy.textContent);
+        reset=setTimeout(()=>{
+          copy.classList.remove('responded');
+          copy.textContent='复制';
+          copy.setAttribute('aria-label','复制示例代码');
+        },1800);
       };
       wrap.append(copy,pre);
     }
@@ -333,8 +363,19 @@
         }
       }
     }
-    for (const box of main.querySelectorAll('.tw,.figure,pre')) {
+    function scrollFocus(box) {
       if (box.scrollWidth>box.clientWidth) box.tabIndex=0;
+      else box.removeAttribute('tabindex');
+    }
+    const observer='ResizeObserver' in window ? new ResizeObserver(entries=>{
+      for (const entry of entries) scrollFocus(entry.target);
+    }) : null;
+    for (const box of main.querySelectorAll('.tw,.figure,pre')) {
+      scrollFocus(box);
+      observer?.observe(box);
+      for (const image of box.querySelectorAll('img')) {
+        if (!image.complete) image.addEventListener('load',()=>scrollFocus(box),{once:true});
+      }
     }
   }
   document.addEventListener('DOMContentLoaded',()=>{navigation();article()});

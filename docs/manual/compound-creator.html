@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>复合创建器 · RTE 操作手册</title>
 <meta name="description" content="复合创建器沿轨道连续铺设预先绘制的横截面，适用于隧道、桥梁和路基施工。截面方向随弯道、坡度和超高变化。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/compound-creator.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="../js/style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -57,7 +60,7 @@
 <li><a href="../js/index.html">JS 脚本手册</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 复合创建器</div>
 <h1>复合创建器</h1>
 <p>复合创建器沿轨道连续铺设预先绘制的横截面，适用于隧道、桥梁和路基施工。截面方向随弯道、坡度和超高变化。</p>
@@ -74,7 +77,7 @@
 <p>施工从先点击的节点开始，到后点击的节点结束，截面的左右方向以该行进方向为准。截面铺满整段轨道，最后不足一个步长的部分同样会铺设。</p>
 <h2 id="画布操作">画布操作</h2>
 <div class="tw"><table>
-<thead><tr><th>操作</th><th>功能</th></tr></thead>
+<thead><tr><th scope="col">操作</th><th scope="col">功能</th></tr></thead>
 <tbody>
 <tr><td>左键点击或拖动</td><td>填充所选方块</td></tr>
 <tr><td>中键点击</td><td>选取画布中的方块</td></tr>
@@ -89,7 +92,7 @@
 <h2 id="即时预览">即时预览</h2>
 <p>手持复合创建器并指向轨道或轨道节点时，RTE 沿该轨道显示全部切片任务的铺设结果。选定第一个节点后，预览对应即将铺设的轨道。编辑切片时，预览随修改更新。</p>
 <div class="tw"><table>
-<thead><tr><th>边框颜色</th><th>含义</th></tr></thead>
+<thead><tr><th scope="col">边框颜色</th><th scope="col">含义</th></tr></thead>
 <tbody>
 <tr><td>绿色</td><td>新增方块</td></tr>
 <tr><td>橙色</td><td>替换现有方块</td></tr>
@@ -99,7 +102,7 @@
 <p>选定第一个节点后，预览按从该节点出发的方向显示，与实际铺设一致；尚未选定节点时，按视线方向显示。铺设前应通过预览确认方向。</p>
 <h2 id="辅助功能">辅助功能</h2>
 <div class="tw"><table>
-<thead><tr><th>功能</th><th>说明</th></tr></thead>
+<thead><tr><th scope="col">功能</th><th scope="col">说明</th></tr></thead>
 <tbody>
 <tr><td>从世界抓取</td><td>站在轨道位置并面向轨道方向，点击“立即抓取”，根据现有建筑生成截面</td></tr>
 <tr><td>区域批改</td><td>对指定坐标范围内的单元格进行填充、清空、切换替换或左右镜像</td></tr>
@@ -109,7 +112,7 @@
 <h2 id="铺设参数">铺设参数</h2>
 <p>“配置”中的参数以英文显示：</p>
 <div class="tw"><table>
-<thead><tr><th>参数</th><th>说明</th></tr></thead>
+<thead><tr><th scope="col">参数</th><th scope="col">说明</th></tr></thead>
 <tbody>
 <tr><td>Start</td><td>起始位置与轨道起点的距离，单位为 m</td></tr>
 <tr><td>Length</td><td>单次铺设长度；<code>-1</code> 表示铺设至轨道终点</td></tr>

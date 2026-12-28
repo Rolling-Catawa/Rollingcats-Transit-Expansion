@@ -12,7 +12,8 @@ body:
     id: rte-version
     attributes:
       label: RTE version
-      placeholder: 1.0.0-beta.3
+      description: Include the full version number, including any beta number or -mr suffix.
+      placeholder: 1.1.0-beta.2
     validations:
       required: true
   - type: dropdown
@@ -22,6 +23,7 @@ body:
       options:
         - Fabric
         - Forge
+        - NeoForge
     validations:
       required: true
   - type: input
@@ -92,7 +94,7 @@ body:
     id: logs
     attributes:
       label: Full logs
-      description: Attach logs/latest.log and any generated crash report.
+      description: Attach logs/latest.log and the relevant crash report. Redact personal information, tokens and server addresses first.
     validations:
       required: true
   - type: checkboxes
@@ -104,5 +106,5 @@ body:
           required: true
         - label: I searched existing issues and found no duplicate.
           required: true
-        - label: I tried reproducing the issue with only MTR and RTE installed.
+        - label: I tried reproducing the issue with only MTR, RTE and their required dependencies installed.
           required: false

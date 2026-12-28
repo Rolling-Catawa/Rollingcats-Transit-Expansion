@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>旧包问题清单 · RTE 物品 Wiki</title>
+<title>旧版资源包兼容性 · RTE 物品 Wiki</title>
 <meta name="description" content="已确认存在问题的 MTR 3 与 NTE 资源包，以及相应的处理方法。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/wiki/compat.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="../js/style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -28,23 +31,27 @@
 <li><a href="rail-collision.html">轨道碰撞箱</a></li>
 <li><a href="keybinds.html">键位与命令</a></li>
 <li><a href="creative-tabs.html">创造模式标签页</a></li>
-<li><a href="compat.html" class="on">旧包问题清单</a></li>
+<li><a href="compat.html" class="on">旧版资源包兼容性</a></li>
 </ul>
 <div class="grp">其他</div><ul><li><a href="../js/index.html">JS 脚本手册</a></li><li><a href="../manual/index.html">操作手册</a></li></ul>
 </nav>
-<main>
-<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">物品 Wiki</a> / 旧包问题清单</div>
-<h1>旧包问题清单</h1>
-<p class="lede">本页列出已确认存在问题的 MTR 3 与 NTE 资源包。未列入清单的资源包没有已知问题。</p>
-<h2>现有问题</h2>
-<p>以下问题存在于 1.1.0。</p>
+<main id="content">
+<div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">物品 Wiki</a> / 旧版资源包兼容性</div>
+<h1>旧版资源包兼容性</h1>
+<p class="lede">本页记录 MTR 3 与 NTE 资源包的已知问题、处理方法与修复范围。未列出的资源包不代表已经完成兼容性验证。</p>
+<h2 id="beta-2-兼容性说明">Beta 2 兼容性说明</h2>
+<ul><li><strong>JCM 共用脚本</strong>：修复重载时部分车辆的共用脚本绑定丢失。脚本绑定与模型偏移是两类问题，详见<a href="../js/compat.html#jcm">排查步骤</a>。</li>
+<li><strong>重庆 3 号线</strong>：在 Minecraft 1.21.1 上使用旧版 OBJ 车辆时，请升级至当前测试版并检查中间车的正反向显示。参见 <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues/16">#16</a>。</li>
+<li><strong>短编组</strong>：头尾车与中间车的外壳重叠时，请确认 <a href="../manual/configuration.html#config-legacyEndCarPriority"><code>legacyEndCarPriority</code></a> 已启用，并核对资源包支持的最短编组。</li></ul>
+<h2 id="资源包限制">资源包限制</h2>
+<p>以下为特定资源包与编组的历史反馈。请先确认资源包版本、依赖与编组长度。</p>
 <div class="tw"><table><thead><tr><th>资源包</th><th>Minecraft 版本</th><th>问题</th><th>处理方法</th></tr></thead><tbody>
-<tr><td><strong>重庆 6 号线</strong>（crt6）</td><td>全部</td><td>编组为 2～3 节时，中间车与头车的外壳重叠</td><td>使用 4 节及以上的编组</td></tr>
+<tr><td><strong>重庆 6 号线</strong>（crt6）</td><td>全部</td><td>编组为 2～3 节时，中间车与头车的外壳重叠</td><td>若开启头尾车优先后仍有重叠，请改用 4 节及以上编组</td></tr>
 <tr><td><strong>重庆 6 号线 DKZ56 追加</strong></td><td>全部</td><td>单独安装时缺少部分贴图</td><td>同时安装重庆 6 号线主包</td></tr>
 <tr><td><strong>DEWON-Shinkansen-Infra</strong>（1.9）</td><td>全部</td><td>资源包缺少部分模型文件，3 种轨道和 1 种装饰物件无法加载</td><td>其余内容可正常使用；缺失的文件须由资源包作者补充（<a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues/13">Issue 13</a>）</td></tr>
 </tbody></table></div>
-<h2>已修复的问题</h2>
-<p>使用下列版本或更高版本，即可避免相应问题。</p>
+<h2 id="修复记录">修复记录</h2>
+<p>下表列出对应的代码修复。不同资源包版本和车辆配置的表现可能不同。</p>
 <div class="tw"><table><thead><tr><th>资源包</th><th>问题</th><th>修复版本</th></tr></thead><tbody>
 <tr><td>LGRS 重庆 3 号线列车追加（1.1.1 hotfix1）</td><td>Minecraft 1.21.1 下车身无法正常显示</td><td>1.0.0-hotfix.5</td></tr>
 <tr><td>重庆 AS 系列车辆追加（V1.1-1）</td><td>混合编组时，车厢连接处被拉长至整节车厢</td><td>1.0.0-hotfix.5</td></tr>
@@ -53,7 +60,7 @@
 <tr><td>重庆 3 号线列车追加（crt333）</td><td>混用不同涂装时，连接处脚本停止响应</td><td>1.0.0-beta.4</td></tr>
 <tr><td>武汉 19 号线（wh19）</td><td>车内 MMI 屏幕闪烁</td><td>1.0.0-beta.4</td></tr>
 </tbody></table></div>
-<h2>提交问题</h2>
+<h2 id="提交问题">提交问题</h2>
 <p>如发现其他资源包存在问题，请提交 <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">Issue</a>，并注明资源包名称、版本和下载地址，附上 <code>logs/latest.log</code>。</p>
 <div class="pager"><a href="creative-tabs.html">← 创造模式标签页</a><span></span></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>

@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>操作手册 · RTE 操作手册</title>
-<meta name="description" content="RTE 的安装、轨道编辑、施工工具、在线线路图和配置说明。">
+<title>RTE 操作手册</title>
+<meta name="description" content="RTE 的安装、轨道编辑、工程施工、列车驾驶、路网调度与配置说明。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/index.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="../js/style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -57,65 +60,65 @@
 <li><a href="../js/index.html">JS 脚本手册</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / 操作手册</div>
 <h1>操作手册</h1>
-<p>Rollingcats Transit Expansion（以下简称 RTE）是 Minecraft Transit Railway（以下简称 MTR）4 的附属模组，提供轨道线形编辑、隧道与桥梁施工、接触网布置、在线线路图，以及旧版资源包兼容等功能。</p>
-<p>本手册适用于 <strong>1.0.0-hotfix.5</strong>。</p>
+<p>Rollingcats Transit Expansion（RTE）是 Minecraft Transit Railway 4（MTR）的扩展模组。可用于设计轨道线形、建设桥梁与隧道、布置接触网、驾驶和编组列车，以及通过在线线路图调度路网。</p>
+<p>本手册适用于 <strong>1.1.0-beta.2</strong>（测试版）。</p>
 <p>初次使用时，建议先阅读<a href="install.html">安装</a>和<a href="quickstart.html">快速入门</a>，再按需查阅其他章节。</p>
-<h2>开始使用</h2>
+<h2 id="开始使用">开始使用</h2>
 <div class="tw"><table>
 <thead><tr><th>章节</th><th>内容</th></tr></thead>
 <tbody>
-<tr><td><a href="install.html">安装</a></td><td>前置模组、支持的版本、客户端与服务端、安装验证</td></tr>
-<tr><td><a href="quickstart.html">快速入门</a></td><td></td></tr>
-<tr><td><a href="keys.html">键位与命令</a></td><td>键位、命令</td></tr>
+<tr><td><a href="install.html">安装</a></td><td><a href="install.html#选择安装包">选择安装包</a>、<a href="install.html#前置模组">前置模组</a>、<a href="install.html#支持的版本">支持的版本</a>、<a href="install.html#客户端与服务端">客户端与服务端</a>、<a href="install.html#从旧版本升级">从旧版本升级</a>、<a href="install.html#android-与-fcl">Android 与 FCL</a>、<a href="install.html#安装验证">安装验证</a></td></tr>
+<tr><td><a href="quickstart.html">快速入门</a></td><td>本节以一段带坡度的弯道为例，介绍轨道编辑的基本流程</td></tr>
+<tr><td><a href="keys.html">键位与命令</a></td><td><a href="keys.html#键位">键位</a>、<a href="keys.html#命令">命令</a></td></tr>
 </tbody></table></div>
-<h2>轨道编辑</h2>
+<h2 id="轨道编辑">轨道编辑</h2>
 <div class="tw"><table>
 <thead><tr><th>章节</th><th>内容</th></tr></thead>
 <tbody>
-<tr><td><a href="rail-settings.html">轨道设置</a></td><td>打开窗口、窗口构成、轨道属性、批量应用轨道设置、线形评级</td></tr>
-<tr><td><a href="path-modes.html">路径模式</a></td><td>两端直线长度、模式说明、打开路径编辑器、手动贝塞尔、曲线拟合</td></tr>
-<tr><td><a href="vertical-curves.html">坡度与纵曲线</a></td><td>设置半径、单侧纵曲线、节点坡度、坡度与角度换算、适用范围</td></tr>
-<tr><td><a href="cant.html">超高</a></td><td>设置方法、接缝对齐、清除超高</td></tr>
-<tr><td><a href="nodes.html">轨道节点</a></td><td>直线节点、自由节点</td></tr>
-<tr><td><a href="alignment-tools.html">轨道线形工具</a></td><td>轨道链范围、平行复制、沿线阵列、车厂寻路规则</td></tr>
-<tr><td><a href="catenary.html">接触网规划器</a></td><td>操作步骤、导线参数、支柱参数、刚性接触网、预览图例</td></tr>
-<tr><td><a href="rail-collision.html">轨道碰撞箱</a></td><td></td></tr>
-<tr><td><a href="road-markings.html">公路标线</a></td><td></td></tr>
+<tr><td><a href="rail-settings.html">轨道设置</a></td><td><a href="rail-settings.html#打开窗口">打开窗口</a>、<a href="rail-settings.html#窗口构成">窗口构成</a>、<a href="rail-settings.html#轨道属性">轨道属性</a>、<a href="rail-settings.html#批量应用轨道设置">批量应用轨道设置</a>、<a href="rail-settings.html#线形评级">线形评级</a></td></tr>
+<tr><td><a href="path-modes.html">路径模式</a></td><td><a href="path-modes.html#两端直线长度">两端直线长度</a>、<a href="path-modes.html#模式说明">模式说明</a>、<a href="path-modes.html#打开路径编辑器">打开路径编辑器</a>、<a href="path-modes.html#手动贝塞尔">手动贝塞尔</a>、<a href="path-modes.html#曲线拟合">曲线拟合</a></td></tr>
+<tr><td><a href="vertical-curves.html">坡度与纵曲线</a></td><td><a href="vertical-curves.html#设置半径">设置半径</a>、<a href="vertical-curves.html#单侧纵曲线">单侧纵曲线</a>、<a href="vertical-curves.html#节点坡度">节点坡度</a>、<a href="vertical-curves.html#坡度与角度换算">坡度与角度换算</a>、<a href="vertical-curves.html#适用范围">适用范围</a></td></tr>
+<tr><td><a href="cant.html">超高</a></td><td><a href="cant.html#设置方法">设置方法</a>、<a href="cant.html#接缝对齐">接缝对齐</a>、<a href="cant.html#清除超高">清除超高</a></td></tr>
+<tr><td><a href="nodes.html">轨道节点</a></td><td><a href="nodes.html#直线节点">直线节点</a>、<a href="nodes.html#自由节点">自由节点</a></td></tr>
+<tr><td><a href="alignment-tools.html">轨道线形工具</a></td><td><a href="alignment-tools.html#轨道链范围">轨道链范围</a>、<a href="alignment-tools.html#平行复制">平行复制</a>、<a href="alignment-tools.html#沿线阵列">沿线阵列</a>、<a href="alignment-tools.html#车厂寻路规则">车厂寻路规则</a></td></tr>
+<tr><td><a href="catenary.html">接触网规划器</a></td><td><a href="catenary.html#操作步骤">操作步骤</a>、<a href="catenary.html#导线参数">导线参数</a>、<a href="catenary.html#支柱参数">支柱参数</a>、<a href="catenary.html#刚性接触网">刚性接触网</a>、<a href="catenary.html#预览图例">预览图例</a></td></tr>
+<tr><td><a href="rail-collision.html">轨道碰撞箱</a></td><td>轨道碰撞箱使玩家可在轨道上站立和行走</td></tr>
+<tr><td><a href="road-markings.html">公路标线</a></td><td>公路标线是一类特殊的轨道模型，仅在地面显示标线，不显示轨道</td></tr>
 </tbody></table></div>
-<h2>施工与线路</h2>
+<h2 id="施工与线路">施工与线路</h2>
 <div class="tw"><table>
 <thead><tr><th>章节</th><th>内容</th></tr></thead>
 <tbody>
-<tr><td><a href="compound-creator.html">复合创建器</a></td><td>操作步骤、画布操作、即时预览、辅助功能、铺设参数、分段与桥墩、轨道修改器任务</td></tr>
-<tr><td><a href="route-creator.html">路线路径创建器</a></td><td>操作步骤、错误提示</td></tr>
-<tr><td><a href="displacement.html">位移工具</a></td><td></td></tr>
-<tr><td><a href="decorations.html">装饰物件</a></td><td></td></tr>
-<tr><td><a href="mechanisms.html">轨道机构</a></td><td>搭建步骤、故障排查</td></tr>
+<tr><td><a href="compound-creator.html">复合创建器</a></td><td><a href="compound-creator.html#操作步骤">操作步骤</a>、<a href="compound-creator.html#画布操作">画布操作</a>、<a href="compound-creator.html#即时预览">即时预览</a>、<a href="compound-creator.html#辅助功能">辅助功能</a>、<a href="compound-creator.html#铺设参数">铺设参数</a>、<a href="compound-creator.html#分段与桥墩">分段与桥墩</a>、<a href="compound-creator.html#轨道修改器任务">轨道修改器任务</a></td></tr>
+<tr><td><a href="route-creator.html">路线路径创建器</a></td><td><a href="route-creator.html#操作步骤">操作步骤</a>、<a href="route-creator.html#错误提示">错误提示</a></td></tr>
+<tr><td><a href="displacement.html">位移工具</a></td><td>手持位移工具右键点击轨道节点，可将玩家从轨道的一端移动至另一端，并保持玩家与轨道的相对位置</td></tr>
+<tr><td><a href="decorations.html">装饰物件</a></td><td>装饰物件用于放置站台座椅、护栏、立柱、灯箱和警示条等模型，也支持资源包提供的模型</td></tr>
+<tr><td><a href="mechanisms.html">轨道机构</a></td><td><a href="mechanisms.html#搭建步骤">搭建步骤</a>、<a href="mechanisms.html#故障排查">故障排查</a></td></tr>
 </tbody></table></div>
-<h2>列车与运营</h2>
+<h2 id="列车与运营">列车与运营</h2>
 <div class="tw"><table>
 <thead><tr><th>章节</th><th>内容</th></tr></thead>
 <tbody>
-<tr><td><a href="manual-driving.html">手动驾驶</a></td><td>物理模拟、换向手柄、限速防护、司机仪表与司机台</td></tr>
-<tr><td><a href="free-consists.html">自由车组</a></td><td>生成与驾驶、乘坐、连挂与解编、道岔、管理命令</td></tr>
-<tr><td><a href="train-lights.html">列车灯光</a></td><td>调整灯光位置</td></tr>
-<tr><td><a href="train-collision.html">列车外部碰撞箱</a></td><td></td></tr>
-<tr><td><a href="train-data.html">列车数据写入</a></td><td></td></tr>
-<tr><td><a href="web-map.html">在线线路图</a></td><td>访问地址、功能、登录与调度、道口互锁</td></tr>
-<tr><td><a href="dashboard.html">铁路仪表板地图</a></td><td></td></tr>
+<tr><td><a href="manual-driving.html">手动驾驶</a></td><td><a href="manual-driving.html#物理模拟">物理模拟</a>、<a href="manual-driving.html#换向手柄">换向手柄</a>、<a href="manual-driving.html#限速防护">限速防护</a>、<a href="manual-driving.html#司机仪表与司机台">司机仪表与司机台</a></td></tr>
+<tr><td><a href="free-consists.html">自由车组</a></td><td><a href="free-consists.html#生成与驾驶">生成与驾驶</a>、<a href="free-consists.html#单节车厢控制">单节车厢控制</a>、<a href="free-consists.html#乘坐">乘坐</a>、<a href="free-consists.html#连挂与解编">连挂与解编</a>、<a href="free-consists.html#道岔">道岔</a>、<a href="free-consists.html#管理命令">管理命令</a></td></tr>
+<tr><td><a href="train-lights.html">列车灯光</a></td><td><a href="train-lights.html#调整灯光位置">调整灯光位置</a></td></tr>
+<tr><td><a href="train-collision.html">列车外部碰撞箱</a></td><td>列车外部碰撞箱允许玩家站在车顶并随列车移动，默认关闭</td></tr>
+<tr><td><a href="train-data.html">列车数据写入</a></td><td>列车驶入指定轨道时，RTE 可写入一组键值，供脚本控制受电弓或车厢照明</td></tr>
+<tr><td><a href="web-map.html">在线线路图</a></td><td><a href="web-map.html#访问地址">访问地址</a>、<a href="web-map.html#功能">功能</a>、<a href="web-map.html#登录与调度">登录与调度</a>、<a href="web-map.html#调度记录与告警">调度记录与告警</a>、<a href="web-map.html#道口互锁">道口互锁</a></td></tr>
+<tr><td><a href="dashboard.html">铁路仪表板地图</a></td><td>铁路仪表板地图可显示地形、线路颜色和加载范围以外的轨道与列车</td></tr>
 </tbody></table></div>
-<h2>资源包与配置</h2>
+<h2 id="资源包与配置">资源包与配置</h2>
 <div class="tw"><table>
 <thead><tr><th>章节</th><th>内容</th></tr></thead>
 <tbody>
-<tr><td><a href="legacy-packs.html">旧版资源包兼容</a></td><td>与其他附属模组共存、车辆显示异常</td></tr>
-<tr><td><a href="workbench.html">资源包工作台</a></td><td></td></tr>
-<tr><td><a href="configuration.html">配置参考</a></td><td>配置文件、画面与声音、操作与界面、渲染性能、加载与内存、旧版车辆兼容选项、脚本与模组兼容、诊断、调整控件的范围、服务端选项</td></tr>
-<tr><td><a href="faq.html">常见问题</a></td><td>按键无响应、轨道修改未保存、列车与轨道高度不一致、轨道接头处不平顺、RTE 窗口无法打开、车头与中间车重叠、日志出现大量重复报错、问题反馈</td></tr>
-<tr><td><a href="developers.html">资源包开发参考</a></td><td>自定义标线、脚本轨道、读取轨道写入的数据、用脚本控制轨道碰撞箱、用脚本控制列车碰撞箱、按车厢区分车型、读取车厢拥挤度、读取自由车组部件、自定义车辆灯光、编写机构脚本</td></tr>
+<tr><td><a href="legacy-packs.html">旧版资源包兼容</a></td><td><a href="legacy-packs.html#与其他附属模组共存">与其他附属模组共存</a>、<a href="legacy-packs.html#车辆显示异常">车辆显示异常</a></td></tr>
+<tr><td><a href="workbench.html">资源包工作台</a></td><td>资源包工作台用于在游戏中查看、修改和导出车辆资源</td></tr>
+<tr><td><a href="configuration.html">配置参考</a></td><td><a href="configuration.html#配置文件">配置文件</a>、<a href="configuration.html#画面与声音">画面与声音</a>、<a href="configuration.html#操作与界面">操作与界面</a>、<a href="configuration.html#渲染性能">渲染性能</a>、<a href="configuration.html#加载与内存">加载与内存</a>、<a href="configuration.html#旧版车辆兼容选项">旧版车辆兼容选项</a>、<a href="configuration.html#脚本与模组兼容">脚本与模组兼容</a>、<a href="configuration.html#诊断">诊断</a>、<a href="configuration.html#调整控件的范围">调整控件的范围</a>、<a href="configuration.html#服务端选项">服务端选项</a></td></tr>
+<tr><td><a href="faq.html">常见问题</a></td><td><a href="faq.html#按键无响应">按键无响应</a>、<a href="faq.html#轨道修改未保存">轨道修改未保存</a>、<a href="faq.html#列车与轨道高度不一致">列车与轨道高度不一致</a>、<a href="faq.html#轨道接头处不平顺">轨道接头处不平顺</a>、<a href="faq.html#rte-窗口无法打开">RTE 窗口无法打开</a>、<a href="faq.html#android-启动与界面故障">Android 启动与界面故障</a>、<a href="faq.html#jcm-共用脚本未加载">JCM 共用脚本未加载</a>、<a href="faq.html#车头与中间车重叠">车头与中间车重叠</a>、<a href="faq.html#日志出现大量重复报错">日志出现大量重复报错</a>、<a href="faq.html#问题反馈">问题反馈</a></td></tr>
+<tr><td><a href="developers.html">资源包开发参考</a></td><td><a href="developers.html#自定义标线">自定义标线</a>、<a href="developers.html#脚本轨道">脚本轨道</a>、<a href="developers.html#读取轨道写入的数据">读取轨道写入的数据</a>、<a href="developers.html#用脚本控制轨道碰撞箱">用脚本控制轨道碰撞箱</a>、<a href="developers.html#用脚本控制列车碰撞箱">用脚本控制列车碰撞箱</a>、<a href="developers.html#按车厢区分车型">按车厢区分车型</a>、<a href="developers.html#读取车厢拥挤度">读取车厢拥挤度</a>、<a href="developers.html#读取自由车组部件">读取自由车组部件</a>、<a href="developers.html#自定义车辆灯光">自定义车辆灯光</a>、<a href="developers.html#编写机构脚本">编写机构脚本</a></td></tr>
 </tbody></table></div>
 
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>

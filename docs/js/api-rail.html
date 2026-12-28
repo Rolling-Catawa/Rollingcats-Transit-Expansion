@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>脚本轨道 · RTE JS 脚本手册</title>
-<meta name="description" content="用 JS 脚本沿轨道绘制会动的模型。">
+<meta name="description" content="为资源包中的轨道样式声明脚本，可沿指定轨道绘制动态模型。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/js/api-rail.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -42,13 +45,13 @@
 <li><a href="../wiki/index.html">物品 Wiki</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">JS 脚本手册</a> / 脚本轨道</div>
 <h1>脚本轨道</h1>
-<p class="lede">资源包里的轨道样式可以挂 JS 脚本，沿每段轨道画会动的模型。</p>
+<p class="lede">为资源包中的轨道样式声明脚本，可沿指定轨道绘制动态模型。</p>
 <div class="note">RTE 1.0.0 起提供。</div>
-<h2>声明</h2>
-<p>写在 <code>assets/&lt;命名空间&gt;/rails/</code> 下的 json 里，用 <code>scriptFiles</code> 列出脚本：</p>
+<h2 id="声明">声明</h2>
+<p>在 <code>assets/&lt;命名空间&gt;/rails/</code> 目录中的轨道样式 JSON 文件内，通过 <code>scriptFiles</code> 声明脚本：</p>
 <pre><code>{
     <span class="s">"mypack_lamp_rail"</span>: {
         <span class="s">"name"</span>: <span class="s">"灯带轨道"</span>,
@@ -59,9 +62,9 @@
     }
 }
 </code></pre>
-<p><code>model</code> 可以不写，只用脚本画；写了的话静态模型照常按 <code>repeatInterval</code> 铺，脚本画的东西叠在上面。
-每一段用了这个样式的轨道各自运行一份脚本，<code>state</code> 互不影响。</p>
-<h2>入口函数</h2>
+<p>省略 <code>model</code> 时仅绘制脚本提交的模型。指定该字段后，静态模型按 <code>repeatInterval</code> 重复铺设，脚本输出叠加在静态模型上。
+使用该样式的各段轨道分别运行脚本，<code>state</code> 相互独立。</p>
+<h2 id="入口函数">入口函数</h2>
 <p>可以定义 <code>create(ctx, state, rail)</code>、<code>render(ctx, state, rail)</code>、<code>dispose(ctx, state, rail)</code>，
 也可以写成 <code>createRail</code> / <code>renderRail</code> / <code>disposeRail</code>。</p>
 <pre><code><span class="k">var</span> raw = ModelManager.<span class="f">loadRawModel</span>(Resources.<span class="f">manager</span>(), Resources.<span class="f">idr</span>(<span class="s">"mypack:models/lamp.obj"</span>), <span class="k">null</span>);
@@ -79,14 +82,14 @@
   }
 }
 </code></pre>
-<h2>ctx</h2>
+<h2 id="ctx">ctx</h2>
 <div class="tw"><table><tr><th>方法</th><th>说明</th></tr>
-<tr><td><code>drawModelAt(model, 距离, matrices)</code></td><td>画在轨道上距起点这么远的地方，自动对齐轨道的朝向、坡度和超高；<code>matrices</code> 是在这个位置上的再变换，可以传 <code>null</code></td></tr>
+<tr><td><code>drawModelAt(model, 距离, matrices)</code></td><td>从轨道起点沿线量取指定距离，在该处绘制模型，自动对齐轨道的朝向、坡度和超高；<code>matrices</code> 是在这个位置上的再变换，可以传 <code>null</code></td></tr>
 <tr><td><code>drawModel(model, matrices)</code></td><td>以轨道起点为原点直接画，不跟随轨道朝向</td></tr>
 <tr><td><code>playSoundAt(声音, 距离, 音量, 音调)</code></td><td>在轨道上某处播放声音</td></tr>
 <tr><td><code>playSound(声音, 音量, 音调)</code></td><td>在轨道中点播放声音</td></tr>
 </table></div>
-<h2>rail</h2>
+<h2 id="rail">rail</h2>
 <div class="tw"><table><tr><th>方法</th><th>说明</th></tr>
 <tr><td><code>getLength()</code></td><td>轨道长度，单位为格</td></tr>
 <tr><td><code>getPose(距离)</code></td><td>轨道上某处的位姿，返回 <code>Matrices</code>，可以继续变换后交给 <code>drawModel</code></td></tr>
@@ -95,8 +98,7 @@
 <tr><td><code>getRollAngle(距离)</code></td><td>某处的超高角（弧度）</td></tr>
 <tr><td><code>getId()</code> / <code>getModelKey()</code> / <code>isReversed()</code> / <code>getYOffset()</code></td><td>轨道 id、样式名、是否反向铺设、样式的高度偏移</td></tr>
 </table></div>
-<p>脚本画的每个模型按它所在的位置单独取光照。轨道离开渲染距离、被拆掉或按 <code>F7</code> 重载资源时，这份脚本会调用 <code>dispose</code> 后释放；
-重新进入渲染距离时会重新 <code>create</code>，<code>state</code> 从头开始。</p>
+<p>每个模型按所在位置独立计算光照。轨道移出渲染范围、被拆除或使用 <code>F7</code> 重新加载资源时，RTE 会调用 <code>dispose</code> 并释放实例。轨道再次进入渲染范围时，系统会重新调用 <code>create</code>，并初始化新的 <code>state</code>。</p>
 <div class="pager"><a href="api-collision.html">← 轨道碰撞箱</a><a href="api-mechanism.html">轨道机构 →</a></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>
 </main>

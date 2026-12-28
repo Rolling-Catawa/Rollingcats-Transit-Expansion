@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第一个脚本 · RTE 脚本手册</title>
-<meta name="description" content="从零写一个显示车速的脚本。">
+<meta name="description" content="本例演示如何声明列车脚本、读取车速，并在日志中验证运行结果。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/js/quickstart.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -42,13 +45,13 @@
 <li><a href="../wiki/index.html">物品 Wiki</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">JS 脚本手册</a> / 第一个脚本</div>
 <h1>第一个脚本</h1>
-<p class="lede">从零写一个显示车速的脚本。</p>
-<h2>目录结构</h2>
-<p>脚本放在资源包的 <code>assets/&lt;命名空间&gt;/</code> 下，路径可自定：</p>
-<pre><code>你的资源包.zip
+<p class="lede">本例演示如何声明列车脚本、读取车速，并在日志中验证运行结果。</p>
+<h2 id="目录结构">目录结构</h2>
+<p>将脚本置于资源包的 <code>assets/&lt;命名空间&gt;/</code> 目录下。以下示例采用自定义子目录：</p>
+<pre><code>example-pack.zip
 └─ assets/
    └─ mypack/
       ├─ mtr_custom_resources.json
@@ -56,14 +59,12 @@
          └─ speed.js
 </code></pre>
 
-<h2>写脚本</h2>
+<h2 id="编写脚本">编写脚本</h2>
 <p><code>scripts/speed.js</code>：</p>
-<pre><code><span class="c">// 每辆车创建时调用一次</span>
-<span class="k">function</span> <span class="f">create</span>(ctx, state, train) {
+<pre><code><span class="k">function</span> <span class="f">create</span>(ctx, state, train) {
   state.lastLog = <span class="n">0</span>;
 }
 
-<span class="c">// 每帧调用</span>
 <span class="k">function</span> <span class="f">render</span>(ctx, state, train) {
   <span class="k">if</span> (!train.<span class="f">shouldRender</span>()) <span class="k">return</span>;
 
@@ -79,11 +80,9 @@
 }
 </code></pre>
 
-<div class="warn"><strong><code>render</code> 每帧每车都会跑。</strong>
-不要在里面做重活，也不要无节流地打日志 —— 一辆 8 编组的车一秒就是几百次调用。
-上面用 <code>state.lastLog</code> 限流到每秒一次。</div>
+<div class="note"><code>render</code> 会频繁执行。示例用 <code>state.lastLog</code> 记录上一次输出时间，将每个脚本实例的日志频率限制为每秒一次。</div>
 
-<h2>挂到车辆上</h2>
+<h2 id="绑定车辆">绑定车辆</h2>
 <p><code>mtr_custom_resources.json</code>：</p>
 <pre><code>{
   <span class="s">"custom_trains"</span>: {
@@ -98,17 +97,16 @@
 </code></pre>
 <p>两种声明方式的完整说明见<a href="declare.html">在资源包中声明</a>。</p>
 
-<h2>看到输出</h2>
+<h2 id="验证输出">验证输出</h2>
 <ol>
-<li>把资源包放进 <code>resourcepacks/</code> 并启用</li>
-<li>按 <code>F7</code> 重载 RTE 客户端资源（不必退出游戏）</li>
-<li>生成一辆该型号的车，看 <code>logs/latest.log</code></li>
+<li>将资源包放入 <code>resourcepacks/</code> 目录，在游戏中启用该资源包。</li>
+<li>按 <code>F7</code> 重新加载 RTE 客户端资源。</li>
+<li>生成对应车型的列车，检查 <code>logs/latest.log</code> 中是否出现车速记录。</li>
 </ol>
 <p><code>Resources.print()</code> 的输出带 <code>[Script]</code> 前缀。</p>
 
-<h2>改完立即生效</h2>
-<p>改了 <code>.js</code> 后按 <code>F7</code> 即可重载，无需重启游戏。
-脚本报错也在日志里，搜 <code>Error in RTE Resource Pack JavaScript</code>。</p>
+<h2 id="重载脚本">重载脚本</h2>
+<p>修改 <code>.js</code> 文件后，按 <code>F7</code> 即可重新加载，无需重启游戏。若脚本未按预期运行，请在日志中搜索 <code>Error in RTE Resource Pack JavaScript</code>，并参阅<a href="troubleshoot.html">排错与性能</a>。</p>
 <div class="pager"><a href="index.html">← 总览</a><a href="declare.html">在资源包中声明 →</a></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>
 </main>

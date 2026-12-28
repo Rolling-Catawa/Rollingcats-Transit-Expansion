@@ -12,7 +12,8 @@ public final class LegacyVisualDoorAdapter {
 
     public static final Box LEFT = new Box(-0.125, 0, 0, -0.0625, 0.0625, 0.0625);
     public static final Box RIGHT = new Box(0.0625, 0, 0, 0.125, 0.0625, 0.0625);
-    private static final java.util.Map<String, Boolean> MANAGED = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<ModelProperties, boolean[]> SIDES = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final java.util.Set<String> MANAGED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private LegacyVisualDoorAdapter() {
     }
@@ -58,21 +59,28 @@ public final class LegacyVisualDoorAdapter {
         if (!GangwayPolicy.isLegacyFormat(vehicleId)) {
             return false;
         }
-        final Boolean known = MANAGED.get(vehicleId);
-        if (known != null) {
-            return known;
-        }
         final boolean[] needed = neededSides(properties);
-        final boolean managed = needed[0] || needed[1];
-        MANAGED.put(vehicleId, managed);
-        return managed;
+        if (!needed[0] && !needed[1]) {
+            return false;
+        }
+        MANAGED.add(vehicleId);
+        return true;
     }
 
     public static boolean isManaged(String vehicleId) {
-        return Boolean.TRUE.equals(MANAGED.get(vehicleId));
+        return vehicleId != null && MANAGED.contains(vehicleId);
+    }
+
+    public static void reset() {
+        SIDES.clear();
+        MANAGED.clear();
     }
 
     private static boolean[] neededSides(ModelProperties properties) {
+        final boolean[] known = SIDES.get(properties);
+        if (known != null) {
+            return known;
+        }
         final boolean[] needed = {false, false};
         properties.iterateParts(part -> {
             if ((Object) part instanceof LegacyDoorMetadata metadata) {
@@ -80,6 +88,7 @@ public final class LegacyVisualDoorAdapter {
                 needed[1] |= "RIGHT".equals(metadata.rte$getLegacyDoorSide());
             }
         });
+        SIDES.put(properties, needed);
         return needed;
     }
 

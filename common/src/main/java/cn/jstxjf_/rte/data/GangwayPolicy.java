@@ -55,7 +55,9 @@ public final class GangwayPolicy {
         if (trainId == null || vehicle == null) {
             return;
         }
-        LEGACY_FORMAT.add(trainId.toLowerCase(Locale.ROOT));
+        if (LEGACY_FORMAT.add(trainId.toLowerCase(Locale.ROOT))) {
+            LEGACY_CACHE.clear();
+        }
         rte$recordConnectionId(trainId, vehicle);
         if (rte$declaresNoGangway(vehicle)) {
             NO_GANGWAY.add(trainId.toLowerCase(Locale.ROOT));
@@ -63,7 +65,9 @@ public final class GangwayPolicy {
         if (!declaresOwnGangway(vehicle)) {
             return;
         }
-        SELF_HANDLED.add(trainId.toLowerCase(Locale.ROOT));
+        if (SELF_HANDLED.add(trainId.toLowerCase(Locale.ROOT))) {
+            LOOKUP_CACHE.clear();
+        }
     }
 
     private static void rte$recordConnectionId(String trainId, JsonObject vehicle) {

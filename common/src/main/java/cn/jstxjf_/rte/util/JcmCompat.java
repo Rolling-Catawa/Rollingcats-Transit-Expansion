@@ -1,6 +1,8 @@
 package cn.jstxjf_.rte.util;
 
 import cn.jstxjf_.rte.RTE;
+import cn.jstxjf_.rte.data.GangwayPolicy;
+import cn.jstxjf_.rte.data.ScriptedCustomTrains;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -18,7 +20,6 @@ public final class JcmCompat {
 
     private static final String SCRIPTING_CLASS = "com.lx862.mtrscripting.mod.impl.mtr.MTRContentScripting";
 
-    private static Boolean jcmLoaded;
     private static Method getScriptManager;
     private static Method getInstanceManager;
     private static Method getInstances;
@@ -44,6 +45,11 @@ public final class JcmCompat {
     public static boolean shouldDisableRteJs() {
         return isJcmLoaded() && CompatArbiter.OWNER_OTHER.equals(
             CompatArbiter.ownerOf(CompatArbiter.Domain.SCRIPT_VEHICLE, CompatArbiter.MOD_JCM));
+    }
+
+    public static boolean rteOwnsLegacyScript(String vehicleId) {
+        return GangwayPolicy.isLegacyFormat(vehicleId) && !shouldDisableRteJs()
+            && ScriptedCustomTrains.getScript(vehicleId) != null;
     }
 
     public static boolean shouldAutoDedupe() {
@@ -119,11 +125,8 @@ public final class JcmCompat {
                 if (key == null) {
                     continue;
                 }
-                if (!rte$instanceIsHealthy(instanceEntry.getValue())) {
-                    continue;
-                }
                 final Object value = keyParts(key);
-                if (!(value instanceof Object[] parts) || parts.length < 2) {
+                if (!(value instanceof Object[] parts) || parts.length < 2 || !rte$instanceIsHealthy(instanceEntry.getValue())) {
                     continue;
                 }
                 if ("vehicle".equals(parts[0]) && parts[1] != null) {
@@ -148,8 +151,6 @@ public final class JcmCompat {
         try {
             Field field = KEY_FIELDS.get(type);
             if (field == null) {
-                // A mixed instance map or a subclass of UniqueKey must not invalidate
-                // ownership information for unrelated vehicles.
                 Class<?> owner = type;
                 while (owner != null) {
                     try {

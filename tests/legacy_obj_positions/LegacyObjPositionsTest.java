@@ -14,8 +14,6 @@ public final class LegacyObjPositionsTest {
         same("MTR 4.1 mirror lands where NTE puts it", nte(true, 480, -16, 3, 5), stored(true, LegacyObjPositions.ofSingleFlip(480, -16, true, false), 3, 5));
         same("MTR 4.1 plain lands where NTE puts it", nte(false, 160, -16, 3, 5), stored(false, LegacyObjPositions.ofSingleFlip(160, -16, false, false), 3, 5));
         check("MTR 4.1 mirrored part on a reversed car keeps the MTR conversion", LegacyObjPositions.ofSingleFlip(480, -16, true, true) == null);
-        // Non-zero longitudinal position on a middle-only body part. Before the
-        // 4.1 single-flip fix, an unchanged stored z landed on the opposite end.
         same("longitudinal middle-body offset survives the 4.1 transform",
             new double[]{3, 229}, stored(false, LegacyObjPositions.ofSingleFlip(0, 224, false, false), 3, 5));
         same("reversed position remains symmetric in 4.1",

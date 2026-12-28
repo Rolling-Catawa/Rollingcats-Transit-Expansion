@@ -12,6 +12,13 @@ public abstract class ImGuiScreenBase extends Screen implements ImGuiWorkspace.P
 
     protected final Screen parentScreen;
 
+    public static void flushWorldOverlay(GuiGraphics graphics) {
+        if (ImGuiNatives.ANDROID && net.minecraft.client.Minecraft.getInstance().options.hideGui) {
+            graphics.fill(0, 0, 0, 0, 0);
+        }
+        graphics.flush();
+    }
+
     protected ImGuiScreenBase(Component title, Screen parentScreen) {
         super(title);
         this.parentScreen = parentScreen;

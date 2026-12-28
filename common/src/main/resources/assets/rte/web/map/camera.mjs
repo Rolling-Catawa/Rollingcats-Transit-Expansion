@@ -86,3 +86,21 @@ export function paddedBox(box, fraction) {
     const padZ = (box[3] - box[1]) * fraction;
     return [box[0] - padX, box[1] - padZ, box[2] + padX, box[3] + padZ];
 }
+
+export function fitCamera(cam, box, rect, margin = 1.15) {
+    const width = Math.max(1, rect.width);
+    const height = Math.max(1, rect.height);
+    const visibleWidth = Math.max(1, width - (rect.insetLeft ?? 0) - (rect.insetRight ?? 0));
+    const visibleHeight = Math.max(1, height - (rect.insetTop ?? 0) - (rect.insetBottom ?? 0));
+    const spanX = Math.max(1, box[2] - box[0]);
+    const spanZ = Math.max(1, box[3] - box[1]);
+    const bpp = clamp(Math.max(spanX / visibleWidth, spanZ / visibleHeight) * margin);
+    const worldX = (box[0] + box[2]) / 2;
+    const worldZ = (box[1] + box[3]) / 2;
+    const screenX = (rect.insetLeft ?? 0) + visibleWidth / 2;
+    const screenY = (rect.insetTop ?? 0) + visibleHeight / 2;
+    cam.blocksPerPixel = bpp;
+    cam.centerX = worldX - (screenX - width / 2) * bpp;
+    cam.centerZ = worldZ - (screenY - height / 2) * bpp;
+    return cam;
+}

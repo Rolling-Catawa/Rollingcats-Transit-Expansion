@@ -1,6 +1,20 @@
-import {button} from './components.mjs';
+import {button, iconButton} from './components.mjs';
 
-export {button, select, toggle, slider, numberInput, searchField, textField, confirmDialog} from './components.mjs';
+export {button, iconButton, select, toggle, slider, numberInput, searchField, textField, confirmDialog} from './components.mjs';
+export {icon} from './components.mjs';
+
+export function activate(node, handler) {
+    node.setAttribute('role', 'button');
+    node.tabIndex = 0;
+    node.addEventListener('click', handler);
+    node.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            handler(event);
+        }
+    });
+    return node;
+}
 
 export function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -42,22 +56,50 @@ export function detailRows(title, rows) {
     return box;
 }
 
-export function modal(title, onClose) {
+export function modal(title, onClose, closeLabel = 'Close') {
+    const previous = typeof document !== 'undefined' ? document.activeElement : null;
     const backdrop = element('div', undefined, 'modal-backdrop');
     const box = element('div', undefined, 'modal');
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-label', title);
+    box.tabIndex = -1;
     const header = element('div', undefined, 'modal-header');
-    header.append(element('h2', title), button('×', () => close(), 'icon'));
+    header.append(element('h2', title), iconButton('close', closeLabel, () => close(), 'modal-close'));
     const body = element('div', undefined, 'modal-body');
     box.append(header, body);
     backdrop.append(box);
     let closed = false;
+    const focusables = () => {
+        try {
+            return [...box.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+        } catch (e) {
+            return [];
+        }
+    };
     const onKeyDown = event => {
         if (event.key === 'Escape') {
             event.preventDefault();
+            event.stopPropagation();
             close();
+            return;
+        }
+        if (event.key === 'Tab') {
+            const items = focusables();
+            if (!items.length) {
+                event.preventDefault();
+                box.focus?.();
+                return;
+            }
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus?.();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus?.();
+            }
         }
     };
     backdrop.addEventListener('click', event => {
@@ -67,6 +109,7 @@ export function modal(title, onClose) {
     });
     document.addEventListener('keydown', onKeyDown);
     document.body.append(backdrop);
+    box.focus?.();
     function close() {
         if (closed) {
             return;
@@ -75,6 +118,7 @@ export function modal(title, onClose) {
         document.removeEventListener('keydown', onKeyDown);
         backdrop.remove();
         onClose?.();
+        previous?.focus?.();
     }
     return {body, close};
 }
@@ -109,4 +153,10 @@ export function formatDuration(milliseconds) {
 export function formatClock(time) {
     const date = new Date(time);
     return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
+}
+
+export function formatDateTime(time) {
+    const date = new Date(time);
+    const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return `${day} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }

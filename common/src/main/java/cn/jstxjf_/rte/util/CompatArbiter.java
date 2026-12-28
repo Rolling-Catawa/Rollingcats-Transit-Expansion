@@ -50,8 +50,6 @@ public final class CompatArbiter {
 
     public static boolean isModLoaded(String modId) {
         if (MOD_JCM.equals(modId)) {
-            // Older distributions use these alternate mod ids. Use the same identity
-            // for the settings prompt and the script bridge.
             return isExactModLoaded(MOD_JCM) || isExactModLoaded("joban") || isExactModLoaded("jcm");
         }
         return isExactModLoaded(modId);
@@ -69,8 +67,7 @@ public final class CompatArbiter {
                 LOADED.put(modId, present);
                 return present;
             }
-        } catch (Throwable ignored) {
-            // A loader not ready yet is not proof of absence. Retry on later access.
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
         }
         return false;
     }

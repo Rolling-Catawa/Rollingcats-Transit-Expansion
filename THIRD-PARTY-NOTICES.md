@@ -77,7 +77,8 @@ Included as a nested jar (jar-in-jar). Licensed under the MIT License.
 Copyright (c) 2020 Aleksandr Popov.
 Source: https://github.com/SpaiR/imgui-java
 
-`rte/natives/android-arm64/libimgui-java64.so` is built by
+`rte/natives/android-arm64/libimgui-java64.so` and
+`rte/natives/android-x86_64/libimgui-java64.so` are built by
 `scripts/build_imgui_android.py` from imgui-java 1.86.12 and the sources it
 pins, all licensed under the MIT License: Dear ImGui (docking branch,
 Copyright (c) 2014-2021 Omar Cornut), imgui_club (Copyright (c) 2017-2019

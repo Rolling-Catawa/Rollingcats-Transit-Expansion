@@ -16,7 +16,7 @@ public final class ImGuiNatives {
     public static final String LIBRARY_PATH_PROPERTY = "imgui.library.path";
     public static final String LIBRARY_FILE = "libimgui-java64.so";
 
-    private static final String ANDROID_ARM64_RESOURCE = "/rte/natives/android-arm64/" + LIBRARY_FILE;
+    static final boolean ANDROID = isAndroid(System.getenv(), path -> Files.exists(Path.of(path)));
 
     private ImGuiNatives() {
     }
@@ -25,8 +25,11 @@ public final class ImGuiNatives {
         if (!android || osName == null || osArch == null || !osName.toLowerCase(Locale.ROOT).contains("linux")) {
             return null;
         }
-        final String arch = osArch.toLowerCase(Locale.ROOT);
-        return arch.equals("aarch64") || arch.equals("arm64") ? ANDROID_ARM64_RESOURCE : null;
+        return switch (osArch.toLowerCase(Locale.ROOT)) {
+            case "aarch64", "arm64" -> "/rte/natives/android-arm64/" + LIBRARY_FILE;
+            case "x86_64", "amd64" -> "/rte/natives/android-x86_64/" + LIBRARY_FILE;
+            default -> null;
+        };
     }
 
     public static boolean isAndroid(Map<String, String> environment, Predicate<String> fileExists) {
@@ -45,8 +48,7 @@ public final class ImGuiNatives {
         if (System.getProperty(LIBRARY_PATH_PROPERTY) != null) {
             return null;
         }
-        final boolean android = isAndroid(System.getenv(), path -> Files.exists(Path.of(path)));
-        final String resource = bundledResource(System.getProperty("os.name"), System.getProperty("os.arch"), android);
+        final String resource = bundledResource(System.getProperty("os.name"), System.getProperty("os.arch"), ANDROID);
         if (resource == null) {
             return null;
         }

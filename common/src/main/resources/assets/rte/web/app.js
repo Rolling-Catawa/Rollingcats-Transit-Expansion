@@ -1,4 +1,4 @@
-import {createCamera, zoomAt, panBy, viewportBox, requestBox, lodFor, screenToWorld, easeZoomFactor, paddedBox, pinchFactor, centerOn, MIN_BLOCKS_PER_PIXEL, MAX_BLOCKS_PER_PIXEL} from './map/camera.mjs';
+import {createCamera, zoomAt, panBy, viewportBox, requestBox, lodFor, screenToWorld, easeZoomFactor, paddedBox, pinchFactor, centerOn, fitCamera, MIN_BLOCKS_PER_PIXEL, MAX_BLOCKS_PER_PIXEL} from './map/camera.mjs';
 import {createRenderer, displayName} from './map/renderer.mjs';
 import {loadInfo, loadAreas, loadRails} from './map/data.mjs';
 import {nearestRail, pointInArea, polylineLength} from './map/hit.mjs';
@@ -11,13 +11,13 @@ import {parseHash, formatHash} from './map/urlstate.mjs';
 import {decodeStatus, statusKey, badges} from './map/status.mjs';
 import {pathLength} from './map/diagram.mjs';
 import {fetchSession, login, logout, fetchDispatchState, search, fetchPlayers, fetchHistory, fetchSwitches} from './map/api.mjs';
-import {element, button, labelled, detailRows, modal, toast, formatClock, select as selectField, toggle, slider, searchField, textField} from './ui/dom.mjs';
+import {element, button, icon, iconButton, activate, labelled, detailRows, modal, toast, formatDateTime, formatClock, select as selectField, toggle, slider, searchField, textField} from './ui/dom.mjs';
 import {createDispatcher} from './ui/dispatch.mjs';
 import {openDiagram} from './ui/diagram-view.mjs';
-import {createTripPlanner, PREVIEW_COLOR} from './ui/trip.mjs';
+import {createTripPlanner} from './ui/trip.mjs';
 import {createConsole} from './ui/console.mjs';
 import {viewBox, lodForDistance} from './map/scene3d.mjs';
-import {currentPreference, cycleTheme, onThemeChange} from './theme.mjs';
+import {currentPreference, cycleTheme, onThemeChange, themePalette} from './theme.mjs';
 
 const RAIL_LOAD_DELAY_MS = 60;
 const ZOOM_EASE_MS = 70;
@@ -36,16 +36,11 @@ const SWITCH_ARROW = 8;
 const FOLLOW_REFRESH_MS = 1000;
 const HASH_DELAY_MS = 400;
 const SEARCH_DELAY_MS = 200;
-const BLOCKED_COLOR = '#E53935';
-const SECTION_LIMIT_COLOR = '#FB8C00';
-const MEASURE_COLOR = '#80DEEA';
-const PLAYER_COLOR = '#4FC3F7';
-const SWITCH_COLOR = '#FFD54F';
-const BADGE_COLOR = '#FFD54F';
 const VIEW3D_DATA_DELAY_MS = 250;
 const VIEW3D_MIN_DISTANCE = 150;
 const VIEW3D_MAX_DISTANCE = 15000;
 const VIEW3D_START_FACTOR = 1.1;
+const HTML_LANG = {zh_cn: 'zh-CN', zh_hk: 'zh-HK', zh_tw: 'zh-TW', en_us: 'en'};
 
 const mapCanvas = document.getElementById('map');
 const overlayCanvas = document.getElementById('overlay');
@@ -69,6 +64,7 @@ async function loadStrings() {
         try {
             const response = await fetch(`i18n/${lang}.json`);
             if (response.ok) {
+                view.langTag = lang;
                 return await response.json();
             }
         } catch (e) {
@@ -80,6 +76,12 @@ async function loadStrings() {
 
 function t(key) {
     return view.strings[key] ?? key;
+}
+
+function railTypeLabel(type) {
+    const key = `railType.${type}`;
+    const text = t(key);
+    return text === key ? t('railType.other') : text;
 }
 
 function resize() {
@@ -218,15 +220,16 @@ function stepFollow(now) {
 
 function markers() {
     const result = [];
+    const palette = themePalette();
     for (const train of view.trains) {
         const text = badges(decodeStatus(train.status));
         if (text && train.cars.length > 0) {
-            result.push({kind: 'label', x: train.cars[0].x, z: train.cars[0].z, text, color: BADGE_COLOR});
+            result.push({kind: 'label', x: train.cars[0].x, z: train.cars[0].z, text, color: palette.badge});
         }
     }
     if (view.showPlayers) {
         for (const player of view.players) {
-            result.push({kind: 'dot', x: player.x, z: player.z, text: player.name, color: PLAYER_COLOR});
+            result.push({kind: 'dot', x: player.x, z: player.z, text: player.name, color: palette.player});
         }
     }
     for (const junction of view.switches) {
@@ -234,14 +237,14 @@ function markers() {
         const z = junction.z + 0.5;
         const dx = junction.d[junction.s * 2] ?? 0;
         const dz = junction.d[junction.s * 2 + 1] ?? 0;
-        result.push({kind: 'path', points: [[x, z], [x + dx * SWITCH_ARROW, z + dz * SWITCH_ARROW]], color: SWITCH_COLOR});
-        result.push({kind: 'dot', x, z, text: '', color: SWITCH_COLOR});
+        result.push({kind: 'path', points: [[x, z], [x + dx * SWITCH_ARROW, z + dz * SWITCH_ARROW]], color: palette.switcher});
+        result.push({kind: 'dot', x, z, text: '', color: palette.switcher});
     }
     result.push(...(tripPlanner?.markers() ?? []));
     if (view.measure && view.measure.points.length > 0) {
-        result.push({kind: 'path', points: view.measure.points, color: MEASURE_COLOR});
+        result.push({kind: 'path', points: view.measure.points, color: palette.measure});
         const last = view.measure.points[view.measure.points.length - 1];
-        result.push({kind: 'label', x: last[0], z: last[1], text: `${pathLength(view.measure.points).toFixed(1)} m`, color: MEASURE_COLOR});
+        result.push({kind: 'label', x: last[0], z: last[1], text: `${pathLength(view.measure.points).toFixed(1)} m`, color: palette.measure});
     }
     return result;
 }
@@ -260,6 +263,7 @@ function frameLoop(now) {
         } else {
             updateTiles();
             stepFollow(now);
+            updateScaleBar();
             renderer.setTrains(view.trains);
             renderer.setMarkers(markers());
             renderer.draw(camera);
@@ -285,13 +289,24 @@ async function toggle3d() {
         leave3d();
         return;
     }
+    view.view3dButton.disabled = true;
     let module;
     try {
         module = await import('./map/view3d.mjs');
     } catch (e) {
+        view.view3dButton.disabled = false;
         toast(t('view3dUnavailable'), true);
         return;
     }
+    view.view3dButton.disabled = false;
+    if (view.mode3d) {
+        return;
+    }
+    if (view.measure) {
+        toggleMeasure();
+    }
+    tripPlanner?.stopPicking();
+    hideTooltip();
     const distance = Math.min(VIEW3D_MAX_DISTANCE, Math.max(VIEW3D_MIN_DISTANCE, camera.blocksPerPixel * mapCanvas.clientHeight * VIEW3D_START_FACTOR));
     view3dCanvas.style.display = 'block';
     mapCanvas.style.display = 'none';
@@ -316,8 +331,18 @@ async function toggle3d() {
     if (view.areas) {
         api.setAreas(view.areas);
     }
+    view.measureButton.disabled = true;
+    view.measureButton.title = t('measure2dOnly');
+    if (view.terrainRow) {
+        view.terrainRow.hidden = true;
+    }
+    if (view.playersRow) {
+        view.playersRow.hidden = true;
+    }
+    document.body.classList.add('mode-3d');
     view.view3dButton.textContent = t('view2d');
     view.view3dButton.classList.add('active');
+    sync3dSelection();
     refresh3dData();
 }
 
@@ -330,6 +355,15 @@ function leave3d() {
     view3dCanvas.style.display = 'none';
     mapCanvas.style.display = '';
     overlayCanvas.style.display = '';
+    document.body.classList.remove('mode-3d');
+    view.measureButton.disabled = false;
+    view.measureButton.title = '';
+    if (view.terrainRow) {
+        view.terrainRow.hidden = false;
+    }
+    if (view.playersRow) {
+        view.playersRow.hidden = false;
+    }
     resize();
     camera.centerX = target.x;
     camera.centerZ = target.z;
@@ -367,7 +401,7 @@ async function refresh3dData() {
             mode.api.setRails(rails, view.colorMode);
         }
     } catch (e) {
-        setStatus(t('loadFailed'));
+        setStatus(t('loadFailed'), true);
     }
 }
 
@@ -434,7 +468,7 @@ async function refreshRails() {
             renderer.setRails(rails);
         }
     } catch (e) {
-        setStatus(t('loadFailed'));
+        setStatus(t('loadFailed'), true);
     }
 }
 
@@ -455,31 +489,252 @@ async function refreshAreas(fit) {
         buildFilterOptions();
         renderPanel();
     } catch (e) {
-        setStatus(t('loadFailed'));
+        setStatus(t('loadFailed'), true);
     }
 }
 
+function mapInsets() {
+    const width = mapCanvas.clientWidth;
+    const height = mapCanvas.clientHeight;
+    const empty = {left: 0, top: 0, right: 0, bottom: 0};
+    if (view.embed) {
+        return empty;
+    }
+    if (panel.classList.contains('collapsed')) {
+        return window.innerWidth <= 600 ? {left: 0, top: 0, right: 0, bottom: 64} : empty;
+    }
+    const rect = panel.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) {
+        return empty;
+    }
+    if (window.innerWidth <= 600) {
+        return {left: 0, top: 0, right: 0, bottom: Math.min(height * 0.5, Math.max(0, height - rect.top + 8))};
+    }
+    return {left: Math.min(width * 0.6, Math.max(0, rect.right + 8)), top: 0, right: 0, bottom: 0};
+}
+
 function fitToAreas() {
-    const areas = [...view.areas.stations, ...view.areas.depots];
+    const areas = [...(view.areas?.stations ?? []), ...(view.areas?.depots ?? [])];
     if (areas.length === 0) {
         return;
     }
+    view.follow = null;
     const minX = Math.min(...areas.map(area => area.minX));
     const minZ = Math.min(...areas.map(area => area.minZ));
     const maxX = Math.max(...areas.map(area => area.maxX));
     const maxZ = Math.max(...areas.map(area => area.maxZ));
-    camera.centerX = (minX + maxX) / 2;
-    camera.centerZ = (minZ + maxZ) / 2;
-    const span = Math.max((maxX - minX) / mapCanvas.clientWidth, (maxZ - minZ) / mapCanvas.clientHeight) * 1.2;
-    camera.blocksPerPixel = 1;
-    zoomAt(camera, mapCanvas.clientWidth / 2, mapCanvas.clientHeight / 2, 1 / Math.max(span, 1 / 32), mapCanvas.clientWidth, mapCanvas.clientHeight);
+    const insets = mapInsets();
+    view.zoomTarget = null;
+    fitCamera(camera, [minX, minZ, maxX + 1, maxZ + 1], {
+        width: mapCanvas.clientWidth,
+        height: mapCanvas.clientHeight,
+        insetLeft: insets.left,
+        insetTop: insets.top,
+        insetRight: insets.right,
+        insetBottom: insets.bottom
+    });
+    scheduleRails();
 }
 
-function setStatus(text) {
+function renderLegend() {
+    if (!view.legendEl) {
+        return;
+    }
+    const legend = view.legendEl;
+    legend.replaceChildren();
+    legend.append(element('div', t('legend'), 'map-legend-title'));
+    const items = element('div', undefined, 'map-legend-items');
+    const palette = themePalette();
+    const addItem = (color, label, extraClass = '') => {
+        const row = element('div', undefined, 'map-legend-item');
+        const swatch = element('span', undefined, `map-legend-swatch${extraClass ? ` ${extraClass}` : ''}`);
+        if (color) {
+            swatch.style.background = color;
+        }
+        row.append(swatch, element('span', label));
+        items.append(row);
+    };
+    if (view.colorMode === 'type') {
+        addItem(palette.railTypes.PLATFORM, t('legendPlatform'));
+        addItem(palette.railTypes.SIDING, t('legendSiding'));
+        addItem(palette.railTypes.TURN_BACK, t('legendTurnBack'));
+        addItem(palette.defaultRail, t('legendRail'));
+    } else if (view.colorMode === 'speed') {
+        addItem(palette.railSpeed.low, t('legendSpeedLow'));
+        addItem(palette.railSpeed.mid, t('legendSpeedMid'));
+        addItem(palette.railSpeed.high, t('legendSpeedHigh'));
+        addItem(palette.railSpeed.max, t('legendSpeedMax'));
+    } else {
+        addItem(null, t('legendRoute'), 'route');
+    }
+    legend.append(items);
+    const scale = element('div', undefined, 'map-scale');
+    const bar = element('span', undefined, 'map-scale-bar');
+    const label = element('span', undefined, 'map-scale-label');
+    scale.append(bar, label);
+    legend.append(scale);
+    view.scaleBar = {bar, label};
+    view.lastScaleBpp = null;
+    updateScaleBar();
+}
+
+function updateScaleBar() {
+    if (!view.scaleBar) {
+        return;
+    }
+    const bpp = camera.blocksPerPixel;
+    if (view.lastScaleBpp === bpp) {
+        return;
+    }
+    view.lastScaleBpp = bpp;
+    const target = 80 * bpp;
+    const power = Math.pow(10, Math.floor(Math.log10(Math.max(1e-6, target))));
+    const steps = [1, 2, 5, 10].map(multiplier => multiplier * power).filter(value => value <= target);
+    const nice = steps.length ? steps[steps.length - 1] : power;
+    view.scaleBar.bar.style.width = `${Math.max(20, Math.round(nice / bpp))}px`;
+    view.scaleBar.label.textContent = `${nice >= 1 ? Math.round(nice) : Number(nice.toPrecision(2))} m`;
+}
+
+function buildMapUi() {
+    const legend = element('div', undefined, 'map-legend');
+    legend.id = 'map-legend';
+    view.legendEl = legend;
+    const controls = element('div', undefined, 'map-controls');
+    const zoomIn = iconButton('plus', t('zoomIn'), () => zoomBy(0.7), 'map-control');
+    const zoomOut = iconButton('minus', t('zoomOut'), () => zoomBy(1.4), 'map-control');
+    const reset = iconButton('fit', t('resetView'), () => fitToAreas(), 'map-control');
+    controls.append(zoomIn, zoomOut, reset);
+    const tooltip = element('div');
+    tooltip.id = 'map-tooltip';
+    tooltip.hidden = true;
+    view.tooltip = tooltip;
+    document.body.append(legend, controls, tooltip);
+    renderLegend();
+}
+
+function zoomBy(factor) {
+    if (view.mode3d) {
+        return;
+    }
+    const base = view.zoomTarget ? view.zoomTarget.blocksPerPixel : camera.blocksPerPixel;
+    const blocksPerPixel = Math.min(MAX_BLOCKS_PER_PIXEL, Math.max(MIN_BLOCKS_PER_PIXEL, base * factor));
+    const insets = mapInsets();
+    const sx = insets.left + (mapCanvas.clientWidth - insets.left - insets.right) / 2;
+    const sy = insets.top + (mapCanvas.clientHeight - insets.top - insets.bottom) / 2;
+    view.zoomTarget = {blocksPerPixel, sx, sy};
+    view.follow = null;
+    scheduleRails();
+}
+
+function hideTooltip() {
+    if (view.hoverTimer) {
+        clearTimeout(view.hoverTimer);
+        view.hoverTimer = 0;
+    }
+    if (view.tooltip) {
+        view.tooltip.hidden = true;
+    }
+}
+
+function tooltipInfoAt(x, z) {
+    const radius = HIT_PIXELS * camera.blocksPerPixel;
+    if (view.session.canDispatch && !view.replay) {
+        const junction = switchAt(x, z, radius);
+        if (junction) {
+            return t('action.throw_switch');
+        }
+    }
+    const train = trainAt(view.trains, x, z, radius);
+    if (train) {
+        const name = train.name ? displayName(train.name) : train.id;
+        return `${name} · ${t(statusKey(decodeStatus(train.status), train.speed))} · ${train.speed.toFixed(1)} km/h`;
+    }
+    const rail = nearestRail(view.rails, x, z, radius);
+    if (rail) {
+        return `${railTypeLabel(rail.type)} · ${rail.speed} km/h`;
+    }
+    const station = view.areas?.stations.find(area => pointInArea(area, x, z));
+    if (station) {
+        return displayName(station.name);
+    }
+    const depot = view.areas?.depots.find(area => pointInArea(area, x, z));
+    return depot ? displayName(depot.name) : '';
+}
+
+function updateHover(event) {
+    if (!view.tooltip) {
+        return;
+    }
+    if (view.measure || tripPlanner?.picking()) {
+        hideTooltip();
+        mapCanvas.style.cursor = view.measure ? 'crosshair' : '';
+        return;
+    }
+    const now = performance.now();
+    if (view.lastHoverAt && now - view.lastHoverAt < 40) {
+        clearTimeout(view.hoverTimer);
+        const sample = {clientX: event.clientX, clientY: event.clientY, offsetX: event.offsetX, offsetY: event.offsetY};
+        view.hoverTimer = setTimeout(() => {
+            view.hoverTimer = 0;
+            updateHover(sample);
+        }, 40);
+        return;
+    }
+    view.lastHoverAt = now;
+    if (view.hoverTimer) {
+        clearTimeout(view.hoverTimer);
+        view.hoverTimer = 0;
+    }
+    const [x, z] = screenToWorld(camera, event.offsetX, event.offsetY, mapCanvas.clientWidth, mapCanvas.clientHeight);
+    const text = tooltipInfoAt(x, z);
+    if (!text) {
+        hideTooltip();
+        mapCanvas.style.cursor = '';
+        return;
+    }
+    view.tooltip.textContent = text;
+    view.tooltip.hidden = false;
+    const width = view.tooltip.offsetWidth || 0;
+    const height = view.tooltip.offsetHeight || 0;
+    view.tooltip.style.left = `${Math.max(4, Math.min(event.clientX + 14, window.innerWidth - width - 8))}px`;
+    view.tooltip.style.top = `${Math.max(4, Math.min(event.clientY + 16, window.innerHeight - height - 8))}px`;
+    mapCanvas.style.cursor = 'pointer';
+}
+
+function saveCanvas(canvas, filename) {
+    canvas.toBlob(blob => {
+        if (!blob) {
+            toast(t('exportFailed'), true);
+            return;
+        }
+        const link = element('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    }, 'image/png');
+}
+
+function sync3dSelection() {
+    if (!view.mode3d) {
+        return;
+    }
+    const selection = view.selection;
+    view.mode3d.api.setSelected(selection?.kind === 'station' || selection?.kind === 'depot' ? selection.id : null);
+}
+
+function setStatus(text, isError = false) {
     const status = panel.querySelector('.status');
     if (status) {
         status.textContent = text;
+        status.classList.toggle('error', Boolean(isError));
     }
+}
+
+function showFatal(message) {
+    const box = element('div', undefined, 'panel-message');
+    box.append(element('h1', t('title')), element('p', message), button(t('retry'), () => location.reload()));
+    panel.replaceChildren(box);
 }
 
 function scheduleHash() {
@@ -504,13 +759,14 @@ let unsubscribeThemeToggle = () => {};
 
 function themeToggleButton() {
     unsubscribeThemeToggle();
-    const icons = {auto: '\u25D0\uFE0E', light: '\u2600\uFE0E', dark: '\u263E\uFE0E'};
     const labels = {auto: 'themeAuto', light: 'themeLight', dark: 'themeDark'};
     const next = {auto: 'light', light: 'dark', dark: 'auto'};
+    const glyph = icon('theme-auto');
     const node = button('', cycleTheme, 'icon theme-toggle');
+    node.append(glyph);
     const sync = () => {
         const mode = currentPreference();
-        node.textContent = icons[mode];
+        glyph.className = `ui-icon icon-theme-${mode}`;
         const label = t('themeToggleTitle')
             .replace('%s', t(labels[mode]))
             .replace('%s', t(labels[next[mode]]));
@@ -526,7 +782,17 @@ function buildControls() {
     panel.replaceChildren();
     const header = element('div', undefined, 'panel-header');
     const headerActions = element('div', undefined, 'panel-actions');
-    headerActions.append(themeToggleButton(), button('☰', () => panel.classList.toggle('collapsed'), 'icon collapse'));
+    const collapse = iconButton('menu', t('collapsePanel'), () => {
+        const collapsed = panel.classList.toggle('collapsed');
+        const label = t(collapsed ? 'expandPanel' : 'collapsePanel');
+        collapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        collapse.setAttribute('aria-label', label);
+        collapse.title = label;
+    }, 'collapse');
+    collapse.setAttribute('aria-expanded', 'true');
+    collapse.setAttribute('aria-label', t('collapsePanel'));
+    collapse.title = t('collapsePanel');
+    headerActions.append(themeToggleButton(), collapse);
     header.append(element('h1', t('title')), headerActions);
     panel.append(header);
     view.account = element('div', undefined, 'account');
@@ -539,6 +805,7 @@ function buildControls() {
     const searchInput = searchField({
         placeholder: t('searchPlaceholder'),
         ariaLabel: t('searchPlaceholder'),
+        clearLabel: t('clear'),
         onInput: value => {
             clearTimeout(searchTimer);
             searchTimer = setTimeout(() => runSearch(value, results), SEARCH_DELAY_MS);
@@ -569,6 +836,7 @@ function buildControls() {
             view.colorMode = value;
             renderer.setColorMode(view.colorMode);
             view.mode3d?.api.setRails(view.rails, view.colorMode);
+            renderLegend();
         },
     });
     controls.append(labelled(t('colorMode'), colorSelect));
@@ -584,15 +852,17 @@ function buildControls() {
     controls.append(labelled(t('trainFilter'), view.filterSelect));
 
     if (view.info.features?.terrain) {
-        controls.append(labelled(t('terrain'), toggle(view.terrain, value => {
+        view.terrainRow = labelled(t('terrain'), toggle(view.terrain, value => {
             view.terrain = value;
-        }, t('terrain'))));
+        }, t('terrain')));
+        controls.append(view.terrainRow);
     }
     if (view.info.features?.players) {
-        controls.append(labelled(t('showPlayers'), toggle(view.showPlayers, value => {
+        view.playersRow = labelled(t('showPlayers'), toggle(view.showPlayers, value => {
             view.showPlayers = value;
             refreshPlayers();
-        }, t('showPlayers'))));
+        }, t('showPlayers')));
+        controls.append(view.playersRow);
     }
     panel.append(controls);
 
@@ -612,6 +882,23 @@ function buildControls() {
     view.view3dButton.classList.toggle('active', Boolean(view.mode3d));
     tools.append(view.measureButton, view.replayButton, view.diagramButton, view.view3dButton);
     panel.append(tools);
+    view.measureBar = element('div', undefined, 'measure-bar');
+    view.measureBar.hidden = true;
+    view.measureBar.append(
+        button(t('measureUndo'), () => {
+            if (view.measure) {
+                view.measure.points.pop();
+                updateMeasureStatus();
+            }
+        }),
+        button(t('measureClear'), () => {
+            if (view.measure) {
+                view.measure.points = [];
+                updateMeasureStatus();
+            }
+        })
+    );
+    panel.append(view.measureBar);
     view.content = element('div');
     panel.append(view.content);
     renderAccount();
@@ -638,7 +925,12 @@ function renderAccount() {
         const role = view.session.canDispatch ? t('roleDispatcher') : t('roleViewer');
         view.account.append(element('span', `${view.session.name} · ${role}`));
         if (view.session.canDispatch) {
-            view.account.append(button(t('dispatchPanel'), () => dispatchConsole?.toggle(), 'console-button'));
+            const dispatchButton = button(t('dispatchPanel'), () => dispatchConsole?.toggle(), 'console-button');
+            if (view.replay) {
+                dispatchButton.disabled = true;
+                dispatchButton.title = t('replayNoDispatch');
+            }
+            view.account.append(dispatchButton);
         }
         view.account.append(button(t('logout'), doLogout, 'link'));
     } else {
@@ -647,7 +939,7 @@ function renderAccount() {
 }
 
 function openLogin() {
-    const dialog = modal(t('login'));
+    const dialog = modal(t('login'), undefined, t('close'));
     dialog.body.append(element('p', t('loginHelp')));
     const input = textField({placeholder: 'XXXX-XXXX', maxLength: 12, autocomplete: 'one-time-code', ariaLabel: t('login')});
     const message = element('p', '', 'error-text');
@@ -683,7 +975,6 @@ async function applySession(session) {
     view.session = session;
     renderAccount();
     view.dispatch = null;
-    view.dispatchOverrides = new Map();
     tripPlanner?.cancel();
     applyOverrides();
     if (!session.canDispatch) {
@@ -710,14 +1001,6 @@ async function refreshDispatch() {
         }
         const previous = view.dispatch;
         view.dispatch = response.data;
-        const overrides = new Map();
-        for (const rail of Object.keys(view.dispatch.sectionLimits)) {
-            overrides.set(rail, SECTION_LIMIT_COLOR);
-        }
-        for (const rail of Object.keys(view.dispatch.blocked)) {
-            overrides.set(rail, BLOCKED_COLOR);
-        }
-        view.dispatchOverrides = overrides;
         applyOverrides();
         dispatchConsole?.render();
         if (!previous || previous.version !== view.dispatch.version || previous.alerts.length !== view.dispatch.alerts.length
@@ -725,14 +1008,21 @@ async function refreshDispatch() {
             renderPanel();
         }
     } catch (e) {
-        setStatus(t('loadFailed'));
+        setStatus(t('loadFailed'), true);
     }
 }
 
 function applyOverrides() {
-    const merged = new Map(view.dispatchOverrides ?? []);
+    const palette = themePalette();
+    const merged = new Map();
+    for (const rail of Object.keys(view.dispatch?.sectionLimits ?? {})) {
+        merged.set(rail, palette.sectionLimit);
+    }
+    for (const rail of Object.keys(view.dispatch?.blocked ?? {})) {
+        merged.set(rail, palette.blocked);
+    }
     for (const rail of tripPlanner?.previewRails() ?? []) {
-        merged.set(rail, PREVIEW_COLOR);
+        merged.set(rail, palette.preview);
     }
     renderer?.setRailOverrides(merged);
 }
@@ -790,7 +1080,7 @@ async function runSearch(query, results) {
         const swatch = element('span', undefined, 'swatch');
         swatch.style.background = cssColor(hit.color ?? 0);
         item.append(swatch, element('span', hit.kind === 'coordinate' ? hit.name : displayName(hit.name)), element('span', t(`kind.${hit.kind}`), 'muted'));
-        item.addEventListener('click', () => {
+        activate(item, () => {
             results.replaceChildren();
             if (hit.kind === 'route') {
                 view.routeId = hit.id;
@@ -836,6 +1126,7 @@ function renderPanel() {
     if (!view.content) {
         return;
     }
+    sync3dSelection();
     view.content.replaceChildren();
     const detail = buildDetail();
     if (detail) {
@@ -850,7 +1141,7 @@ function renderPanel() {
             swatch.style.background = cssColor(route.color);
             item.append(swatch, element('span', displayName(route.name)));
             item.classList.toggle('active', route.id === view.routeId);
-            item.addEventListener('click', () => {
+            activate(item, () => {
                 view.routeId = view.routeId === route.id ? null : route.id;
                 renderer.setRoute(view.routeId);
                 renderPanel();
@@ -912,7 +1203,7 @@ function buildDetail() {
         }
         selection.last = data;
         const rows = [
-            [t('type'), data.type],
+            [t('type'), railTypeLabel(data.type)],
             [t('speed'), `${data.speed} km/h`],
             [t('oneWay'), data.oneWay ? t('yes') : t('no')],
             [t('length'), `${polylineLength(data.p).toFixed(1)} m`]
@@ -924,7 +1215,7 @@ function buildDetail() {
             rows.push([t('blockedSection'), t('yes')]);
         }
         const box = detailRows(t('rail'), rows);
-        if (view.session.canDispatch) {
+        if (view.session.canDispatch && !view.replay) {
             box.append(dispatcher.railActions(data, view.dispatch));
         }
         return box;
@@ -938,8 +1229,8 @@ function buildDetail() {
         const routes = view.areas.routes.filter(route => !route.hidden && route.platformIds.some(id => view.areas.platforms.some(platform => platform.id === id && platform.areaId === area.id)));
         return detailRows(displayName(area.name), [
             [t('kind'), t('station')],
-            [t('routesHere'), routes.map(route => displayName(route.name)).join('、') || '-'],
-            [t('bounds'), `${area.minX}, ${area.minZ} → ${area.maxX}, ${area.maxZ}`]
+            [t('routesHere'), routes.map(route => displayName(route.name)).join(t('listSeparator')) || '-'],
+            [t('bounds'), `(${area.minX}, ${area.minZ}) → (${area.maxX}, ${area.maxZ})`]
         ]);
     }
     const trainCount = view.dispatch?.trains?.filter(train => train.depot === area.id).length;
@@ -948,10 +1239,10 @@ function buildDetail() {
         [t('kind'), t('depot')],
         [t('sidingCount'), view.areas.sidings.filter(siding => siding.areaId === area.id).length],
         ...(trainCount === undefined ? [] : [[t('trainCount'), trainCount]]),
-        ...(generation ? [[t('generation'), `${t(`generation.${generation.status}`)}${generation.generatedAt > 0 ? ' · ' + new Date(generation.generatedAt).toLocaleString() : ''}`]] : []),
-        [t('bounds'), `${area.minX}, ${area.minZ} → ${area.maxX}, ${area.maxZ}`]
+        ...(generation ? [[t('generation'), `${t(`generation.${generation.status}`)}${generation.generatedAt > 0 ? ' · ' + formatDateTime(generation.generatedAt) : ''}`]] : []),
+        [t('bounds'), `(${area.minX}, ${area.minZ}) → (${area.maxX}, ${area.maxZ})`]
     ]);
-    if (view.session.canDispatch) {
+    if (view.session.canDispatch && !view.replay) {
         box.append(dispatcher.depotActions({id: area.id, name: displayName(area.name)}));
         box.append(tripPlanner.panel(area));
     }
@@ -997,10 +1288,10 @@ function select(sx, sy) {
     }
     if (view.measure) {
         view.measure.points.push([x, z]);
-        setStatus(`${t('measure')}: ${pathLength(view.measure.points).toFixed(1)} m`);
+        updateMeasureStatus();
         return;
     }
-    if (view.session.canDispatch && dispatcher) {
+    if (view.session.canDispatch && dispatcher && !view.replay) {
         const junction = switchAt(x, z, HIT_PIXELS * camera.blocksPerPixel);
         if (junction) {
             dispatcher.run('throw_switch', `${junction.x},${junction.y},${junction.z}`).then(() => refreshSwitches());
@@ -1033,10 +1324,24 @@ function select(sx, sy) {
     }
 }
 
+function measureStatusText() {
+    return `${t('measure')}: ${pathLength(view.measure?.points ?? []).toFixed(1)} m`;
+}
+
+function updateMeasureStatus() {
+    if (!view.measure) {
+        return;
+    }
+    setStatus(`${t('measureHelp')} · ${measureStatusText()}`);
+}
+
 function toggleMeasure() {
     view.measure = view.measure ? null : {points: []};
     view.measureButton.classList.toggle('active', Boolean(view.measure));
-    setStatus(view.measure ? t('measureHelp') : '');
+    if (view.measureBar) {
+        view.measureBar.hidden = !view.measure;
+    }
+    setStatus(view.measure ? `${t('measureHelp')} · ${measureStatusText()}` : '');
 }
 
 async function toggleReplay() {
@@ -1053,6 +1358,9 @@ async function toggleReplay() {
     const state = createReplayState(response.data);
     view.replay = {state, time: state.start, playing: true, speed: 8, lastTick: 0};
     view.replayButton.classList.add('active');
+    tripPlanner?.stopPicking();
+    dispatchConsole?.close();
+    renderAccount();
     showReplayBar();
     renderPanel();
 }
@@ -1061,6 +1369,7 @@ function stopReplay() {
     view.replay = null;
     view.replayButton?.classList.remove('active');
     document.getElementById('replay')?.remove();
+    renderAccount();
     renderPanel();
 }
 
@@ -1068,13 +1377,13 @@ function showReplayBar() {
     document.getElementById('replay')?.remove();
     const bar = element('div');
     bar.id = 'replay';
-    const play = button('⏸', () => {
+    const play = iconButton('pause', t('pause'), () => {
         const replay = view.replay;
         if (replay.time >= replay.state.end) {
             replay.time = replay.state.start;
         }
         replay.playing = !replay.playing;
-    }, 'icon');
+    }, 'replay-toggle');
     const sliderControl = slider({
         min: 0,
         max: 1000,
@@ -1108,7 +1417,14 @@ function updateReplayBar() {
     if (!replay || !bar) {
         return;
     }
-    bar.play.textContent = replay.playing ? '⏸' : '▶';
+    const glyphName = replay.playing ? 'pause' : 'play';
+    const playLabel = replay.playing ? t('pause') : t('play');
+    if (bar.lastPlaying !== replay.playing) {
+        bar.lastPlaying = replay.playing;
+        bar.play.replaceChildren(icon(glyphName));
+        bar.play.setAttribute('aria-label', playLabel);
+        bar.play.title = playLabel;
+    }
     const span = Math.max(1, replay.state.end - replay.state.start);
     if (document.activeElement !== bar.slider.el) {
         bar.slider.value = String(Math.round((replay.time - replay.state.start) / span * 1000));
@@ -1126,7 +1442,7 @@ function openShare() {
     const base = `${location.origin}${location.pathname}`;
     const link = base + formatHash(state);
     const embed = base + formatHash({...state, embed: true});
-    const dialog = modal(t('share'));
+    const dialog = modal(t('share'), undefined, t('close'));
     const field = (label, value) => {
         const input = textField({value, readOnly: true, ariaLabel: label});
         const copy = button(t('copy'), async () => {
@@ -1146,18 +1462,8 @@ function openShare() {
 }
 
 function exportImage() {
-    const canvas = renderer.exportImage(camera);
-    canvas.toBlob(blob => {
-        if (!blob) {
-            toast(t('exportFailed'), true);
-            return;
-        }
-        const link = element('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `rte-map-${Math.round(camera.centerX)}_${Math.round(camera.centerZ)}.png`;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-    }, 'image/png');
+    const filename = `rte-map-${Math.round(camera.centerX)}_${Math.round(camera.centerZ)}.png`;
+    saveCanvas(view.mode3d ? view.mode3d.api.snapshot() : renderer.exportImage(camera), filename);
 }
 
 async function switchDimension(dimension, fit) {
@@ -1168,7 +1474,6 @@ async function switchDimension(dimension, fit) {
     view.follow = null;
     view.rails = [];
     view.dispatch = null;
-    view.dispatchOverrides = new Map();
     view.players = [];
     tripPlanner?.cancel();
     if (view.replay) {
@@ -1194,6 +1499,8 @@ function bindInput() {
     let drag = null;
     let pinch = null;
     mapCanvas.addEventListener('pointerdown', event => {
+        hideTooltip();
+        view.lastHoverAt = 0;
         mapCanvas.setPointerCapture?.(event.pointerId);
         pointers.set(event.pointerId, {x: event.offsetX, y: event.offsetY});
         if (pointers.size === 1) {
@@ -1227,7 +1534,22 @@ function bindInput() {
         panBy(camera, event.clientX - drag.x, event.clientY - drag.y);
         drag.x = event.clientX;
         drag.y = event.clientY;
+        mapCanvas.style.cursor = 'grabbing';
+        hideTooltip();
         scheduleRails();
+    });
+    mapCanvas.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch' || pointers.size > 0 || view.mode3d) {
+            return;
+        }
+        updateHover(event);
+    });
+    mapCanvas.addEventListener('pointerleave', () => {
+        hideTooltip();
+        view.lastHoverAt = 0;
+        if (pointers.size === 0) {
+            mapCanvas.style.cursor = '';
+        }
     });
     const release = event => {
         if (drag && pointers.size === 1 && event.type === 'pointerup' && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < CLICK_PIXELS) {
@@ -1238,11 +1560,13 @@ function bindInput() {
             pinch = null;
         }
         drag = null;
+        mapCanvas.style.cursor = '';
     };
     mapCanvas.addEventListener('pointerup', release);
     mapCanvas.addEventListener('pointercancel', release);
     mapCanvas.addEventListener('wheel', event => {
         event.preventDefault();
+        hideTooltip();
         const base = view.zoomTarget ? view.zoomTarget.blocksPerPixel : camera.blocksPerPixel;
         const blocksPerPixel = Math.min(MAX_BLOCKS_PER_PIXEL, Math.max(MIN_BLOCKS_PER_PIXEL, base * Math.exp(event.deltaY * 0.0015)));
         const anchor = view.follow ? {sx: mapCanvas.clientWidth / 2, sy: mapCanvas.clientHeight / 2} : {sx: event.offsetX, sy: event.offsetY};
@@ -1255,7 +1579,6 @@ function bindInput() {
                 toggleMeasure();
             }
             tripPlanner?.stopPicking();
-            document.querySelector('.modal-backdrop')?.remove();
         }
     });
     window.addEventListener('resize', () => {
@@ -1295,20 +1618,24 @@ function applyInitialHash(hash) {
 async function start() {
     view.strings = await loadStrings();
     document.title = t('title');
+    document.documentElement.lang = HTML_LANG[view.langTag] ?? 'en';
+    panel.replaceChildren(element('h1', t('title')), element('p', t('loading'), 'muted'));
     const hash = parseHash(location.hash);
     view.embed = Boolean(hash.embed);
     document.body.classList.toggle('embed', view.embed);
     try {
         renderer = createRenderer(mapCanvas, overlayCanvas);
     } catch (e) {
-        panel.replaceChildren(element('h1', t('title')), element('p', t('webglUnavailable')));
+        showFatal(t('webglUnavailable'));
         return;
     }
     onThemeChange(() => {
         renderer.setColorMode(view.colorMode);
         view.mode3d?.api.setTheme();
+        applyOverrides();
+        renderLegend();
     });
-    dispatcher = createDispatcher({t, dimension: () => view.dimension, onDone: () => refreshDispatch()});
+    dispatcher = createDispatcher({t, dimension: () => view.dimension, disabled: () => Boolean(view.replay), onDone: () => refreshDispatch()});
     dispatchConsole = createConsole({
         t, state: () => view.dispatch, areas: () => view.areas, locate,
         run: (action, target, value, label) => dispatcher.run(action, target, value, label),
@@ -1331,7 +1658,7 @@ async function start() {
     try {
         view.info = await loadInfo();
     } catch (e) {
-        panel.replaceChildren(element('h1', t('title')), element('p', t('loadFailed')));
+        showFatal(t('loadFailed'));
         return;
     }
     try {
@@ -1340,7 +1667,7 @@ async function start() {
         view.session = {loggedIn: false, canDispatch: false};
     }
     if (view.info.dimensions.length === 0) {
-        panel.replaceChildren(element('h1', t('title')), element('p', t('noData')));
+        showFatal(t('noData'));
         return;
     }
     if (view.info.requireLogin && !view.session.loggedIn) {
@@ -1350,6 +1677,9 @@ async function start() {
     view.dimension = view.info.dimensions.includes(hash.dim) ? hash.dim
         : view.info.dimensions.includes('minecraft:overworld') ? 'minecraft:overworld' : view.info.dimensions[0];
     buildControls();
+    if (!view.embed) {
+        buildMapUi();
+    }
     resize();
     bindInput();
     requestAnimationFrame(frameLoop);
@@ -1365,7 +1695,11 @@ async function start() {
     setInterval(refreshSwitches, SWITCH_REFRESH_MS);
     refreshSwitches();
     setInterval(() => {
-        if (view.selection?.kind === 'train' && !document.querySelector('#panel input:focus') && !panel.matches(':hover')) {
+        const active = document.activeElement;
+        const editing = Boolean(active && active !== document.body && panel.contains(active) && (
+            active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'
+        ));
+        if (view.selection?.kind === 'train' && !editing && !panel.querySelector('.ui-select.is-open') && !panel.matches(':hover')) {
             renderPanel();
         }
     }, 1000);

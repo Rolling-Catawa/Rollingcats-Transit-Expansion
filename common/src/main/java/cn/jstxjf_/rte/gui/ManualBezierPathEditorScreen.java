@@ -173,6 +173,7 @@ public class ManualBezierPathEditorScreen extends net.minecraft.client.gui.scree
         //$$ final GuiGraphics graphics = new GuiGraphics(rtePoseStack);
     //#endif
         super.render(cn.jstxjf_.rte.compat.GuiArgs.of(graphics), mouseX, mouseY, partialTick);
+        cn.jstxjf_.rte.gui.imgui.ImGuiScreenBase.flushWorldOverlay(graphics);
         cn.jstxjf_.rte.gui.imgui.RteImGuiHost.beginFrame();
         renderCanvasBackground(graphics);
         renderGrid(graphics);

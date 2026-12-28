@@ -5,6 +5,26 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
+## 1.1.0-beta.2
+
+### 中文
+
+- 修复 FCL 启动时在 `GLFW.nglfwCreateWindow` 报错的问题。Android 由启动器创建窗口，ARM64 和 x86_64 使用对应的 ImGui 原生库。修复隐藏 HUD 后打开编辑器可能黑屏的问题。
+- 修复 JCM 车辆共用脚本时，重载资源包后部分车辆丢失脚本的问题。分装在不同资源包里的脚本也能正确识别。
+- 在线线路图新增图例、比例尺、缩放和适应视野按钮。站名会避让重叠，浅色主题下的标记更容易看清。调度台适配窄屏，回放期间禁用调度操作。感谢 XiaoEliot（#22）。
+
+升级前请备份存档。自由车组和时刻表列车仍需分线运行。使用过 `-Drte.disableMixins=GLFWMixin` 临时参数的玩家，换包后可以移除该参数。
+
+### English
+
+- Fixed a startup crash in `GLFW.nglfwCreateWindow` on FCL. The launcher now creates the window on Android. ImGui uses native libraries for ARM64 and x86_64, and opening an editor with the HUD hidden no longer leaves a black screen.
+- Fixed JCM vehicles losing shared scripts on resource reload, including scripts supplied by a separate pack.
+- The web map now has a legend, a scale bar, zoom and fit controls, and fewer overlapping station names. Light theme markers are easier to read. The dispatch panel fits narrow screens and disables commands during replay. Thanks to XiaoEliot (#22).
+
+Back up your world before updating. Keep free consists and scheduled trains on separate tracks. The temporary `-Drte.disableMixins=GLFWMixin` argument is no longer needed.
+
+---
+
 ## 1.1.0-beta.1
 
 ### English

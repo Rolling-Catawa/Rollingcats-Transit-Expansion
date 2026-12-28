@@ -16,8 +16,6 @@ public final class ImGuiNatives {
     public static final String LIBRARY_PATH_PROPERTY = "imgui.library.path";
     public static final String LIBRARY_FILE = "libimgui-java64.so";
 
-    private static final String ANDROID_ARM64_RESOURCE = "/rte/natives/android-arm64/" + LIBRARY_FILE;
-
     private ImGuiNatives() {
     }
 
@@ -25,8 +23,11 @@ public final class ImGuiNatives {
         if (!android || osName == null || osArch == null || !osName.toLowerCase(Locale.ROOT).contains("linux")) {
             return null;
         }
-        final String arch = osArch.toLowerCase(Locale.ROOT);
-        return arch.equals("aarch64") || arch.equals("arm64") ? ANDROID_ARM64_RESOURCE : null;
+        return switch (osArch.toLowerCase(Locale.ROOT)) {
+            case "aarch64", "arm64" -> "/rte/natives/android-arm64/" + LIBRARY_FILE;
+            case "x86_64", "amd64" -> "/rte/natives/android-x86_64/" + LIBRARY_FILE;
+            default -> null;
+        };
     }
 
     public static boolean isAndroid(Map<String, String> environment, Predicate<String> fileExists) {

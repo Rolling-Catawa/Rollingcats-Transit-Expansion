@@ -3,116 +3,101 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rollingcats Transit Expansion · RTE 项目与文档</title>
-<meta name="description" content="Minecraft Transit Railway 4 扩展模组。下载 RTE，查阅轨道设计、工程施工、列车驾驶、在线调度与资源包脚本的使用说明。">
-<meta name="theme-color" content="#09253e">
+<title>Rollingcats Transit Expansion — RTE 下载与使用手册</title>
+<meta name="description" content="Minecraft Transit Railway 4 附属模组。下载 RTE，查阅轨道编辑、列车驾驶、连挂与解编、在线线路图的操作说明。">
 <link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/">
 <meta property="og:title" content="Rollingcats Transit Expansion">
-<meta property="og:description" content="MTR 4 轨道设计、列车驾驶与调度扩展 · 版本下载及使用手册">
-<meta property="og:image" content="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/assets/rte.png">
+<meta property="og:description" content="Minecraft Transit Railway 4 附属模组 · 下载与使用手册">
+<meta property="og:image" content="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/assets/screens/platform.webp">
+<meta property="og:image:alt" content="RTE 实机截图，列车停靠站台">
 <link rel="icon" href="assets/rte.png">
-<link rel="stylesheet" href="js/style.css">
-<link rel="stylesheet" href="assets/home.css">
-<script src="assets/site.js"></script>
+<link rel="stylesheet" href="js/style.css?v=2">
+<link rel="stylesheet" href="assets/home.css?v=2">
+<script src="assets/site.js?v=2"></script>
+<script src="assets/screens.js" defer></script>
 </head>
 <body class="home">
-<main id="content">
-<header class="hero">
-  <div class="wrap hero-layout">
-    <div class="intro">
-      <p class="kicker"><span class="signal"></span>Minecraft Transit Railway 4</p>
-      <h1>Rollingcats<br>Transit Expansion</h1>
-      <p class="lead">面向 Minecraft 铁路建设与运营的 MTR 扩展。设计轨道线形，沿线布置工程结构，驾驶列车并在浏览器中调度路网。</p>
-      <div class="actions">
-        <a class="button primary" href="#download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 RTE</a>
-        <a class="button outline" href="manual/quickstart.html">快速入门 <span aria-hidden="true">→</span></a>
+<main id="content" class="wrap">
+  <header class="mast">
+    <h1>Rollingcats Transit Expansion</h1>
+    <p>Minecraft Transit Railway 4 附属模组，提供轨道编辑、沿线施工、自由编组和网页调度功能。</p>
+  </header>
+  <div class="spread">
+    <div class="photos" id="features" role="group" aria-label="实机截图">
+      <div class="frames" aria-live="polite">
+        <figure id="scene-platform">
+          <a href="assets/screens/platform.webp" aria-label="查看原图：站台旁的白色列车，车身为紫红色条带"><img src="assets/screens/platform.webp" width="1920" height="1080" alt="站台旁的白色列车，车身为紫红色条带" fetchpriority="high"></a>
+          <figcaption><a href="manual/free-consists.html#生成与驾驶">自由车组</a>用司机钥匙右键点击车厢，进入驾驶室。</figcaption>
+        </figure>
+        <figure id="scene-turnout" hidden>
+          <a href="assets/screens/turnout.webp" aria-label="查看原图：俯视列车驶近渡线"><img src="assets/screens/turnout.webp" width="1920" height="1080" alt="俯视列车驶近渡线"></a>
+          <figcaption><a href="manual/free-consists.html#道岔">道岔</a>驾驶自由车组时，按 ← 或 → 切换前方道岔。</figcaption>
+        </figure>
+        <figure id="scene-coupling" hidden>
+          <a href="assets/screens/coupling.webp" aria-label="查看原图：两组列车在同一股道上对接"><img src="assets/screens/coupling.webp" width="1920" height="1080" alt="两组列车在同一股道上对接"></a>
+          <figcaption><a href="manual/free-consists.html#连挂与解编">连挂与解编</a>车钩接触时，相对速度不超过 5 km/h 即可自动连挂。</figcaption>
+        </figure>
+        <figure id="scene-cab" hidden>
+          <a href="assets/screens/cab.webp" aria-label="查看原图：司机台上的速度表、手柄与四节车厢的状态"><img src="assets/screens/cab.webp" width="1920" height="1080" alt="司机台上的速度表、手柄与四节车厢的状态"></a>
+          <figcaption><a href="manual/manual-driving.html#司机仪表与司机台">司机台</a>驾驶时按 V 打开司机台，可查看限速和各节车厢的状态。</figcaption>
+        </figure>
+        <figure id="scene-doors" hidden>
+          <a href="assets/screens/doors.webp" aria-label="查看原图：相邻两节车厢中，只有一节开门"><img src="assets/screens/doors.webp" width="1920" height="1080" alt="相邻两节车厢中，只有一节开门"></a>
+          <figcaption><a href="manual/free-consists.html#单节车厢控制">单节车厢控制</a>停车制动后，在司机台选中一节车厢，单独控制车门。</figcaption>
+        </figure>
       </div>
+      <div class="strip" role="group" aria-label="切换截图" hidden></div>
     </div>
-    <img class="viaduct" src="assets/viaduct.svg" width="920" height="586" alt="高架双线铁路、接触网与三节编组列车轴测图">
-  </div>
-</header>
-<div class="bulletin">
-  <div class="wrap">
-    <a class="version" href="#download">1.1.0-beta.2 <span>测试版</span></a>
-    <span class="bulletin-text">改进在线线路图与调度台，修复 FCL 启动及 JCM 共用脚本加载问题。</span>
-    <a class="arrowlink" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/tag/v1.1.0-beta.2">版本说明 <span aria-hidden="true">↗</span></a>
-  </div>
-</div>
-<section id="features" class="wrap block">
-  <div class="section-row"><h2>按任务查阅</h2><a class="arrowlink" href="manual/index.html">全部操作手册 <span aria-hidden="true">→</span></a></div>
-  <div class="subjects">
-    <article>
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 42V30C11 15 22 6 40 6M21 42V30c0-9 7-14 19-14M7 38h18M7 30h18M10 20l15 6m-8-15 10 11M28 6l4 13"/><circle cx="40" cy="11" r="4"/></svg>
-      <h3><a href="manual/rail-settings.html">轨道线形</a></h3>
-      <p>调整节点方向、平面曲线、坡度和超高，检查相邻轨道的衔接。</p>
-      <ul><li><a href="manual/path-modes.html">选择路径模式</a></li><li><a href="manual/vertical-curves.html">设置坡度与纵曲线</a></li><li><a href="manual/cant.html">对齐弯道超高</a></li></ul>
-    </article>
-    <article>
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 18h40v5H4zM7 23v17m6-17v17m22-17v17m6-17v17M4 40h12m16 0h12M13 34c0-15 22-15 22 0M10 18V7h17M10 14l10-7"/><circle cx="29" cy="7" r="3"/></svg>
-      <h3><a href="manual/compound-creator.html">沿线施工</a></h3>
-      <p>沿既有轨道铺设隧道和桥梁截面，按间距布置桥墩与接触网。</p>
-      <ul><li><a href="manual/compound-creator.html">使用复合创建器</a></li><li><a href="manual/alignment-tools.html">平行复制与沿线阵列</a></li><li><a href="manual/catenary.html">规划接触网</a></li></ul>
-    </article>
-    <article>
-      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="5" width="30" height="31" rx="7"/><path d="M10 13h28M9 24h30M24 14v9M15 36l-5 7m23-7 5 7M13 40h22M19 9h10"/><circle cx="16" cy="30" r="2"/><circle cx="32" cy="30" r="2"/></svg>
-      <h3><a href="manual/manual-driving.html">驾驶与编组</a></h3>
-      <p>操作司机台，查看限速防护信息，使用自由车组完成调车作业。</p>
-      <ul><li><a href="manual/manual-driving.html">驾驶与速度防护</a></li><li><a href="manual/free-consists.html#连挂与解编">连挂与解编</a></li><li><a href="manual/free-consists.html#单节车厢控制">控制单节车厢</a></li></ul>
-    </article>
-    <article>
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 35h8l19-22h9M6 13h8l19 22h9M24 6v36"/><circle cx="24" cy="24" r="5"/><circle cx="8" cy="13" r="3"/><circle cx="40" cy="35" r="3"/></svg>
-      <h3><a href="manual/web-map.html">路网调度</a></h3>
-      <p>查看列车实时位置与运行图，管理区段限速、临时开行和道岔。</p>
-      <ul><li><a href="manual/web-map.html#访问地址">打开在线线路图</a></li><li><a href="manual/web-map.html#登录与调度">登录与调度权限</a></li><li><a href="manual/web-map.html#道口互锁">启用道口互锁</a></li></ul>
-    </article>
-  </div>
-</section>
-<section id="download" class="block tinted">
-  <div class="wrap download-layout">
-    <div class="download-guide">
-      <h2>下载与安装</h2>
-      <p>此处提供 <strong>1.1.0-beta.2</strong> 标准版。按游戏版本和加载器选择一个 JAR，放入实例的 <code>mods</code> 目录。</p>
-      <p>需安装 <a href="https://modrinth.com/mod/minecraft-transit-railway">MTR</a> 与 <a href="https://modrinth.com/mod/architectury-api">Architectury API</a>。Fabric 另需 <a href="https://modrinth.com/mod/fabric-api">Fabric API</a>。升级前请备份存档，并移除旧版 RTE。</p>
-      <p>已安装 Modrinth 专版（<code>-mr</code>）时，请勿同时安装标准版。</p>
-      <a class="arrowlink" href="manual/install.html">完整安装说明 <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="builds">
+    <section id="download">
+      <h2>下载<span>1.1.0-beta.2　测试版</span></h2>
       <table>
-        <caption class="sr">按 Minecraft 版本及加载器下载 1.1.0-beta.2</caption>
-        <thead><tr><th scope="col">Minecraft</th><th scope="col">Java</th><th scope="col">MTR 最低版本</th><th scope="col">下载 JAR</th></tr></thead>
+        <caption class="sr">RTE 1.1.0-beta.2 标准版下载</caption>
+        <thead><tr><th scope="col">Minecraft</th><th scope="col">Java</th><th scope="col">MTR 版本</th><th scope="col" colspan="2">按加载器下载</th></tr></thead>
         <tbody>
-          <tr><th scope="row">1.20.1</th><td>17</td><td>4.0.5</td><td><div><a aria-label="下载 Fabric 1.20.1 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.20.1.jar">Fabric</a><a aria-label="下载 Forge 1.20.1 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-forge-1.1.0-beta.2%2B1.20.1.jar">Forge</a></div></td></tr>
-          <tr><th scope="row">1.20.4</th><td>17</td><td>4.0.5</td><td><div><a aria-label="下载 Fabric 1.20.4 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.20.4.jar">Fabric</a><a aria-label="下载 Forge 1.20.4 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-forge-1.1.0-beta.2%2B1.20.4.jar">Forge</a></div></td></tr>
-          <tr><th scope="row">1.19.2<small>实验性</small></th><td>17</td><td>4.0.5</td><td><div><a aria-label="下载 Fabric 1.19.2 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.19.2.jar">Fabric</a><a aria-label="下载 Forge 1.19.2 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-forge-1.1.0-beta.2%2B1.19.2.jar">Forge</a></div></td></tr>
-          <tr><th scope="row">1.21.1<small>实验性</small></th><td>21</td><td>4.1.0-beta.2</td><td><div><a aria-label="下载 Fabric 1.21.1 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.21.1.jar">Fabric</a><a aria-label="下载 NeoForge 1.21.1 版" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-neoforge-1.1.0-beta.2%2B1.21.1.jar">NeoForge</a></div></td></tr>
+          <tr><th scope="row">1.20.1</th><td>17</td><td>4.0.5+</td><td><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.20.1.jar" aria-label="下载 Fabric 1.20.1 版">Fabric</a></td><td><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-forge-1.1.0-beta.2%2B1.20.1.jar" aria-label="下载 Forge 1.20.1 版">Forge</a></td></tr>
+          <tr><th scope="row">1.20.4</th><td>17</td><td>4.0.5+</td><td><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.20.4.jar" aria-label="下载 Fabric 1.20.4 版">Fabric</a></td><td><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-forge-1.1.0-beta.2%2B1.20.4.jar" aria-label="下载 Forge 1.20.4 版">Forge</a></td></tr>
+          <tr><th scope="row">1.19.2<sup>*</sup></th><td>17</td><td>4.0.5+</td><td><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.19.2.jar" aria-label="下载 Fabric 1.19.2 版">Fabric</a></td><td><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-forge-1.1.0-beta.2%2B1.19.2.jar" aria-label="下载 Forge 1.19.2 版">Forge</a></td></tr>
+          <tr><th scope="row">1.21.1<sup>*</sup></th><td>21</td><td>4.1.0-beta.2+</td><td><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-fabric-1.1.0-beta.2%2B1.21.1.jar" aria-label="下载 Fabric 1.21.1 版">Fabric</a></td><td><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/rte-neoforge-1.1.0-beta.2%2B1.21.1.jar" aria-label="下载 NeoForge 1.21.1 版">NeoForge</a></td></tr>
         </tbody>
       </table>
-      <p class="fine">实验性支持的版本可能存在功能差异。<a href="manual/install.html#支持的版本">查看适配范围</a></p>
-      <div class="filelinks"><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/CHECKSUMS.txt">SHA-256 校验值</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/latest">稳定版</a><a href="https://www.curseforge.com/minecraft/mc-mods/rollingcats-transit-expansion/files/all">CurseForge ↗</a></div>
-    </div>
+      <p class="footnote">* 实验性支持。<a href="manual/install.html#支持的版本">查看功能限制</a></p>
+      <p>需安装 <a href="https://modrinth.com/mod/minecraft-transit-railway">MTR</a> 和 <a href="https://modrinth.com/mod/architectury-api">Architectury API</a>。<br>使用 Fabric 时，还需安装 <a href="https://modrinth.com/mod/fabric-api">Fabric API</a>。</p>
+      <p>将下载的 JAR 放入 <code>mods</code> 目录。升级前请备份存档，并移除旧版或 Modrinth 专版（<code>-mr</code>）。</p>
+      <div class="refs"><a href="manual/install.html">完整安装说明</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/download/v1.1.0-beta.2/CHECKSUMS.txt">SHA-256 校验值</a></div>
+      <div class="refs archives"><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/latest">下载稳定版</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases">历史版本</a><a href="https://www.curseforge.com/minecraft/mc-mods/rollingcats-transit-expansion/files/all">CurseForge</a></div>
+    </section>
+    <section id="docs">
+      <h2>操作手册<a class="more" href="manual/index.html">完整目录</a></h2>
+      <dl>
+        <dt>开始使用</dt>
+        <dd><a href="manual/install.html">安装与升级</a> <a href="manual/quickstart.html">编辑第一段轨道</a> <a href="manual/keys.html">按键与命令</a> <a href="manual/configuration.html">配置文件</a></dd>
+        <dt>轨道</dt>
+        <dd><a href="manual/nodes.html">节点</a> <a href="manual/path-modes.html">路径模式</a> <a href="manual/vertical-curves.html">坡度与纵曲线</a> <a href="manual/cant.html">超高</a> <a href="manual/rail-collision.html">碰撞箱</a></dd>
+        <dt>施工</dt>
+        <dd><a href="manual/compound-creator.html">复合创建器</a> <a href="manual/alignment-tools.html">平行复制与阵列</a> <a href="manual/catenary.html">接触网</a> <a href="manual/road-markings.html">公路标线</a></dd>
+        <dt>列车</dt>
+        <dd><a href="manual/manual-driving.html">手动驾驶</a> <a href="manual/free-consists.html">自由车组</a> <a href="manual/train-lights.html">车灯</a> <a href="manual/train-data.html">列车数据</a> <a href="manual/mechanisms.html">轨道机构</a></dd>
+        <dt>运营</dt>
+        <dd><a href="manual/route-creator.html">路线创建</a> <a href="manual/dashboard.html">铁路仪表板</a> <a href="manual/web-map.html">在线线路图</a> <a href="manual/web-map.html#登录与调度">调度权限</a></dd>
+        <dt id="legacy">资源包</dt>
+        <dd><a href="manual/workbench.html">资源包工作台</a> <a href="manual/legacy-packs.html">旧版兼容</a> <a href="manual/developers.html">开发参考</a> <a href="js/index.html">JavaScript API</a></dd>
+      </dl>
+    </section>
+    <section id="changes">
+      <h2>版本记录<a class="more" href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/CHANGELOG.md">全部记录</a></h2>
+      <p class="date"><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/tag/v1.1.0-beta.2">1.1.0-beta.2</a><time datetime="2026-12-28">2026-12-28</time></p>
+      <ul>
+        <li>在线线路图增加图例、比例尺和视野控制。回放期间禁止下达调度指令。<a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/pull/22">#22</a></li>
+        <li>修复 FCL 启动时的窗口创建错误，以及 Android 隐藏 HUD 后打开编辑器黑屏的问题。</li>
+        <li>修复部分 JCM 车辆在重载资源包后丢失共用脚本的问题。</li>
+      </ul>
+    </section>
   </div>
-</section>
-<section id="docs" class="wrap block">
-  <div class="section-row"><h2>文档与参考</h2></div>
-  <div class="shelves">
-    <a href="manual/index.html"><strong>操作手册</strong><span>安装、键位、轨道设置、车辆操作与服务器配置</span></a>
-    <a href="wiki/index.html"><strong>物品与方块</strong><span>编辑工具、轨道节点与装饰物件的使用方法</span></a>
-    <a href="js/index.html"><strong>JavaScript 脚本手册</strong><span>脚本声明、生命周期、列车接口与绘制示例</span></a>
-  </div>
-  <div class="resources">
-    <article id="legacy">
-      <h3>资源包与兼容性</h3>
-      <p>检查旧版车辆模型、贴图与脚本的加载情况，或通过资源包工作台预览并导出修改后的车辆。</p>
-      <div class="filelinks"><a href="manual/workbench.html">资源包工作台</a><a href="manual/legacy-packs.html">兼容选项</a><a href="wiki/compat.html">已知问题</a></div>
-    </article>
-    <article id="issues">
-      <h3>故障排查与反馈</h3>
-      <p>反馈时请提供游戏、加载器与模组版本，注明复现步骤，并附上移除个人信息后的日志。</p>
-      <div class="filelinks"><a href="manual/faq.html">常见问题</a><a href="manual/install.html#android-与-fcl">Android 与 FCL</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues/new/choose">提交问题 ↗</a></div>
-    </article>
-  </div>
-</section>
+  <section id="issues">
+    <h2>问题反馈</h2>
+    <p>遇到问题时，可先查阅<a href="manual/faq.html">常见问题</a>和<a href="wiki/compat.html">兼容性说明</a>。<a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues/new/choose">提交问题</a>时，请注明游戏、加载器、MTR 和 RTE 版本，并附上复现步骤和脱敏日志。</p>
+  </section>
 </main>
-<footer class="sitefoot"><div class="wrap"><span>Rollingcats Transit Expansion</span><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/LICENSE.txt">GPL-3.0-or-later</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/THIRD-PARTY-NOTICES.md">第三方声明</a><a href="#content">返回顶部 ↑</a></div></footer>
+<footer class="sitefoot wrap"><span>© 2026 Rolling-Catawa</span><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion">GitHub</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/LICENSE.txt">GPL-3.0-or-later</a><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/blob/main/THIRD-PARTY-NOTICES.md">第三方声明</a></footer>
 </body>
 </html>

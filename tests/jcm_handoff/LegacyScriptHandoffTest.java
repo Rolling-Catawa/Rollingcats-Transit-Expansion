@@ -46,7 +46,7 @@ public final class LegacyScriptHandoffTest {
 
     private static void preservesSharedDefinitionsInEitherOrder() {
         final String source = "\"lcd\":{\"script_files\":[\"a.js\"],\"script_input\":{\"a\":1}}";
-        final String target = "\"alias\":{\"script_id\":\"lcd\"}";
+        final String target = "\"alias\":{\"script_id\":\"mtr_custom_train_lcd\"}";
         for (String pair : new String[]{source + "," + target, target + "," + source}) {
             final JsonObject root = parse("{\"custom_trains\":{" + pair + ",\"plain\":{\"script_texts\":[\"x\"]}}}");
             final JsonObject trains = root.getAsJsonObject("custom_trains");
@@ -58,11 +58,12 @@ public final class LegacyScriptHandoffTest {
     }
 
     private static void respectsOtherPacksAndReloads() {
-        final JsonObject links = parse("{\"vehicles\":[{\"scriptId\":\"new\"}],\"custom_trains\":{\"ref\":{\"script_id\":\"old\"}}}");
+        final JsonObject links = parse("{\"vehicles\":[{\"scriptId\":\"mtr_custom_train_new\"}],\"custom_trains\":{\"ref\":{\"script_id\":\"mtr_custom_train_old\"}}}");
         final Set<String> shared = LegacyScriptHandoff.references(links);
-        check("legacy and modern references indexed", shared.equals(Set.of("new", "old")));
+        check("legacy and modern references indexed", shared.equals(Set.of("mtr_custom_train_new", "mtr_custom_train_old")));
         final JsonObject source = parse("{\"custom_trains\":{\"old\":{\"script_files\":[\"x.js\"]},\"new\":{\"script_texts\":[\"y\"]}}}");
         check("cross-pack shared scripts kept", LegacyScriptHandoff.stripInlineScripts(source, shared) == 0);
+        check("unrelated named script does not claim a train", LegacyScriptHandoff.stripInlineScripts(source.deepCopy(), Set.of("old", "new")) == 2);
         check("removed references no longer retained", LegacyScriptHandoff.stripInlineScripts(source, Set.of()) == 2);
     }
 

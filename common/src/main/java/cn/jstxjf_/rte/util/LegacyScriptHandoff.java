@@ -61,7 +61,8 @@ public final class LegacyScriptHandoff {
                 continue;
             }
             final JsonObject train = value.getAsJsonObject();
-            if (train.has("script_id") || local.contains(entry.getKey()) || shared.contains(entry.getKey())) {
+            final String scriptId = "mtr_custom_train_" + entry.getKey();
+            if (train.has("script_id") || local.contains(scriptId) || shared.contains(scriptId)) {
                 continue;
             }
             boolean removed = false;

@@ -9,7 +9,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 from build_manual import REPOSITORY, ROOT, SITE, slug
 
 DOCS = ROOT / "docs"
-GROUPS = {"manual": "操作手册", "wiki": "物品与方块", "js": "脚本 API"}
+GROUPS = {"manual": "操作手册", "wiki": "物品与方块", "js": "脚本 API", "preview": "开发预览"}
 SEARCH = DOCS / "assets" / "search.json"
 SITEMAP = DOCS / "sitemap.xml"
 GUIDES = ("README.md", "MANUAL.md", "FEATURES.md")
@@ -58,6 +58,8 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         props = dict(attrs)
+        if tag == "html" and props.get("data-edition"):
+            self.group = props["data-edition"]
         key = props.get("id", "")
         if key:
             if key in self.ids:

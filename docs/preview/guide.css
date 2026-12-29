@@ -1,0 +1,49 @@
+.layout,.top-inner{max-width:1160px}
+.layout{grid-template-columns:224px minmax(0,1fr)}
+.side .outline-nav{display:block;position:static;max-height:none;overflow:visible;padding:26px 0 0}
+.side .outline-nav:empty{display:none}
+.side .outline-nav strong{margin-bottom:9px;font-size:13px}
+.side .outline-nav ul{margin-left:3px}
+.side .outline-nav .feedback{margin:12px 0 0;padding:8px 0 0;border:0}
+.edition{color:var(--link);font-weight:600}
+.crumb .edition{margin-left:auto}
+main kbd{font-size:.87em;white-space:nowrap;display:inline-block;line-height:1.45;color:var(--ink);background:var(--bg)}
+.shots{margin:22px 0 24px}
+.shots figure{break-inside:avoid}
+.shots:not(:has(.stages)) figure+figure{margin-top:16px}
+.shots figure a{display:block;cursor:zoom-in;overflow:hidden;background:var(--bg)}
+.shots img{display:block;width:100%;height:auto}
+.shots figcaption{margin-top:9px;font-size:14px;line-height:1.7;color:var(--muted);text-wrap:pretty}
+.shots strong{margin-right:6px}
+.stages{display:flex;gap:clamp(12px,3vw,28px);align-items:center;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid var(--line);font-size:14px}
+.stages button{position:relative;min-height:40px;color:var(--muted);font-weight:550}
+.stages button::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--link);transform:scaleX(0)}
+.stages button:is(:hover,:focus-visible,[aria-pressed=true]){color:var(--link)}
+.stages button[aria-pressed=true]::after{transform:scaleX(1)}
+.stages a{margin-left:auto;font-size:13px}
+.shots[aria-busy=true] button{cursor:progress}
+@media screen{
+ .stages~figure strong{display:none}
+}
+@media(max-width:970px){
+ .layout{grid-template-columns:195px minmax(0,1fr)}
+}
+@media(max-width:600px){
+ .stages{gap:0;justify-content:space-between;font-size:13px}
+ .stages a{display:none}
+ .stages button{padding:0 2px;min-height:44px}
+ .shots figcaption{font-size:13px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ .stages button::after{transition:transform .22s var(--ease)}
+ .stages button:active{scale:.96}
+ .stages~figure:not([hidden]){animation:fade-in .25s ease-out}
+ .stages~figure:not([hidden]) figcaption{animation:arrive .27s var(--ease)}
+ .shots img{transition:scale .45s var(--ease)}
+ .shots a:is(:hover,:focus-visible) img{scale:1.015}
+}
+@media print{
+ .stages{display:none}
+ .shots figure[hidden]{display:block}
+ .shots img{max-width:135mm}
+}

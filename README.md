@@ -12,6 +12,8 @@
 
 本次更新修复了 FCL 创建窗口时的启动错误、Android 隐藏 HUD 后的编辑器黑屏，以及 JCM 重载资源包时丢失共用脚本的问题。在线线路图新增图例、比例尺和视野控制，改进站名避让与窄屏布局，回放期间禁用调度操作。详见 [Beta 2 更新记录](CHANGELOG.md#110-beta2)。
 
+**1.2.0 开发中** · [F8 铺轨编辑器操作指南](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/preview/1.2.0.html)介绍双线铺设、道岔与渡线、桥隧施工和 3D 放样。当前测试版不含该编辑器。
+
 | Minecraft | Java | 加载器 | MTR 最低版本 | 适配状态 |
 |:---|:---|:---|:---|:---|
 | 1.20.1 | 17 | Fabric、Forge | 4.0.5 | 常规支持 |

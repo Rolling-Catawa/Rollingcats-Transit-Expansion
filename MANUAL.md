@@ -6,6 +6,8 @@ Rollingcats Transit Expansion（RTE）是 Minecraft Transit Railway 4（MTR）�
 
 初次使用时，建议先阅读[安装](#安装)和[快速入门](#快速入门)，再按需查阅其他章节。
 
+**1.2.0 开发中**：[F8 铺轨编辑器](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/preview/1.2.0.html)的操作说明单独列出，不适用于 1.1.0-beta.2。
+
 ---
 
 ## 安装

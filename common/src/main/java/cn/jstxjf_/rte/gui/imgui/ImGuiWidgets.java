@@ -4,6 +4,7 @@ import cn.jstxjf_.rte.ClientConfig;
 import cn.jstxjf_.rte.data.ConfigResponder;
 import cn.jstxjf_.rte.render.SliceRailPreview;
 import imgui.ImGui;
+import imgui.flag.ImGuiCond;
 import imgui.type.ImInt;
 import imgui.type.ImString;
 import net.minecraft.client.resources.language.I18n;
@@ -19,6 +20,27 @@ public final class ImGuiWidgets {
     private static final Map<String, ImString> TEXT_BUFFERS = new HashMap<>();
 
     private ImGuiWidgets() {
+    }
+
+    static boolean beginSettingsWindow(String title, float defaultWidth, float defaultHeight, float minWidth, float minHeight) {
+        final float width = ImGui.getIO().getDisplaySizeX();
+        final float height = ImGui.getIO().getDisplaySizeY();
+        ImGui.setNextWindowPos(width / 2, height / 2, ImGuiCond.FirstUseEver, .5f, .5f);
+        ImGui.setNextWindowSize(Math.min(width * .94f, RteImGuiHost.scaled(defaultWidth)),
+            Math.min(height * .92f, RteImGuiHost.scaled(defaultHeight)), ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSizeConstraints(Math.min(width * .9f, RteImGuiHost.scaled(minWidth)),
+            Math.min(height * .86f, RteImGuiHost.scaled(minHeight)), width, height);
+        final boolean visible = ImGui.begin(title);
+        if (width > 0 && height > 0 && !ImGui.isWindowDocked() && !ImGui.isMouseDown(0)) {
+            final float x = ImGui.getWindowPosX();
+            final float y = ImGui.getWindowPosY();
+            final float right = Math.max(0, width - ImGui.getWindowWidth());
+            final float bottom = Math.max(0, height - ImGui.getWindowHeight());
+            if (x < 0 || x > right || y < 0 || y > bottom) {
+                ImGui.setWindowPos(Math.max(0, Math.min(x, right)), Math.max(0, Math.min(y, bottom)));
+            }
+        }
+        return visible;
     }
 
     public static ImString textBuffer(String id, String currentValue) {

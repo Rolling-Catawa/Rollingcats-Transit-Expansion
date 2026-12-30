@@ -4,7 +4,6 @@ import cn.jstxjf_.rte.ClientConfig;
 import cn.jstxjf_.rte.render.ShadersModHandler;
 import imgui.ImGui;
 import imgui.flag.ImGuiCol;
-import imgui.flag.ImGuiCond;
 import imgui.type.ImString;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -32,12 +31,7 @@ public class ImGuiConfigScreen extends ImGuiScreenBase {
 
     @Override
     protected void buildWindow() {
-        final float width = ImGui.getIO().getDisplaySizeX();
-        final float height = ImGui.getIO().getDisplaySizeY();
-        ImGui.setNextWindowPos(width / 2, height / 2, ImGuiCond.FirstUseEver, .5f, .5f);
-        ImGui.setNextWindowSize(Math.min(width * .94f, scaled(1020)), Math.min(height * .92f, scaled(750)), ImGuiCond.FirstUseEver);
-        ImGui.setNextWindowSizeConstraints(Math.min(width * .9f, scaled(520)), Math.min(height * .86f, scaled(360)), width, height);
-        if (ImGui.begin(title.getString() + "###rte_settings_hub")) {
+        if (ImGuiWidgets.beginSettingsWindow(title.getString() + "###rte_settings_hub", 1020, 750, 520, 360)) {
             final ConfigIndex index = settings.index();
             searchBar(index);
             final boolean compact = ImGui.getContentRegionAvailX() < scaled(770) || ImGui.getWindowHeight() < scaled(510);
@@ -146,7 +140,7 @@ public class ImGuiConfigScreen extends ImGuiScreenBase {
 
     private void pageHint(String id) {
         switch (id) {
-            case "display" -> {
+            case "performance" -> {
                 if (!ShadersModHandler.canDrawWithBuffer()) {
                     ImGui.textWrapped(t(PREFIX + "shaderactive"));
                 } else if (ShadersModHandler.isShaderPackGpuPathActive()) {

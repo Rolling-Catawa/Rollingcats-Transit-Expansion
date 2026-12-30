@@ -32,6 +32,13 @@ configurations {
     }
 }
 
+if (rootProject.rteMc == '1.20.4') {
+    sourceSets.main.runtimeClasspath -= configurations.common
+    tasks.matching { it.name == 'runClient' || it.name == 'runServer' }.configureEach {
+        dependsOn ':common:jar'
+    }
+}
+
 dependencies {
     forge "net.minecraftforge:forge:${rootProject.rteDeps.forge}"
 

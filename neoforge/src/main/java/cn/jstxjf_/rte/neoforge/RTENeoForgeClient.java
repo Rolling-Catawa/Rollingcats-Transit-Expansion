@@ -4,7 +4,9 @@ import cn.jstxjf_.rte.KeyMappings;
 import cn.jstxjf_.rte.RTE;
 import cn.jstxjf_.rte.RTEClient;
 import cn.jstxjf_.rte.RTECreativeModeEntries;
+import cn.jstxjf_.rte.RTEParticleTypes;
 import cn.jstxjf_.rte.client.gui.RTEConfigScreen;
+import cn.jstxjf_.rte.render.train.SteamSmokeParticle;
 import cn.jstxjf_.rte.gui.TrainScreen;
 import cn.jstxjf_.rte.util.TrainCollisionManager;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -15,6 +17,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
@@ -33,6 +36,11 @@ public final class RTENeoForgeClient {
             ));
             RTEClient.init();
         });
+    }
+
+    @SubscribeEvent
+    public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(RTEParticleTypes.STEAM_SMOKE.get().data, SteamSmokeParticle.Provider::new);
     }
 
     @SubscribeEvent

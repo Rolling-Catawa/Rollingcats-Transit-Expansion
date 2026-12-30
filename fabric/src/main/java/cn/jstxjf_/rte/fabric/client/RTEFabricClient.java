@@ -2,10 +2,13 @@ package cn.jstxjf_.rte.fabric.client;
 
 import cn.jstxjf_.rte.KeyMappings;
 import cn.jstxjf_.rte.RTECreativeModeEntries;
+import cn.jstxjf_.rte.RTEParticleTypes;
 import cn.jstxjf_.rte.block.RTEBlockEntityTypes;
 import cn.jstxjf_.rte.render.block.BlockEntityDirectNodeRenderer;
 import cn.jstxjf_.rte.render.block.BlockEntityEyeCandyRenderer;
+import cn.jstxjf_.rte.render.train.SteamSmokeParticle;
 import net.fabricmc.api.ClientModInitializer;
+import org.mtr.mod.InitClient;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
@@ -56,6 +59,7 @@ public final class RTEFabricClient implements ClientModInitializer {
             ctx -> new BlockEntityEyeCandyRenderer(new org.mtr.mapping.mapper.BlockEntityRenderer.Argument(ctx))
         );
 
+        InitClient.REGISTRY_CLIENT.registerParticleRenderer(RTEParticleTypes.STEAM_SMOKE, SteamSmokeParticle::createFactory);
         cn.jstxjf_.rte.RTEClient.init();
 
         //#if MC>=11903

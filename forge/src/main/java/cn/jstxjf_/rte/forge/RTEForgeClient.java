@@ -5,7 +5,9 @@ import cn.jstxjf_.rte.RTE;
 import cn.jstxjf_.rte.block.RTEBlockEntityTypes;
 import cn.jstxjf_.rte.RTECreativeModeEntries;
 import cn.jstxjf_.rte.RTEClient;
+import cn.jstxjf_.rte.RTEParticleTypes;
 import cn.jstxjf_.rte.client.gui.RTEConfigScreen;
+import cn.jstxjf_.rte.render.train.SteamSmokeParticle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -21,6 +23,7 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 //#endif
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -42,6 +45,12 @@ public final class RTEForgeClient {
             );
             RTEClient.init();
         });
+    }
+
+    @SubscribeEvent
+    public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
+        net.minecraft.client.Minecraft.getInstance().particleEngine.register(
+            RTEParticleTypes.STEAM_SMOKE.get().data, SteamSmokeParticle.Provider::new);
     }
 
     @SubscribeEvent

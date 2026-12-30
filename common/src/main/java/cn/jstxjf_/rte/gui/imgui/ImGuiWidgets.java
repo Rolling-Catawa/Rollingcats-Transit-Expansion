@@ -50,52 +50,7 @@ public final class ImGuiWidgets {
                 ImGui.text(t("gui.rte.custom_config.editable"));
                 headerShown = true;
             }
-            final String id = "###" + idPrefix + "_" + key;
-            if (responder instanceof ConfigResponder.BooleanToggle toggle) {
-                boolean now = toggle.defaultValue;
-                try {
-                    now = Boolean.parseBoolean(configs.get(key));
-                } catch (Exception ignored) {
-                }
-                if (ImGui.checkbox(toggle.name.getString() + id, now)) {
-                    final boolean next = !now;
-                    configs.put(key, String.valueOf(next));
-                    toggle.saveConsumer.accept(next);
-                    changed = true;
-                }
-            } else if (responder instanceof ConfigResponder.DoubleSlider slider) {
-                float now = (float) slider.defaultValue;
-                try {
-                    now = Float.parseFloat(configs.get(key));
-                } catch (Exception ignored) {
-                }
-                final float[] holder = {now};
-                if (ImGui.sliderFloat(slider.name.getString() + id, holder, (float) slider.min, (float) slider.max)) {
-                    final double value = holder[0];
-                    configs.put(key, String.valueOf(value));
-                    slider.saveConsumer.accept(value);
-                    changed = true;
-                }
-            } else if (responder instanceof ConfigResponder.CycleToggle cycle) {
-                int now = cycle.defaultValue;
-                try {
-                    now = Integer.parseInt(configs.get(key));
-                } catch (Exception ignored) {
-                }
-                final ImInt holder = new ImInt(Math.max(0, Math.min(cycle.values.size() - 1, now)));
-                if (ImGui.combo(cycle.name.getString() + id, holder, cycle.values.toArray(new String[0]))) {
-                    configs.put(key, String.valueOf(holder.get()));
-                    cycle.saveConsumer.accept(holder.get());
-                    changed = true;
-                }
-            } else if (responder instanceof ConfigResponder.TextField field) {
-                final ImString buffer = textBuffer(idPrefix + "_" + key, field.transformer.apply(configs.get(key)));
-                if (ImGui.inputText(field.name.getString() + id, buffer)) {
-                    configs.put(key, buffer.get());
-                    field.saveConsumer.accept(buffer.get());
-                    changed = true;
-                }
-            }
+            changed |= drawResponder(idPrefix, key, configs, responder, responderName(responder, key));
         }
         for (final String key : keys) {
             if (responders == null || !responders.containsKey(key)) {
@@ -103,6 +58,64 @@ public final class ImGuiWidgets {
             }
         }
         return changed;
+    }
+
+    static String responderName(ConfigResponder responder, String key) {
+        if (responder instanceof ConfigResponder.BooleanToggle toggle) return toggle.name.getString();
+        if (responder instanceof ConfigResponder.DoubleSlider slider) return slider.name.getString();
+        if (responder instanceof ConfigResponder.CycleToggle cycle) return cycle.name.getString();
+        if (responder instanceof ConfigResponder.TextField field) return field.name.getString();
+        return key;
+    }
+
+    static boolean drawResponder(String idPrefix, String key, Map<String, String> configs, ConfigResponder responder, String label) {
+        final String id = "###" + idPrefix + "_" + key;
+        if (responder instanceof ConfigResponder.BooleanToggle toggle) {
+            boolean now = toggle.defaultValue;
+            try {
+                now = Boolean.parseBoolean(configs.get(key));
+            } catch (Exception ignored) {
+            }
+            if (ImGui.checkbox(label + id, now)) {
+                final boolean next = !now;
+                configs.put(key, String.valueOf(next));
+                toggle.saveConsumer.accept(next);
+                return true;
+            }
+        } else if (responder instanceof ConfigResponder.DoubleSlider slider) {
+            float now = (float) slider.defaultValue;
+            try {
+                now = Float.parseFloat(configs.get(key));
+            } catch (Exception ignored) {
+            }
+            final float[] holder = {now};
+            if (ImGui.sliderFloat(label + id, holder, (float) slider.min, (float) slider.max)) {
+                final double value = holder[0];
+                configs.put(key, String.valueOf(value));
+                slider.saveConsumer.accept(value);
+                return true;
+            }
+        } else if (responder instanceof ConfigResponder.CycleToggle cycle) {
+            int now = cycle.defaultValue;
+            try {
+                now = Integer.parseInt(configs.get(key));
+            } catch (Exception ignored) {
+            }
+            final ImInt holder = new ImInt(Math.max(0, Math.min(cycle.values.size() - 1, now)));
+            if (ImGui.combo(label + id, holder, cycle.values.toArray(new String[0]))) {
+                configs.put(key, String.valueOf(holder.get()));
+                cycle.saveConsumer.accept(holder.get());
+                return true;
+            }
+        } else if (responder instanceof ConfigResponder.TextField field) {
+            final ImString buffer = textBuffer(idPrefix + "_" + key, field.transformer.apply(configs.get(key)));
+            if (ImGui.inputText(label + id, buffer)) {
+                configs.put(key, buffer.get());
+                field.saveConsumer.accept(buffer.get());
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void drawSlicePreview(String idPrefix) {

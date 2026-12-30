@@ -218,6 +218,12 @@ def legacyScriptBodyTests = tasks.register('legacyScriptBodyTests', Exec) {
     commandLine rtePython, rootProject.file('tests/legacy_script_body/run.py')
 }
 
+def configScreenTests = tasks.register('configScreenTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/config_screen/run.py')
+}
+
 def uiScaleTests = tasks.register('uiScaleTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
@@ -469,7 +475,7 @@ tasks.register('collectJars', Copy) {
 }
 
 tasks.register('verifyDistribution') {
-    dependsOn ':common:windowHookTests'
+    dependsOn ':common:windowHookTests', configScreenTests
     group = 'verification'
     dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, gangwayMovementTargets, clothButtonEntryTests, verticalProfileTests, gradeProfileTests, suggestedSpeedTests, trackUnitsTests, endStraightsTests, nodeCompromiseTests, curveHeightProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, sliceOutlineTests, sliceGridTests, sliceStationsTests, curveRayTests, rigidCatenaryTests, versionOverlayTests, legacyObjPositionTests, atlasBudgetTests, legacyIdAliasesTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
     doLast {

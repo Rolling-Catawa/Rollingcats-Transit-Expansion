@@ -95,8 +95,20 @@ public final class CompatArbiter {
         return perMod == null ? ownerOf(domain) : perMod;
     }
 
-    public static void setOwner(Domain domain, String owner) {
+    public static void setDefaultOwner(Domain domain, String owner) {
         OWNERS.put(domain, normalize(owner, domain.defaultOwner));
+    }
+
+    public static String overrideOf(Domain domain, String modId) {
+        return PER_MOD.getOrDefault(domain.key + "@" + modId, "");
+    }
+
+    public static void clearOverride(Domain domain, String modId) {
+        PER_MOD.remove(domain.key + "@" + modId);
+    }
+
+    public static void setOwner(Domain domain, String owner) {
+        setDefaultOwner(domain, owner);
         for (final String modId : domain.rivals) {
             PER_MOD.remove(domain.key + "@" + modId);
         }

@@ -928,14 +928,20 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         return true;
     }
 
-    private static boolean sliderWithInput(String id, String label, float[] value, float min, float max, String sliderFormat, String inputFormat) {
-        final float width = ImGui.calcItemWidth();
-        final float spacing = ImGui.getStyle().getItemInnerSpacingX();
-        final float inputWidth = width * 0.3f;
-        ImGui.setNextItemWidth(width - inputWidth - spacing);
-        boolean changed = ImGui.sliderFloat("###" + id, value, min, max, sliderFormat);
-        ImGui.sameLine(0, spacing);
-        ImGui.setNextItemWidth(inputWidth);
+    static boolean sliderWithInput(String id, String label, float[] value, float min, float max, String sliderFormat, String inputFormat) {
+        boolean changed = false;
+        if (cn.jstxjf_.rte.ClientConfig.useEditBoxSetRailRolling) {
+            final float width = ImGui.calcItemWidth();
+            final float spacing = ImGui.getStyle().getItemInnerSpacingX();
+            final float inputWidth = width * 0.3f;
+            ImGui.setNextItemWidth(width - inputWidth - spacing);
+            if (ImGui.sliderFloat("###" + id, value, min, max, sliderFormat)) {
+                value[0] = Math.max(min, Math.min(max, value[0]));
+                changed = true;
+            }
+            ImGui.sameLine(0, spacing);
+            ImGui.setNextItemWidth(inputWidth);
+        }
         final ImFloat typed = new ImFloat(value[0]);
         if (ImGui.inputFloat(label + "###" + id + "_input", typed, 0, 0, inputFormat) && Float.isFinite(typed.get())) {
             value[0] = Math.max(min, Math.min(max, typed.get()));

@@ -39,7 +39,7 @@ GitHub 与 CurseForge 提供标准版。文件名含 `-mr` 的 Modrinth 专版�
 
 文件名中标明了 Minecraft 版本和加载器，两者均须与游戏环境一致。将文件放入游戏目录的 `mods` 文件夹后启动游戏，即可完成安装。
 
-1.21.1 版本暂不提供以下功能：接触网规划器、旧版资源包 OBJ 车辆的车门与地板修正、节点与轨道工具的扩展操作、车厂界面与铁路仪表板地图的附加功能。
+1.21.1 版本暂不提供以下功能：接触网规划器、旧版资源包 OBJ 车辆的车门与地板修正、节点与轨道工具的扩展操作、车厂界面与铁路仪表板地图的附加功能。MTR 4.1 的车型载入流程与旧版不同，RTE 的异步车型载入、预加载及网格磁盘缓存暂不生效。此类选项仍可搜索，界面标为“本版本不可用”，不会清除已有设置。
 
 ### 客户端与服务端
 
@@ -1143,7 +1143,7 @@ RTE 内置以下脚本：
 | `enableTrainRender` | `true` | `true`、`false` | **显示列车** |
 | `hideRidingTrain` | `false` | `true`、`false` | **不显示自己所乘坐的车辆**。适用于截图和录像 |
 | `enableTrainSound` | `true` | `true`、`false` | **播放列车音效** |
-| `enableSmoke` | `true` | `true`、`false` | **显示蒸汽机车的烟雾** |
+| `enableSmoke` | `true` | `true`、`false` | **显示蒸汽机车的烟雾**。控制 `rte:steam_smoke` 粒子，不影响其他烟雾 |
 | `enableRolling` | `true` | `true`、`false` | **启用视角滚转**。通过超高区段时视角随列车倾斜 |
 | `vehicleLights` | `true` | `true`、`false` | **车辆灯光**，参见[列车灯光](#列车灯光) |
 | `vehicleLightsAuto` | `true` | `true`、`false` | **为未定义灯光的车辆添加默认灯光** |
@@ -1157,8 +1157,8 @@ RTE 内置以下脚本：
 | `rteBrushEditing` | `true` | `true`、`false` | **RTE 刷子编辑**。关闭后，“刷”恢复 MTR 的原有功能 |
 | `overrideMtrScreens` | `false` | `true`、`false` | **替换 MTR 的轨道修改器界面**，参见下文说明 |
 | `sliceRailPreview` | `true` | `true`、`false` | **复合创建器：即时预览**，参见[即时预览](#即时预览) |
-| `useEditBoxSetRailRolling` | `true` | `true`、`false` | **使用滑块调整姿态**。为兼容旧配置保留，当前版本中不影响功能 |
-| `railDistanceRendererInterval` | `5` | 1～120 | **距离渲染器：更新间隔**。为兼容旧配置保留，当前版本中不影响功能 |
+| `useEditBoxSetRailRolling` | `true` | `true`、`false` | **超高编辑滑块**。在轨道编辑和复合构建器中同时显示滑块与数值输入；关闭时只显示输入框 |
+| `railDistanceRendererInterval` | `5` | 1～120 | **轨道信息刷新间隔**。单位为游戏刻，切换至另一条轨道时立即刷新 |
 | `railDistanceRendererMaxDistanceSqr` | `256` | 0～16777216 | 轨道标尺最大显示距离的平方。界面中的**最大渲染距离**直接填写距离，默认为 16 格 |
 | `imguiScale` | `0` | 0～3 | RTE 窗口的缩放倍数，`0` 表示自动 |
 

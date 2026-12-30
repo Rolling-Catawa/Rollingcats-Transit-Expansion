@@ -10,6 +10,16 @@ public final class ConfigIndexTest {
 
     public static void main(String[] args) {
         Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+        boolean legacy = args.length == 0 || args[0].equals("legacy");
+        String version = legacy ? "1.20.1" : "1.21.1";
+        check(ClientOptionSupport.available("atlasMaxSize", version));
+        if (legacy) check(!ClientOptionSupport.available("atlasMaxSize", "1.19.2"));
+        for (String key : List.of("vehicleMeshDiskCache", "asyncVehicleModelLoading", "overrideMtrScreens", "preloadHeapCeilingPercent", "fixLegacyPlugDoorX")) {
+            check(ClientOptionSupport.available(key, version) == legacy);
+        }
+        for (String key : List.of("enableSmoke", "legacyDoorways", "railDistanceRendererInterval", "useEditBoxSetRailRolling")) {
+            check(ClientOptionSupport.available(key, version));
+        }
         final int[] edits = {0};
         final ConfigIndex index = new ConfigIndex("全部");
         index.page("display", "画面");

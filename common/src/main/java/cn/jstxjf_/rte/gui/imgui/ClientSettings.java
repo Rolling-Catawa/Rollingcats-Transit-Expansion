@@ -368,8 +368,9 @@ final class ClientSettings {
             case "fixLegacyPlugDoorX" -> "fixLegacyPlugDoors";
             default -> name;
         };
+        final boolean available = ClientOptionSupport.available(key, net.minecraft.SharedConstants.getCurrentVersion().getName());
         index.add(CLIENT, key, t(label), I18n.exists(label + ".description") ? t(label + ".description") : "",
-            aliases, false, control);
+            aliases, false, available ? control : () -> ImGui.textDisabled(t(PREFIX + "unavailable")));
     }
 
     private void toggle(String name, String key, BooleanSupplier get, Consumer<Boolean> set) {

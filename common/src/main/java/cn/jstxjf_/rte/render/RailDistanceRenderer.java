@@ -3,7 +3,6 @@ package cn.jstxjf_.rte.render;
 import cn.jstxjf_.rte.ClientConfig;
 import cn.jstxjf_.rte.data.RailExtraSupplier;
 import com.mojang.blaze3d.vertex.PoseStack;
-import org.mtr.core.data.Rail;
 import org.mtr.core.data.Position;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -17,31 +16,37 @@ import java.util.Locale;
 import java.util.Map;
 
 public class RailDistanceRenderer {
-    private static Vec3 cameraPos = null;
-
     private static final int ARGB_WHITE = 0xFFFFFFFF;
+    private static final RailReadoutCache<RailExtraSupplier, List<String>> CACHE = new RailReadoutCache<>();
 
     public static void render(PoseStack matrices, MultiBufferSource vertexConsumers) {
-        cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        final Rail rail = RailPicker.pickedRail;
-        if (rail != null) renderAtNodes(rail, matrices, vertexConsumers);
-    }
-
-    private static void renderAtNodes(Rail rail, PoseStack matrices, MultiBufferSource vertexConsumers) {
-        final RailExtraSupplier extra = ((Object) rail) instanceof RailExtraSupplier ? (RailExtraSupplier) (Object) rail : null;
-        if (extra == null) return;
-
+        final Minecraft client = Minecraft.getInstance();
+        if (client.level == null || !((Object) RailPicker.pickedRail instanceof RailExtraSupplier extra)) return;
         final Position p1 = extra.getExtraPosition1();
         final Position p2 = extra.getExtraPosition2();
         if (p1 == null || p2 == null) return;
 
+        final net.minecraft.core.BlockPos aimed = RailPicker.pickedPosStart;
+        final boolean aimedAtSecond = aimed != null && aimed.getX() == p2.getX() && aimed.getY() == p2.getY() && aimed.getZ() == p2.getZ();
+        final Position pos = aimedAtSecond ? p2 : p1;
+        final Vec3 worldPos = new Vec3(pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5);
+        if (worldPos.distanceToSqr(client.gameRenderer.getMainCamera().getPosition()) > ClientConfig.railDistanceRendererMaxDistanceSqr) return;
+
+        final List<String> rows = CACHE.get(extra, net.minecraft.locale.Language.getInstance(), client.level.getGameTime(),
+            ClientConfig.railDistanceRendererInterval, RailDistanceRenderer::readout);
+        renderStatsAtPosition(worldPos, matrices, vertexConsumers, rows);
+    }
+
+    private static List<String> readout(RailExtraSupplier extra) {
+        final Position p1 = extra.getExtraPosition1();
+        final Position p2 = extra.getExtraPosition2();
         final double length = extra.getLength();
         final double horizontalLength = horizontalArcLength(extra, length);
 
         final double dx = p2.getX() - p1.getX();
         final double dy = p2.getY() - p1.getY();
         final double dz = p2.getZ() - p1.getZ();
-        final List<String[]> rows = new ArrayList<>();
+        final List<String> rows = new ArrayList<>();
         addRow(rows, "gui.rte.rail_stat.length", meters(length));
         addRow(rows, "gui.rte.rail_stat.xz_length", meters(horizontalLength));
         addRow(rows, "gui.rte.rail_stat.xyz_offset", String.format(Locale.ROOT, "(%s, %s, %s)", number(dx), number(dy), number(dz)));
@@ -96,9 +101,7 @@ public class RailDistanceRenderer {
             : translate("gui.rte.rail_stat.disabled");
         addRow(rows, "gui.rte.rail_stat.collision", collision);
 
-        final net.minecraft.core.BlockPos aimed = RailPicker.pickedPosStart;
-        final boolean aimedAtSecond = aimed != null && aimed.getX() == p2.getX() && aimed.getY() == p2.getY() && aimed.getZ() == p2.getZ();
-        renderStatsAtPosition(aimedAtSecond ? p2 : p1, matrices, vertexConsumers, rows);
+        return rows;
     }
 
     private static double horizontalArcLength(RailExtraSupplier extra, double length) {
@@ -116,11 +119,8 @@ public class RailDistanceRenderer {
         return total;
     }
 
-    private static void renderStatsAtPosition(Position pos, PoseStack matrices, MultiBufferSource vertexConsumers,
-                                               List<String[]> rows) {
-        Vec3 worldPos = new Vec3(pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5);
-        if (worldPos.distanceToSqr(cameraPos) > ClientConfig.railDistanceRendererMaxDistanceSqr) return;
-
+    private static void renderStatsAtPosition(Vec3 worldPos, PoseStack matrices, MultiBufferSource vertexConsumers,
+                                               List<String> rows) {
         matrices.pushPose();
         matrices.translate((float) worldPos.x, (float) worldPos.y, (float) worldPos.z);
 
@@ -134,7 +134,7 @@ public class RailDistanceRenderer {
         int firstWidth = 0;
         int secondWidth = 0;
         for (int i = 0; i < rows.size(); i++) {
-            final int width = font.width(rowText(rows.get(i)));
+            final int width = font.width(rows.get(i));
             if (i < rowsPerColumn) {
                 firstWidth = Math.max(firstWidth, width);
             } else {
@@ -148,7 +148,7 @@ public class RailDistanceRenderer {
             final boolean secondColumn = i >= rowsPerColumn;
             final int row = secondColumn ? i - rowsPerColumn : i;
             final float x = secondColumn ? left + firstWidth + gap : left;
-            renderStat(font, matrices, vertexConsumers, rowText(rows.get(i)), x, startY + row * 11F);
+            renderStat(font, matrices, vertexConsumers, rows.get(i), x, startY + row * 11F);
         }
 
         matrices.popPose();
@@ -161,10 +161,6 @@ public class RailDistanceRenderer {
         //#else
         //$$ font.drawInBatch(text, x, y, ARGB_WHITE, false, matrices.last().pose(), vertexConsumers, false, 0, LightTexture.FULL_BRIGHT);
         //#endif
-    }
-
-    private static String rowText(String[] row) {
-        return row[0] + ": " + row[1];
     }
 
     private static double estimateRadius(RailExtraSupplier extra, double length) {
@@ -196,8 +192,8 @@ public class RailDistanceRenderer {
         return Math.round(value * factor) / factor;
     }
 
-    private static void addRow(List<String[]> rows, String key, String value) {
-        rows.add(new String[]{translate(key), value});
+    private static void addRow(List<String> rows, String key, String value) {
+        rows.add(translate(key) + ": " + value);
     }
 
     private static String translate(String key) {

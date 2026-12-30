@@ -33,6 +33,10 @@ labels.update("tab." + k for k in re.findall(r'\bpage\("(\w+)"', settings))
 labels.update("group." + k for k in re.findall(r'\bgroup\("(\w+)"', settings))
 required = {"gui.rte.config.client." + k for k in labels} | {"gui.rte.config.server." + k for k in world}
 required.update(re.findall(r'"(key\.rte\.\w+)"', contents(src / "KeyMappings.java")))
+required.add("gui.rte.config.client.unavailable")
+overlay = main.parent / "mc12101/java/cn/jstxjf_/rte/gui/imgui/ClientOptionSupport.java"
+gated = set(re.findall(r'"(\w+)"', contents(overlay)))
+assert gated <= client, f"Unrecognized gated options: {gated - client}"
 for locale in ("en_us", "zh_cn", "zh_tw", "zh_hk"):
     lang = json.loads(contents(main / f"resources/assets/rte/lang/{locale}.json"))
     for name, value in lang.items():
@@ -41,6 +45,10 @@ for locale in ("en_us", "zh_cn", "zh_tw", "zh_hk"):
     assert not required - lang.keys(), f"{locale} missing: {required - lang.keys()}"
 with tempfile.TemporaryDirectory(prefix="rte-config-") as tmp:
     subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-d", tmp,
-                    str(gui / "ConfigIndex.java"), str(here / "ConfigIndexTest.java")], check=True)
-    subprocess.run(["java", "-cp", tmp, "cn.jstxjf_.rte.gui.imgui.ConfigIndexTest"], check=True)
+                    str(gui / "ConfigIndex.java"), str(gui / "ClientOptionSupport.java"), str(here / "ConfigIndexTest.java"),
+                    str(src / "render/RailReadoutCache.java"), str(here / "RailReadoutTest.java")], check=True)
+    subprocess.run(["java", "-cp", tmp, "cn.jstxjf_.rte.render.RailReadoutTest"], check=True)
+    subprocess.run(["java", "-cp", tmp, "cn.jstxjf_.rte.gui.imgui.ConfigIndexTest", "legacy"], check=True)
+    subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-d", tmp, str(overlay)], check=True)
+    subprocess.run(["java", "-cp", tmp, "cn.jstxjf_.rte.gui.imgui.ConfigIndexTest", "12101"], check=True)
 print(f"Client: {len(client)}, dashboard: {len(dashboard)}, server: {len(world)}, locales: 4")

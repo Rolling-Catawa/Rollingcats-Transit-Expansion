@@ -1,6 +1,7 @@
 import cn.jstxjf_.rte.util.*;
 import cn.jstxjf_.rte.ClientConfig;
 import cn.jstxjf_.rte.RTE;
+import cn.jstxjf_.rte.data.ScriptedCustomTrains;
 import com.lx862.mtrscripting.mod.impl.mtr.MTRContentScripting;
 import com.lx862.mtrscripting.mod.impl.mtr.MTRContentScripting.*;
 import dev.architectury.platform.Platform;
@@ -19,6 +20,21 @@ public class CompatTest {
     }
     public static void main(String[] args) throws Exception {
         Platform.present = !args[0].equals("absent");
+        if (args[0].equals("transient")) {
+            Platform.fail = true;
+            check("discovery/early-failure-safe", !JcmCompat.isJcmLoaded());
+            Platform.fail = false;
+            check("discovery/retry-after-loader-ready", JcmCompat.isJcmLoaded());
+            check("discovery/rival-recovers", CompatArbiter.hasRival(CompatArbiter.Domain.SCRIPT_VEHICLE));
+            System.out.println("TOTAL " + count); return;
+        }
+        if (args[0].equals("alias")) {
+            Platform.onlyId = "joban";
+            check("alias/legacy-jcm-detected", JcmCompat.isJcmLoaded());
+            check("alias/rival-consistent", CompatArbiter.hasRival(CompatArbiter.Domain.SCRIPT_VEHICLE));
+            check("alias/prompt-visible", CompatArbiter.anyRivalPresent());
+            System.out.println("TOTAL " + count); return;
+        }
         if (!Platform.present) {
             CompatArbiter.restore(Map.of("scriptVehicle", "other", "scriptEyecandy", "other", "nodePlacement", "other"));
             check("absent/vehicle-enabled", !JcmCompat.shouldDisableRteJs());
@@ -40,12 +56,24 @@ public class CompatTest {
         check("modern/preserved", JcmCompat.shouldDisableRteJs());
         check("modern/legacy-mirror", ClientConfig.jcmJsChoice == 1);
         check("modern/eyecandy-override", JcmCompat.shouldDisableRteEyeCandyJs());
+        String cab = "mtr_custom_train_a9_cab_1";
+        ScriptedCustomTrains.scripts.put(cab, new Object());
+        check("handoff/respect-jcm-owner", !JcmCompat.rteOwnsLegacyScript(cab));
         var saved = CompatArbiter.snapshot();
         CompatArbiter.restore(saved);
         check("modern/round-trip", saved.equals(CompatArbiter.snapshot()));
         CompatArbiter.setOwner(CompatArbiter.Domain.SCRIPT_VEHICLE, "dedupe");
         check("modern/clear-override", !CompatArbiter.hasPerModChoice(CompatArbiter.Domain.SCRIPT_VEHICLE));
         CompatArbiter.restore(Map.of("scriptVehicle", "dedupe", "scriptEyecandy@jsblock", "dedupe"));
+        check("handoff/bound-inline-script", JcmCompat.rteOwnsLegacyScript(cab));
+        ScriptedCustomTrains.scripts.clear();
+        for (String suffix : new String[]{"cab_1", "cab_2", "cab_3", "trailer"}) {
+            check("handoff/keep-jcm-id-" + suffix, !JcmCompat.rteOwnsLegacyScript("mtr_custom_train_a9_" + suffix));
+        }
+        ScriptedCustomTrains.scripts.put("modern", new Object());
+        check("handoff/modern-unchanged", !JcmCompat.rteOwnsLegacyScript("modern"));
+        check("handoff/null-id", !JcmCompat.rteOwnsLegacyScript(null));
+        ScriptedCustomTrains.scripts.clear();
         var values = MTRContentScripting.manager.instances.values;
         var instance = new Instance();
         values.put(new Key("vehicle", "v1"), instance);
@@ -55,6 +83,14 @@ public class CompatTest {
         check("eyecandy/key", JcmCompat.isEyeCandyTakenByJcm("model", 1, 2, 3));
         check("eyecandy/wrong-position", !JcmCompat.isEyeCandyTakenByJcm("model", 2, 2, 3));
         check("frame/single-scan", calls == MTRContentScripting.calls);
+        values.put(new Object(), instance);
+        values.put(null, instance);
+        values.put(new AlternateKey("vehicle", "v2"), instance);
+        values.put(new AlternateKey("vehicle", "v3") {}, instance);
+        check("bridge/mixed-key-keeps-first", vehicle());
+        check("bridge/mixed-key-recognizes-second", JcmCompat.isVehicleTakenByJcm("v2"));
+        check("bridge/inherited-key-recognized", JcmCompat.isVehicleTakenByJcm("v3"));
+        values.entrySet().removeIf(entry -> !(entry.getKey() instanceof Key));
         instance.script.cooling = true;
         check("health/cooldown", !vehicle());
         instance.script.cooling = false; instance.script.error = "broken";

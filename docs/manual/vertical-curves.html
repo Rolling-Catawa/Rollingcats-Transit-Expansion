@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>坡度与纵曲线 · RTE 操作手册</title>
 <meta name="description" content="纵曲线是设置在坡道端部的竖向圆弧，用于消除平道与坡道衔接处的折角。半径越大，过渡越平缓，坡道中部的坡度也越大。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/vertical-curves.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="../js/style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -57,14 +60,14 @@
 <li><a href="../js/index.html">JS 脚本手册</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 坡度与纵曲线</div>
 <h1>坡度与纵曲线</h1>
 <p>纵曲线是设置在坡道端部的竖向圆弧，用于消除平道与坡道衔接处的折角。半径越大，过渡越平缓，坡道中部的坡度也越大。</p>
 <h2 id="设置半径">设置半径</h2>
 <p>在“轨道设置”窗口中勾选“更改纵曲线半径”，并输入数值：</p>
 <div class="tw"><table>
-<thead><tr><th>输入值</th><th>效果</th></tr></thead>
+<thead><tr><th scope="col">输入值</th><th scope="col">效果</th></tr></thead>
 <tbody>
 <tr><td><code>0</code></td><td>使用允许的最大半径（默认）</td></tr>
 <tr><td>正数</td><td>使用指定半径，单位为 m。超过最大值时，按最大半径处理</td></tr>
@@ -76,7 +79,7 @@
 <p>长坡道由多段轨道组成时，中间接头处通常无需过渡为平道。通过“纵曲线位置”可仅在轨道的一端设置纵曲线，使坡度在接头处保持连续。</p>
 <p class="figure"><img src="img/vertical-curve.svg" alt="纵曲线位置的三种设置"></p>
 <div class="tw"><table>
-<thead><tr><th>选项</th><th>效果</th></tr></thead>
+<thead><tr><th scope="col">选项</th><th scope="col">效果</th></tr></thead>
 <tbody>
 <tr><td>两端（默认）</td><td>低端与高端均过渡为平道</td></tr>
 <tr><td>仅低端</td><td>低端过渡为平道，高端保持坡度</td></tr>
@@ -93,7 +96,7 @@
 <h2 id="节点坡度">节点坡度</h2>
 <p>相邻轨道在节点处坡度不同时，接头处会出现折角。“节点坡度”可指定轨道在两端节点处的坡度，使坡度连续通过节点。正值表示离开该节点时上坡。</p>
 <div class="tw"><table>
-<thead><tr><th>操作</th><th>效果</th></tr></thead>
+<thead><tr><th scope="col">操作</th><th scope="col">效果</th></tr></thead>
 <tbody>
 <tr><td>勾选节点坐标</td><td>指定该节点处的坡度，可按 ‰ 或角度输入；未勾选时由纵曲线设置决定</td></tr>
 <tr><td>顺接相邻轨道</td><td>本轨道采用相邻轨道在该节点处的坡度</td></tr>
@@ -106,7 +109,7 @@
 <h2 id="坡度与角度换算">坡度与角度换算</h2>
 <p>窗口中的坡度同时以 ‰ 和角度显示，输入其中一项，另一项自动换算：</p>
 <div class="tw"><table>
-<thead><tr><th>坡度</th><th>角度</th></tr></thead>
+<thead><tr><th scope="col">坡度</th><th scope="col">角度</th></tr></thead>
 <tbody>
 <tr><td>5‰</td><td>0°17′11″</td></tr>
 <tr><td>10‰</td><td>0°34′23″</td></tr>
@@ -116,7 +119,7 @@
 <p>直线节点的编辑窗口同样支持以 ‰ 输入俯仰角。俯仰角超过 ±89° 时不显示坡度。</p>
 <h2 id="适用范围">适用范围</h2>
 <div class="tw"><table>
-<thead><tr><th>轨道</th><th>纵曲线半径</th><th>纵曲线位置</th><th>节点坡度</th></tr></thead>
+<thead><tr><th scope="col">轨道</th><th scope="col">纵曲线半径</th><th scope="col">纵曲线位置</th><th scope="col">节点坡度</th></tr></thead>
 <tbody>
 <tr><td>普通节点之间的轨道</td><td>支持</td><td>支持</td><td>支持</td></tr>
 <tr><td>贝塞尔曲线（自动），包括连接自由节点的轨道</td><td>支持</td><td>不支持</td><td>不支持，由<a href="nodes.html#直线节点">节点俯仰角</a>决定</td></tr>

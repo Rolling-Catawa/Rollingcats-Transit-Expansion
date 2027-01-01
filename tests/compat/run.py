@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory(prefix='rte-compat-') as directory:
     argfile.write_text('\n'.join('"' + str(p).replace('\\', '/') + '"' for p in sources), encoding='utf-8')
     subprocess.run([str(args.java_home / ('bin/javac' + suffix)), '--release', '17',
                     '-encoding', 'UTF-8', '-d', str(root / 'out'), '@' + str(argfile)], check=True)
-    for scenario in ('present', 'absent'):
+    for scenario in ('present', 'absent', 'transient', 'alias'):
         subprocess.run([str(args.java_home / ('bin/java' + suffix)), '-cp', str(root / 'out'),
                         'CompatTest', scenario], check=True)
 forbidden = ('InitClient.REGISTRY_CLIENT.eventRegistryClient.', 'Init.REGISTRY.eventRegistry.')

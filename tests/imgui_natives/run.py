@@ -1,29 +1,20 @@
 from pathlib import Path
-import subprocess, tempfile, shutil, sys, os
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gradle_libs import gson_jar
+import os, subprocess, tempfile
 repo = Path(__file__).resolve().parents[2]
 main = repo / 'common/src/main/java'
-SOURCES = ['cn/jstxjf_/rte/gui/imgui/ImGuiNatives.java']
-TESTS = ['ImGuiNativesTest']
-gson = gson_jar()
+resources = repo / 'common/src/main/resources'
 here = Path(__file__).parent
+for arch, machine in [('arm64', 183), ('x86_64', 62)]:
+    library = resources / f'rte/natives/android-{arch}/libimgui-java64.so'
+    binary = library.read_bytes()
+    if b'rte-imgui-android-' in binary:
+        raise SystemExit(f'Build directory embedded in {library}')
+    header = binary[:20]
+    if header[:6] != b'\x7fELF\x02\x01' or int.from_bytes(header[18:20], 'little') != machine:
+        raise SystemExit(f'Invalid Android {arch} library: {library}')
 with tempfile.TemporaryDirectory(prefix='rte-imgui-natives-') as tmp:
     root = Path(tmp)
-    files = []
-    for source in SOURCES:
-        target = root / source
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(main / source, target)
-        files.append(str(target))
-    for test in TESTS:
-        target = root / (test + '.java')
-        shutil.copyfile(here / (test + '.java'), target)
-        files.append(str(target))
-    out = root / 'out'
-    classpath = str(gson)
-    subprocess.run(['javac', '--release', '17', '-encoding', 'UTF-8', '-cp', classpath, '-d', str(out)] + files, check=True)
-    failed = False
-    for test in TESTS:
-        failed |= subprocess.run(['java', '-cp', str(out) + os.pathsep + classpath, test]).returncode != 0
-    sys.exit(1 if failed else 0)
+    sources = [main / 'cn/jstxjf_/rte/gui/imgui/ImGuiNatives.java', here / 'ImGuiNativesTest.java']
+    subprocess.run(['javac', '--release', '17', '-encoding', 'UTF-8', '-d', root, *sources], check=True)
+    subprocess.run(['java', '-Djava.io.tmpdir=' + str(root), '-cp', str(root) + os.pathsep + str(resources),
+                    'ImGuiNativesTest'], env={**os.environ, 'ANDROID_ROOT': '/system'}, check=True)

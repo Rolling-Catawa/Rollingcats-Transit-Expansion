@@ -1,157 +1,78 @@
+<img src="docs/assets/rte.png" width="92" align="right" alt="RTE">
+
 # Rollingcats Transit Expansion
 
-Minecraft Transit Railway（MTR）4 的附属模组，提供轨道线形编辑、施工工具、接触网布置、在线线路图和旧版资源包兼容功能。
+**Rollingcats Transit Expansion（RTE）** 是 Minecraft Transit Railway 4 的扩展模组，提供轨道线形设计、沿线施工、列车驾驶与编组、网页调度，以及旧版车辆资源包兼容功能。
 
-**[操作手册](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/) · [下载](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases) · [更新日志](CHANGELOG.md) · [问题反馈](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues)**
+[项目主页](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/) · [操作手册](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/) · [脚本 API](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/js/) · [更新日志](CHANGELOG.md) · [问题反馈](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues/new/choose)
 
-| 项目 | 说明 |
-|---|---|
-| 当前版本 | 1.1.0（开发中） |
-| Minecraft | 1.20.1、1.20.4；1.19.2 与 1.21.1 为测试版 |
-| 加载器 | Fabric、Forge；1.21.1 为 Fabric、NeoForge |
-| 必需前置 | MTR 4.0.5 及以上（1.21.1 需要 4.1.0-beta.2 及以上）、Architectury API；Fabric 另需 Fabric API |
-| 可选前置 | MTR Station Decoration（MSD），接触网功能需要 |
+## 版本与下载
 
-使用轨道编辑功能时，客户端和服务端均须安装 RTE。
+**[1.1.0-beta.2 · 测试版](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/tag/v1.1.0-beta.2)**　|　[稳定版](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/latest)　|　[CurseForge](https://www.curseforge.com/minecraft/mc-mods/rollingcats-transit-expansion/files/all)
 
----
+本次更新修复了 FCL 创建窗口时的启动错误、Android 隐藏 HUD 后的编辑器黑屏，以及 JCM 重载资源包时丢失共用脚本的问题。在线线路图新增图例、比例尺和视野控制，改进站名避让与窄屏布局，回放期间禁用调度操作。详见 [Beta 2 更新记录](CHANGELOG.md#110-beta2)。
 
-## 主要功能
+**1.2.0 开发中** · [F8 铺轨编辑器操作指南](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/preview/1.2.0.html)介绍双线铺设、道岔与渡线、桥隧施工和 3D 放样。当前测试版不含该编辑器。
 
-### 轨道编辑
+| Minecraft | Java | 加载器 | MTR 最低版本 | 适配状态 |
+|:---|:---|:---|:---|:---|
+| 1.20.1 | 17 | Fabric、Forge | 4.0.5 | 常规支持 |
+| 1.20.4 | 17 | Fabric、Forge | 4.0.5 | 常规支持 |
+| 1.19.2 | 17 | Fabric、Forge | 4.0.5 | 实验性支持 |
+| 1.21.1 | 21 | Fabric、NeoForge | 4.1.0-beta.2 | [实验性支持，部分功能受限](MANUAL.md#支持的版本) |
 
-- **路径模式**：原版、自动贝塞尔、手动贝塞尔和曲线拟合。
-- **坡度与纵曲线**：可设置纵曲线半径，并可选择在两端、仅低端或仅高端设置纵曲线。坡度以千分比显示。
-- **超高**：可设置沿轨道变化的倾斜角度。列车、车内显示屏、乘车视角和车上的玩家同步倾斜。
-- **轨道属性**：可修改轨道的类型、外观、限速、开门方向和碰撞箱，并可批量应用到其他轨道。
-- **节点**：直线节点支持指定角度和偏移；自由节点可放置在任意坐标，也可附着于墙面和顶面。
-- **线形评级**：根据最小半径和最大坡度评定线形，并给出建议速度。
+### 安装与升级
 
-### 施工工具
+1. 按上表选择 Minecraft 版本和加载器，安装 [Minecraft Transit Railway](https://modrinth.com/mod/minecraft-transit-railway) 与 [Architectury API](https://modrinth.com/mod/architectury-api)。Fabric 还需要 [Fabric API](https://modrinth.com/mod/fabric-api)。接触网规划器需另装 [MTR Station Decoration](https://modrinth.com/mod/station-decoration)（MSD）。
+2. 从[下载页](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/#download)选择对应的 JAR，放入游戏实例的 `mods` 目录。升级前备份存档并移除旧版 RTE。使用轨道编辑、自由车组或调度功能时，请在客户端和服务端安装同一版本。
+3. 启动游戏并进入世界。按 `O` 打开客户端配置；将准星对准一段已连接的轨道，按 `R` 打开“轨道编辑”窗口。
 
-| 工具 | 功能 |
-|---|---|
-| 复合创建器 | 沿轨道铺设隧道或桥梁截面，支持分段循环和桥墩 |
-| 平行复制 | 按指定间距生成平行线路 |
-| 沿线阵列 | 沿轨道重复放置装饰物件 |
-| 接触网规划器 | 沿轨道布置支柱和导线，需要 MSD |
-| 路线路径创建器 | 逐段指定线路所经过的轨道 |
-| 车厂寻路规则 | 指定列车进出车厂时必须经过或禁止经过的轨道 |
-| 位移工具 | 在轨道两端之间移动玩家 |
+标准版由 GitHub 和 CurseForge 分发。Modrinth 专版（`-mr`）使用嵌套 JAR，与方速 MTR 扩展（FangSu MTR Addon）不兼容。两种版本不可同时安装。Android 用户请参阅 [FCL 安装与排查](MANUAL.md#android-与-fcl)。
 
-### 列车与运营
+> [!IMPORTANT]
+> 自由车组与时刻表列车之间尚未实现双向占用检测。请使用独立线路进行调车与编组作业。
 
-- 列车前照灯和尾灯，支持光影，可在游戏中调整灯光位置。
-- 列车外部碰撞箱，玩家可在车顶站立。默认关闭。
-- 轨道机构，通过脚本控制转车台、移车台和开合桥。
-- 铁路仪表板地图增强，显示地形、线路颜色，以及加载范围以外的轨道和列车。
+## 功能导览
 
-### 旧版资源包兼容
+| 使用场景 | 功能与操作说明 |
+|:---|:---|
+| 轨道设计 | 编辑[路径模式](MANUAL.md#路径模式)、[节点坡度与纵曲线](MANUAL.md#坡度与纵曲线)和[超高](MANUAL.md#超高)，检查最小半径、最大坡度与建议速度。 |
+| 工程施工 | 使用[复合创建器](MANUAL.md#复合创建器)沿轨道布置隧道、桥面与桥墩，或通过[线形工具](MANUAL.md#轨道线形工具)平行复制轨道、排列物件。 |
+| 列车驾驶 | 使用[司机台](MANUAL.md#手动驾驶)查看速度防护与牵引状态；使用[自由车组](MANUAL.md#自由车组)执行道岔切换、连挂、解编与单车操作。 |
+| 线路运营 | 在[在线线路图](MANUAL.md#在线线路图)查看二维、三维路网与运行图，回放列车位置，按权限管理列车、区段和车厂。 |
+| 资源包 | 使用[资源包工作台](MANUAL.md#资源包工作台)预览、修改并导出车辆；查阅 [MTR 3 与 NTE 兼容选项](MANUAL.md#旧版资源包兼容)及 [JavaScript 接口](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/js/)。 |
 
-多数为 MTR 3 或 NTE 制作的资源包无需修改即可使用。RTE 处理贴图路径、车门通道、时间单位和超大贴图等差异，并提供 Rhino 与 GraalJS 两种脚本引擎。默认设置下，优先使用资源包指定的引擎。各项兼容处理均可单独关闭，参见[操作手册](MANUAL.md#旧版车辆兼容选项)。
-
----
+更多内容：[完整功能列表](FEATURES.md) · [物品与方块](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/wiki/) · [键位与命令](MANUAL.md#键位与命令) · [配置参考](MANUAL.md#配置参考)
 
 ## 在线线路图
 
-服务端在 MTR 网页服务下提供一张浏览器地图,地址为 `http://<服务器地址>:<MTR 网页端口>/rte/`(单人游戏默认 `http://localhost:8888/rte/`)。支持 1.19.2、1.20.1、1.20.4 与 1.21.1。
+进入单人世界后，在本机浏览器打开 `http://localhost:8888/rte/`。服务端使用 MTR 的网页端口，默认只接受本机访问。多人环境的访问范围与调度权限由管理员在存档目录的 `rte_config.json` 中设置。
 
-- **轨道** —— 按真实几何绘制,包括贝塞尔曲线与自由节点;可按类型、限速或线路着色,随缩放自动切换精细度
-- **车站、车厂、站台、存车线** —— 以范围与高亮显示,点击查看详情
-- **线路** —— 在侧栏选中后高亮其经过的站台
-- **列车** —— 实时显示视口内每列车的每节车厢(每秒推送两次,浏览器端平滑插值),点击查看线路、终点、下一站、速度与状态
-- **地形** —— 按原版地图物品的配色与明暗绘制俯视地形,随缩放切换瓦片级别,可在侧栏关闭。服务端优先刷新玩家周围的区块,启用 `terrainScanChunksPerTick` 后,同时在后台按离出生点由近到远逐步读取存档里已经完整生成的区块,已探索的区域均会绘制;不会触发区块生成,也不会补全生成到一半的区块。瓦片保存在世界存档的 `rte_webmap/tiles/` 下,扫描进度保存在 `rte_webmap/scan/`,重启后只重扫有变化的区域文件(主世界之类没有天花板的维度才扫描)
+需要调度时，在游戏内执行 `/rteweb login`，在网页输入一次性登录码。默认需要 2 级管理员权限才能下达调度指令。请勿公开登录码。参阅[服务端访问配置](MANUAL.md#访问地址)、[调度操作与审计](MANUAL.md#登录与调度)及[道口互锁](MANUAL.md#道口互锁)。
 
-- **搜索与分享** —— 按名称搜索车站、线路、列车、车厂,或直接输入坐标;地址栏会记住当前位置和选中对象,可复制链接或嵌入代码(嵌入模式只显示地图)
-- **工具** —— 跟随列车、按线路筛选列车、测距、导出当前视图为 PNG、在线玩家位置(需服主开启)
-- **回放与运行图** —— 服务端保留最近 10 分钟的列车位置,可在当前视野内回放;选中线路后可查看时间–距离运行图
-- 手机浏览器可用双指缩放,侧栏可折叠
+## 从源码构建
 
-### 登录与调度
+使用 JDK 21、Python 3.10 或以上版本和 Node.js。首次构建会下载 MTR、MSD 等依赖。Windows 使用 `.\gradlew.bat` 替代 `./gradlew`。
 
-在游戏内执行 `/rteweb login` 获得一次性登录码(5 分钟内有效),在网页上点「登录」输入即可,会话保留 7 天;`/rteweb logout` 注销自己的所有网页会话。每次请求都会按玩家当前的 OP 等级重新判断,达到 `webDispatchOpLevel` 的玩家网页上才会出现调度台和调度按钮,服务端也会拒绝其他人的调度请求。
+| 任务 | 命令 |
+|:---|:---|
+| 构建并校验全部 8 个标准版 JAR | `./gradlew clean build` |
+| 仅构建指定的 Minecraft 版本 | `./gradlew -Pminecraft_version=1.21.1 -PrteMatrixChild=true releaseBuild` |
+| 启动 Fabric 开发客户端 | `./gradlew :fabric:runClient` |
+| 启用开发工具并启动客户端 | `./gradlew -PrteDev=true :fabric:runClient` |
+| 生成手册、站内搜索索引与站点地图 | `python tools/build_site.py` |
+| 检查文档与内部链接 | `python tools/build_site.py --check` |
 
-调度动作:
+发布包及 `CHECKSUMS.txt` 位于 `build/dist/`。`main` 对应标准版，`mr` 对应 Modrinth 专版。各平台共用游戏逻辑，差异主要在第三方依赖的封装方式。
 
-| 对象 | 动作 |
-|---|---|
-| 单列车 | 扣车 / 放行(在当前或下一站台停住并保持开门)、延时发车、越过下一站、临时限速、紧急停车 / 恢复、收车回厂 |
-| 轨道区段 | 区段限速、封锁 / 解除封锁(列车会停在封锁区段之前;已在区段内的列车不受影响) |
-| 车厂 | 重新生成路线、立即部署、清空车厂、临时开行 |
-| 世界 | 设置时间 |
+正式代码位于 `common/src/main/java` 和 `common/src/mc12101/java`。`common/src/dev/java` 与 `common/src/dev-mc12101/java` 内的自检、测试路网及自动化工具仅用于开发环境，不能随 `-PrteDev=true` 打包。`tests/` 下的测试不进入发布包。
 
-- **临时开行**:在车厂详情里选一条存车线,在地图上依次点选站台作为停靠站,可先预览路径(地图上高亮),确认后从该存车线发出一列临时列车,按顺序停靠所选站台,最后回到原存车线并自动收车。只能从当前没有列车在外运营的存车线发车(建议给车厂留一条专用存车线);临时列车在网页上以 ◆ 标出,游戏内不显示常规线路的站名;服务器重启后临时列车会被 MTR 自动清掉
-- 危险动作(紧急停车、收车回厂、封锁、立即部署、清空车厂、设置时间、临时开行)需要二次确认
-- 每个动作都写入审计日志(网页可查看,同时保存在 `rte_webmap/audit.log`);如需在游戏内把调度动作广播给有调度权限的在线玩家,打开 `webDispatchBroadcast`
-- 调度台集中显示告警(停滞超过 1 分钟、扣车超过 5 分钟、封锁超过 30 分钟)和所有生效中的调度令,可一键解除
-- 扣车、限速、封锁等状态保存在 `rte_webmap/dispatch.json`,重启后仍然有效
-- 「重新生成路线」会按车厂当前的发车设置重新生成路径与时刻表;如果车厂在当前时段没有设置发车,生成后不会再有列车发出。关闭了昼夜循环的世界里,用「设置时间」把时间停在没有班次的时段也会出现同样情况
+操作手册的源文件为 [MANUAL.md](MANUAL.md)。更新手册、物品条目或脚本接口后，请重新生成网页与索引。
 
-访问控制写在世界存档的 `rte_config.json`:
+## 反馈与许可
 
-- `webMapEnabled` —— 是否启用,默认开启
-- `webMapPublic` —— 是否允许本机以外的地址访问,默认关闭;开启后任何能连到 MTR 网页端口的人都能浏览地图,请结合防火墙使用。若用反向代理把 MTR 网页端口转发出去,所有请求都会被视为来自本机,此开关将失去作用
-- `webMapTerrain` —— 是否生成地形瓦片,默认开启
-- `terrainChunksPerTick` —— 每个游戏刻最多采样的区块数,默认 4,范围 1–64;数值越大地形更新越快,服务端开销也越大
-- `terrainScanChunksPerTick` —— 后台扫描存档区块时每个游戏刻最多读取的区块数,默认 0(关闭),范围 0–16;只在有人打开网页地图、且服务器平均每刻不超过 40 毫秒时扫描
-- `webMapRequireLogin` —— 是否要求登录后才能浏览地图,默认关闭
-- `webDispatchOpLevel` —— 使用调度功能所需的 OP 等级,默认 2,范围 0–4
-- `webMapShowPlayers` —— 是否在地图上显示在线玩家位置,默认关闭
-- `webDispatchBroadcast` —— 是否在游戏聊天栏广播网页调度动作,默认关闭
-- `crossingInterlock` —— 平交道口互锁,默认关闭。打开后,同一高度互相交叉的轨道之间同一时间只放行一列车,出口被占用时列车停在道口前等待。适合在道口前后把轨道切成短区段的线路;如果两站之间是一整根超长轨道,整根轨道都会被锁住,不建议打开
-
-调度接口只接受带 `X-RTE-Request` 请求头的 POST,登录 Cookie 为 `HttpOnly` 与 `SameSite=Strict`,登录与调度请求都有频率限制。
-
----
-
-## 资源包工作台
-
-资源包工作台用于在游戏中查看和修改车辆资源，支持模型预览、替换本地模型与贴图，以及导出为 JSON 或资源包。修改后的车辆可注册为副本，并在启动游戏时自动加载。
-
----
-
-## 构建
-
-```bash
-./gradlew clean build
-```
-
-需要 JDK 21 和 Python 3（构建时用来下载 MTR、MSD 依赖）。若默认 JDK 不是 21，可加参数 `-Dorg.gradle.java.home=<JDK 21 路径>`。
-
-该命令会自动准备构建依赖、运行兼容性测试，并生成 Minecraft 1.19.2 / 1.20.1 / 1.20.4 的 Fabric 与 Forge 包，以及 1.21.1 的 Fabric 与 NeoForge 包，共八个发布包，同时校验构建元数据和 SHA-256。发布产物统一位于 `build/dist/`。开发环境运行使用 `./gradlew :fabric:runClient`。
-
-Minecraft 1.21.1 + MTR 4.1（Fabric / NeoForge）为测试版：接触网规划器（MSD 没有 1.21.1 版本）、老资源包 OBJ 的车门与地板修正、节点与轨道工具的扩展操作、车厂界面与地图的附加功能暂不可用。单独构建可用 `./gradlew -Pminecraft_version=1.21.1 -PrteMatrixChild=true releaseBuild`。
-
-### 测试代码与发布代码的隔离
-
-| 位置 | 内容 | 是否进入发布包 |
-|------|------|----------------|
-| `common/src/main/java`、`common/src/mc12101/java` | 正式代码 | 是 |
-| `common/src/dev/java`、`common/src/dev-mc12101/java` | 游戏内自检（`/rte selftest`）、测试路网生成（`/rte testnet build`/`deploy`）、自动化测试钩子等开发工具 | 否 |
-| `tests/` | 离线单元测试（`python tests/online_map/run.py`） | 否 |
-
-开发工具只在加上 `-PrteDev=true` 时编译进去，例如 `./gradlew -PrteDev=true :fabric:runClient`。正式代码只通过 `DevExtensions` 按类名反射加载开发工具，类不存在时什么也不做。带 `-PrteDev=true` 执行打包任务会直接报错；不带该参数编译时，会删除编译输出里残留的开发类。
-
----
-
-## 文档
-
-| 文档 | 内容 |
-|---|---|
-| [操作手册](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/)（[源文件](MANUAL.md)） | 安装、操作步骤、配置参考和常见问题 |
-| [物品 Wiki](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/wiki/) | 各物品和方块的主要操作，旧版资源包兼容清单 |
-| [JS 脚本手册](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/js/) | 资源包脚本接口 |
-| [功能列表](FEATURES.md) | 全部功能的简要说明 |
-| [更新日志](CHANGELOG.md) | 各版本的更新内容 |
-
-操作手册的网页由 `MANUAL.md` 生成。修改 `MANUAL.md` 后，应运行 `python tools/build_manual.py` 更新 `docs/manual/`；使用 `--check` 参数可检查网页是否为最新。
-
-## 许可
-
-本项目以 **GNU 通用公共许可证第 3 版或其后续版本（GPL-3.0-or-later）** 开源，许可全文见 [LICENSE.txt](LICENSE.txt)。
+提交 [Issue](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues/new/choose) 时请注明 Minecraft、加载器、MTR 与 RTE 的版本，附上复现步骤和已脱敏的日志。车辆显示问题还需注明资源包名称、版本与加载顺序。
 
 Copyright (C) 2026 Rolling-Catawa
 
-任何人均可自由使用、研究、修改和再分发本项目。分发修改版或包含本项目代码的作品时，须同样以 GPL-3.0-or-later 公开对应源代码，并保留版权与许可声明。
-
-本项目包含的第三方代码与资源按各自许可使用，见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+本项目采用 [GPL-3.0-or-later](LICENSE.txt) 许可。第三方代码与资源依各自许可分发，详见 [第三方声明](THIRD-PARTY-NOTICES.md)。

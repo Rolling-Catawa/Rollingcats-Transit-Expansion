@@ -9,12 +9,32 @@ architectury {
 
 apply from: rootProject.file('gradle/preprocess-sources.gradle')
 
+def compileWindowHookTest = tasks.register('compileWindowHookTest', JavaCompile) {
+    dependsOn tasks.named('compileJava')
+    source rootProject.file('tests/glfw_compat')
+    classpath = files(sourceSets.main.output.classesDirs, configurations.compileClasspath)
+    destinationDirectory = layout.buildDirectory.dir('classes/windowHookTest')
+    options.compilerArgs.add('-proc:none')
+}
+
+def windowHookTests = tasks.register('windowHookTests', JavaExec) {
+    group = 'verification'
+    dependsOn compileWindowHookTest
+    classpath = files(compileWindowHookTest, sourceSets.main.output.classesDirs, configurations.compileClasspath)
+    mainClass = 'WindowHookTest'
+}
+
+tasks.named('check') { dependsOn windowHookTests }
+
 dependencies {
     modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
     modImplementation "dev.architectury:architectury:${rootProject.rteDeps.architectury}"
     
     modCompileOnly "net.fabricmc.fabric-api:fabric-api:${rootProject.rteDeps.fabricApi}"
     modCompileOnly "${rootProject.rteDeps.mtr}"
+    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:${rootProject.rteDeps.clothConfig}") {
+        transitive = false
+    }
     
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     

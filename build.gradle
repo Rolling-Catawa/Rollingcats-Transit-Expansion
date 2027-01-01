@@ -236,6 +236,19 @@ def gangwayPolicyTests = tasks.register('gangwayPolicyTests', Exec) {
     commandLine rtePython, rootProject.file('tests/gangway_policy/run.py')
 }
 
+def gangwayMovementTargets = tasks.register('gangwayMovementTargets', Exec) {
+    group = 'verification'
+    dependsOn bootstrapDependencies
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/gangway_policy/check_movement_targets.py')
+}
+
+def clothButtonEntryTests = tasks.register('clothButtonEntryTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/cloth_button_entry/run.py')
+}
+
 def verticalProfileTests = tasks.register('verticalProfileTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
@@ -456,8 +469,9 @@ tasks.register('collectJars', Copy) {
 }
 
 tasks.register('verifyDistribution') {
+    dependsOn ':common:windowHookTests'
     group = 'verification'
-    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, verticalProfileTests, gradeProfileTests, suggestedSpeedTests, trackUnitsTests, endStraightsTests, nodeCompromiseTests, curveHeightProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, sliceOutlineTests, sliceGridTests, sliceStationsTests, curveRayTests, rigidCatenaryTests, versionOverlayTests, legacyObjPositionTests, atlasBudgetTests, legacyIdAliasesTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
+    dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, gangwayMovementTargets, clothButtonEntryTests, verticalProfileTests, gradeProfileTests, suggestedSpeedTests, trackUnitsTests, endStraightsTests, nodeCompromiseTests, curveHeightProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, sliceOutlineTests, sliceGridTests, sliceStationsTests, curveRayTests, rigidCatenaryTests, versionOverlayTests, legacyObjPositionTests, atlasBudgetTests, legacyIdAliasesTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
     doLast {
         def dir = rteDistDir.get().asFile
         def mcVersion = rootProject.property('minecraft_version').toString()

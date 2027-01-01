@@ -30,7 +30,7 @@ public final class FreeConsistRiding {
     public static void boardAt(long consistId, int carIndex, double depth, boolean fromRear) {
         final LocalPlayer player = Minecraft.getInstance().player;
         final FreeConsistClient.View view = FreeConsistClient.view(consistId);
-        if (player == null || view == null) {
+        if (player == null || view == null || player.isSpectator()) {
             return;
         }
         final List<CarFrame> frames = frames(view);
@@ -40,6 +40,11 @@ public final class FreeConsistRiding {
         final CarFrame car = frames.get(Math.max(0, Math.min(frames.size() - 1, carIndex)));
         final double along = fromRear ? car.length - depth : depth;
         final double[] point = car.point(along, 0, 0);
+        // An explicit cab boarding is walking/riding, not creative flight.
+        if (player.getAbilities().flying) {
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
+        }
         player.setPos(point[0], point[1], point[2]);
         player.xo = point[0];
         player.xOld = point[0];
@@ -60,7 +65,8 @@ public final class FreeConsistRiding {
 
     public static void tick() {
         final LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
+        if (player == null || player.isSpectator() || player.getAbilities().flying
+                || (ridingId != 0 && FreeConsistClient.view(ridingId) == null)) {
             setRiding(0);
             return;
         }

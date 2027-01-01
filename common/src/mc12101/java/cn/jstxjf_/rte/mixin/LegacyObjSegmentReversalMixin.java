@@ -20,9 +20,9 @@ public class LegacyObjSegmentReversalMixin {
     @Unique
     private static final String MODEL_LAMBDA_DESCRIPTOR = "(Lorg/mtr/libraries/com/google/gson/JsonObject;Lorg/mtr/libraries/com/google/gson/JsonObject;Lorg/mtr/resource/ResourceProvider;Lorg/mtr/libraries/com/google/gson/JsonObject;)Lorg/mtr/resource/VehicleModel;";
     @Unique
-    private static final String MODEL_LAMBDA_1 = "lambda$convert$1" + MODEL_LAMBDA_DESCRIPTOR;
-    @Unique
     private static final String MODEL_LAMBDA_2 = "lambda$convert$2" + MODEL_LAMBDA_DESCRIPTOR;
+    @Unique
+    private static final String MODEL_LAMBDA_1 = "lambda$convert$1" + MODEL_LAMBDA_DESCRIPTOR;
 
     @Inject(method = "processPositions", at = @At("HEAD"), cancellable = true, require = 0)
     private static void rte$objPositionsInModelSpace(JsonObject propertiesPartsObject, String property, boolean reversed,
@@ -48,13 +48,13 @@ public class LegacyObjSegmentReversalMixin {
         }
     }
 
-    @ModifyVariable(method = {MODEL_LAMBDA_1, MODEL_LAMBDA_2}, at = @At("HEAD"), ordinal = 0, argsOnly = true, require = 0)
+    @ModifyVariable(method = {MODEL_LAMBDA_2, MODEL_LAMBDA_1}, at = @At("HEAD"), ordinal = 0, argsOnly = true, require = 0)
     private static JsonObject rte$scopePartsToModel(JsonObject modelPropertiesObject, JsonObject sameModelPropertiesObject, JsonObject positionDefinitionsObject,
                                                     ResourceProvider resourceProvider, JsonObject modelObject) {
         return LegacyModelSegments.filterPartsForModel(modelPropertiesObject, modelObject);
     }
 
-    @ModifyVariable(method = {MODEL_LAMBDA_1, MODEL_LAMBDA_2}, at = @At("HEAD"), ordinal = 1, argsOnly = true, require = 0)
+    @ModifyVariable(method = {MODEL_LAMBDA_2, MODEL_LAMBDA_1}, at = @At("HEAD"), ordinal = 1, argsOnly = true, require = 0)
     private static JsonObject rte$applySegmentReversal(JsonObject positionDefinitionsObject) {
         return LegacyModelSegments.nextPositionDefinitions(positionDefinitionsObject);
     }

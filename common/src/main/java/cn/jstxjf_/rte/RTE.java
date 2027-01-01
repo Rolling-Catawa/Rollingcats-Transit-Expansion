@@ -28,6 +28,8 @@ public class RTE {
         REGISTRY.eventRegistry.registerEndWorldTick(world -> cn.jstxjf_.rte.web.TrainSnapshotService.tick((net.minecraft.server.level.ServerLevel) world.data));
         REGISTRY.eventRegistry.registerEndWorldTick(world -> cn.jstxjf_.rte.web.TerrainService.tick((net.minecraft.server.level.ServerLevel) world.data));
         REGISTRY.eventRegistry.registerEndWorldTick(world -> cn.jstxjf_.rte.data.FreeConsistService.tick((net.minecraft.server.level.ServerLevel) world.data));
+        dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.register(cn.jstxjf_.rte.data.FreeConsistDrivers::clearSession);
+        dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.register(cn.jstxjf_.rte.data.FreeConsistDrivers::clearSession);
         REGISTRY.eventRegistry.registerServerStopping(server -> cn.jstxjf_.rte.data.FreeConsistService.save());
         REGISTRY.registerCommand("rte", commandBuilder -> {
             commandBuilder.permissionLevel(2);

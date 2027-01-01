@@ -188,7 +188,11 @@ public final class FakeConsistVehicles {
         final StringBuilder builder = new StringBuilder();
         for (int i = 0; i < view.cars(); i++) {
             final long[] source = FreeConsistClient.source(view.id(), i);
-            builder.append(source[0]).append(':').append(source[1]).append(';');
+            builder.append(FreeConsistClient.carIdentity(view.id(), i)).append(':');
+            if (source != null) {
+                builder.append(source[0]).append(':').append(source[1]);
+            }
+            builder.append(';');
         }
         return builder.toString();
     }
@@ -325,8 +329,11 @@ public final class FakeConsistVehicles {
             final int count = Math.min(cars.size(), view.cars());
             for (int i = 0; i < count; i++) {
                 final Map<String, Double> parts = FreeConsistClient.parts(view.id(), i);
-                final boolean wantLeft = stopped && cn.jstxjf_.rte.consist.PartRules.value(parts, cn.jstxjf_.rte.consist.PartRules.DOOR_LEFT) >= 0.5;
-                final boolean wantRight = stopped && cn.jstxjf_.rte.consist.PartRules.value(parts, cn.jstxjf_.rte.consist.PartRules.DOOR_RIGHT) >= 0.5;
+                final boolean reversed = FreeConsistClient.carReversed(view.id(), i);
+                final boolean wantLeft = stopped && cn.jstxjf_.rte.consist.PartRules.value(parts, reversed
+                    ? cn.jstxjf_.rte.consist.PartRules.DOOR_RIGHT : cn.jstxjf_.rte.consist.PartRules.DOOR_LEFT) >= 0.5;
+                final boolean wantRight = stopped && cn.jstxjf_.rte.consist.PartRules.value(parts, reversed
+                    ? cn.jstxjf_.rte.consist.PartRules.DOOR_LEFT : cn.jstxjf_.rte.consist.PartRules.DOOR_RIGHT) >= 0.5;
                 prevLeftDoor[i] = leftDoor[i];
                 prevRightDoor[i] = rightDoor[i];
                 leftDoor[i] = cn.jstxjf_.rte.consist.DoorMotion.step(leftDoor[i], wantLeft, dt);

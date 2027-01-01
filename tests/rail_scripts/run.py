@@ -26,6 +26,7 @@ SOURCES = [
     'consist/SwitchStates',
     'consist/ConsistCodec',
     'consist/PartRules',
+    'render/FreeConsistClient',
     'mechanism/RailPose',
     'mechanism/MechanismTransform',
     'mechanism/RailScriptStore',
@@ -72,3 +73,5 @@ with tempfile.TemporaryDirectory(prefix='rte-rail-scripts-') as tmp:
     subprocess.run([java, '-cp', cp, 'ReverserTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'ConsistCodecTest'], check=True, cwd=root)
     subprocess.run([java, '-cp', cp, 'DashboardModelTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'FreeConsistTopologyTest'], check=True, cwd=root)
+    subprocess.run([java, '-cp', cp, 'FreeConsistClientTest'], check=True, cwd=root)

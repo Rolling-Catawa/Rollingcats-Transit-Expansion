@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>排错与性能 · RTE 脚本手册</title>
-<meta name="description" content="按现象排查：脚本不运行、报错、掉帧、内存上涨。">
+<meta name="description" content="通过客户端诊断信息和日志定位脚本加载、运行异常、帧率下降与内存占用问题。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/js/troubleshoot.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -42,65 +45,57 @@
 <li><a href="../wiki/index.html">物品 Wiki</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">JS 脚本手册</a> / 排错与性能</div>
 <h1>排错与性能</h1>
-<p class="lede">按现象排查：脚本不运行、报错、掉帧、内存上涨。</p>
-<h2>先做这三步</h2>
+<p class="lede">通过客户端诊断信息和日志定位脚本加载、运行异常、帧率下降与内存占用问题。</p>
+<h2 id="基本检查">基本检查</h2>
 <ol>
-<li>按 <code>O</code> 打开设置，开 <code>enableRenderDiagnostics</code></li>
-<li>复现一次问题</li>
-<li>看 <code>logs/latest.log</code>，搜 <code>[Script]</code> 与
-<code>Error in RTE Resource Pack JavaScript</code></li>
+<li>按 <code>O</code> 打开设置，启用 <code>enableRenderDiagnostics</code>。</li>
+<li>重新执行触发问题的步骤，记录发生时间。</li>
+<li>在 <code>logs/latest.log</code> 中搜索 <code>[Script]</code> 和 <code>Error in RTE Resource Pack JavaScript</code>，核对对应时段的记录。</li>
 </ol>
-<h2>JS 调试面板</h2>
-<p>按 <code>O</code> 打开设置，开「显示 JS 调试信息」。屏幕左上角会列出所有正在运行的列车脚本：名称、类型和所用引擎，出错的脚本标红；脚本通过 <code>ctx.setDebugInfo(...)</code> 写入的数据也显示在这里。</p>
-<h2>脚本完全没反应</h2>
-<div class="tw"><table><tr><th>检查</th><th>做法</th></tr><tr><td>资源包启用了吗</td><td>在资源包界面确认已启用并排在正确位置</td></tr><tr><td>重载了吗</td><td>改完脚本按 <code>F7</code>，不必重启游戏</td></tr><tr><td>车辆 ID 对得上吗</td><td><code>custom_trains</code> 的键必须与实际车型 ID 一致</td></tr><tr><td>声明字段对吗</td><td>3.x 风格用 <code>script_files</code>，4 风格用 <code>vehicleScripts</code> 加 <code>scriptId</code></td></tr><tr><td>被别的包抢了吗</td><td>同一车辆 ID 只绑定一次，先加载的生效</td></tr><tr><td>JCM 装了吗</td><td>JCM 也有 JS 系统，可能接管了。看配置 <code>jcmJsChoice</code></td></tr></table></div>
-<p>日志里搜 <code>[ScriptedCustomTrains]</code> 能看到实际绑定了哪些车辆。</p>
+<h2 id="js-调试面板">JS 调试面板</h2>
+<p>按 <code>O</code> 打开设置，启用“显示 JS 调试信息”。屏幕左上角会列出运行中列车脚本的名称、类型与所用引擎，并将出错的脚本标为红色。通过 <code>ctx.setDebugInfo(...)</code> 写入的数据也会显示在此处。</p>
+<h2 id="脚本未执行">脚本未执行</h2>
+<div class="tw"><table><tr><th>检查</th><th>检查方法</th></tr><tr><td>资源包状态</td><td>在资源包界面确认已启用并排在正确位置</td></tr><tr><td>资源重载</td><td>修改脚本后按 <code>F7</code> 重新加载资源</td></tr><tr><td>车辆标识符</td><td><code>custom_trains</code> 的键必须与实际车型 ID 一致</td></tr><tr><td>声明格式</td><td>3.x 格式使用 <code>script_files</code>，4.x 格式通过 <code>scriptId</code> 引用 <code>vehicleScripts</code> 中的脚本</td></tr><tr><td>同名车辆覆盖</td><td>同一车辆 ID 只绑定一次，先加载的生效</td></tr><tr><td>与 JCM 的兼容配置</td><td>检查车辆脚本的兼容设置，并确认 JCM 是否已接管该车辆。参见<a href="compat.html#jcm">共用脚本</a></td></tr></table></div>
+<p>在日志中搜索 <code>[ScriptedCustomTrains]</code>，核对脚本加载统计和资源包处理结果。启用调试级别日志时，还可以查看已绑定的车辆 ID。</p>
 
-<h2>脚本跑一会儿就停了</h2>
-<p>这是<strong>失败退避</strong>在起作用。同一个函数连续抛异常会被暂停一段时间，
-防止坏脚本每帧每车抛异常拖垮整局。</p>
-<p>另一种情况是<strong>运行超时</strong>：Rhino 引擎下单次调用超过 3 秒会被中止，日志写出脚本文件与行号，该函数暂停 30 秒。日志里出现这类记录，多半是脚本里有死循环。见<a href="lifecycle.html">运行上限</a>。</p>
-<p>搜 <code>Error in RTE Resource Pack JavaScript</code> 看栈，修好后按 <code>F7</code> 恢复。</p>
+<h2 id="脚本运行后暂停">脚本运行后暂停</h2>
+<p>同一函数连续抛出异常时，系统会暂时停止调用该函数，详见<a href="lifecycle.html#失败退避">失败退避</a>。</p>
+<p>在 Rhino 引擎下，单次调用超过 3 秒会被中止，该函数将暂停 30 秒。请根据日志中的脚本文件与行号检查循环终止条件及耗时操作。参见<a href="lifecycle.html#运行上限">运行上限</a>。</p>
+<p>在日志中搜索 <code>Error in RTE Resource Pack JavaScript</code> 查看异常堆栈。修复后按 <code>F7</code> 重新加载脚本。</p>
 
-<h2>报「类不可访问」</h2>
-<p>用了<a href="security.html">白名单</a>外的 Java 类。
-常见的是 <code>java.io</code>、<code>java.net</code>。
-读资源请改用 <code>Resources.readString()</code> 等方法。</p>
+<h2 id="报类不可访问">提示“类不可访问”</h2>
+<p>检查使用的 Java 类是否在<a href="security.html">允许列表</a>中。<code>java.io</code>、<code>java.net</code> 等包不在允许范围内。如需读取资源包文件，请使用 <code>Resources.readString()</code> 等<a href="api-resource.html">资源接口</a>。</p>
 
-<h2>掉帧</h2>
-<div class="tw"><table><tr><th>原因</th><th>症状</th><th>解法</th></tr><tr><td>每帧重建模型</td><td>车一多就卡</td><td>结果缓存进 <code>state</code>，数据变了才重建</td></tr><tr><td>每帧重画贴图</td><td>有 LCD 的车特别卡</td><td>比对内容，没变就直接返回</td></tr><tr><td>没做距离剔除</td><td>远处车也吃性能</td><td>开头判 <code>train.shouldRender()</code></td></tr><tr><td>日志刷屏</td><td>卡顿且日志暴涨</td><td>给 <code>print</code> 加限流</td></tr><tr><td>模型没烘焙</td><td>绘制调用过多</td><td>烘焙成 <code>ModelCluster</code></td></tr></table></div>
-<p>开 <code>enableRenderDiagnostics</code> 后，日志每 10 秒汇总一次各阶段耗时与慢帧，
-能定位是脚本还是渲染的问题。</p>
+<h2 id="掉帧">帧率下降</h2>
+<div class="tw"><table><tr><th>原因</th><th>症状</th><th>处理方法</th></tr><tr><td>每帧重建模型</td><td>列车数量增加时帧率明显下降</td><td>将模型缓存到 <code>state</code>，仅在数据变化时重新构建</td></tr><tr><td>每帧重画贴图</td><td>带 LCD 的车辆渲染耗时较长</td><td>仅在显示内容变化时重绘贴图</td></tr><tr><td>未按距离剔除</td><td>远处车辆仍在提交绘制请求</td><td>绘制前检查 <code>train.shouldRender()</code></td></tr><tr><td>日志输出过于频繁</td><td>画面卡顿且日志快速增长</td><td>限制 <code>print</code> 的调用频率</td></tr><tr><td>静态模型未预处理</td><td>绘制调用过多</td><td>预先构建 <code>ModelCluster</code></td></tr></table></div>
+<p>启用 <code>enableRenderDiagnostics</code> 后，日志每 10 秒汇总一次各阶段的耗时和慢帧记录。对比脚本与渲染阶段的数据，可以判断主要耗时环节。</p>
 
-<h2>内存持续上涨</h2>
-<div class="tw"><table><tr><th>原因</th><th>解法</th></tr><tr><td><code>GraphicsTexture</code> 没关</td><td>在 <code>dispose</code> 里 <code>close()</code>；用 <code>liveCount()</code> 盯数量</td></tr><tr><td><code>state</code> 里无限追加</td><td>数组、Map 要设上限或定期清理</td></tr><tr><td>每帧新建大对象</td><td>复用 <code>BufferedImage</code>，别每帧 new</td></tr><tr><td>贴图过大</td><td>客户端配置 <code>maxTextureSize</code> 可限制上限</td></tr></table></div>
-<div class="warn"><code>state</code> 是每个车组一份的。
-往里塞的东西乘以在线车辆数，才是真实内存占用。</div>
+<h2 id="内存持续上涨">内存持续上涨</h2>
+<div class="tw"><table><tr><th>原因</th><th>处理方法</th></tr><tr><td>未释放 <code>GraphicsTexture</code></td><td>在 <code>dispose</code> 中调用 <code>close()</code>，并用 <code>liveCount()</code> 检查数量</td></tr><tr><td><code>state</code> 内的集合持续增长</td><td>为数组和 Map 设置容量上限，定期清除过期数据</td></tr><tr><td>每帧新建大对象</td><td>复用 <code>BufferedImage</code>，避免逐帧分配内存</td></tr><tr><td>贴图过大</td><td>客户端配置 <code>maxTextureSize</code> 可限制上限</td></tr></table></div>
+<div class="note">各车组分别维护脚本状态 <code>state</code>。
+估算内存需求时，应按同时活跃的实例数量计算，避免在每个实例中重复保存相同的模型或贴图。</div>
 
-<h2>报站重复播放</h2>
-<p>触发条件写成了 <code>isDoorOpen()</code> —— 它在整个开门期间都为真，所以每帧都播。
-改用 <code>justOpening()</code>，它只在开门那一帧为真。</p>
+<h2 id="报站重复播放">报站重复播放</h2>
+<p>检查报站条件是否使用了 <code>isDoorOpen()</code>。此方法在车门开启期间持续返回真值。若只需在开门时播放一次，请改用 <code>justOpening()</code>。</p>
 
-<h2>速度数值差很多</h2>
-<p>MTR 4 内部用毫秒，3.x 用 tick 或秒，差 50 倍。
-显示速度一律用 <code>train.speedKmh()</code>，不要绕过封装自己算。
-详见 <a href="compat.html">MTR 3.x 兼容与迁移</a>。</p>
+<h2 id="速度单位不一致">速度单位不一致</h2>
+<p>MTR 4 内部使用米/毫秒。换算为米/刻时乘以 50，换算为千米/小时时乘以 3600。显示车速时，可直接调用 <code>train.speedKmh()</code> 获取以 km/h 为单位的数值。参见 <a href="compat.html">MTR 3.x 兼容与迁移</a>。</p>
 
-<h2>模型转了但角度不对</h2>
-<p><code>RawMesh</code> 的旋转方法接受<strong>角度</strong>不是弧度。
-传 <code>Math.PI</code> 只会转 3.14 度，看起来像「几乎没转但有点歪」。</p>
+<h2 id="模型旋转角度异常">模型旋转角度异常</h2>
+<p><code>RawMesh</code> 的旋转方法以度为单位，不接受弧度。
+例如，旋转半周应传入 <code>180</code>，而不是 <code>Math.PI</code>。</p>
 
-<h2>还是不行</h2>
-<p>带上这些信息<a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">开 Issue</a>：</p>
+<h2 id="提交问题">提交问题</h2>
+<p><a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues/new/choose">提交问题</a>时，请提供以下信息：</p>
 <ol>
-<li>RTE 版本与加载器（Fabric / Forge）</li>
+<li>Minecraft、RTE 版本以及加载器名称与版本</li>
 <li>MTR 版本</li>
-<li>用的引擎（<code>rhino</code> 还是 <code>graal</code>）</li>
-<li><code>logs/latest.log</code></li>
-<li>能复现的最小脚本</li>
+<li>脚本引擎（<code>rhino</code> 或 <code>graal</code>）</li>
+<li>移除个人信息后的 <code>logs/latest.log</code></li>
+<li>可复现问题的最小脚本与操作步骤</li>
 </ol>
 <div class="pager"><a href="security.html">← 沙箱与可用类</a><span></span></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>

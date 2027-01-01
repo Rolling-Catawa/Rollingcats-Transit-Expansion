@@ -31,7 +31,10 @@ public class Gen {
 '''
 
 API_LEVEL = 21
-TARGET = f'aarch64-linux-android{API_LEVEL}'
+TARGETS = {
+    'arm64-v8a': ('aarch64', 'android-arm64'),
+    'x86_64': ('x86_64', 'android-x86_64'),
+}
 
 
 def host_tag():
@@ -73,7 +76,7 @@ def copy_sources(imgui_java, jni):
     shutil.copytree(imgui_java / 'imgui-binding/src/main/native', jni, dirs_exist_ok=True)
 
 
-def build(jni, ndk, work, output):
+def build(jni, ndk, work, target_triple, output):
     tag, suffix = host_tag()
     compiler = ndk / 'toolchains/llvm/prebuilt' / tag / 'bin' / ('clang++' + suffix)
     objects = work / 'obj'
@@ -82,14 +85,14 @@ def build(jni, ndk, work, output):
 
     def compile_one(source):
         target = objects / (source.stem + '.o')
-        run([compiler, '--target=' + TARGET, '-c', '-O2', '-fPIC', '-fmessage-length=0', '-std=c++14', '-w',
-             '-DJNI_VERSION_1_8=0x00010008', '-I' + str(jni), source, '-o', target])
+        run([compiler, '--target=' + target_triple, '-c', '-O2', '-fPIC', '-fmessage-length=0', '-std=c++14', '-w',
+             '-DJNI_VERSION_1_8=0x00010008', '-I.', source.relative_to(jni), '-o', target], cwd=jni)
         return target
 
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
         built = list(pool.map(compile_one, sources))
     output.parent.mkdir(parents=True, exist_ok=True)
-    run([compiler, '--target=' + TARGET, '-shared', '-static-libstdc++', '-Wl,-z,max-page-size=16384',
+    run([compiler, '--target=' + target_triple, '-shared', '-static-libstdc++', '-Wl,-z,max-page-size=16384',
          '-Wl,--gc-sections', '-Wl,-s', '-o', output] + built + ['-llog', '-lm'])
 
 
@@ -99,9 +102,13 @@ def main():
     parser.add_argument('--ndk', required=True, type=Path)
     parser.add_argument('--jnigen', required=True, type=Path)
     parser.add_argument('--javaparser', required=True, type=Path)
-    parser.add_argument('--output', type=Path,
-                        default=Path(__file__).resolve().parents[1] / 'common/src/main/resources/rte/natives/android-arm64/libimgui-java64.so')
+    parser.add_argument('--abi', choices=TARGETS, default='arm64-v8a')
+    parser.add_argument('--output', type=Path)
     args = parser.parse_args()
+    arch, folder = TARGETS[args.abi]
+    target = f'{arch}-linux-android{API_LEVEL}'
+    base = Path(__file__).resolve().parents[1] / 'common/src/main/resources/rte/natives'
+    output = args.output or base / folder / 'libimgui-java64.so'
     if not (args.imgui_java / 'include/imgui/imgui.h').is_file():
         sys.exit('imgui-java checkout is missing its submodules; clone v1.86.12 with --recursive')
     with tempfile.TemporaryDirectory(prefix='rte-imgui-android-') as temporary:
@@ -109,8 +116,8 @@ def main():
         jni = generate_jni(args.imgui_java.resolve(), args.jnigen.resolve(), args.javaparser.resolve(), work)
         copy_sources(args.imgui_java.resolve(), jni)
         shutil.copyfile(args.imgui_java / 'imgui-binding/src/main/native/imconfig.h', jni / 'imconfig.h')
-        build(jni, args.ndk.resolve(), work, args.output.resolve())
-    print(args.output)
+        build(jni, args.ndk.resolve(), work, target, output.resolve())
+    print(output)
 
 
 if __name__ == '__main__':

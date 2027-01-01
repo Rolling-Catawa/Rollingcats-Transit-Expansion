@@ -20,7 +20,8 @@ public final class ConsistCodec {
             final JsonObject json = new JsonObject();
             json.addProperty("id", consist.id());
             final JsonArray cars = new JsonArray();
-            for (final ConsistWorld.Car car : consist.cars()) {
+            for (int i = 0; i < consist.cars().size(); i++) {
+                final ConsistWorld.Car car = consist.cars().get(i);
                 final JsonObject carJson = new JsonObject();
                 carJson.addProperty("type", car.type());
                 carJson.addProperty("length", car.length());
@@ -28,6 +29,7 @@ public final class ConsistCodec {
                 carJson.addProperty("powered", car.powered());
                 carJson.addProperty("siding", car.sidingId());
                 carJson.addProperty("index", car.carIndex());
+                carJson.addProperty("reversed", consist.carIdentity(i).reversed());
                 if (!car.parts().isEmpty()) {
                     final JsonObject parts = new JsonObject();
                     car.parts().forEach(parts::addProperty);
@@ -91,6 +93,10 @@ public final class ConsistCodec {
                     new TrackLocation(json.get("segment").getAsString(), json.get("offset").getAsDouble(), json.get("forward").getAsBoolean()),
                     json.get("speed").getAsDouble(),
                     new ConsistWorld.Traits(json.get("traction").getAsDouble(), json.get("powerPerCar").getAsDouble(), json.get("serviceBrake").getAsDouble(), json.get("emergencyBrake").getAsDouble()));
+                for (int i = 0; i < cars.size(); i++) {
+                    final JsonObject carJson = json.getAsJsonArray("cars").get(i).getAsJsonObject();
+                    consist.restoreCarOrientation(i, carJson.has("reversed") && carJson.get("reversed").getAsBoolean());
+                }
                 final ConsistWorld.Traits traits = consist.traits();
                 if (json.has("handle")) {
                     final JsonObject handle = json.getAsJsonObject("handle");

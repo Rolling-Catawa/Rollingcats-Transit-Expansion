@@ -42,8 +42,31 @@ public interface IScreen {
             }
         }
 
-        static Object newButtonListEntry(Object... arguments) {
-            throw new UnsupportedOperationException("IScreen.ClothConfig2.newButtonListEntry is not supported by RTE yet");
+        @FunctionalInterface
+        interface ButtonProcessor {
+            void process(Object entry, Button button, int index, int y, int x, int width, int height,
+                         int mouseX, int mouseY, boolean hovered, float delta);
+        }
+
+        static Object newButtonListEntry(Component name, Button button, ButtonProcessor processor,
+                                         Supplier<Optional<Component[]>> tooltipSupplier, boolean requiresRestart) {
+            final ClassLoader loader = IScreen.class.getClassLoader();
+            try {
+                Class.forName("me.shedaniel.clothconfig2.gui.entries.TooltipListEntry", false, loader);
+            } catch (ClassNotFoundException | LinkageError e) {
+                throw new IllegalStateException("This resource pack needs compatible Cloth Config for its settings screen; install Cloth Config to use it", e);
+            }
+            try {
+                // Keep the optional Cloth subclass out of this class's JVM type
+                // resolution path when Cloth is not installed.
+                final Class<?> type = Class.forName("cn.jstxjf_.rte.scripting.util.client.ScriptButtonEntry", true, loader);
+                final java.lang.reflect.Constructor<?> constructor = type.getDeclaredConstructor(
+                    Component.class, Button.class, ButtonProcessor.class, Supplier.class, boolean.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(name, button, processor, tooltipSupplier, requiresRestart);
+            } catch (ReflectiveOperationException | LinkageError e) {
+                throw new IllegalStateException("Cloth Config could not create a button entry", e);
+            }
         }
 
         static Object newButtonCycleListEntry(Component fieldName, int index, List<?> list, Component resetButtonKey, Supplier<?> defaultValue,

@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>安装 · RTE 操作手册</title>
-<meta name="description" content="文件名中标明了 Minecraft 版本和加载器，两者均须与游戏环境一致。将文件放入游戏目录的 mods 文件夹后启动游戏，即可完成安装。">
+<meta name="description" content="安装前请核对 Minecraft 版本、模组加载器、Java 和前置模组。多人游戏还需确认服务端已安装对应版本的 RTE。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/install.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="../js/style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -57,31 +60,44 @@
 <li><a href="../js/index.html">JS 脚本手册</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 安装</div>
 <h1>安装</h1>
+<p>安装前请核对 Minecraft 版本、模组加载器、Java 和前置模组。多人游戏还需确认服务端已安装对应版本的 RTE。</p>
+<h2 id="选择安装包">选择安装包</h2>
+<p>在<a href="../index.html#download">下载页</a>选择 Minecraft 版本和加载器。例如，Minecraft 1.20.1 的 Fabric 实例应使用 <code>rte-fabric-1.1.0-beta.2+1.20.1.jar</code>，不能使用 Forge 版或 1.20.4 版。</p>
+<p>GitHub 与 CurseForge 提供标准版。文件名含 <code>-mr</code> 的 Modrinth 专版采用嵌套依赖，与方速 MTR 扩展（FangSu MTR Addon）不兼容。每个实例只能安装一个 RTE 文件。</p>
 <h2 id="前置模组">前置模组</h2>
 <div class="tw"><table>
-<thead><tr><th>模组</th><th>要求</th><th>版本</th></tr></thead>
+<thead><tr><th scope="col">模组</th><th scope="col">要求</th><th scope="col">版本</th></tr></thead>
 <tbody>
-<tr><td>Minecraft Transit Railway（MTR）</td><td>必需</td><td>4.0.5 及以上；Minecraft 1.21.1 需要 4.1.0-beta.2 及以上</td></tr>
-<tr><td>Architectury API</td><td>必需</td><td>与 Minecraft 版本对应</td></tr>
-<tr><td>Fabric API</td><td>仅 Fabric 必需</td><td>与 Minecraft 版本对应</td></tr>
-<tr><td>MTR Station Decoration（MSD）</td><td>可选</td><td>接触网功能需要；不支持 1.21.1</td></tr>
+<tr><td><a href="https://modrinth.com/mod/minecraft-transit-railway">Minecraft Transit Railway（MTR）</a></td><td>必需</td><td>4.0.5 及以上；Minecraft 1.21.1 需要 4.1.0-beta.2 及以上</td></tr>
+<tr><td><a href="https://modrinth.com/mod/architectury-api">Architectury API</a></td><td>必需</td><td>与 Minecraft 版本对应</td></tr>
+<tr><td><a href="https://modrinth.com/mod/fabric-api">Fabric API</a></td><td>仅 Fabric 必需</td><td>与 Minecraft 版本对应</td></tr>
+<tr><td><a href="https://modrinth.com/mod/station-decoration">MTR Station Decoration（MSD）</a></td><td>可选</td><td>接触网功能需要；不支持 1.21.1</td></tr>
 </tbody></table></div>
 <h2 id="支持的版本">支持的版本</h2>
 <div class="tw"><table>
-<thead><tr><th>Minecraft</th><th>加载器</th><th>状态</th></tr></thead>
+<thead><tr><th scope="col">Minecraft</th><th scope="col">Java</th><th scope="col">加载器</th><th scope="col">适配状态</th></tr></thead>
 <tbody>
-<tr><td>1.20.1、1.20.4</td><td>Fabric、Forge</td><td>正式支持</td></tr>
-<tr><td>1.19.2</td><td>Fabric、Forge</td><td>测试版</td></tr>
-<tr><td>1.21.1</td><td>Fabric、NeoForge</td><td>测试版</td></tr>
+<tr><td>1.20.1、1.20.4</td><td>17</td><td>Fabric、Forge</td><td>常规支持</td></tr>
+<tr><td>1.19.2</td><td>17</td><td>Fabric、Forge</td><td>实验性支持</td></tr>
+<tr><td>1.21.1</td><td>21</td><td>Fabric、NeoForge</td><td>实验性支持</td></tr>
 </tbody></table></div>
 <p>文件名中标明了 Minecraft 版本和加载器，两者均须与游戏环境一致。将文件放入游戏目录的 <code>mods</code> 文件夹后启动游戏，即可完成安装。</p>
 <p>1.21.1 版本暂不提供以下功能：接触网规划器、旧版资源包 OBJ 车辆的车门与地板修正、节点与轨道工具的扩展操作、车厂界面与铁路仪表板地图的附加功能。</p>
 <h2 id="客户端与服务端">客户端与服务端</h2>
 <p>使用轨道编辑功能时，<strong>客户端和服务端均须安装 RTE</strong>，并建议使用相同版本。仅客户端安装时，只有画面显示、旧版资源包兼容等本地功能可用，轨道修改、自由节点、轨道碰撞箱和轨道机构均不可用。</p>
-<p>1.0.0-hotfix.2 至 hotfix.5 可以互相联机。<a href="vertical-curves.html#单侧纵曲线">单侧纵曲线</a>为 hotfix.4 新增功能，服务端和所有客户端均使用 hotfix.4 时才能正确显示。</p>
+<h2 id="从旧版本升级">从旧版本升级</h2>
+<ol>
+<li>关闭客户端和服务端，备份存档及配置文件。请在存档副本中验证升级结果。</li>
+<li>从 <code>mods</code> 目录移除旧版 RTE，加入与当前游戏版本和加载器相符的新文件。多人游戏应同时更新服务端和所有客户端。</li>
+<li>检查已保存的自动贝塞尔轨道。1.1.0 起，原先未生效的纵曲线半径会参与高度计算。若需要保留原有高度，请先在副本中将相应轨道的半径设为 <code>0</code>。</li>
+</ol>
+<div class="warn">自由车组与时刻表列车之间尚无双向占用检测。请为自由车组使用独立线路，避免与时刻表列车共用区段。</div>
+<h2 id="android-与-fcl">Android 与 FCL</h2>
+<p>Beta 2 由 Android 启动器负责创建窗口，并为 ARM64、x86_64 分别提供 ImGui 原生库。安装步骤与桌面版相同。若使用过 <code>-Drte.disableMixins=GLFWMixin</code> 临时参数，换包后可在 FCL 的 Java 设置中移除。</p>
+<p>请按上表选择 Java 版本。初次启动后进入测试存档，检查配置窗口和轨道编辑器能否正常显示。若启动失败或界面黑屏，参见 <a href="faq.html#android-启动与界面故障">Android 启动与界面故障</a>。</p>
 <h2 id="安装验证">安装验证</h2>
 <p>进入世界后按 <code>O</code> 键，若显示“RTE 客户端配置”界面，则表示安装成功。此外，创造模式物品栏中会出现“RTE 核心”和“装饰物件”两个标签页。</p>
 <div class="pager"><a href="index.html">← 手册首页</a><a href="quickstart.html">快速入门 →</a></div>

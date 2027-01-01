@@ -23,6 +23,7 @@ public final class FreeConsistClient {
     private static volatile Map<Long, View> views = Map.of();
     private static volatile Map<String, double[]> previousBogies = Map.of();
     private static volatile Map<String, double[]> currentBogies = Map.of();
+    private static volatile Map<String, Identity> identities = Map.of();
     private static volatile Map<String, long[]> sources = Map.of();
     private static volatile Map<String, Definition> definitions = Map.of();
     private static volatile Map<String, Map<String, Double>> parts = Map.of();
@@ -35,6 +36,7 @@ public final class FreeConsistClient {
         final Map<String, Boolean> poweredCars = new HashMap<>();
         final Map<Long, View> consistViews = new HashMap<>();
         final Map<String, double[]> bogies = new HashMap<>();
+        final Map<String, Identity> carIdentities = new HashMap<>();
         final Map<String, long[]> carSources = new HashMap<>();
         final Map<String, Definition> carDefinitions = new HashMap<>();
         final Map<String, Map<String, Double>> carParts = new HashMap<>();
@@ -63,6 +65,9 @@ public final class FreeConsistClient {
                         points[j] = xyz.get(j).getAsDouble();
                     }
                     final String key = id + ":" + i;
+                    if (car.has("uid")) {
+                        carIdentities.put(key, new Identity(car.get("uid").getAsLong(), car.has("rev") && car.get("rev").getAsBoolean()));
+                    }
                     if (car.has("bg")) {
                         final JsonArray bg = car.getAsJsonArray("bg");
                         final double[] bogiePoints = new double[bg.size()];
@@ -93,10 +98,11 @@ public final class FreeConsistClient {
         } catch (RuntimeException e) {
             return;
         }
-        final boolean sameDimension = dimensionKey.equals(dimension);
+        final boolean sameDimension = dimensionKey.equals(dimension) && System.currentTimeMillis() - updatedAt <= STALE_MILLIS;
         final double shown = progress();
-        previous = sameDimension ? displayed(previous, current, shown) : cars;
-        previousBogies = sameDimension ? displayed(previousBogies, currentBogies, shown) : bogies;
+        previous = sameDimension ? remap(displayed(previous, current, shown), identities, carIdentities, true) : cars;
+        previousBogies = sameDimension ? remap(displayed(previousBogies, currentBogies, shown), identities, carIdentities, false) : bogies;
+        identities = carIdentities;
         currentBogies = bogies;
         sources = carSources;
         definitions = carDefinitions;
@@ -109,13 +115,50 @@ public final class FreeConsistClient {
     }
 
     private static double progress() {
-        return Math.min(1, (System.currentTimeMillis() - updatedAt) / (double) FRAME_MILLIS);
+        return Math.max(0, Math.min(1, (System.currentTimeMillis() - updatedAt) / (double) FRAME_MILLIS));
     }
 
     private static Map<String, double[]> displayed(Map<String, double[]> before, Map<String, double[]> now, double t) {
         final Map<String, double[]> shown = new HashMap<>(now.size());
         now.forEach((key, target) -> shown.put(key, blend(before.get(key), target, t)));
         return shown;
+    }
+
+    // The same physical car may move to another consist or index. Do not interpolate
+    // from an unrelated slot, even when both cars come from the same depot definition.
+    private static Map<String, double[]> remap(Map<String, double[]> shown, Map<String, Identity> before,
+                                               Map<String, Identity> now, boolean endpoints) {
+        final Map<Long, String> oldSlots = new HashMap<>();
+        before.forEach((key, identity) -> oldSlots.put(identity.id(), key));
+        final Map<String, double[]> result = new HashMap<>();
+        now.forEach((key, identity) -> {
+            final String oldSlot = oldSlots.get(identity.id());
+            if (oldSlot == null) {
+                return;
+            }
+            final double[] points = shown.get(oldSlot);
+            if (points == null) {
+                return;
+            }
+            if (endpoints && before.get(oldSlot).reversed() != identity.reversed()) {
+                result.put(key, new double[]{points[3], points[4], points[5], points[0], points[1], points[2]});
+            } else {
+                result.put(key, points);
+            }
+        });
+        return result;
+    }
+
+    private record Identity(long id, boolean reversed) {}
+
+    public static long carIdentity(long consistId, int index) {
+        final Identity identity = identities.get(consistId + ":" + index);
+        return identity == null ? 0 : identity.id();
+    }
+
+    public static boolean carReversed(long consistId, int index) {
+        final Identity identity = identities.get(consistId + ":" + index);
+        return identity != null && identity.reversed();
     }
 
     private static double[] blend(double[] before, double[] now, double t) {

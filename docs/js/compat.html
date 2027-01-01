@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MTR 3.x 兼容与迁移 · RTE 脚本手册</title>
-<meta name="description" content="RTE 提供一层兼容对象，让 MTR 3.x 时代的脚本尽量不改就能运行。本页说明覆盖范围和需要手动修改的地方。">
+<meta name="description" content="RTE 为 MTR 3.x 脚本提供兼容对象。迁移时应重点核对时间单位、贴图路径、引擎及脚本归属。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/js/compat.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -42,63 +45,50 @@
 <li><a href="../wiki/index.html">物品 Wiki</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">JS 脚本手册</a> / MTR 3.x 兼容与迁移</div>
 <h1>MTR 3.x 兼容与迁移</h1>
-<p class="lede">RTE 提供一层兼容对象，让 MTR 3.x 时代的脚本尽量不改就能运行。本页说明覆盖范围和需要手动修改的地方。</p>
-<h2>兼容对象</h2>
-<p>MTR 4 重构了数据结构，3.x 脚本用的类大多已不存在。
-RTE 在 <code>cn.jstxjf_.rte.scripting.compat</code> 下提供了替代实现，
-它们在<a href="security.html">白名单</a>内可直接使用。</p>
+<p class="lede">RTE 为 MTR 3.x 脚本提供兼容对象。迁移时应重点核对时间单位、贴图路径、引擎及脚本归属。</p>
+<h2 id="兼容对象">兼容对象</h2>
+<p>MTR 4 调整了部分数据结构。针对 3.x 脚本依赖的旧接口，RTE 在 <code>cn.jstxjf_.rte.scripting.compat</code> 下提供替代实现，可在脚本的<a href="security.html">允许范围</a>内直接使用。</p>
 <div class="tw"><table><tr><th>兼容类</th><th>对应 3.x 概念</th></tr><tr><td><code>StationCompat</code></td><td>车站</td></tr><tr><td><code>RouteCompat</code></td><td>线路</td></tr><tr><td><code>PlatformCompat</code></td><td>站台</td></tr><tr><td><code>RoutePlatformCompat</code></td><td>线路站台关联</td></tr><tr><td><code>DepotCompat</code></td><td>车厂</td></tr><tr><td><code>SidingCompat</code></td><td>车厂线</td></tr><tr><td><code>RailCompat</code></td><td>轨道</td></tr><tr><td><code>PathDataCompat</code></td><td>路径数据</td></tr><tr><td><code>DataCacheCompat</code></td><td>数据缓存</td></tr><tr><td><code>ClientDataCompat</code></td><td>客户端数据</td></tr><tr><td><code>ColorNameCompat</code></td><td>颜色名</td></tr><tr><td><code>ScriptLongMap</code></td><td>长整型键映射</td></tr><tr><td><code>ScriptVector</code></td><td>向量</td></tr></table></div>
-<p>脚本里通过全局 <code>MTRClientData</code> 访问客户端数据，
-它是 <code>ClientDataCompat</code> 的别名。要用 MTR 4 原生结构则用 <code>MTRClientData4</code>。</p>
+<p>全局对象 <code>MTRClientData</code> 是 <code>ClientDataCompat</code> 的别名。若需使用 MTR 4 原生数据结构，请通过 <code>MTRClientData4</code> 访问。</p>
 
-<h2>必须手改的：时间基准</h2>
-<div class="warn">MTR 3.x 按 <strong>tick 或秒</strong>计算，MTR 4 内部一律用<strong>毫秒</strong>。
-1 tick = 50 毫秒。速度、加速度、停站时间三处都受影响。</div>
-<p>RTE 已经在 <code>TrainWrapper</code> 层面做了换算 ——
-<code>speed()</code> 返回米每刻、<code>speedKmh()</code> 返回 km/h，都是 3.x 脚本期望的量级。
-但如果你的脚本<strong>绕过封装直接读底层对象</strong>，就得自己乘 50。</p>
-<p>最稳妥的做法：显示速度一律用 <code>train.speedKmh()</code>，不要自己算。</p>
+<h2 id="时间基准与单位换算">时间基准与单位换算</h2>
+<div class="note">MTR 3.x 脚本通常以游戏刻或秒计时，MTR 4 内部使用毫秒。一个标准游戏刻对应 50 毫秒。迁移时请核对速度、加速度和停站时间。</div>
+<p><code>TrainWrapper</code> 已对速度进行换算：<code>speed()</code> 返回米/刻，<code>speedKmh()</code> 返回 km/h。仅在直接读取底层速度时才需自行换算，例如从米/毫秒换算为米/刻时乘以 50。</p>
 
-<h2>必须手改的：贴图路径</h2>
-<p>MTR 4 判定基础贴图时要求路径<strong>严格等于</strong> <code>default.png</code>，
-而老包常写成 <code>xxx/default.png</code>。
-RTE 的 <code>legacyDefaultTextureFallback</code> 开关把它放宽为按文件名匹配，默认开启。</p>
+<h2 id="贴图路径与回退设置">贴图路径与回退设置</h2>
+<p>部分旧版资源包将基础贴图写为 <code>xxx/default.png</code>，而 MTR 4 使用 <code>default.png</code>。RTE 默认启用 <code>legacyDefaultTextureFallback</code>，按文件名匹配这类贴图。</p>
 
-<h2>引擎差异</h2>
-<p>3.x 脚本基本都是为 <strong>Rhino</strong> 写的。迁移时先用 <code>rhino</code>，
-跑通了再考虑换 GraalJS。</p>
+<h2 id="引擎差异">引擎差异</h2>
+<p>迁移为 Rhino 编写的脚本时，建议先在 <code>rhino</code> 下验证运行结果，再评估是否需要切换到 GraalJS。</p>
 <div class="tw"><table><tr><th>差异点</th><th>说明</th></tr><tr><td>Java 互操作</td><td>两个引擎包装 Java 对象的方式不同，遍历、类型转换的写法可能要调整</td></tr><tr><td>语法级别</td><td>Rhino 对 ES6+ 支持有限，GraalJS 支持完整。反过来，为 Rhino 写的老写法在 GraalJS 下通常仍可用</td></tr><tr><td>数字类型</td><td>Java 的 int 与 double 在两个引擎里转成 JS number 的行为略有出入</td></tr></table></div>
-<p>在资源包里用 <code>engine</code> 字段指定，或让用户在客户端配置 <code>scriptEngine</code> 里选。
-注意：客户端设成具体引擎时会<strong>覆盖</strong>资源包的声明。</p>
+<p>对旧版 <code>custom_trains</code> 声明，可以使用 <code>engine</code> 指定引擎。客户端的具体引擎设置会覆盖资源包声明。参见<a href="declare.html#引擎优先级">引擎优先级</a>。</p>
 
-<h2>与 JCM、方速、S1 共存</h2>
-<p>这几个附属都会改动 MTR 的同一批代码。双方都在同一处注入并取消原版时，
-只有先跑的一方生效，另一方<strong>静默失效且不报错</strong> —— 表现为「装了 A 之后 B 的功能就没了」。</p>
-<p>RTE 检测到它们时会弹一次仲裁窗口，按领域让你指定由谁接管：
-轨道角度运算、节点右键、轨道预览角度、单向箭头、网格去重、车辆脚本、眼糖脚本。
-同一领域有两个以上附属在场时，还可展开「按附属分别设置」。</p>
-<p>RTE 只能仲裁自己一侧，即主动让位，无法关闭对方的注入。
-脚本域另有「自动去重」—— 逐个实例检测该车辆/眼糖是否已被 JCM 接管，是则本侧跳过。</p>
-<p>选择存在配置项 <code>compat</code> 中；旧的 <code>jcmJsChoice</code> 会被自动读为车辆脚本域的取值。</p>
+<h2 id="与-jcm方速s1-共存">与 JCM、方速、S1 共存</h2>
+<p>多个附属模组可能修改同一处 MTR 逻辑。若其中一方提前终止原方法，
+其他模组的处理可能不会执行，日志中也不一定出现异常。</p>
+<p>首次检测到相关模组时，RTE 会提示用户选择轨道角度、节点右键、预览角度、单向箭头、网格去重、车辆脚本和装饰物件脚本的处理方式。若多个附属模组提供相同功能，可展开“按附属分别设置”。</p>
+<p>这些选项只能调整 RTE 的行为，不会关闭其他模组的功能。选择“自动去重”时，RTE 会逐个检查车辆和装饰物件；已由 JCM 处理的脚本将不再重复执行。</p>
+<p>选择结果保存在 <code>compat</code> 中。旧版 <code>jcmJsChoice</code> 设置会作为车辆脚本的兼容选项读取。</p>
+<div class="warn">Modrinth 专版（<code>-mr</code>）与方速 MTR 扩展不兼容。选择安装包前请查阅<a href="../manual/install.html#选择安装包">版本说明</a>。</div>
 
-<h3>脚本可能从别的附属加载</h3>
-<p>资源包 <code>include</code> 的命名空间不一定由 RTE 提供。典型例子是
-<code>mtrsteamloco:scripts/display_helper.js</code> —— NTE 没有 4.x 版本，实际提供者是 JCM。
-于是<strong>脚本文件来自 JCM，却在 RTE 的引擎里执行</strong>，两边的 API 命名必须对得上。</p>
-<p>已知的一处差异是 <code>ModelManager.upload</code>（JCM）与 <code>uploadVertArrays</code>（RTE），
-两者语义相同，RTE 现已把 <code>upload</code> 补为别名。
-若你遇到 <code>TypeError: Cannot find function X in object ...</code>，
-多半就是这类命名差异，请<a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">开 Issue</a> 告知。</p>
+<h3 id="jcm">JCM 共用脚本</h3>
+<p>同一脚本可由多个车辆条目引用，也可由基础包提供、由车辆追加包引用。1.1.0-beta.2 修复了重载时部分共用脚本绑定丢失的问题。排查时，请按以下顺序核对：</p>
+<ol><li>确认基础包和追加包均已启用，所声明的脚本 ID 与车辆引用一致。</li>
+<li>核对资源包顺序及 RTE 车辆脚本的兼容设置，确认实际执行脚本的模组。</li>
+<li>分别记录首次加载和资源重载后的显示与日志。若脚本正常执行但屏幕位置异常，请单独检查模型变换与车辆朝向。</li></ol>
+<h3 id="跨模组脚本依赖">跨模组脚本依赖</h3>
+<p><code>include</code> 引用的资源可能来自其他模组。例如，<code>mtrsteamloco:scripts/display_helper.js</code> 可由 JCM 提供，而实际执行引擎由脚本归属决定。</p>
+<p>RTE 提供 <code>ModelManager.upload</code> 作为 <code>uploadVertArrays</code> 的兼容别名。遇到 <code>TypeError: Cannot find function X in object ...</code> 时，请核对方法名、脚本来源和实际使用的引擎。若仍无法运行，请<a href="troubleshoot.html#提交问题">提交问题</a>。</p>
 
-<h2>已知不兼容</h2>
-<p>并非所有 3.x 脚本都能原样跑。常见卡点：</p>
+<h2 id="已知不兼容">已知不兼容</h2>
+<p>部分 3.x 脚本仍需手动迁移。常见原因如下：</p>
 <ul>
-<li>直接引用 MTR 3.x 内部类 —— 那些类在 4.0 里不存在，需改用兼容对象</li>
-<li>依赖 3.x 的渲染时序 —— MTR 4 的渲染流程不同</li>
-<li>使用白名单外的 Java 类 —— 见<a href="security.html">沙箱与可用类</a></li>
+<li>引用了已移除的 MTR 3.x 内部类，应改用对应的兼容对象。</li>
+<li>依赖 3.x 的渲染顺序，应根据 MTR 4 的渲染流程调整回调。</li>
+<li>使用了允许范围外的 Java 类，参见<a href="security.html">沙箱与可用类</a>。</li>
 </ul>
 <div class="pager"><a href="api-mechanism.html">← 轨道机构</a><a href="security.html">沙箱与可用类 →</a></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">反馈问题</a></footer>

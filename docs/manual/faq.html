@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>常见问题 · RTE 操作手册</title>
-<meta name="description" content="确认已关闭其他窗口和聊天栏。按 R 键后显示“准星前方没有找到轨道”时，应靠近轨道后重试，最大有效距离约为 48 格。I 键仅在乘车时有效。若问题仍然存在，应在“控制”中检查按键冲突。">
+<meta name="description" content="本章按故障现象列出排查步骤。若问题仍未解决，请记录版本、操作步骤与发生时间，并保留对应的日志。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/faq.html">
+<link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="../js/style.css">
+<script src="../assets/site.js"></script>
 </head>
 <body>
 <div class="layout">
@@ -57,9 +60,10 @@
 <li><a href="../js/index.html">JS 脚本手册</a></li>
 </ul>
 </nav>
-<main>
+<main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 常见问题</div>
 <h1>常见问题</h1>
+<p>本章按故障现象列出排查步骤。若问题仍未解决，请记录版本、操作步骤与发生时间，并保留对应的日志。</p>
 <h2 id="按键无响应">按键无响应</h2>
 <p>确认已关闭其他窗口和聊天栏。按 <code>R</code> 键后显示“准星前方没有找到轨道”时，应靠近轨道后重试，最大有效距离约为 48 格。<code>I</code> 键仅在乘车时有效。若问题仍然存在，应在“控制”中检查按键冲突。</p>
 <h2 id="轨道修改未保存">轨道修改未保存</h2>
@@ -78,7 +82,15 @@
 <li>平面方向不连续：调整<a href="nodes.html#直线节点">节点角度</a>，使两段轨道的方向一致。</li>
 </ul>
 <h2 id="rte-窗口无法打开">RTE 窗口无法打开</h2>
-<p>部分 Android 启动器暂不支持 RTE 窗口。在电脑上出现该问题时，应附日志反馈。</p>
+<p>检查按键绑定并关闭其他界面。若按 <code>O</code> 仍无响应，请检查 <code>logs/latest.log</code> 中首次出现的 ImGui 或原生库加载错误，并注明操作系统与处理器架构。</p>
+<h2 id="android-启动与界面故障">Android 启动与界面故障</h2>
+<ul>
+<li><strong>启动阶段退出</strong>：如果异常堆栈同时包含 <code>ContextCapability.createWindow</code> 和 <code>GLFW.nglfwCreateWindow</code>，请检查实例内实际加载的 RTE 文件是否为 Beta 2，确认未同时保留旧包。</li>
+<li><strong>进入世界后黑屏</strong>：Beta 2 修复了隐藏 HUD 时打开编辑器可能出现的黑屏。若仍可复现，请分别记录显示与隐藏 HUD 时的表现、所选渲染器和触发操作。</li>
+<li><strong>反馈所需信息</strong>：注明设备型号、系统版本、处理器架构、FCL 版本及 Java 版本，附上脱敏后的 <code>latest_game.log</code> 和首次异常的完整堆栈。</li>
+</ul>
+<h2 id="jcm-共用脚本未加载">JCM 共用脚本未加载</h2>
+<p>Beta 2 修复了不同车辆共用脚本时，重新加载资源包后部分绑定丢失的问题。若显示屏或其他脚本仍未工作，请检查提供脚本的基础包和车辆追加包是否均已启用，记录加载顺序，并对比首次进入世界和重载后的表现。脚本加载与屏幕模型偏移属于不同问题，请分别记录。</p>
 <h2 id="车头与中间车重叠">车头与中间车重叠</h2>
 <p>部分资源包对编组长度有最低要求，例如重庆 6 号线至少需要 4 节编组。应增加编组长度后重试。</p>
 <h2 id="日志出现大量重复报错">日志出现大量重复报错</h2>

@@ -133,6 +133,7 @@ public class CurveFittingPathEditorScreen extends net.minecraft.client.gui.scree
     //#endif
         camera.orient(planeMode == PlaneMode.XZ, rail);
         super.render(cn.jstxjf_.rte.compat.GuiArgs.of(graphics), mouseX, mouseY, partialTick);
+        cn.jstxjf_.rte.gui.imgui.ImGuiScreenBase.flushWorldOverlay(graphics);
         cn.jstxjf_.rte.gui.imgui.RteImGuiHost.beginFrame();
         if (planeMode == PlaneMode.Y) {
             renderYGraph(graphics);

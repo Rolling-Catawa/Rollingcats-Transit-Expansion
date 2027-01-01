@@ -2,6 +2,8 @@ import cn.jstxjf_.rte.util.LegacyScriptHandoff;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import java.util.Set;
+
 public final class LegacyScriptHandoffTest {
 
     private static int failures;
@@ -9,6 +11,9 @@ public final class LegacyScriptHandoffTest {
     public static void main(String[] args) {
         stripsInlineScriptsFromLegacyTrains();
         keepsTrainsThatReferenceAScriptId();
+        preservesSharedDefinitionsInEitherOrder();
+        respectsOtherPacksAndReloads();
+        ignoresInvalidReferences();
         leavesModernResourcesAlone();
         toleratesMalformedEntries();
         reportsHowManyTrainsWereHandedOff();
@@ -37,6 +42,34 @@ public final class LegacyScriptHandoffTest {
         final JsonObject root = parse("{\"custom_trains\":{\"t\":{\"script_id\":\"s\",\"script_files\":[\"a.js\"]}}}");
         LegacyScriptHandoff.stripInlineScripts(root);
         check("script_id train untouched", root.getAsJsonObject("custom_trains").getAsJsonObject("t").has("script_files"));
+    }
+
+    private static void preservesSharedDefinitionsInEitherOrder() {
+        final String source = "\"lcd\":{\"script_files\":[\"a.js\"],\"script_input\":{\"a\":1}}";
+        final String target = "\"alias\":{\"script_id\":\"mtr_custom_train_lcd\"}";
+        for (String pair : new String[]{source + "," + target, target + "," + source}) {
+            final JsonObject root = parse("{\"custom_trains\":{" + pair + ",\"plain\":{\"script_texts\":[\"x\"]}}}");
+            final JsonObject trains = root.getAsJsonObject("custom_trains");
+            final JsonObject before = trains.getAsJsonObject("lcd").deepCopy();
+            check("only unshared train handed off", LegacyScriptHandoff.stripInlineScripts(root) == 1);
+            check("shared script and input preserved", before.equals(trains.get("lcd")));
+            check("handoff is idempotent", LegacyScriptHandoff.stripInlineScripts(root) == 0);
+        }
+    }
+
+    private static void respectsOtherPacksAndReloads() {
+        final JsonObject links = parse("{\"vehicles\":[{\"scriptId\":\"mtr_custom_train_new\"}],\"custom_trains\":{\"ref\":{\"script_id\":\"mtr_custom_train_old\"}}}");
+        final Set<String> shared = LegacyScriptHandoff.references(links);
+        check("legacy and modern references indexed", shared.equals(Set.of("mtr_custom_train_new", "mtr_custom_train_old")));
+        final JsonObject source = parse("{\"custom_trains\":{\"old\":{\"script_files\":[\"x.js\"]},\"new\":{\"script_texts\":[\"y\"]}}}");
+        check("cross-pack shared scripts kept", LegacyScriptHandoff.stripInlineScripts(source, shared) == 0);
+        check("unrelated named script does not claim a train", LegacyScriptHandoff.stripInlineScripts(source.deepCopy(), Set.of("old", "new")) == 2);
+        check("removed references no longer retained", LegacyScriptHandoff.stripInlineScripts(source, Set.of()) == 2);
+    }
+
+    private static void ignoresInvalidReferences() {
+        final JsonObject root = parse("{\"custom_trains\":{\"a\":{\"script_id\":{}},\"b\":{\"script_id\":null}},\"vehicles\":[null,1,{\"scriptId\":[]},{\"scriptId\":\" \"}]}");
+        check("malformed references ignored", LegacyScriptHandoff.references(root).isEmpty());
     }
 
     private static void leavesModernResourcesAlone() {

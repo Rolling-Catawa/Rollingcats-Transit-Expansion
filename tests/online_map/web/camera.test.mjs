@@ -82,3 +82,13 @@ test('request box is padded beyond the viewport', async () => {
     const {paddedBox} = await import('../../../common/src/main/resources/assets/rte/web/map/camera.mjs');
     assert.deepEqual(paddedBox([0, 0, 100, 50], 0.5), [-50, -25, 150, 75]);
 });
+
+test('fitting a box centres it in the visible rect beside the panel', async () => {
+    const {fitCamera} = await import('../../../common/src/main/resources/assets/rte/web/map/camera.mjs');
+    const cam = createCamera({centerX: 0, centerZ: 0, blocksPerPixel: 1});
+    fitCamera(cam, [0, 0, 100, 50], {width: 800, height: 600, insetLeft: 300, insetTop: 0, insetRight: 0, insetBottom: 0});
+    const [sx, sy] = worldToScreen(cam, 50, 25, 800, 600);
+    assert.ok(Math.abs(sx - (300 + 500 / 2)) < 1e-9);
+    assert.ok(Math.abs(sy - 300) < 1e-9);
+    assert.ok(50 / cam.blocksPerPixel <= 500 / 1.15 + 1e-9);
+});

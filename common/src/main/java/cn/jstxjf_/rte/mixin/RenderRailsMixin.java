@@ -5,7 +5,6 @@ import cn.jstxjf_.rte.compat.RailFactory;
 import cn.jstxjf_.rte.ClientConfig;
 import cn.jstxjf_.rte.RTEClient;
 import cn.jstxjf_.rte.block.BlockDirectNode;
-import cn.jstxjf_.rte.data.BezierCurve;
 import cn.jstxjf_.rte.data.RailAngleExtra;
 import cn.jstxjf_.rte.data.RailExtraSupplier;
 import cn.jstxjf_.rte.render.RenderUtil;
@@ -304,16 +303,14 @@ public class RenderRailsMixin {
     }
 
     @Inject(method = "renderRailOneWayArrows", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void rte$renderBezierArrows(Rail rail, float yOffset, CallbackInfo ci) {
+    private static void rte$renderExtendedArrows(Rail rail, float yOffset, CallbackInfo ci) {
         if (!cn.jstxjf_.rte.util.CompatArbiter.owns(cn.jstxjf_.rte.util.CompatArbiter.Domain.RAIL_ONEWAY_ARROW)) {
             return;
         }
         final Rail mtrRail = rail;
         rail = RailRenderDispatcher.resolveRenderCarrier(rail);
         if (!(((Object) rail) instanceof RailExtraSupplier extra)) return;
-        if (!RailExtraSupplier.usesBezierCurve(extra.getPathMode())) return;
-        BezierCurve bezier = extra.getBezierCurve();
-        if (bezier == null) return;
+        if (!extra.usesExtendedGeometry()) return;
 
         ci.cancel();
 

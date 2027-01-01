@@ -5,6 +5,20 @@ Release notes for Rollingcats Transit Expansion.
 
 ---
 
+## 未发布（Unreleased）
+
+### English
+
+- Fixed one-way rail arrows floating above the track after changing the vertical curve radius, node grade or other RTE rail geometry. The arrows now follow the actual shape of the rail.
+- Fixed rails disappearing when seen through glass, stained glass or glass panes without shaders. Rails are now drawn before glass.
+
+### 中文
+
+- 修复单向轨道在调整纵曲线半径、节点坡度等 RTE 轨道几何后箭头悬空的问题。现在箭头按轨道的实际线形绘制。
+- 修复无光影时透过玻璃、染色玻璃或玻璃板看轨道会消失的问题。现在轨道在玻璃之前绘制。
+
+---
+
 ## 1.1.0-beta.2
 
 ### 中文

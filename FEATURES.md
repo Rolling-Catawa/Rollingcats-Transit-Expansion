@@ -2,7 +2,7 @@
 
 本文件简要列出 Rollingcats Transit Expansion 的功能。操作步骤参见[操作手册](MANUAL.md)。
 
-本页对应 **1.1.0-beta.2**。Minecraft 1.19.2、1.20.1 和 1.20.4 支持 Fabric 与 Forge，需 MTR 4.0.5 或以上版本。1.21.1 支持 Fabric 与 NeoForge，需 MTR 4.1.0-beta.2 或以上版本。1.19.2、1.21.1 为实验性适配，详见[安装说明](MANUAL.md#安装)。
+本页对应 **1.1.0**。Minecraft 1.19.2、1.20.1 和 1.20.4 支持 Fabric 与 Forge，需 MTR 4.0.5 或以上版本。1.21.1 支持 Fabric 与 NeoForge，需 MTR 4.1.0-beta.2 或以上版本。1.19.2、1.21.1 为实验性适配，详见[安装说明](MANUAL.md#安装)。
 
 ## 轨道编辑
 

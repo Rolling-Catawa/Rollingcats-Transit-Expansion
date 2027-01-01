@@ -8,11 +8,11 @@
 
 ## 版本与下载
 
-**[1.1.0-beta.2 · 测试版](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/tag/v1.1.0-beta.2)**　|　[稳定版](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/latest)　|　[CurseForge](https://www.curseforge.com/minecraft/mc-mods/rollingcats-transit-expansion/files/all)
+**[1.1.0 · 正式版](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/tag/v1.1.0)**　|　[按 Minecraft 版本下载](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/#download)　|　[历史版本](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases)　|　[CurseForge](https://www.curseforge.com/minecraft/mc-mods/rollingcats-transit-expansion/files/all)
 
-本次更新修复了 FCL 创建窗口时的启动错误、Android 隐藏 HUD 后的编辑器黑屏，以及 JCM 重载资源包时丢失共用脚本的问题。在线线路图新增图例、比例尺和视野控制，改进站名避让与窄屏布局，回放期间禁用调度操作。详见 [Beta 2 更新记录](CHANGELOG.md#110-beta2)。
+1.1.0 加入自由车组、司机台和 ATP 速度防护。对准轨道按 `R` 可编辑线形，复合创建器支持沿线施工预览。多人游戏中，轨道编辑器会先确认服务端已安装 RTE。详见 [1.1.0 更新记录](CHANGELOG.md#110)。
 
-**1.2.0 开发中** · [F8 铺轨编辑器操作指南](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/preview/1.2.0.html)介绍双线铺设、道岔与渡线、桥隧施工和 3D 放样。当前测试版不含该编辑器。
+**1.2.0 开发中** · [F8 铺轨编辑器操作指南](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/preview/1.2.0.html)介绍双线铺设、道岔与渡线、桥隧施工和 3D 放样。1.1.0 不含该编辑器。
 
 | Minecraft | Java | 加载器 | MTR 最低版本 | 适配状态 |
 |:---|:---|:---|:---|:---|

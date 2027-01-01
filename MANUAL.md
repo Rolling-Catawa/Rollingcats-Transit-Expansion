@@ -2,11 +2,11 @@
 
 Rollingcats Transit Expansion（RTE）是 Minecraft Transit Railway 4（MTR）的扩展模组。可用于设计轨道线形、建设桥梁与隧道、布置接触网、驾驶和编组列车，以及通过在线线路图调度路网。
 
-本手册适用于 **1.1.0-beta.2**（测试版），网页版见[在线操作手册](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/)。
+本手册适用于 **1.1.0**（正式版），网页版见[在线操作手册](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/)。
 
 初次使用时，建议先阅读[安装](#安装)和[快速入门](#快速入门)，再按需查阅其他章节。
 
-**1.2.0 开发中**：[F8 铺轨编辑器](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/preview/1.2.0.html)的操作说明单独列出，不适用于 1.1.0-beta.2。
+**1.2.0 开发中**：[F8 铺轨编辑器](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/preview/1.2.0.html)的操作说明单独列出，不适用于 1.1.0。
 
 ---
 
@@ -16,7 +16,7 @@ Rollingcats Transit Expansion（RTE）是 Minecraft Transit Railway 4（MTR）�
 
 ### 选择安装包
 
-在[下载页](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/#download)选择 Minecraft 版本和加载器。例如，Minecraft 1.20.1 的 Fabric 实例应使用 `rte-fabric-1.1.0-beta.2+1.20.1.jar`，不能使用 Forge 版或 1.20.4 版。
+在[下载页](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/#download)选择 Minecraft 版本和加载器。例如，Minecraft 1.20.1 的 Fabric 实例应使用 `rte-fabric-1.1.0+1.20.1.jar`，不能使用 Forge 版或 1.20.4 版。
 
 GitHub 与 CurseForge 提供标准版。文件名含 `-mr` 的 Modrinth 专版采用嵌套依赖，与方速 MTR 扩展（FangSu MTR Addon）不兼容。每个实例只能安装一个 RTE 文件。
 
@@ -55,7 +55,7 @@ GitHub 与 CurseForge 提供标准版。文件名含 `-mr` 的 Modrinth 专版�
 
 ### Android 与 FCL
 
-Beta 2 由 Android 启动器负责创建窗口，并为 ARM64、x86_64 分别提供 ImGui 原生库。安装步骤与桌面版相同。若使用过 `-Drte.disableMixins=GLFWMixin` 临时参数，换包后可在 FCL 的 Java 设置中移除。
+在 Android 上，启动器负责创建窗口，RTE 为 ARM64 和 x86_64 分别提供 ImGui 原生库。安装步骤与桌面版相同。若使用过 `-Drte.disableMixins=GLFWMixin` 临时参数，换包后可在 FCL 的 Java 设置中移除。
 
 请按上表选择 Java 版本。初次启动后进入测试存档，检查配置窗口和轨道编辑器能否正常显示。若启动失败或界面黑屏，参见 [Android 启动与界面故障](#android-启动与界面故障)。
 
@@ -209,6 +209,8 @@ Beta 2 由 Android 启动器负责创建窗口，并为 ARM64、x86_64 分别提
 | 贝塞尔曲线（自动） | 自动生成平滑曲线，无需手动调整 |
 | 手动贝塞尔 | 通过控制点指定曲线走向 |
 | 曲线拟合 | 绘制目标路线，由 RTE 生成与之贴合的轨道 |
+
+节点方向改变时，自动贝塞尔会重新计算曲线。手动贝塞尔与曲线拟合会保留控制点；如需改变走向，请打开路径编辑器修改。
 
 ![四种路径模式的俯视示意](docs/manual/img/path-modes.svg)
 
@@ -1309,9 +1311,12 @@ RTE 内置以下脚本：
 
 根据屏幕提示处理：
 
+- **未收到 RTE 响应**：请确认服务端的 `mods` 目录中也有 RTE，且版本与客户端一致。若刚进入服务器，请等区块加载完成后重试。
 - **请站在离轨道 128 格以内**：靠近轨道后重试。
 - **没有在这里修改轨道的权限**：联系服务器管理员，检查领地或出生点保护设置。
-- **没有显示提示**：确认服务端已安装 RTE，且需要修改的项目已勾选。
+- **没有显示提示**：使用笔刷时，检查需要修改的项目是否已勾选。
+
+若离开后再回来时曲线恢复原状，请记录所用的节点类型、路径模式以及离开前后的线形，提交客户端和服务端同一时段的脱敏日志。已被旧版覆盖的控制点需要从备份恢复或重新绘制。
 
 ### 列车与轨道高度不一致
 
@@ -1329,13 +1334,13 @@ RTE 内置以下脚本：
 
 ### Android 启动与界面故障
 
-- **启动阶段退出**：如果异常堆栈同时包含 `ContextCapability.createWindow` 和 `GLFW.nglfwCreateWindow`，请检查实例内实际加载的 RTE 文件是否为 Beta 2，确认未同时保留旧包。
-- **进入世界后黑屏**：Beta 2 修复了隐藏 HUD 时打开编辑器可能出现的黑屏。若仍可复现，请分别记录显示与隐藏 HUD 时的表现、所选渲染器和触发操作。
+- **启动阶段退出**：如果异常堆栈同时包含 `ContextCapability.createWindow` 和 `GLFW.nglfwCreateWindow`，请检查实例是否加载了 1.1.0，并移除旧版 RTE。
+- **进入世界后黑屏**：如果隐藏 HUD 后打开编辑器仍会黑屏，请分别记录显示与隐藏 HUD 时的表现、所选渲染器和触发操作。
 - **反馈所需信息**：注明设备型号、系统版本、处理器架构、FCL 版本及 Java 版本，附上脱敏后的 `latest_game.log` 和首次异常的完整堆栈。
 
 ### JCM 共用脚本未加载
 
-Beta 2 修复了不同车辆共用脚本时，重新加载资源包后部分绑定丢失的问题。若显示屏或其他脚本仍未工作，请检查提供脚本的基础包和车辆追加包是否均已启用，记录加载顺序，并对比首次进入世界和重载后的表现。脚本加载与屏幕模型偏移属于不同问题，请分别记录。
+若重载资源包后，使用共用脚本的车辆仍有显示屏或脚本异常，请检查提供脚本的基础包和车辆追加包是否均已启用，记录加载顺序，并对比首次进入世界和重载后的表现。脚本加载与屏幕模型偏移属于不同问题，请分别记录。
 
 ### 车头与中间车重叠
 

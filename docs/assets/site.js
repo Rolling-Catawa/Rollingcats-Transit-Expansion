@@ -7,7 +7,7 @@
   const preference = matchMedia('(prefers-color-scheme: dark)');
   const narrow = matchMedia('(max-width:820px)');
   const html = document.documentElement;
-  const edition = html.dataset.edition || '1.1.0-beta.2';
+  const edition = html.dataset.edition || '1.1.0';
   const icons = {
     menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
     check: '<path pathLength="1" d="m4 12 5 5L20 6"/>',

@@ -41,19 +41,72 @@ public class LevelRendererMixin {
     //$$ private void afterRenderChunkLayer(PoseStack poseStack, float partialTick, long finishNanoTime, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer, LightTexture lightTexture, com.mojang.math.Matrix4f projectionMatrix, CallbackInfo ci) {
     //#endif
         rte$worldDrawnEarly = false;
-        if (!cn.jstxjf_.rte.render.ShadersModHandler.isShaderPackGpuPathActive()) {
-            return;
-        }
+        rte$railsDrawnEarly = false;
+        RenderUtil.worldDrawnEarly = false;
         final Minecraft client = Minecraft.getInstance();
         if (client.level == null) {
             return;
         }
-        rte$drawWorldContent(client, poseStack, camera);
-        rte$worldDrawnEarly = true;
-        RenderUtil.worldDrawnEarly = true;
+        if (cn.jstxjf_.rte.render.ShadersModHandler.isShaderPackGpuPathActive()) {
+            rte$drawWorldContent(client, poseStack, camera);
+            rte$worldDrawnEarly = true;
+            RenderUtil.worldDrawnEarly = true;
+        } else {
+            rte$drawEarlyRails(client, poseStack, camera);
+        }
     }
 
     private boolean rte$worldDrawnEarly;
+    private boolean rte$railsDrawnEarly;
+
+    private void rte$drawEarlyRails(Minecraft client, PoseStack poseStack, Camera camera) {
+        MultiBufferSource.BufferSource bufferSource = client.renderBuffers().bufferSource();
+        cn.jstxjf_.rte.scripting.util.client.GraphicsTexture.flushPendingUploads();
+
+        RenderUtil.commonVertexConsumers = bufferSource;
+        RenderUtil.commonPoseStack = poseStack;
+        RenderUtil.updateElapsedTicks();
+
+        net.minecraft.world.phys.Vec3 camPos3 = camera.getPosition();
+        cn.jstxjf_.rte.gfx.math.Matrix4f viewMatrix = cn.jstxjf_.rte.gfx.math.Matrix4f.translation(
+                -(float) camPos3.x, -(float) camPos3.y, -(float) camPos3.z);
+
+        RTEClient.railRenderDispatcher.prepareDraw();
+
+        org.mtr.mapping.holder.World worldWrapper = new org.mtr.mapping.holder.World(client.level);
+
+        if (ClientConfig.getRailRenderLevel() >= 2) {
+            RTEClient.railRenderDispatcher.drawRails(worldWrapper, RTEClient.drawScheduler, viewMatrix);
+            if (RTEClient.drawScheduler.shaderManager.isReady()) {
+                GlStateTracker.capture();
+                try {
+                    RTEClient.drawScheduler.commitRaw(RTEClient.drawContext);
+                } finally {
+                    GlStateTracker.restore();
+                }
+            } else {
+                RTEClient.drawScheduler.batchManager.clearAll();
+            }
+
+            if (client.getEntityRenderDispatcher().shouldRenderHitBoxes() && !client.showOnlyReducedInfo()) {
+                poseStack.pushPose();
+                poseStack.translate(-camPos3.x, -camPos3.y, -camPos3.z);
+                RTEClient.railRenderDispatcher.drawBoundingBoxes(poseStack, bufferSource.getBuffer(RenderType.lines()));
+                poseStack.popPose();
+            }
+
+            RTEClient.railRenderDispatcher.drawRailNodes(client.level, RTEClient.drawScheduler, viewMatrix);
+        }
+
+        RTEClient.drawContext.drawWithBlaze = !ClientConfig.useRenderOptimization();
+        RTEClient.drawContext.sortTranslucentFaces = ClientConfig.translucentSort;
+
+        BufferSourceProxy vertexConsumersProxy = new BufferSourceProxy(bufferSource);
+        RTEClient.drawScheduler.commit(vertexConsumersProxy, RTEClient.drawContext);
+        vertexConsumersProxy.commit();
+
+        rte$railsDrawnEarly = true;
+    }
 
     @Inject(method = "renderLevel", at = @At("TAIL"))
     //#if MC>=12101
@@ -75,6 +128,7 @@ public class LevelRendererMixin {
              rte$drawWorldContent(client, poseStack, camera);
          }
          rte$worldDrawnEarly = false;
+         rte$railsDrawnEarly = false;
          RenderUtil.worldDrawnEarly = false;
          cn.jstxjf_.rte.render.train.VehicleLightRenderer.render(poseStack, projectionMatrix, bufferSource, camPos3);
          cn.jstxjf_.rte.render.train.VehicleLightEditor.render(poseStack, bufferSource, camPos3);
@@ -90,7 +144,9 @@ public class LevelRendererMixin {
 
          RenderUtil.commonVertexConsumers = bufferSource;
          RenderUtil.commonPoseStack = poseStack;
-         RenderUtil.updateElapsedTicks();
+         if (!rte$railsDrawnEarly) {
+             RenderUtil.updateElapsedTicks();
+         }
          if (rte$lvLogCooldown <= 0) {
              rte$lvLogCooldown = 200;
          } else { rte$lvLogCooldown--; }
@@ -100,31 +156,33 @@ public class LevelRendererMixin {
          cn.jstxjf_.rte.gfx.math.Matrix4f viewMatrix = cn.jstxjf_.rte.gfx.math.Matrix4f.translation(
                  -(float) camPos3.x, -(float) camPos3.y, -(float) camPos3.z);
 
-         RTEClient.railRenderDispatcher.prepareDraw();
+         if (!rte$railsDrawnEarly) {
+            RTEClient.railRenderDispatcher.prepareDraw();
 
-         org.mtr.mapping.holder.World worldWrapper = new org.mtr.mapping.holder.World(client.level);
+            org.mtr.mapping.holder.World worldWrapper = new org.mtr.mapping.holder.World(client.level);
 
-         if (ClientConfig.getRailRenderLevel() >= 2) {
-            RTEClient.railRenderDispatcher.drawRails(worldWrapper, RTEClient.drawScheduler, viewMatrix);
-            if (RTEClient.drawScheduler.shaderManager.isReady()) {
-                GlStateTracker.capture();
-                try {
-                    RTEClient.drawScheduler.commitRaw(RTEClient.drawContext);
-                } finally {
-                    GlStateTracker.restore();
+            if (ClientConfig.getRailRenderLevel() >= 2) {
+                RTEClient.railRenderDispatcher.drawRails(worldWrapper, RTEClient.drawScheduler, viewMatrix);
+                if (RTEClient.drawScheduler.shaderManager.isReady()) {
+                    GlStateTracker.capture();
+                    try {
+                        RTEClient.drawScheduler.commitRaw(RTEClient.drawContext);
+                    } finally {
+                        GlStateTracker.restore();
+                    }
+                } else {
+                    RTEClient.drawScheduler.batchManager.clearAll();
                 }
-            } else {
-                RTEClient.drawScheduler.batchManager.clearAll();
-            }
 
-            if (client.getEntityRenderDispatcher().shouldRenderHitBoxes() && !client.showOnlyReducedInfo()) {
-                poseStack.pushPose();
-                poseStack.translate(-camPos3.x, -camPos3.y, -camPos3.z);
-                RTEClient.railRenderDispatcher.drawBoundingBoxes(poseStack, bufferSource.getBuffer(RenderType.lines()));
-                poseStack.popPose();
-            }
+                if (client.getEntityRenderDispatcher().shouldRenderHitBoxes() && !client.showOnlyReducedInfo()) {
+                    poseStack.pushPose();
+                    poseStack.translate(-camPos3.x, -camPos3.y, -camPos3.z);
+                    RTEClient.railRenderDispatcher.drawBoundingBoxes(poseStack, bufferSource.getBuffer(RenderType.lines()));
+                    poseStack.popPose();
+                }
 
-            RTEClient.railRenderDispatcher.drawRailNodes(client.level, RTEClient.drawScheduler, viewMatrix);
+                RTEClient.railRenderDispatcher.drawRailNodes(client.level, RTEClient.drawScheduler, viewMatrix);
+            }
         }
 
         RTEClient.drawContext.drawWithBlaze = !ClientConfig.useRenderOptimization();

@@ -27,6 +27,17 @@ public final class RailBrushHelper {
     private RailBrushHelper() {
     }
 
+    public static boolean requireRailServer() {
+        if (cn.jstxjf_.rte.bridge.network.RteClientNetwork.hasRteServer()) {
+            return true;
+        }
+        final var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player != null) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("gui.rte.rail_edit.server_unconfirmed"), true);
+        }
+        return false;
+    }
+
     public static boolean applyBrushToPickedRail(
         BlockPos posStart,
         BlockPos posEnd,
@@ -34,7 +45,7 @@ public final class RailBrushHelper {
         CompoundTag railBrushProp,
         boolean isBatchApply
     ) {
-        if (railBrushProp == null || posStart == null || posEnd == null || pickedRail == null) {
+        if (railBrushProp == null || posStart == null || posEnd == null || pickedRail == null || !requireRailServer()) {
             return false;
         }
 

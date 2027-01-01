@@ -51,7 +51,7 @@ public final class NodeAngleCompromise {
 
     public static boolean reactsToNode(Rail rail) {
         return ((Object) rail) instanceof RailExtraSupplier extra && extra.getExtraPosition1() != null && extra.getExtraPosition2() != null
-            && (!RailExtraSupplier.usesBezierCurve(extra.getPathMode()) || extra.getPathMode() == RailExtraSupplier.PATH_MODE_AUTO_BEZIER);
+            && !RailExtraSupplier.isUserDefinedPath(extra.getPathMode());
     }
 
     private static double sharpest(Position node, double angle, List<Rail> rails) {

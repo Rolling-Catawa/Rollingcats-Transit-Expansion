@@ -216,7 +216,7 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
 
         @Override
         public void readCompoundTag(CompoundTag compoundTag) {
-            readCompoundTag(compoundTag, true);
+            readCompoundTag(compoundTag, false);
         }
 
         public void readCompoundTag(CompoundTag compoundTag, boolean triggerRebuild) {
@@ -420,29 +420,22 @@ public class BlockDirectNode extends BlockNode implements BlockWithEntity {
                     final NodeTransform targetTransform = getRailTransform(targetPosition, serverWorld);
                     final NodeTransform desiredTransform1 = pos1.equals(fromPosition) ? ownTransform : targetTransform;
                     final NodeTransform desiredTransform2 = pos2.equals(fromPosition) ? ownTransform : targetTransform;
-                    final boolean transformsUnchanged = hasSameNodeTransforms(
-                            forwardExtra, desiredTransform1, desiredTransform2);
-                    final boolean needsSpatialBezier = requiresSpatialBezier(desiredTransform1, desiredTransform2);
-
                     final double targetRawRadians = getRailAngleRadians(targetPosition, serverWorld);
                     if (Double.isNaN(targetRawRadians)) {
                         logDebug("target angle nan from={} target={} rail={}", fromPosition, targetPosition, forward.getHexId());
                         continue;
                     }
 
-                    final boolean autoBezier = forwardExtra.getPathMode() == RailExtraSupplier.PATH_MODE_AUTO_BEZIER;
-                    if (RailExtraSupplier.usesBezierCurve(forwardExtra.getPathMode()) && !autoBezier && !needsSpatialBezier) {
-                        if (!transformsUnchanged || needsSpatialBezier && forwardExtra.getPathMode() != RailExtraSupplier.PATH_MODE_AUTO_BEZIER) {
+                    if (RailExtraSupplier.isUserDefinedPath(forwardExtra.getPathMode())) {
+                        if (!hasSameNodeTransforms(forwardExtra, desiredTransform1, desiredTransform2)) {
                             setRailNodeTransforms(forwardExtra, desiredTransform1, desiredTransform2);
-                            if (needsSpatialBezier) {
-                                forwardExtra.setPathModeRaw(RailExtraSupplier.PATH_MODE_AUTO_BEZIER);
-                                forwardExtra.regenerateAutoBezier();
-                            }
                             applyServerRailUpdate(serverWorld, forward, forward);
                         }
                         continue;
                     }
 
+                    final boolean autoBezier = forwardExtra.getPathMode() == RailExtraSupplier.PATH_MODE_AUTO_BEZIER;
+                    final boolean needsSpatialBezier = requiresSpatialBezier(desiredTransform1, desiredTransform2);
                     final float outwardDeg1 = (float) Math.toDegrees(Math.atan2(
                         pos2.getZ() + desiredTransform2.z - pos1.getZ() - desiredTransform1.z,
                         pos2.getX() + desiredTransform2.x - pos1.getX() - desiredTransform1.x));

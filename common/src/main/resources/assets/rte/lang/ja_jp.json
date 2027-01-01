@@ -20,6 +20,7 @@
   "gui.rte.direct_node.pitch_permille": "勾配（‰）",
   "gui.rte.rail_edit.too_far": "保存されていません：レールから %s ブロック以内で編集してください",
   "gui.rte.rail_edit.not_allowed": "保存されていません：ここでレールを編集する権限がありません",
+  "gui.rte.rail_edit.server_unconfirmed": "応答がありません。サーバーにも RTE を導入してください。",
   "itemGroup.rte.eye_candy": "装飾オブジェクト",
   "group.rte.builtin_deco": "RTE 内蔵装飾",
   "eyecandy.rte.bench": "ベンチ",

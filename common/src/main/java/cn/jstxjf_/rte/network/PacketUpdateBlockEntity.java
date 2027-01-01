@@ -76,7 +76,7 @@ public class PacketUpdateBlockEntity extends RtePacket {
                     }
                 }
             } else if (blockEntity instanceof BlockDirectNode.BlockEntityDirectNode directNode) {
-                directNode.readCompoundTag(new CompoundTag(nativeTag));
+                directNode.readCompoundTag(new CompoundTag(nativeTag), true);
             }
 
             blockEntity.setChanged();

@@ -659,9 +659,7 @@ public abstract class RailMixin implements RailExtraSupplier {
             }
         }
         this.rte$bezier = bezier;
-        if (bezier != null
-            && rte$pathMode != RailExtraSupplier.PATH_MODE_CURVE_FITTING
-            && rte$pathMode != RailExtraSupplier.PATH_MODE_MANUAL_BEZIER) {
+        if (bezier != null && !RailExtraSupplier.isUserDefinedPath(rte$pathMode)) {
             rte$pathMode = RailExtraSupplier.PATH_MODE_AUTO_BEZIER;
         }
         rte$invalidateEffectiveLength();

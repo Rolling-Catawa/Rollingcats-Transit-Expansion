@@ -11,12 +11,9 @@ import org.joml.Matrix4f;
 //$$ import com.mojang.math.Matrix4f;
 //#endif
 import cn.jstxjf_.rte.data.RailExtraSupplier;
-import cn.jstxjf_.rte.network.PacketUpdateRail;
 import cn.jstxjf_.rte.util.CurveRay;
-import cn.jstxjf_.rte.util.RailRebuildHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import org.mtr.mapping.holder.*;
 import net.minecraft.core.BlockPos;
 import org.mtr.mod.client.MinecraftClientData;
 import org.mtr.core.data.Rail;
@@ -38,7 +35,6 @@ public class RailPicker {
     public static Rail pickedRail;
     public static BlockPos pickedPosStart;
     public static BlockPos pickedPosEnd;
-    private static long lastAngleSyncMillis = 0;
 
     public static void pick() {
         pickedRail = null;
@@ -63,7 +59,6 @@ public class RailPicker {
         Position endPos = closestEntry.get().getKey();
         pickedPosEnd = new BlockPos((int)endPos.getX(), (int)endPos.getY(), (int)endPos.getZ());
         pickedRail = closestEntry.get().getValue();
-        syncPickedRailFromWorldNodeAngles(minecraft);
     }
 
     public record RayHit(Rail rail, Position from, Position to, double distance) {}
@@ -116,7 +111,6 @@ public class RailPicker {
     }
 
     public static boolean pickAlongLookRay() {
-        final Minecraft minecraft = Minecraft.getInstance();
         final RayHit hit = rayPickRail(48, 1.5);
         if (hit == null) {
             return false;
@@ -124,29 +118,7 @@ public class RailPicker {
         pickedRail = hit.rail();
         pickedPosStart = new BlockPos((int) hit.from().getX(), (int) hit.from().getY(), (int) hit.from().getZ());
         pickedPosEnd = new BlockPos((int) hit.to().getX(), (int) hit.to().getY(), (int) hit.to().getZ());
-        syncPickedRailFromWorldNodeAngles(minecraft);
         return true;
-    }
-
-    private static void syncPickedRailFromWorldNodeAngles(Minecraft minecraft) {
-        if (minecraft.level == null || pickedRail == null || pickedPosStart == null || pickedPosEnd == null) {
-            return;
-        }
-        final long now = System.currentTimeMillis();
-        if (now - lastAngleSyncMillis < 350) {
-            return;
-        }
-        lastAngleSyncMillis = now;
-        final World world = new World(minecraft.level);
-        final Rail resolvedRail = RailRebuildHelper.resolveClientRail(pickedPosStart, pickedPosEnd, pickedRail);
-        if (!RailRebuildHelper.needsWorldNodeAngleRebuild(cn.jstxjf_.rte.bridge.MtrTypes.level(world), pickedPosStart, pickedPosEnd, resolvedRail)) {
-            return;
-        }
-        final Rail rebuilt = RailRebuildHelper.rebuildFromWorldNodeAngles(cn.jstxjf_.rte.bridge.MtrTypes.level(world), pickedPosStart, pickedPosEnd, resolvedRail);
-        if (rebuilt != null && rebuilt != resolvedRail) {
-            PacketUpdateRail.sendUpdateC2S(resolvedRail, rebuilt);
-            pickedRail = rebuilt;
-        }
     }
 
     public static void render(PoseStack matrices, MultiBufferSource vertexConsumers) {

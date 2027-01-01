@@ -221,7 +221,7 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
         final Object blockEntity = client.level.getBlockEntity(posStart);
         if (blockEntity instanceof BlockDirectNode.BlockEntityDirectNode directNode) {
             if (ImGui.button(t("gui.rte.brush_edit_rail.adjust_angle") + "###brush_adjust_angle")) {
-                client.setScreen(DirectNodeScreen.createScreen(directNode, () -> reopen(), this::rebuildPickedRailFromWorldNodes));
+                client.setScreen(DirectNodeScreen.createScreen(directNode, this::reopen));
             }
         } else if (pickedRail.getTransportMode() == TransportMode.TRAIN) {
             final net.minecraft.world.level.block.state.BlockState startState = client.level.getBlockState(posStart);
@@ -983,18 +983,6 @@ public class ImGuiBrushEditRailScreen extends ImGuiScreenBase {
             normalized.put(length == 0 ? 0 : entry.getKey() / length, entry.getValue());
         }
         return normalized;
-    }
-
-    private void rebuildPickedRailFromWorldNodes() {
-        final net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
-        if (client.level == null) {
-            return;
-        }
-        final Rail resolvedRail = RailRebuildHelper.resolveClientRail(posStart, posEnd, pickedRail);
-        final Rail rebuilt = RailRebuildHelper.rebuildFromWorldNodeAngles(client.level, posStart, posEnd, resolvedRail);
-        if (rebuilt != null && rebuilt != resolvedRail) {
-            PacketUpdateRail.sendUpdateC2S(resolvedRail, rebuilt);
-        }
     }
 
     private net.minecraft.client.gui.screens.Screen reopen() {

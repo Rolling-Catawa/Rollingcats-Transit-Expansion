@@ -25,6 +25,7 @@
   "gui.rte.direct_node.pitch_permille": "坡度（‰）",
   "gui.rte.rail_edit.too_far": "未儲存：請站在離軌道 %s 格以內再修改",
   "gui.rte.rail_edit.not_allowed": "未儲存：你沒有在這裡修改軌道的權限",
+  "gui.rte.rail_edit.server_unconfirmed": "未收到 RTE 回應，請確認伺服器已安裝 RTE。",
   "gui.rte.direct_node.pitch_hint": "0° 為水平，沿水平朝向抬升為正",
   "gui.rte.free_node.unbound": "水平朝向未設定（連接軌道時自動設定）",
   "gui.rte.free_node.title": "自由節點編輯器",

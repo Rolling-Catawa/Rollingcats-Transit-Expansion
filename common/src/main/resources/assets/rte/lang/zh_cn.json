@@ -25,6 +25,7 @@
   "gui.rte.direct_node.pitch_permille": "坡度（‰）",
   "gui.rte.rail_edit.too_far": "未保存：请站在离轨道 %s 格以内再修改",
   "gui.rte.rail_edit.not_allowed": "未保存：你没有在这里修改轨道的权限",
+  "gui.rte.rail_edit.server_unconfirmed": "未收到 RTE 响应，请确认服务端已安装 RTE。",
   "gui.rte.direct_node.pitch_hint": "0° 为水平，沿水平朝向抬升为正",
   "gui.rte.free_node.unbound": "水平朝向未设定（连接轨道时自动设定）",
   "gui.rte.free_node.title": "自由节点编辑器",

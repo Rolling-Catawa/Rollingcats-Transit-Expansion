@@ -570,6 +570,7 @@ public class ManualBezierPathEditorScreen extends net.minecraft.client.gui.scree
     }
 
     private void build() {
+        if (!cn.jstxjf_.rte.util.RailBrushHelper.requireRailServer()) return;
         rail = RailRebuildHelper.resolveClientRail(posStart, posEnd, rail);
         if (minecraft == null || minecraft.level == null || rail == null
                 || !(((Object) rail) instanceof RailExtraSupplier extra)) return;

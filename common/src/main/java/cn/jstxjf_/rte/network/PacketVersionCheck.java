@@ -78,8 +78,16 @@ public class PacketVersionCheck extends RtePacket {
         private static void apply(String remoteVersion, int remoteProtocolVersion,
                                   int remoteManualNotchMultiplier, int remoteSyncFlags) {
             final net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
+            final var source = client.getConnection();
             client.execute(() -> {
+                final var connection = client.getConnection();
+                if (source != null && source != connection) {
+                    return;
+                }
                 if (remoteProtocolVersion == BuildConfig.MOD_PROTOCOL_VERSION) {
+                    if (connection != null) {
+                        cn.jstxjf_.rte.bridge.network.RteClientNetwork.confirmServer(connection.getConnection());
+                    }
                     cn.jstxjf_.rte.RTEConfig.manualNotchMultiplier = Math.max(1, Math.min(10, remoteManualNotchMultiplier));
                     cn.jstxjf_.rte.RTEConfig.allowVehiclePathSync = (remoteSyncFlags & FLAG_VEHICLE_PATH) != 0;
                     cn.jstxjf_.rte.RTEConfig.allowVehicleMarkerSync = (remoteSyncFlags & FLAG_VEHICLE_MARKER) != 0;
@@ -99,7 +107,6 @@ public class PacketVersionCheck extends RtePacket {
                         "RTE version mismatch.\nYour version: " + localVersion + "\nServer version: " + serverVersion + "\nPlease use matching RTE builds."
                 );
 
-                final var connection = client.getConnection();
                 if (connection != null) {
                     connection.getConnection().disconnect(disconnectReason);
                 }

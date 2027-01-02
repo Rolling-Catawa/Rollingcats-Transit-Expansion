@@ -93,8 +93,11 @@ def main():
             if metadata_name not in names:
                 raise SystemExit(f"Missing {metadata_name} in {name}")
             metadata = archive.read(metadata_name).decode("utf-8")
-            marker = f'"minecraft": "~{minecraft}"' if platform == "fabric" else f'versionRange = "[{minecraft}]"'
-            if marker not in metadata:
+            if platform == "fabric":
+                matches = json.loads(metadata).get("depends", {}).get("minecraft") == f"~{minecraft}"
+            else:
+                matches = f'versionRange = "[{minecraft}]"' in metadata
+            if not matches:
                 raise SystemExit(f"Minecraft metadata mismatch in {name}")
 
         destination = args.output / name

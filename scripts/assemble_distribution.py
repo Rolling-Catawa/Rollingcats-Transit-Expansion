@@ -96,6 +96,12 @@ def main():
             if platform == "fabric":
                 matches = json.loads(metadata).get("depends", {}).get("minecraft") == f"~{minecraft}"
             else:
+                dependencies = json.loads(archive.read("META-INF/jarjar/metadata.json"))["jars"]
+                if not any(
+                    dep["identifier"] == {"group": "com.ibm.icu", "artifact": "icu4j"} and dep["path"] in names
+                    for dep in dependencies
+                ):
+                    raise SystemExit(f"Missing ICU4J for GraalJS in {name}")
                 matches = f'versionRange = "[{minecraft}]"' in metadata
             if not matches:
                 raise SystemExit(f"Minecraft metadata mismatch in {name}")

@@ -71,6 +71,12 @@ GraalJS, Truffle, the Graal SDK and TRegex are included as nested jars (jar-in-j
 Licensed under the Universal Permissive License v1.0.
 Source: https://github.com/oracle/graaljs
 
+## ICU4J
+
+Forge and NeoForge include ICU4J as a nested jar for GraalJS and TRegex.
+The Unicode license and third-party notices are in the nested jar's LICENSE file.
+Source: https://github.com/unicode-org/icu
+
 ## imgui-java
 
 Included as a nested jar (jar-in-jar). Licensed under the MIT License.

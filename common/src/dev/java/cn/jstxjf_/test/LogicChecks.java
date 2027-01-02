@@ -1,5 +1,7 @@
 package cn.jstxjf_.test;
 
+import cn.jstxjf_.rte.block.BlockDirectNode.BlockEntityDirectNode;
+import cn.jstxjf_.rte.data.RailExtraSupplier;
 import cn.jstxjf_.rte.item.CompoundCreatorLogic;
 import cn.jstxjf_.rte.scripting.ScriptUseBox;
 
@@ -20,6 +22,8 @@ public final class LogicChecks {
         verticalCurvePlacement(out);
         nodeGrades(out);
         bezierVerticalCurves(out);
+        nodeRestore(out);
+        customCurveReload(out);
         nodeAngleCompromise(out);
         unevenReverseCurves(out);
         straightEnds(out);
@@ -69,6 +73,60 @@ public final class LogicChecks {
                 final double atCorner = ends[cornerFirst ? 0 : 1];
                 final double atFar = ends[cornerFirst ? 1 : 0];
                 out.add(TestResult.check(name, Math.abs(atCorner - 40) < 0.5 && atFar < 0.5, "corner " + atCorner + ", far " + atFar));
+            } catch (Throwable e) {
+                out.add(TestResult.fail(name, e.toString()));
+            }
+        }
+    }
+
+    private static void nodeRestore(List<TestResult> out) {
+        final String name = "rail/node-restore";
+        try {
+            final int[] updates = {0};
+            final var node = new BlockEntityDirectNode(new org.mtr.mapping.holder.BlockPos(0, 64, 0),
+                    new org.mtr.mapping.holder.BlockState(cn.jstxjf_.rte.block.RTEBlocks.directNode().defaultBlockState())) {
+                @Override
+                public void scheduleUpdateRailwayData() {
+                    updates[0]++;
+                }
+            };
+            final var tag = new org.mtr.mapping.holder.CompoundTag();
+            tag.putDouble(BlockEntityDirectNode.KEY_ANGLE, 45);
+            tag.putDouble(BlockEntityDirectNode.KEY_Z_OFFSET, 0.25);
+            node.readCompoundTag(tag);
+            final boolean restored = updates[0] == 0 && node.getAngleDegrees() == 45 && node.getZOffset() == 0.25;
+            tag.putDouble(BlockEntityDirectNode.KEY_ANGLE, 60);
+            node.readCompoundTag(tag, true);
+            node.readCompoundTag(tag, true);
+            out.add(TestResult.check(name, restored && updates[0] == 1 && node.getAngleDegrees() == 60,
+                    "restored=" + restored + ", updates=" + updates[0]));
+        } catch (Throwable e) {
+            out.add(TestResult.fail(name, e.toString()));
+        }
+    }
+
+    private static void customCurveReload(List<TestResult> out) {
+        for (final int mode : new int[]{RailExtraSupplier.PATH_MODE_MANUAL_BEZIER, RailExtraSupplier.PATH_MODE_CURVE_FITTING}) {
+            final String name = "rail/custom-curve-reload-" + mode;
+            try {
+                final var rail = nodeRail(new org.mtr.core.data.Position(0, 64, 0),
+                        new org.mtr.core.data.Position(64, 64, 0), 0, Math.PI, true, false);
+                final RailExtraSupplier extra = (RailExtraSupplier) (Object) rail;
+                extra.setNodeZOffset1(0.25);
+                extra.setPathModeRaw(mode);
+                final var curve = new cn.jstxjf_.rte.data.BezierCurve(0.1,
+                        0, 64, 0, 20, 66, 12, 41, 68, 9, 64, 64, 0);
+                extra.setBezier(curve);
+                final var loaded = new org.mtr.core.data.Rail(new org.mtr.core.serializer.JsonReader(
+                        org.mtr.core.tool.Utilities.getJsonObjectFromData(rail)));
+                final RailExtraSupplier saved = (RailExtraSupplier) (Object) loaded;
+                boolean matches = saved.getPathMode() == mode && saved.getNodeZOffset1() == 0.25
+                        && !cn.jstxjf_.rte.data.NodeAngleCompromise.reactsToNode(loaded)
+                        && saved.getBezierCurve() != null && saved.getBezierCurve().getPoints().size() == curve.getPoints().size();
+                for (int i = 0; matches && i < curve.getPoints().size(); i++) {
+                    matches = saved.getBezierCurve().getPoints().get(i).distanceToSquared(curve.getPoints().get(i)) < 1E-12;
+                }
+                out.add(TestResult.check(name, matches, "mode=" + saved.getPathMode() + ", offset=" + saved.getNodeZOffset1()));
             } catch (Throwable e) {
                 out.add(TestResult.fail(name, e.toString()));
             }

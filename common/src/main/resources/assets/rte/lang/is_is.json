@@ -20,6 +20,7 @@
   "gui.rte.direct_node.pitch_permille": "Halli (‰)",
   "gui.rte.rail_edit.too_far": "Ekki vistað: vertu innan %s kubba frá teininum til að breyta honum",
   "gui.rte.rail_edit.not_allowed": "Ekki vistað: þú hefur ekki leyfi til að breyta teinum hér",
+  "gui.rte.rail_edit.server_unconfirmed": "Ekkert svar. Er RTE sett upp á þjóninum?",
   "itemGroup.rte.eye_candy": "Skrautgripir",
   "group.rte.builtin_deco": "RTE Built-in Decorations",
   "eyecandy.rte.bench": "Platform Bench",

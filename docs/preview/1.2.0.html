@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN" data-edition="1.2.0 · 开发中">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F8 铺轨编辑器 · RTE 1.2.0（开发中）</title>
+<meta name="description" content="RTE 1.2.0 开发版操作指南。用 F8 绘制曲线、铺设双线、连接道岔与渡线，沿既有线架桥，从世界截取站台并制作 3D 放样样板。">
+<link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/preview/1.2.0.html">
+<meta property="og:title" content="RTE 1.2.0（开发中）· F8 铺轨编辑器">
+<meta property="og:description" content="从第一段直线到双线桥、站场和 3D 放样。按施工步骤对照游戏实机截图。">
+<meta property="og:image" content="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/preview/f8/curve.webp">
+<meta property="og:image:alt" content="用四点复曲调整跨河双线桥的线形">
+<link rel="icon" href="../assets/rte.png">
+<link rel="stylesheet" href="../js/style.css?v=4">
+<link rel="stylesheet" href="guide.css">
+<script src="../assets/site.js?v=5"></script>
+<script src="guide.js" defer></script>
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="章节导航">
+  <a class="brand" href="../index.html">Rollingcats Transit Expansion</a>
+  <div class="sub">1.2.0 · 开发中</div>
+  <ul><li><a class="on" href="#content">F8 铺轨编辑器</a></li></ul>
+  <div class="outline-nav"></div>
+  <div class="grp">相关手册</div>
+  <ul>
+    <li><a href="../manual/rail-settings.html">已建轨道设置</a></li>
+    <li><a href="../manual/vertical-curves.html">坡度与纵曲线</a></li>
+    <li><a href="../manual/compound-creator.html">复合创建器</a></li>
+    <li><a href="../manual/index.html">手册目录</a></li>
+  </ul>
+</nav>
+<main id="content">
+<div class="crumb"><a href="../index.html">首页</a> / <a href="../manual/index.html">操作手册</a> / 开发预览</div>
+<h1>F8 铺轨编辑器</h1>
+<p class="lede"><strong>RTE 1.2.0 正在开发中。</strong>按 F8 可在俯视图里绘制线路、预览桥隧，再整段施工。已发布的 1.1.0 不含此编辑器；要修改已有轨道，请参阅 <a href="../manual/rail-settings.html">R 键轨道设置</a>。</p>
+<div class="shots" role="group" aria-label="跨河双线桥">
+  <figure>
+    <a href="f8/curve.webp" target="_blank" rel="noopener"><img src="f8/curve.webp" alt="俯视跨河双线草稿，两个橙色控制柄位于两岸之间" width="1600" height="900" fetchpriority="high"></a>
+    <figcaption><strong>调整线形</strong> 两岸桥台没有对齐。用四点复曲锁定平行出口，再拖动橙色控制柄，调整 S 弯的位置。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/bridge.webp" target="_blank" rel="noopener"><img src="f8/bridge.webp" alt="两股轨道沿缓和的 S 弯跨过河流，桥面下方有三座桥墩" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>建成效果</strong> 双线共用一座钢梁桥。桥面随轨道转弯，两个控制柄的位置不会生成节点。</figcaption>
+  </figure>
+</div>
+<p>第一次使用，建议先在平地上<a href="#start">铺一段直线</a>。已有线路可直接看<a href="#existing">补铺副线</a>；要复用建好的站台，见<a href="#blocks">选区转样板</a>。</p>
+
+<h2 id="start">铺第一段轨道</h2>
+<p>在创造模式下离开载具，按 <kbd>F8</kbd> 打开编辑器。多人游戏中，客户端和服务端需使用相同的开发版本。施工范围以玩家为中心，限 128 格内已加载且有权修改的区域。移动镜头不会移动玩家。</p>
+<ol>
+  <li><strong>对准场地。</strong>在空白处按住左键旋转，中键拖动或用 <kbd>WASD</kbd> 平移，滚轮缩放。按 <kbd>Home</kbd> 回到玩家处。</li>
+  <li><strong>画直线。</strong>按 <kbd>2</kbd>，在站台一端右键定起点，沿站台移动鼠标。核对光标旁的长度和坡度，再右键定终点。</li>
+  <li><strong>接出弯道。</strong>保持“连续”开启，按 <kbd>1</kbd> 切到自动模式，向站外侧拉出弯道，右键确认。按 <kbd>Enter</kbd> 结束顺接，保留两段草稿。用 <kbd>N</kbd> 可开关连续绘制。</li>
+  <li><strong>检查并施工。</strong>按 <kbd>T</kbd> 核对轨道类型、最小半径和最大坡度。确认节点没有红叉，按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 一次建造整份草稿。</li>
+</ol>
+<div class="shots" role="group" aria-label="沿站台铺轨与避障">
+  <figure>
+    <a href="f8/straight.webp" target="_blank" rel="noopener"><img src="f8/straight.webp" alt="站台旁的蓝色起点和绿色直线，预览长度为 27 米" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>直线落点</strong> 光标旁显示 27.0 m、直线、坡度 0.0‰。右键确认的是落点，此时还没有铺轨。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/problem.webp" target="_blank" rel="noopener"><img src="f8/problem.webp" alt="弯道末端出现红叉，左上角提示节点占位冲突" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>节点冲突</strong> 红叉表示节点位置被占用。按退格键退回最后一笔，避开障碍重新选终点，不必重画站台旁的直线。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/fixed.webp" target="_blank" rel="noopener"><img src="f8/fixed.webp" alt="轨道沿站台边缘铺设，单向箭头显示在轨面上" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>改线后</strong> 施工完成后，轨道出现在世界里。开启辅助绘图可检查已建单向轨道的箭头。</figcaption>
+  </figure>
+</div>
+<div class="note"><strong>先分清确认键。</strong>铺轨时右键落点，<kbd>Enter</kbd> 结束顺接，<kbd>Ctrl</kbd> + <kbd>Enter</kbd> 才施工。切到“方块”后，单格右键立即修改世界，框选则按 <kbd>Enter</kbd> 施工。</div>
+
+<h2 id="drawing">绘图工具与吸附</h2>
+<div class="tw"><table>
+<thead><tr><th scope="col">工具</th><th scope="col">右键顺序</th><th scope="col">用法</th></tr></thead>
+<tbody>
+<tr><td><kbd>1</kbd> 自动</td><td>起点 → 终点</td><td>从已有端点拉出时，沿原轨的切线方向顺接。</td></tr>
+<tr><td><kbd>2</kbd> 直线</td><td>起点 → 终点</td><td>顺接时沿原方向延长。已有节点不在同一直线上时，改用自动或曲线。</td></tr>
+<tr><td><kbd>3</kbd> 三点圆角</td><td>起点 → 两条切线的交点 → 终点</td><td>按 <kbd>Tab</kbd> 切换等臂。两臂不等长时，较长的一侧补直线。第二点是转角，不是途经点。</td></tr>
+<tr><td><kbd>4</kbd> 四点复曲</td><td>起点 → 出发柄 → 到达柄 → 终点</td><td>两端方向相同、位置横向错开时，按 <kbd>Tab</kbd> 锁定平行出口，画出 S 弯。</td></tr>
+<tr><td><kbd>5</kbd> 站场排线</td><td>起点 → 基线终点 → 横移定宽</td><td>从空草稿开始，按中心距排出 2–12 股平行轨道。</td></tr>
+<tr><td><kbd>6</kbd> 方块</td><td>单格，或选取两个对角</td><td>进入<a href="#blocks">方块工具</a>。再次按 6 返回铺轨，保留草稿。</td></tr>
+</tbody>
+</table></div>
+<p>要微调最后一笔，保持原绘图工具，左键拖动橙色控制柄、终点或未连接的起点。拖动中按 <kbd>Esc</kbd> 恢复原状。落点时按退格键可逐步退回。</p>
+<h3 id="snap">端点、平行线与角度</h3>
+<p>点“吸附”旁的“…”分别设置端点、平行和角度吸附。靠近多条轨道时，按住 <kbd>Shift</kbd> 缩小吸附范围；想在附近另起一条线，按住 <kbd>C</kbd> 暂停吸附。松开后恢复原设置。</p>
+<p><kbd>G</kbd> 开关辅助绘图，显示平行参考线、角度刻度和纵横尺寸。关闭辅助线不会关闭吸附。要让两条线在弯道上也保持间距，请用双线工具。</p>
+
+<h2 id="tracks">双线与站场排线</h2>
+<p>新铺两股等距轨道用 <kbd>P</kbd>，布置多股平行直线用 <kbd>5</kbd>。要在已建轨道旁补一股，改用<a href="#existing">沿既有线施工</a>。</p>
+<h3 id="pair">双线同步铺设</h3>
+<p>选好绘图工具后按 <kbd>P</kbd> 开启双线。用 <kbd>[</kbd> 和 <kbd>]</kbd> 调整中心距（2–12 m），<kbd>Q</kbd> 切换副线所在侧。左右以绘制方向为准。右键确认终点后，该段间距随之确定。</p>
+<p>开启“自动反向”后，两股轨道分别单向通行，按 <kbd>R</kbd> 互换方向。需要两股都双向通行时，关闭“自动反向”，选择“双向”，并检查手持构建器是否设置了单向任务。折返轨不支持双线。</p>
+<p><strong>内侧半径要单独检查。</strong>例如主线的圆弧半径为 30 m，中心距为 5 m，内侧副线只有 25 m。若最小半径设为 26 m，可增大主线半径、减小间距，或按 <kbd>Q</kbd> 把副线换到外侧。</p>
+<h3 id="yard">例：布置六股站场</h3>
+<ol>
+  <li>清空或提交现有草稿，按 <kbd>5</kbd>，把中心距设为 5 m。右键依次确定第一股轨道的两端。</li>
+  <li>向侧面移动鼠标，直到读数为 6 股、总宽 25 m，再点右键。六股之间有五个间隔，25 m 是最外两股的中心线间距。</li>
+  <li>按 <kbd>R</kbd> 选择单向，打开“交替方向”，核对相邻股道的箭头。定宽后调整间距会保留股数；要重新选股数，按 <kbd>Esc</kbd> 返回定宽。</li>
+  <li>按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 整组施工。排线只生成平行轨道，站台、信号和两端道岔需要另行布置。</li>
+</ol>
+<div class="shots" role="group" aria-label="六股站场">
+  <figure>
+    <a href="f8/yard.webp" target="_blank" rel="noopener"><img src="f8/yard.webp" alt="六股斜向平行轨道，相邻箭头相反，横向标注总宽 25 米" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>站场排线</strong> 按第一股的方向排线。即使基线斜穿场地，中心距也沿垂直于基线的方向计算。</figcaption>
+  </figure>
+</div>
+
+<h2 id="junctions">分支道岔与智能渡线</h2>
+<p>开启吸附，在轨道中段选点，分岔点距两端至少 3 m。可以选草稿中的轨道，也可以选允许拆分的既有线。站台轨、车厂轨、带信号或已用于运行路径的轨道等不能直接拆分。</p>
+<ul>
+  <li><strong>分支道岔 <kbd>B</kbd>：</strong>右键选主线上的分岔点，向行进方向拉出支线，再右键定终点。若提示间距不足，让支线向外多分开一些，至少留出 1.5 m 的横向间距。</li>
+  <li><strong>智能渡线 <kbd>X</kbd>：</strong>先右键选第一股轨道，再移到第二股。编辑器会沿第二股寻找合适的接入点。按住 <kbd>Shift</kbd> 可精确选点；弯得太急时，沿线路方向拉开两个接入点。</li>
+</ul>
+<div class="shots" role="group" aria-label="渡线与分支">
+  <figure>
+    <a href="f8/cross.webp" target="_blank" rel="noopener"><img src="f8/cross.webp" alt="两条间距 5 米的单向线之间预览一条反向曲线" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>渡线预览</strong> 两股轨道上各选一个接入点。图中绿色曲线是待建的连接轨。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/branch.webp" target="_blank" rel="noopener"><img src="f8/branch.webp" alt="建成的渡线与从上方轨道向外分出的支线" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>增加分支</strong> 先建好渡线，再用 B 从主线引出支线。分两次提交后，撤销支线时会保留渡线。</figcaption>
+  </figure>
+</div>
+<p>按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 后，编辑器拆分所选轨道并接入新轨。原有直通段保留限速和通行方向。一次提交的拆分与接轨可以一起撤销。</p>
+
+<h2 id="profile">标高、纵断面与净空</h2>
+<p>在高架与地面线路重叠处，将光标移到目标高度，按 <kbd>H</kbd> 锁定水平面。用 <kbd>PageUp</kbd> / <kbd>PageDown</kbd> 升降，或用 <kbd>Ctrl</kbd> + 滚轮微调。再按 <kbd>H</kbd> 恢复跟随地形。高程步长在吸附设置中选择。</p>
+<ul>
+  <li><strong>纵断面 <kbd>V</kbd>：</strong>固定坡度按水平里程计算，单位为千分之。例如 100 m 水平距离升高 3 m，平均坡度是 30‰。自由端标高会取整，吸附已有端点时则沿用该点高度。检查实际坡度和峰值，竖曲线半径填 0 表示自动拟合。</li>
+  <li><strong>净空检查：</strong>查看轨心及左右各 1 m、轨面以上 4 m 内的障碍和轨下支撑。琥珀色条带提示可能侵限，“未探测”表示区块未加载。检查不会清障，红叉标注的节点冲突必须先处理。</li>
+  <li><strong>土方与桥隧 <kbd>J</kbd>：</strong>预估挖方、填方并标出建议架桥或穿隧的区段。这里的数字只供选线参考，打开此项不会改动地形。</li>
+</ul>
+
+<h2 id="structures">桥梁、道路与隧道</h2>
+<p>普通梁桥用 <kbd>K</kbd>，自定义桥体、道路和隧道用 <kbd>O</kbd>。要给已铺好的线路加桥，按 <kbd>U</kbd> <a href="#existing">选取原轨</a>，不用重铺。</p>
+<h3 id="viaduct">用简易梁桥跨河</h3>
+<p>按 <kbd>K</kbd> 打开“架桥”，选择混凝土梁、钢梁或石砌梁，并设置最大墩距。<strong>自动架桥</strong>用于连续至少 6 m 的深谷或水面；要让短段也有桥体，选<strong>全段高架</strong>，并在落点前抬高两端。仅改变桥型不会抬高已有轨道。</p>
+<p>复现页首的桥：按 <kbd>4</kbd> 选“四点复曲”，用 <kbd>Tab</kbd> 锁定平行出口，按 <kbd>P</kbd> 开启双线，设置 5 m 中心距。沿两岸的引线依次放置起点、两个控制柄和终点。检查内侧半径与桥墩落点后，按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 同时建造轨道和桥体。</p>
+<h3 id="road-tunnel">用放样样板铺路或开挖隧道</h3>
+<p>按 <kbd>O</kbd> 打开放样样板库。选“海灯大道”并切到<strong>仅方块</strong>，可沿三点圆角铺出带标线和路灯的道路，不生成轨道。要让列车穿山，选“橙环隧道”和<strong>同步铺轨</strong>，在“沿线预览”里检查弯道内壁，再点“应用到线路”，把起终点放在山体外。</p>
+<div class="shots" role="group" aria-label="道路与隧道施工">
+  <figure>
+    <a href="f8/tunnel.webp" target="_blank" rel="noopener"><img src="f8/tunnel.webp" alt="橙环隧道的曲线预览，可见内壁、灯带与轨道" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>隧道断面</strong> 沿线预览用来检查重复接缝和弯道净空。这里的曲线不是现场选线。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/bore.webp" target="_blank" rel="noopener"><img src="f8/bore.webp" alt="编辑器在山体上叠加半透明的弧形隧道，左上角显示允许整地" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>现场放样</strong> 从山体两侧选择洞口。用三点圆角时，中间的橙点控制转弯方向。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/portal.webp" target="_blank" rel="noopener"><img src="f8/portal.webp" alt="山坡中的隧道洞口，橙色内壁沿轨道转弯" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>建成洞口</strong> 施工后检查洞口、轨面和转弯内侧，确认衬砌没有挡住线路。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/road.webp" target="_blank" rel="noopener"><img src="f8/road.webp" alt="沿弯道铺成的海灯大道，中间是黄色虚线，两侧有路灯" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>仅方块</strong> 道路使用同一套落点方式。选择“仅方块”后，中心线只引导施工。</figcaption>
+  </figure>
+</div>
+<div class="warn"><strong>空白与挖空不同。</strong>样板的空白格保留原状，橡皮擦只修改样板。开挖需在样板中标出“挖空”格，并在本次施工中勾选“允许整地”。石头、泥土等可整地方块即使由玩家放置也可能被替换。该授权不随样板导出。</div>
+<h3 id="compound">手持复合构建器</h3>
+<p>主手或副手持有<a href="../manual/compound-creator.html">复合创建器</a>时，在 F8 工具栏点“复合构建器”启用或暂停任务。“编辑任务”返回后保留草稿。任务只作用于新轨，可修改限速；已在编辑器中指定的单向方向优先。</p>
+<p>普通铺轨时，应用放样样板会替代简易桥梁并关闭复合构建器。要重新选梁型或执行手持任务，先点“停用放样”。</p>
+
+<h2 id="existing">沿既有线施工</h2>
+<p>线路已经建好时，不必重新描一遍弯道。先提交或清空草稿，按 <kbd>U</kbd>，右键选一段普通静态铁路。在上下重叠的轨道间按 <kbd>Tab</kbd> 切换。按 <kbd>F</kbd> 或 <kbd>Shift</kbd> + 右键向两端连选，最多 12 段。遇到道岔时会停下，右键指定下一段。</p>
+<ul>
+  <li><strong>补铺副线：</strong>用 <kbd>Q</kbd> 换侧，<kbd>[</kbd> / <kbd>]</kbd> 调间距，<kbd>R</kbd> 选通行方向。若原轨双向，“与原轨反向”仍为双向；需要单向时明确选择 A → B 或 B → A。</li>
+  <li><strong>单线加结构：</strong>只沿选中的轨道建桥或放样，保留原轨的位置和方向。</li>
+  <li><strong>双线加结构：</strong>用于两股都已铺好的情况。邻线需全程等距且两端对齐，中间的分段位置可以不同。找不到邻线时先核对侧向和间距。</li>
+</ul>
+<div class="shots" role="group" aria-label="既有线加建双线桥">
+  <figure>
+    <a href="f8/mate.webp" target="_blank" rel="noopener"><img src="f8/mate.webp" alt="蓝色标出跨河的原轨，绿色箭头预览副线，间距为 6 米" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>选取原轨</strong> 按 A → B 判断左右。这里预览了一股反向通行的副线。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/deck.webp" target="_blank" rel="noopener"><img src="f8/deck.webp" alt="沿既有线面板选中双线共用，桁架桥同时包住两股轨道" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>共用桥面</strong> 将中心距调至 5 m，按 O 选择铜青桁架桥，点“沿既有线应用”，再选“双线共用”。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/truss.webp" target="_blank" rel="noopener"><img src="f8/truss.webp" alt="河上建成的铜青桁架桥，两股轨道在同一座桥内并行" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>建成效果</strong> 这次提交只新增了副线和桥体。整段撤销后，跨河的原轨仍在。</figcaption>
+  </figure>
+</div>
+<p>右键点选区末段可退选，退格键退一步，<kbd>Delete</kbd> 清空选段。选好后按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 施工。</p>
+
+<h2 id="blocks">方块施工与选区转样板</h2>
+<p>按 <kbd>6</kbd> 切到“方块”。按 <kbd>M</kbd> 打开方块库，按名称、方块 ID 或 <code>@模组名</code> 搜索材料，也可以用 <kbd>Ctrl</kbd> + 右键吸取现场方块及朝向，按 <kbd>R</kbd> 旋转 90°。</p>
+<p>按 <kbd>1</kbd> 放置，按 <kbd>2</kbd> 删除。单格模式下，右键贴着命中面放置或删除指向的方块。放置只填空位；删除会跳过轨道节点、容器、液体和特殊方块。</p>
+<h3 id="selection">例：补齐站台黄线，再截取整座站台</h3>
+<ol>
+  <li>吸取对面站台的黄色混凝土，按 <kbd>Q</kbd> 切到框选。在预留空位两端分别右键，或按住右键从 A 拖到 B。两个角都算在选区内。</li>
+  <li>核对预览为 15 × 1 × 1、填充空位 15 格，按 <kbd>Enter</kbd> 一次铺完。每边最多 64 格，整个框选区域最多 4096 格。</li>
+  <li>重新框住要复制的建筑。放置模式选的是命中面外的空格；要直接选建筑表面，可切到删除模式框选。<strong>此时按 <kbd>O</kbd>，不要按 <kbd>Enter</kbd>。</strong>“选区转样板”读取现场已有方块，不会执行待确认的删除。</li>
+  <li>在取样界面用 <kbd>Q</kbd> / <kbd>E</kbd> 让黄色箭头沿线路前进方向，按 <kbd>N</kbd> 可排除地层。此时按 <kbd>Enter</kbd> 才是读取到 3D 编辑器，按 <kbd>Esc</kbd> 则返回原选区。</li>
+</ol>
+<div class="shots" role="group" aria-label="从世界读取站台">
+  <figure>
+    <a href="f8/paint.webp" target="_blank" rel="noopener"><img src="f8/paint.webp" alt="站台边缘的绿色选框只覆盖一行，界面显示待填充 15 格" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>填充黄线</strong> 按 Enter 填充这一行空位。完成后重新选择整个站台。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/aligned.webp" target="_blank" rel="noopener"><img src="f8/aligned.webp" alt="黄色箭头沿着站台长边，蓝框尺寸为 15 × 5 × 3" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>调整朝向</strong> 转到取样界面后，长边应顺着轨道。框内共 74 个可读取的方块。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/model.webp" target="_blank" rel="noopener"><img src="f8/model.webp" alt="3D 编辑器中显示站台、两盏灯和黄线，左栏显示 74 个方块" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>读取片段</strong> 读取的是方块而不是一段可运行的线路。绿色轨轴是定位参考，应用前应移到站台旁边。</figcaption>
+  </figure>
+</div>
+<p><strong>调整选区：</strong><kbd>Tab</kbd> 切换 A、B 两角，方向键水平移动，<kbd>PageUp</kbd> / <kbd>PageDown</kbd> 升降。按住 <kbd>Ctrl</kbd> 平移整个选区，按住 <kbd>Shift</kbd> 每次移动四格，两者可以叠加。</p>
+
+<h2 id="loft">3D 放样样板</h2>
+<p>放样样板定义沿线路重复的方块结构。按 <kbd>O</kbd> 后可从内置样板开始，或选“新建空白”。已有实景时，直接点“截取世界”，右键选两个对角即可取样。截取不会拆掉原建筑，也不会复制轨道节点、容器内容或告示牌文字。</p>
+<h3 id="axis">样板尺寸与轨道相对位置</h3>
+<p>长沿线路、宽横跨线路、高从底面起算。长、宽、高分别不超过 64、32、24 格，最多记录 4096 个方块和 512 种方块状态。调整尺寸时，可固定起角、居中或固定末角。缩小时先检查要裁掉的方块数。</p>
+<p>按住 <kbd>Shift</kbd> 左击轨床方块，把轨面放到它上方。也可分别设置<strong>横移 X</strong>（向右为正）、<strong>轨面 Y</strong>（1 表示轨面在底层上方）和<strong>起始片 Z</strong>（从第 1 片起计）。这里调整的是轨道在样板内的位置；要抬高整条线路，回到铺轨界面调标高。</p>
+<h3 id="slices">方块配置与切片</h3>
+<p>在 3D 编辑区右拖旋转，中拖平移，滚轮缩放。左键使用涂绘、加块、擦除或框填，<kbd>Ctrl</kbd> + 左键取色，数字键 <kbd>1</kbd>–<kbd>9</kbd> 选快捷栏方块。画对称侧墙可开启“镜像”。</p>
+<p>在水平片、横断片或纵剖片中按 <kbd>PageUp</kbd> / <kbd>PageDown</kbd> 换片。加长雨棚时，切到新增的横断片，点“复制上片”。空着的切片也会参与重复，可能在每两段雨棚之间留下一格空隙。</p>
+<div class="shots" role="group" aria-label="站台雨棚按周期放样">
+  <figure>
+    <a href="f8/canopy.webp" target="_blank" rel="noopener"><img src="f8/canopy.webp" alt="长 13、宽 10、高 8 的站台模型，轨道位于站台外侧" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>编辑单元</strong> 在雨棚上加一盏海晶灯。检查绿色轨轴是否位于轨床上方，红框表示方块侵入净空。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/repeat.webp" target="_blank" rel="noopener"><img src="f8/repeat.webp" alt="预览中连续拼接两个 13 米长的站台单元" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>沿线预览</strong> 切换直线、曲线和坡道，查看灯距、檐口以及接缝。</figcaption>
+  </figure>
+  <figure>
+    <a href="f8/platform.webp" target="_blank" rel="noopener"><img src="f8/platform.webp" alt="带橙色檐口的站台沿直线延伸，雨棚上有三盏等距的灯" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>现场效果</strong> 沿方格轴线铺一段 38 m 的直线。计入两个端点共 39 列，正好重复三个 13 格单元。</figcaption>
+  </figure>
+</div>
+<p>检查“沿线预览”，选“仅方块”或“同步铺轨”，点击“应用到线路”。回到现场右键落点，按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 提交。顺接的多段线路沿用同一个重复起点。</p>
+
+<h2 id="templates">线路样板与导入导出</h2>
+<p><strong><kbd>L</kbd> 保存线路怎么走，<kbd>O</kbd> 保存沿线建什么。</strong>例如，岛式站台线路样板让轨道先分开再靠拢，中间只预留空间。站台面和雨棚需要另用方块或放样样板施工。</p>
+<div class="shots" role="group" aria-label="岛式站台线路样板">
+  <figure>
+    <a href="f8/layout.webp" target="_blank" rel="noopener"><img src="f8/layout.webp" alt="岛式站台预留样板的二维图，六段轨道在中部拉开间距" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <figcaption><strong>线路样板库</strong> 两端中心距 5 m，站台段 13 m。切到 3D 可查看轨道方向和桥体，实际占位以现场预览为准。</figcaption>
+  </figure>
+</div>
+<ol>
+  <li>按 <kbd>L</kbd>，选一个样板，点“放置布局”。<kbd>Q</kbd> / <kbd>E</kbd> 每次转 90°，<kbd>M</kbd> 镜像，<kbd>F</kbd> 切换沿端点切线自动对齐。</li>
+  <li>按空格键切换连续放置。<kbd>Tab</kbd> 切换接到草稿末端或自由放置。右键将一份布局加入草稿，<kbd>Esc</kbd> 取消当前预览。确认整条线后再施工。</li>
+  <li>要复用这条线，施工前按 <kbd>Enter</kbd> 结束顺接，再按 <kbd>L</kbd> 打开样板库，填写名称并选“保存草稿布局”。只复用轨型、坡度或桥梁设置时选“保存当前参数”。依赖世界中既有分岔点的布局不能直接移植，手持构建器任务也不随布局保存。</li>
+</ol>
+<div class="tw"><table>
+<thead><tr><th scope="col">样板</th><th scope="col">个人库</th><th scope="col">交换区</th></tr></thead>
+<tbody>
+<tr><td>线路 <kbd>L</kbd></td><td><code>config/rte/track-templates/</code></td><td><code>rte/track-templates/</code><br><code>*.rte.json</code></td></tr>
+<tr><td>放样 <kbd>O</kbd></td><td><code>config/rte/loft-profiles/</code></td><td><code>rte/loft-profiles/</code><br><code>*.loft.json</code></td></tr>
+</tbody>
+</table></div>
+<p>路径从当前游戏实例目录算起。要保留自己的结构，在放样库点“另存为样板”。要分享，选中样板后点“导出”。接收方将文件放进对应的交换区目录，在游戏内打开“交换区”，点“刷新”，选中文件后点“导入我的样板”。</p>
+
+<h2 id="undo">撤销、重做与排错</h2>
+<p>在铺轨界面，<kbd>Ctrl</kbd> + <kbd>Z</kbd> 优先退回草稿；没有草稿和待定起点时才撤销整次施工。<kbd>Ctrl</kbd> + <kbd>Y</kbd> 重做。沿既有线施工时先清空选段。在 3D 编辑器里，这组键只修改正在编辑的样板。</p>
+<p>方块和轨道共用最近 10 次施工记录，按玩家和维度分别保存。新施工会清空重做记录。若有人改过相关方块或轨道，服务器可能拒绝撤销，以免覆盖后来的修改。</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">现象</th><th scope="col">检查方法</th></tr></thead>
+<tbody>
+<tr><td>按 F8 没反应</td><td>核对版本，确认处于创造模式且已下车。在游戏按键设置中查找“铺轨编辑器”，检查键位冲突。</td></tr>
+<tr><td>提示端点不共线</td><td>直线工具不能移动已建节点。改用自动或四点复曲；不需要接轨时按住 C 重新落点。</td></tr>
+<tr><td>无法施工</td><td>先检查红叉、内侧半径、峰值坡度和玩家距离。普通草稿最多 12 段，超限时分批提交。</td></tr>
+<tr><td>站台或桥体侵限</td><td>核对样板的轨轴位置和双线间距，检查弯道内侧。既有双线要选“双线加结构”，避免重复铺轨。</td></tr>
+<tr><td>未收到服务器确认</td><td>先查看现场是否已有轨道或方块，再决定是否重新提交。多人游戏请同时核对两端版本和区域建造权限。</td></tr>
+</tbody>
+</table></div>
+<div class="pager"><a href="../manual/index.html">← 已发布版本操作手册</a><a href="#content">返回页首 ↑</a></div>
+<footer>RTE 1.2.0 开发中 · 截图录自 Minecraft 1.20.1 Fabric，来自不同开发阶段，界面和键位可能调整。</footer>
+</main>
+</div>
+</body>
+</html>

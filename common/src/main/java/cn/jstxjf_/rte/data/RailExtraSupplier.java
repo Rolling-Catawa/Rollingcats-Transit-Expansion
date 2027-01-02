@@ -21,9 +21,11 @@ public interface RailExtraSupplier {
     int PATH_MODE_MANUAL_BEZIER = 3;
 
     static boolean usesBezierCurve(int pathMode) {
-        return pathMode == PATH_MODE_AUTO_BEZIER
-            || pathMode == PATH_MODE_CURVE_FITTING
-            || pathMode == PATH_MODE_MANUAL_BEZIER;
+        return pathMode == PATH_MODE_AUTO_BEZIER || isUserDefinedPath(pathMode);
+    }
+
+    static boolean isUserDefinedPath(int pathMode) {
+        return pathMode == PATH_MODE_CURVE_FITTING || pathMode == PATH_MODE_MANUAL_BEZIER;
     }
 
     static boolean requiresBezierCurve(int pathMode) {

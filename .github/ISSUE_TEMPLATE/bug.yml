@@ -13,7 +13,7 @@ body:
     attributes:
       label: RTE 版本
       description: 请填写完整版本号，包括测试版编号及可能存在的 -mr 后缀。
-      placeholder: 1.1.0-beta.2
+      placeholder: 1.1.0
     validations:
       required: true
   - type: dropdown

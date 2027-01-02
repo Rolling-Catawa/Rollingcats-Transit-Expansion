@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>配置参考 · RTE 操作手册</title>
-<meta name="description" content="本章列出 RTE 的全部配置键。">
+<meta name="description" content="在游戏中按 O，或从模组列表打开 RTE 模组设置（Fabric 需要安装 Mod Menu 才有模组列表入口）。左侧按用途分组，较窄的窗口使用下拉菜单。搜索会跨分类查找名称、说明和配置键，多个关键词用空格分隔。例如输入 webMap 查看在线线路图选项，输入 hudSize 调整驾驶仪表。勾选显示配置键可对照配置文件。">
 <link rel="canonical" href="https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/manual/configuration.html">
 <link rel="icon" href="../assets/rte.png">
 <link rel="stylesheet" href="../js/style.css">
@@ -63,17 +63,21 @@
 <main id="content">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="index.html">操作手册</a> / 配置参考</div>
 <h1>配置参考</h1>
-<p>本章列出 RTE 的全部配置键。</p>
+<p>在游戏中按 <code>O</code>，或从模组列表打开 <strong>RTE 模组设置</strong>（Fabric 需要安装 Mod Menu 才有模组列表入口）。左侧按用途分组，较窄的窗口使用下拉菜单。搜索会跨分类查找名称、说明和配置键，多个关键词用空格分隔。例如输入 <code>webMap</code> 查看在线线路图选项，输入 <code>hudSize</code> 调整驾驶仪表。勾选<strong>显示配置键</strong>可对照配置文件。</p>
+<p><strong>快捷键</strong>列出当前版本注册的 RTE 按键，显示与其他操作共用的键位。点击当前键位，再按下键盘或鼠标按键即可修改。<code>Esc</code> 取消，<strong>解除绑定</strong>清空键位，<strong>重置</strong>恢复默认值。改动立即同步到 Minecraft 的按键设置。</p>
+<p>客户端选项在返回时保存。需重载的选项会显示<strong>重新加载资源</strong>，窗口缩放则在下次启动游戏时生效。服务端选项必须进入存档或服务器才能读取；获授权的修改立即保存，不随关闭窗口撤销。</p>
 <h2 id="配置文件">配置文件</h2>
 <div class="tw"><table>
 <thead><tr><th scope="col">文件</th><th scope="col">作用范围</th><th scope="col">修改方式</th></tr></thead>
 <tbody>
 <tr><td><code>config/rte.json</code></td><td>本机的画面、性能和兼容选项</td><td>按 <code>O</code> 键打开配置界面修改，也可在关闭游戏后编辑文件</td></tr>
+<tr><td><code>config/rte-client.json</code></td><td>本机驾驶仪表</td><td><strong>画面与声音 → 驾驶仪表</strong>，与司机台共用，修改后立即保存</td></tr>
 <tr><td>存档目录中的 <code>rte_config.json</code></td><td>服务端功能</td><td>在配置界面的<strong>服务端</strong>页修改，须为单人存档的所有者或具有 4 级管理员权限；也可在关闭服务器后编辑文件</td></tr>
 </tbody></table></div>
 <p>配置文件为 JSON 格式。布尔值为 <code>true</code>（开）或 <code>false</code>（关），不加引号；文本值须加英文引号。格式错误时，RTE 使用默认值并覆盖原文件，修改前应备份。</p>
-<p>在配置界面中将指针停留在选项上，可查看对应的配置键。</p>
+<p>将指针停留在选项名称上可查看文件名和配置键。<strong>相关工具</strong>可直接打开资源工作台、车辆灯光编辑器和兼容提示窗口。</p>
 <h2 id="画面与声音">画面与声音</h2>
+<p>驾驶仪表单独保存到 <code>config/rte-client.json</code>。<code>dashboardStyle</code> 取 <code>METRO</code>（默认）或 <code>DMI</code>；<code>hudSize</code> 取 <code>0</code>（大）、<code>1</code>（中）、<code>2</code>（小，默认）或 <code>3</code>（隐藏）。</p>
 <div class="tw"><table>
 <thead><tr><th scope="col">配置键</th><th scope="col">默认值</th><th scope="col">取值</th><th scope="col">说明</th></tr></thead>
 <tbody>
@@ -84,7 +88,7 @@
 <tr id="config-enableTrainRender"><td><code>enableTrainRender</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>显示列车</strong></td></tr>
 <tr id="config-hideRidingTrain"><td><code>hideRidingTrain</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td><strong>不显示自己所乘坐的车辆</strong>。适用于截图和录像</td></tr>
 <tr id="config-enableTrainSound"><td><code>enableTrainSound</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>播放列车音效</strong></td></tr>
-<tr id="config-enableSmoke"><td><code>enableSmoke</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>显示蒸汽机车的烟雾</strong></td></tr>
+<tr id="config-enableSmoke"><td><code>enableSmoke</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>显示蒸汽机车的烟雾</strong>。控制 <code>rte:steam_smoke</code> 粒子，不影响其他烟雾</td></tr>
 <tr id="config-enableRolling"><td><code>enableRolling</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>启用视角滚转</strong>。通过超高区段时视角随列车倾斜</td></tr>
 <tr id="config-vehicleLights"><td><code>vehicleLights</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>车辆灯光</strong>，参见<a href="train-lights.html">列车灯光</a></td></tr>
 <tr id="config-vehicleLightsAuto"><td><code>vehicleLightsAuto</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>为未定义灯光的车辆添加默认灯光</strong></td></tr>
@@ -98,8 +102,8 @@
 <tr id="config-rteBrushEditing"><td><code>rteBrushEditing</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>RTE 刷子编辑</strong>。关闭后，“刷”恢复 MTR 的原有功能</td></tr>
 <tr id="config-overrideMtrScreens"><td><code>overrideMtrScreens</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td><strong>替换 MTR 的轨道修改器界面</strong>，参见下文说明</td></tr>
 <tr id="config-sliceRailPreview"><td><code>sliceRailPreview</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>复合创建器：即时预览</strong>，参见<a href="compound-creator.html#即时预览">即时预览</a></td></tr>
-<tr id="config-useEditBoxSetRailRolling"><td><code>useEditBoxSetRailRolling</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>使用滑块调整姿态</strong>。为兼容旧配置保留，当前版本中不影响功能</td></tr>
-<tr id="config-railDistanceRendererInterval"><td><code>railDistanceRendererInterval</code></td><td><code>5</code></td><td>1～120</td><td><strong>距离渲染器：更新间隔</strong>。为兼容旧配置保留，当前版本中不影响功能</td></tr>
+<tr id="config-useEditBoxSetRailRolling"><td><code>useEditBoxSetRailRolling</code></td><td><code>true</code></td><td><code>true</code>、<code>false</code></td><td><strong>超高编辑滑块</strong>。在轨道编辑和复合构建器中同时显示滑块与数值输入；关闭时只显示输入框</td></tr>
+<tr id="config-railDistanceRendererInterval"><td><code>railDistanceRendererInterval</code></td><td><code>5</code></td><td>1～120</td><td><strong>轨道信息刷新间隔</strong>。单位为游戏刻，切换至另一条轨道时立即刷新</td></tr>
 <tr id="config-railDistanceRendererMaxDistanceSqr"><td><code>railDistanceRendererMaxDistanceSqr</code></td><td><code>256</code></td><td>0～16777216</td><td>轨道标尺最大显示距离的平方。界面中的<strong>最大渲染距离</strong>直接填写距离，默认为 16 格</td></tr>
 <tr id="config-imguiScale"><td><code>imguiScale</code></td><td><code>0</code></td><td>0～3</td><td>RTE 窗口的缩放倍数，<code>0</code> 表示自动</td></tr>
 </tbody></table></div>
@@ -156,14 +160,14 @@
 <tr id="config-legacyVehicleTakeover"><td><code>legacyVehicleTakeover</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>实验性功能，由 RTE 直接渲染旧版 OBJ 车辆</td></tr>
 </tbody></table></div>
 <h2 id="脚本与模组兼容">脚本与模组兼容</h2>
-<p>位于配置界面的<strong>脚本与兼容</strong>页。更改后应点击<strong>重新加载资源</strong>。</p>
+<p>在<strong>脚本</strong>页选择全局引擎，或为具体车辆添加规则。将规则改为<strong>跟随全局设置</strong>即可移除。<strong>附属兼容</strong>页可先设置每项功能的默认接管方，再为指定模组单独选择。按模组指定的值保存在 <code>compat</code> 下，例如 <code>scriptVehicle@jsblock</code>，优先于默认值。切换回<strong>跟随默认设置</strong>即可移除。更改后点击<strong>重新加载资源</strong>。</p>
 <div class="tw"><table>
 <thead><tr><th scope="col">配置键</th><th scope="col">默认值</th><th scope="col">取值</th><th scope="col">说明</th></tr></thead>
 <tbody>
 <tr id="config-scriptEngine"><td><code>scriptEngine</code></td><td><code>"auto"</code></td><td><code>"auto"</code>、<code>"rhino"</code>、<code>"graal"</code></td><td>脚本引擎。<code>"auto"</code> 采用资源包指定的引擎；其他值对所有资源包强制使用指定引擎</td></tr>
 <tr id="config-scriptEngineOverrides"><td><code>scriptEngineOverrides</code></td><td><code>{}</code></td><td>车辆 ID 与引擎名称的对应表，ID 末尾可使用 <code>*</code></td><td>为指定车辆单独设置脚本引擎，优先于 <code>scriptEngine</code>。参见 JS 脚本手册</td></tr>
 <tr id="config-jcmJsChoice"><td><code>jcmJsChoice</code></td><td><code>0</code></td><td>0～3</td><td>与 JCM 共存时的脚本运行方式：<code>0</code> 未选择，<code>1</code> 由 JCM 运行，<code>2</code> 两者均运行，<code>3</code> 自动去重</td></tr>
-<tr id="config-compat"><td><code>compat</code></td><td><code>{}</code></td><td>参见下表</td><td>与 JCM、方速等模组功能重叠时，各项功能由哪个模组处理。由兼容提示窗口写入</td></tr>
+<tr id="config-compat"><td><code>compat</code></td><td><code>{}</code></td><td>参见下表</td><td>与 JCM、方速等模组功能重叠时，各项功能由哪个模组处理。由附属兼容页或兼容提示窗口写入</td></tr>
 <tr id="config-compatAsked"><td><code>compatAsked</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>是否已显示过兼容提示窗口。设为 <code>false</code> 可再次显示</td></tr>
 </tbody></table></div>
 <p><code>compat</code> 包含以下配置键，取值为 <code>"rte"</code>（RTE）、<code>"other"</code>（其他模组）、<code>"both"</code>（同时处理）或 <code>"dedupe"</code>（自动去重）。</p>
@@ -190,7 +194,7 @@
 <tr id="config-reportMissingResourcePacks"><td><code>reportMissingResourcePacks</code></td><td><code>false</code></td><td><code>true</code>、<code>false</code></td><td>将装饰物件所缺少的资源包列入加载错误界面</td></tr>
 </tbody></table></div>
 <h2 id="调整控件的范围">调整控件的范围</h2>
-<p>以下配置键用于设置编辑窗口中各滑块的范围，均可在配置界面中修改。每一项包含 <code>min</code>（最小值）、<code>max</code>（最大值）、<code>step</code>（分段数）和 <code>modes</code>（控件样式，由程序维护）。</p>
+<p>以下配置键用于设置编辑窗口中各滑块的范围，均可在配置界面中修改。每一项包含 <code>min</code>（最小值）、<code>max</code>（最大值）、<code>step</code>（分段数）和 <code>modes</code>（旧版控件模式，当前编辑器不读取）。</p>
 <div class="tw"><table>
 <thead><tr><th scope="col">配置键</th><th scope="col">默认范围</th><th scope="col">用途</th></tr></thead>
 <tbody>
@@ -201,7 +205,7 @@
 <tr><td><code>roll_angles_list_entry.rotation</code></td><td><code>-20</code>～<code>20</code>，<code>80</code> 段</td><td>超高角度</td></tr>
 <tr><td><code>roll_angles_list_entry.offset</code></td><td><code>0</code>～<code>1</code>，<code>10000</code> 段</td><td>旋转中心偏移</td></tr>
 </tbody></table></div>
-<p><code>custom</code> 用于保存资源包脚本登记的自定义选项，可在配置界面底部修改。</p>
+<p><code>custom</code> 保存资源包脚本登记的选项，可在<strong>脚本</strong>页搜索和修改。当前没有脚本登记的旧值只读显示。</p>
 <h2 id="服务端选项">服务端选项</h2>
 <p>以下配置键位于存档目录的 <code>rte_config.json</code> 中。</p>
 <div class="tw"><table>

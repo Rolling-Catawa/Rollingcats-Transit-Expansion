@@ -7,6 +7,7 @@
   const preference = matchMedia('(prefers-color-scheme: dark)');
   const narrow = matchMedia('(max-width:820px)');
   const html = document.documentElement;
+  const edition = html.dataset.edition || '1.1.0';
   const icons = {
     menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
     check: '<path pathLength="1" d="m4 12 5 5L20 6"/>',
@@ -84,7 +85,8 @@
       side.querySelector('.on')?.setAttribute('aria-current','page');
       const row = el('nav','menu-row');
       row.setAttribute('aria-label','文档目录');
-      row.innerHTML = `<button aria-expanded="false" aria-controls="chapters">${icon('menu')}章节目录</button><span class="edition">1.1.0-beta.2</span>`;
+      row.innerHTML = `<button aria-expanded="false" aria-controls="chapters">${icon('menu')}章节目录</button>`;
+      row.append(el('span','edition',edition));
       side.before(row);
       chapters = row.querySelector('button');
       chapters.onclick=()=>drawer(chapters);
@@ -101,7 +103,7 @@
       menu.setAttribute('aria-label',opened?'关闭菜单':'站点导航');
       menu.setAttribute('aria-expanded',String(isMenu));
       chapters?.setAttribute('aria-expanded',String(Boolean(opened && !isMenu)));
-      for (const node of document.querySelectorAll('main,.sitefoot,.outline-nav')) node.inert=Boolean(opened);
+      for (const node of document.querySelectorAll('main,.sitefoot,.layout > .outline-nav')) node.inert=Boolean(opened);
       if (opened) {
         const panel=document.getElementById(opened.getAttribute('aria-controls'));
         const active=panel.querySelector('.on')||panel.querySelector('li a,a');
@@ -183,7 +185,7 @@
           const target=(group+' '+page+' '+title+' '+body).toLowerCase();
           if (!keys.every(k=>target.includes(k))) continue;
           for (const word of keys) score+=subject===word?90:subject.startsWith(word)?60:subject.includes(word)?40:text.includes(word)?12:3;
-          if (!section) score+=5;
+          if (!section) score+=group.toLowerCase().includes(q)?15:5;
           if (group==='项目主页'&&!keys.some(k=>subject.includes(k))) score-=12;
         }
         hits.push({url,title,context:section?group+' · '+page:group,body,score});
@@ -252,9 +254,10 @@
     const main=document.querySelector('.layout main');
     if (!main) return;
     main.id='content';
-    main.querySelector('.crumb')?.append(el('span','edition','1.1.0-beta.2'));
+    main.querySelector('.crumb')?.append(el('span','edition',edition));
     const headers=[...main.querySelectorAll('h2[id],h3[id]')];
-    const outline=el('nav','outline-nav');
+    const embedded=document.querySelector('.side .outline-nav');
+    const outline=embedded || el('nav','outline-nav');
     outline.setAttribute('aria-label','本页内容');
     const list=el('ul');
     const links=[];
@@ -279,7 +282,7 @@
     }
     if (tracked.length) {
       outline.append(el('strong',null,'本页内容'),list,top);
-      main.after(outline);
+      if (!embedded) main.after(outline);
       let active=-1,scheduled=false;
       function positionMarker(){
         const item=links[active];
@@ -300,7 +303,7 @@
         if(y<outline.scrollTop||y+34>outline.scrollTop+outline.clientHeight) outline.scrollTop=y-outline.clientHeight/2;
       }
       window.addEventListener('scroll',()=>{
-        if(!scheduled&&!narrow.matches){scheduled=true;requestAnimationFrame(highlight)}
+        if(!scheduled&&(embedded||!narrow.matches)){scheduled=true;requestAnimationFrame(highlight)}
       },{passive:true});
       highlight();
       if ('ResizeObserver' in window) new ResizeObserver(positionMarker).observe(list);

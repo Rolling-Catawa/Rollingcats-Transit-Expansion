@@ -8,7 +8,6 @@ import cn.jstxjf_.rte.render.block.BlockEntityDirectNodeRenderer;
 import cn.jstxjf_.rte.render.block.BlockEntityEyeCandyRenderer;
 import cn.jstxjf_.rte.render.rail.RailRenderDispatcher;
 import cn.jstxjf_.rte.render.train.BuiltinTrainRenderers;
-import cn.jstxjf_.rte.render.train.SteamSmokeParticle;
 import cn.jstxjf_.rte.scripting.ScriptContextManager;
 import cn.jstxjf_.rte.scripting.ScriptHolderBase;
 import cn.jstxjf_.rte.scripting.util.client.ScriptResourceUtilClient;
@@ -39,8 +38,7 @@ public class RTEClient {
     public static final DrawScheduler drawScheduler = new DrawScheduler();
     public static final DrawContext drawContext = new DrawContext();
     public static final RailRenderDispatcher railRenderDispatcher = new RailRenderDispatcher();
-    private static boolean renderersRegistered;
-    private static boolean itemPredicatesRegistered;
+    private static boolean clientHooksRegistered;
     private static boolean wasConnected;
     private static boolean graphicsCapabilitiesLogged;
     private static boolean resourcesLoaded;
@@ -56,11 +54,7 @@ public class RTEClient {
     public static void init() {
         ShadersModHandler.init();
         registerRollNeighborResolver();
-        if (!renderersRegistered) {
-            InitClient.REGISTRY_CLIENT.registerParticleRenderer(RTEParticleTypes.STEAM_SMOKE, SteamSmokeParticle::createFactory);
-            renderersRegistered = true;
-        }
-        if (!itemPredicatesRegistered) {
+        if (!clientHooksRegistered) {
             final Identifier selectedPredicate = new Identifier("mtr", "selected");
             InitClient.REGISTRY_CLIENT.registerItemModelPredicate(RTEItems.COMPOUND_CREATOR, selectedPredicate,
                 //#if MC>=12101
@@ -68,7 +62,7 @@ public class RTEClient {
                 //#else
                 (itemStack, clientWorld, livingEntity) -> itemStack.getOrCreateTag().contains(ItemBlockClickingBase.TAG_POS) ? 1 : 0);
                 //#endif
-            itemPredicatesRegistered = true;
+            clientHooksRegistered = true;
         }
         ClientConfig.load();
     }

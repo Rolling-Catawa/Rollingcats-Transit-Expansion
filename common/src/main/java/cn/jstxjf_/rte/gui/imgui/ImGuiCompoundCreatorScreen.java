@@ -325,7 +325,7 @@ public class ImGuiCompoundCreatorScreen extends ImGuiScreenBase {
         final float length = (float) extra.getLength();
 
         ImGui.indent();
-        if (ImGui.sliderFloat(t("gui.rte.brush_edit_rail.offset_input") + "###ccr_roll_offset", rollOffset, offset.min, offset.max, "%.4f m")) {
+        if (ImGuiBrushEditRailScreen.sliderWithInput("ccr_roll_offset", t("gui.rte.brush_edit_rail.offset_input"), rollOffset, offset.min, offset.max, "%.4f m", "%.4f")) {
             extra.setRollingOffset(rollOffset[0]);
         }
 
@@ -372,12 +372,12 @@ public class ImGuiCompoundCreatorScreen extends ImGuiScreenBase {
         if (rollSelected >= 0 && rollSelected < rollNodes.size()) {
             final float[] node = rollNodes.get(rollSelected);
             final float[] positionHolder = {node[0]};
-            if (ImGui.sliderFloat(t("gui.rte.brush_edit_rail.position_input") + "###ccr_roll_pos", positionHolder, 0f, length, "%.2f m")) {
+            if (ImGuiBrushEditRailScreen.sliderWithInput("ccr_roll_pos", t("gui.rte.brush_edit_rail.position_input"), positionHolder, 0f, length, "%.2f m", "%.2f")) {
                 node[0] = positionHolder[0];
                 pushRollChanges(extra);
             }
             final float[] angleHolder = {(float) Math.toDegrees(node[1])};
-            if (ImGui.sliderFloat(t("gui.rte.brush_edit_rail.angle_input") + "###ccr_roll_angle", angleHolder, rotation.min, rotation.max, "%.2f°")) {
+            if (ImGuiBrushEditRailScreen.sliderWithInput("ccr_roll_angle", t("gui.rte.brush_edit_rail.angle_input"), angleHolder, rotation.min, rotation.max, "%.2f°", "%.2f")) {
                 node[1] = (float) Math.toRadians(angleHolder[0]);
                 pushRollChanges(extra);
             }

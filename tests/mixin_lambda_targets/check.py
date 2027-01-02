@@ -41,7 +41,7 @@ def class_methods(jar, cls):
     for line in text.splitlines():
         header = re.match(r'  \S.*? ([\w$]+)\((.*)\);$', line)
         if header and not line.startswith('    '):
-            current = {'name': header.group(1), 'params': [p.split('.')[-1].split('$')[-1] for p in header.group(2).split(', ') if p], 'desc': None, 'calls': set(), 'ints': set()}
+            current = {'name': header.group(1), 'static': ' static ' in line, 'params': [p.split('.')[-1].split('$')[-1] for p in header.group(2).split(', ') if p], 'desc': None, 'calls': set(), 'ints': set()}
             continue
         descriptor = re.match(r'    descriptor: (\S+)', line)
         if descriptor and current and current['desc'] is None:
@@ -86,7 +86,7 @@ for jar in jars:
     minecraft = match.group(1) if match else '1.20.1'
     for rel, source in sorted(mixin_sources(minecraft).items()):
         text = source.read_text(encoding='utf-8')
-        if 'lambda$' not in text:
+        if 'lambda$' not in text and '_LAMBDA_DESCRIPTOR' not in text:
             continue
         imports = {m.group(1).split('.')[-1]: m.group(1) for m in re.finditer(r'import ([\w.]+);', text)}
         target_class = re.search(r'@Mixin\((?:value\s*=\s*)?\{?\s*([\w.]+)\.class', text)
@@ -104,6 +104,18 @@ for jar in jars:
             if not method:
                 continue
             selectors = [constants.get(s.strip('" '), s.strip('" ')) for s in method.group(1).strip('{}').split(',')]
+            if method.group(1).endswith('_LAMBDA_DESCRIPTOR'):
+                expected = {
+                    'SEGMENT': ('lambda$convert$1', 'lambda$convert$2'),
+                    'MODEL': ('lambda$convert$2', 'lambda$convert$1'),
+                    'PART': ('lambda$processModel$0', 'lambda$processModel$4'),
+                }[method.group(1).split('_')[0]]
+                matches = [m for overloads in methods.values() for m in overloads if m['desc'] == selectors[0]]
+                static = re.search(r'\b(?:private|public) static\b', block.group(0))
+                if len(matches) != 1 or matches[0]['name'] not in expected or matches[0]['static'] != bool(static):
+                    failures.append(f'{jar.name} {rel.name}: expected one compatible {expected} for {selectors[0]}')
+                    continue
+                selectors = [matches[0]['name'] + selectors[0]]
             if not any(s.startswith('lambda$') for s in selectors):
                 continue
             line = text[:block.start()].count('\n') + 1

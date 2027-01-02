@@ -50,6 +50,9 @@ public class RailPathEditorScreen extends net.minecraft.client.gui.screens.Scree
     }
 
     public static Screen createScreen(BlockPos posStart, BlockPos posEnd, Rail rail, Supplier<Screen> parent) {
+        if (!cn.jstxjf_.rte.util.RailBrushHelper.requireRailServer()) {
+            return parent != null ? parent.get() : null;
+        }
         if (!cn.jstxjf_.rte.gui.imgui.RteImGuiHost.isAvailable()) {
             cn.jstxjf_.rte.gui.imgui.RteImGuiHost.notifyUnavailable();
             return parent != null ? parent.get() : null;

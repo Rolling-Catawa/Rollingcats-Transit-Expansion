@@ -26,7 +26,7 @@ public final class BrushEditRailScreen {
     }
 
     private static Screen createScreen(Rail rail, BlockPos posStart, BlockPos posEnd, Screen parent, boolean direct) {
-        if (rail == null) {
+        if (rail == null || !RailBrushHelper.requireRailServer()) {
             return parent;
         }
         if (!RteImGuiHost.isAvailable()) {

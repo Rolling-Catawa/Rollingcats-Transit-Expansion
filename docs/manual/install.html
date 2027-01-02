@@ -65,7 +65,7 @@
 <h1>安装</h1>
 <p>安装前请核对 Minecraft 版本、模组加载器、Java 和前置模组。多人游戏还需确认服务端已安装对应版本的 RTE。</p>
 <h2 id="选择安装包">选择安装包</h2>
-<p>在<a href="../index.html#download">下载页</a>选择 Minecraft 版本和加载器。例如，Minecraft 1.20.1 的 Fabric 实例应使用 <code>rte-fabric-1.1.0-beta.2+1.20.1.jar</code>，不能使用 Forge 版或 1.20.4 版。</p>
+<p>在<a href="../index.html#download">下载页</a>选择 Minecraft 版本和加载器。例如，Minecraft 1.20.1 的 Fabric 实例应使用 <code>rte-fabric-1.1.0+1.20.1.jar</code>，不能使用 Forge 版或 1.20.4 版。</p>
 <p>GitHub 与 CurseForge 提供标准版。文件名含 <code>-mr</code> 的 Modrinth 专版采用嵌套依赖，与方速 MTR 扩展（FangSu MTR Addon）不兼容。每个实例只能安装一个 RTE 文件。</p>
 <h2 id="前置模组">前置模组</h2>
 <div class="tw"><table>
@@ -85,7 +85,7 @@
 <tr><td>1.21.1</td><td>21</td><td>Fabric、NeoForge</td><td>实验性支持</td></tr>
 </tbody></table></div>
 <p>文件名中标明了 Minecraft 版本和加载器，两者均须与游戏环境一致。将文件放入游戏目录的 <code>mods</code> 文件夹后启动游戏，即可完成安装。</p>
-<p>1.21.1 版本暂不提供以下功能：接触网规划器、旧版资源包 OBJ 车辆的车门与地板修正、节点与轨道工具的扩展操作、车厂界面与铁路仪表板地图的附加功能。</p>
+<p>1.21.1 版本暂不提供以下功能：接触网规划器、旧版资源包 OBJ 车辆的车门与地板修正、节点与轨道工具的扩展操作、车厂界面与铁路仪表板地图的附加功能。MTR 4.1 的车型载入流程与旧版不同，RTE 的异步车型载入、预加载及网格磁盘缓存暂不生效。此类选项仍可搜索，界面标为“本版本不可用”，不会清除已有设置。</p>
 <h2 id="客户端与服务端">客户端与服务端</h2>
 <p>使用轨道编辑功能时，<strong>客户端和服务端均须安装 RTE</strong>，并建议使用相同版本。仅客户端安装时，只有画面显示、旧版资源包兼容等本地功能可用，轨道修改、自由节点、轨道碰撞箱和轨道机构均不可用。</p>
 <h2 id="从旧版本升级">从旧版本升级</h2>
@@ -96,10 +96,10 @@
 </ol>
 <div class="warn">自由车组与时刻表列车之间尚无双向占用检测。请为自由车组使用独立线路，避免与时刻表列车共用区段。</div>
 <h2 id="android-与-fcl">Android 与 FCL</h2>
-<p>Beta 2 由 Android 启动器负责创建窗口，并为 ARM64、x86_64 分别提供 ImGui 原生库。安装步骤与桌面版相同。若使用过 <code>-Drte.disableMixins=GLFWMixin</code> 临时参数，换包后可在 FCL 的 Java 设置中移除。</p>
+<p>在 Android 上，启动器负责创建窗口，RTE 为 ARM64 和 x86_64 分别提供 ImGui 原生库。安装步骤与桌面版相同。若使用过 <code>-Drte.disableMixins=GLFWMixin</code> 临时参数，换包后可在 FCL 的 Java 设置中移除。</p>
 <p>请按上表选择 Java 版本。初次启动后进入测试存档，检查配置窗口和轨道编辑器能否正常显示。若启动失败或界面黑屏，参见 <a href="faq.html#android-启动与界面故障">Android 启动与界面故障</a>。</p>
 <h2 id="安装验证">安装验证</h2>
-<p>进入世界后按 <code>O</code> 键，若显示“RTE 客户端配置”界面，则表示安装成功。此外，创造模式物品栏中会出现“RTE 核心”和“装饰物件”两个标签页。</p>
+<p>进入世界后按 <code>O</code> 键，若显示“RTE 模组设置”界面，则表示安装成功。此外，创造模式物品栏中会出现“RTE 核心”和“装饰物件”两个标签页。</p>
 <div class="pager"><a href="index.html">← 手册首页</a><a href="quickstart.html">快速入门 →</a></div>
 <footer>Rollingcats Transit Expansion 以 GPL-3.0-or-later 许可发布 · <a href="https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/issues">问题反馈</a></footer>
 </main>

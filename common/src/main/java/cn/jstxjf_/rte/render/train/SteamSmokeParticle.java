@@ -1,5 +1,6 @@
 package cn.jstxjf_.rte.render.train;
 
+import cn.jstxjf_.rte.ClientConfig;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -27,7 +28,7 @@ public class SteamSmokeParticle extends TextureSheetParticle {
         this.xo = this.x;
         this.yo = this.y;
         this.zo = this.z;
-        if (this.age++ >= this.lifetime || this.alpha <= 0.0f) {
+        if (!ClientConfig.enableSmoke || this.age++ >= this.lifetime || this.alpha <= 0.0f) {
             this.remove();
             return;
         }
@@ -71,6 +72,7 @@ public class SteamSmokeParticle extends TextureSheetParticle {
         @Nullable
         @Override
         public Particle createParticle(SimpleParticleType particleOptions, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
+            if (!ClientConfig.enableSmoke) return null;
             SteamSmokeParticle particle = new SteamSmokeParticle(clientLevel, d, e, f, g, h, i);
             particle.setAlpha(1f);
             particle.pickSprite(this.sprites);

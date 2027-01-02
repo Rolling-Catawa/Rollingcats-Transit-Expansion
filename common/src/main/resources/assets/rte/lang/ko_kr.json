@@ -20,6 +20,7 @@
   "gui.rte.direct_node.pitch_permille": "기울기 (‰)",
   "gui.rte.rail_edit.too_far": "저장되지 않음: 선로에서 %s블록 이내에서 편집하세요",
   "gui.rte.rail_edit.not_allowed": "저장되지 않음: 여기서 선로를 편집할 권한이 없습니다",
+  "gui.rte.rail_edit.server_unconfirmed": "응답 없음. 서버에도 RTE가 설치되어 있는지 확인하세요.",
   "itemGroup.rte.eye_candy": "장식 오브젝트",
   "group.rte.builtin_deco": "RTE Built-in Decorations",
   "eyecandy.rte.bench": "Platform Bench",

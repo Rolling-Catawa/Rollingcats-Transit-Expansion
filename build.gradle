@@ -218,6 +218,12 @@ def legacyScriptBodyTests = tasks.register('legacyScriptBodyTests', Exec) {
     commandLine rtePython, rootProject.file('tests/legacy_script_body/run.py')
 }
 
+def configScreenTests = tasks.register('configScreenTests', Exec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    commandLine rtePython, rootProject.file('tests/config_screen/run.py')
+}
+
 def uiScaleTests = tasks.register('uiScaleTests', Exec) {
     group = 'verification'
     workingDir rootProject.projectDir
@@ -406,16 +412,6 @@ subprojects {
     }
 }
 
-def rtePublishableJars = { Project p ->
-    p.fileTree(p.layout.buildDirectory.dir('libs')) {
-        include '*.jar'
-        exclude '*-dev-shadow.jar'
-        exclude '*-dev.jar'
-        exclude '*-sources.jar'
-        exclude '*-transformProduction*.jar'
-    }
-}
-
 tasks.register('collectJars', Copy) {
     group = 'build'
     description = '收集各平台发布用 jar 到 build/dist，按 MC 版本命名'
@@ -425,7 +421,9 @@ tasks.register('collectJars', Copy) {
     def mcVersion = rootProject.property('minecraft_version').toString()
     def modVersion = rootProject.mod_version.toString()
 
-    rootProject.rtePlatforms.each { from(rtePublishableJars(project(":${it}"))) }
+    rootProject.rtePlatforms.each { platform ->
+        from { rootProject.project(":${platform}").tasks.named('remapJar').get().archiveFile }
+    }
     into rteDistDir
 
     rename { String fileName ->
@@ -469,7 +467,7 @@ tasks.register('collectJars', Copy) {
 }
 
 tasks.register('verifyDistribution') {
-    dependsOn ':common:windowHookTests'
+    dependsOn ':common:windowHookTests', configScreenTests
     group = 'verification'
     dependsOn 'collectJars', compatTests, pathGeometryTests, mtr3EquivalenceTests, scriptSandboxTests, jcmHandoffTests, legacyScriptBodyTests, uiScaleTests, lightStageDepthTests, gangwayPolicyTests, gangwayMovementTargets, clothButtonEntryTests, verticalProfileTests, gradeProfileTests, suggestedSpeedTests, trackUnitsTests, endStraightsTests, nodeCompromiseTests, curveHeightProfileTests, mixinLambdaTargetTests, packetPermissionTests, legacyFloorTests, endCarPriorityTests, tswDrivingTests, doorMotionTests, scriptScreenGateTests, sliceDirectionTests, sliceOutlineTests, sliceGridTests, sliceStationsTests, curveRayTests, rigidCatenaryTests, versionOverlayTests, legacyObjPositionTests, atlasBudgetTests, legacyIdAliasesTests, imguiNativesTests, legacyTextureNamesTests, railScriptsTests, onlineMapTests
     doLast {

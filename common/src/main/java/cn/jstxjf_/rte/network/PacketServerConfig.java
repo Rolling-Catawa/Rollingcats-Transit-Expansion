@@ -15,6 +15,7 @@ public class PacketServerConfig extends RtePacket {
 
     private static final int REQUEST = -1;
     private static final int PERMISSION_LEVEL = 4;
+    private static final int MAX_SNAPSHOT_OPTIONS = 256;
 
     private final int changedOption;
     private final int changedValue;
@@ -32,7 +33,7 @@ public class PacketServerConfig extends RtePacket {
         changedOption = receiver.readInt();
         changedValue = receiver.readInt();
         editable = receiver.readBoolean();
-        final int count = Math.max(0, Math.min(ServerOption.values().length, receiver.readInt()));
+        final int count = Math.max(0, Math.min(MAX_SNAPSHOT_OPTIONS, receiver.readInt()));
         values = new int[count];
         for (int i = 0; i < count; i++) {
             values[i] = receiver.readInt();

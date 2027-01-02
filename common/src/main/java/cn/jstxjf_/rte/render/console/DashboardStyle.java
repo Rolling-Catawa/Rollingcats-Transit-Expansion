@@ -36,14 +36,23 @@ public enum DashboardStyle {
     }
 
     public static void cycleHudSize() {
+        setHudSize((hudSize() + 1) % HUD_SCALES.length);
+    }
+
+    public static void setHudSize(int size) {
         current();
-        hudSize = (hudSize + 1) % HUD_SCALES.length;
+        hudSize = Math.max(0, Math.min(HUD_SCALES.length - 1, size));
+        save();
+    }
+
+    public static void setCurrent(DashboardStyle style) {
+        current();
+        current = style;
         save();
     }
 
     public static DashboardStyle toggle() {
-        current = current() == METRO ? DMI : METRO;
-        save();
+        setCurrent(current() == METRO ? DMI : METRO);
         return current;
     }
 
@@ -81,7 +90,7 @@ public enum DashboardStyle {
             json.addProperty("dashboardStyle", current.name());
             json.addProperty("hudSize", hudSize);
             Files.createDirectories(path.getParent());
-            Files.writeString(path, json.toString(), StandardCharsets.UTF_8);
+            cn.jstxjf_.rte.util.AtomicFileWriter.writeString(path, json.toString());
         } catch (Exception ignored) {
         }
     }

@@ -10,7 +10,7 @@
 
 **[1.1.0 · 正式版](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases/tag/v1.1.0)**　|　[按 Minecraft 版本下载](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/#download)　|　[历史版本](https://github.com/Rolling-Catawa/Rollingcats-Transit-Expansion/releases)　|　[CurseForge](https://www.curseforge.com/minecraft/mc-mods/rollingcats-transit-expansion/files/all)
 
-1.1.0 加入自由车组、司机台和 ATP 速度防护。对准轨道按 `R` 可编辑线形，复合创建器支持沿线施工预览。多人游戏中，轨道编辑器会先确认服务端已安装 RTE。详见 [1.1.0 更新记录](CHANGELOG.md#110)。
+1.1.0 加入自由车组、司机台和 ATP 速度防护。按 `O` 可搜索设置和键位。对准轨道按 `R` 可编辑线形，复合创建器支持沿线施工预览。多人游戏中，轨道编辑器会先确认服务端已安装 RTE。详见 [1.1.0 更新记录](CHANGELOG.md#110)。
 
 **1.2.0 开发中** · [F8 铺轨编辑器操作指南](https://rolling-catawa.github.io/Rollingcats-Transit-Expansion/preview/1.2.0.html)介绍双线铺设、道岔与渡线、桥隧施工和 3D 放样。1.1.0 不含该编辑器。
 

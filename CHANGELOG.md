@@ -14,6 +14,7 @@ Release notes for Rollingcats Transit Expansion.
 - 在线线路图新增图例、比例尺、视野控制和列车回放。回放期间不能下达调度指令。（#22）
 - 修复坡道上单向箭头悬空、未开启光影时透过玻璃看不到轨道的问题。感谢 XiaoEliot 对在线线路图和轨道渲染的改进。（#23）
 - 节点重算保留手动贝塞尔与拟合曲线的控制点。仅将准星对准轨道不再改写线形。多人游戏中，未收到服务端 RTE 响应时会提示检查安装，避免把仅在本地显示的曲线当作已保存的修改。（#24）
+- 按 `O` 可在同一个设置界面中搜索模组选项、键位和存档设置。修复蒸汽粒子、超高滑块和轨道刷新设置未生效的问题。1.21.1 会标出当前不可用的选项。
 - 修复 FCL 启动时的窗口创建错误、Android 隐藏 HUD 后打开编辑器黑屏，以及 JCM 车辆在重载资源包后丢失共用脚本的问题。
 
 升级前请备份存档，移除旧版 RTE，并在客户端与服务端安装同一版本。自由车组与时刻表列车仍需分线运行。1.2.0 的 F8 铺轨编辑器不包含在此版本中。
@@ -25,6 +26,7 @@ Release notes for Rollingcats Transit Expansion.
 - The web map adds a legend, a scale bar, view controls and train playback. Dispatch commands are disabled during playback. (#22)
 - One-way arrows follow the rail on slopes, and rails remain visible through glass without shaders. Thanks to XiaoEliot for the map and rendering improvements. (#23)
 - Refreshing a node now preserves control points on manual Bézier and fitted curves. Pointing at a rail no longer edits it. On multiplayer servers, the editor checks for an RTE response before accepting changes so a client-only preview cannot be mistaken for a saved edit. (#24)
+- Press `O` to search mod settings, key bindings and world options in one place. Steam particles, cant sliders and track refresh settings now respond to changes. Unavailable settings are marked on 1.21.1.
 - Fixed window creation on FCL, a black screen when opening editors with the HUD hidden on Android, and JCM vehicles losing shared scripts on resource reload.
 
 Back up your world and remove the old RTE jar before upgrading. Use the same RTE version on the client and server. Keep free consists and scheduled trains on separate tracks. The F8 track editor is in development for 1.2.0 and is not in this release.
